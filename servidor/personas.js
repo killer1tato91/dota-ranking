@@ -52,7 +52,7 @@ async function abre(lista, id) {
   const t = `${id}.${Math.floor(Date.now() / 1000) + ANO}`;
   return `${t}.${b64(await crypto.subtle.sign("HMAC", await clave(lista), enc.encode("sesion:" + t)))}`;
 }
-async function sesion(req, lista) {
+export async function sesion(req, lista) {
   const m = /^(\d{1,10})\.(\d{10})\.([\w-]{43})$/.exec(galleta(req, "__Host-escuadra"));
   if (!m || +m[2] < Date.now() / 1000) return 0;
   return await crypto.subtle.verify("HMAC", await clave(lista), des(m[3]), enc.encode(`sesion:${m[1]}.${m[2]}`)) ? +m[1] : 0;
