@@ -1,0 +1,2 @@
+# Suscriptores: ID de Dota y ultimo dia pagado (AAAA-MM-DD), uno por linea. Ganan el doble hasta ese dia.
+# Ejemplo: 1103884583 2027-01-23
