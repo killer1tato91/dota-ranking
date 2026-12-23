@@ -25,9 +25,9 @@ const veces = (k, a, b) => k === 1 ? `1 ${a}` : `${k} ${b}`;
 const flecha = up => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${up ? "M12 3L22 14H16V21H8V14H2Z" : "M12 21L2 10H8V3H16V10H22Z"}"/></svg>`;
 function movHtml(m) {
   const out = [];
-  if (m.tend) out.push(`<span class="mov ${m.tend > 0 ? "sube" : "baja"}">${flecha(m.tend > 0)}${m.tend > 0 ? "Viene subiendo" : "Viene bajando"}</span>`);
+  if (m.tend) out.push(`<span class="mov ${m.tend > 0 ? "sube" : "baja"}">${flecha(m.tend > 0)}${m.tend > 0 ? m.arriba ? "Viene subiendo" : "Firme en la cima" : "Viene bajando"}</span>`);
   if (m.sube) out.push(`<span class="mov sube ${m.sube < 4 ? "ya" : ""}">${flecha(true)}A ${veces(m.sube, "victoria", "victorias")} de pasar a ${esc(m.arriba.name)}</span>`);
-  if (m.acoso && (!m.baja || m.acoso <= m.baja)) out.push(`<span class="mov baja ${m.acoso < 4 ? "ya" : ""}">${flecha(false)}${esc(m.abajo.name)} lo pasa con ${veces(m.acoso, "victoria", "victorias")}</span>`);
+  if (m.acoso) out.push(`<span class="mov baja ${m.acoso < 4 ? "ya" : ""}">${flecha(false)}${esc(m.abajo.name)} lo pasa con ${veces(m.acoso, "victoria", "victorias")}</span>`);
   else if (m.baja) out.push(`<span class="mov baja ${m.baja < 4 ? "ya" : ""}">${flecha(false)}A ${veces(m.baja, "derrota", "derrotas")} de caer ante ${esc(m.abajo.name)}</span>`);
   return out.join("");
 }
