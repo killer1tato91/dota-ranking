@@ -3,73 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ranking Dota 2 de la escuadra</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<title>La Escuadra</title>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700;900&family=Grenze:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12161a;--panel:#1b2126;--line:#2e373e;--text:#eceae2;--dim:#a3adb3;--rad:#8fbf4d;--dire:#d9583f;--gold:#e0b04c}
+:root{--bg:#4a2a55;--panel:#3a2044;--line:#7d5c8a;--text:#f3eaf6;--dim:#d6c3de;--rad:#8fd6b4;--dire:#ff9d80;--gold:#f3b83f;--ink:#331a3c;--paper:#f1e8f5}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Barlow,system-ui,sans-serif}
-main{max-width:860px;margin:auto;padding:28px 16px 56px}
-h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05}
-h1{font-size:clamp(34px,9vw,54px);margin:0 0 6px}
-h2{font-size:26px;margin:36px 0 12px}
-p{margin:0 0 12px}.dim{color:var(--dim);font-size:14px}
+body{margin:0;background:var(--bg);color:var(--text);font:500 19px/1.35 Grenze,Georgia,serif}
+main{max-width:1000px;margin:auto;padding:20px 16px 56px;min-width:0}
+h1,h2,.num{font-family:"Grenze Gotisch",Grenze,serif;font-weight:900;line-height:1.02}
+h1{font-size:40px;margin:0;color:var(--gold)}
+h2{font-size:34px;margin:36px 0 12px}
+p{margin:0 0 12px}.dim{color:var(--dim);font-size:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:14px 16px 0}
+#tabs{display:flex;gap:4px;flex:1 1 560px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:none;border:0;background:none;border-radius:22px;padding:8px 14px;font-weight:500}
+#tabs button[aria-pressed=true]{background:var(--gold);font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-button{font:600 15px Barlow,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
-button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1503}
-button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.note{border:1px solid var(--gold);border-radius:8px;padding:14px;margin:16px 0}
-.p{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
-summary{display:grid;grid-template-columns:34px 52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+button{font:700 18px/1.2 Grenze,serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{border:1px solid var(--gold);border-radius:10px;padding:14px;margin:16px 0}
+.p{background:var(--panel);border-radius:12px;margin-bottom:10px}
+summary{display:grid;grid-template-columns:30px 44px 1fr auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 .pos{font-size:32px;color:var(--dim)}.first .pos{color:var(--gold)}
-img{width:52px;height:52px;border-radius:6px;display:block;background:var(--line)}
-.name{font-weight:600;font-size:18px}.big{font-size:32px;text-align:right}.big:not(:empty)::after{content:"de victorias";display:block;font:14px Barlow,sans-serif;color:var(--dim);margin-top:4px}
-.split{height:6px;background:var(--line);margin:0 14px 12px;border-radius:3px;overflow:hidden;display:flex}
-.split i{background:var(--rad)}.split b{background:var(--dire);flex:1}
+.name{font-weight:700;font-size:21px}.big{font-size:34px;text-align:right}.big:not(:empty)::after{content:"de victorias";display:block;font:500 15px Grenze,serif;color:var(--dim);margin-top:2px}
 .more{border-top:1px solid var(--line);padding:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-bottom:14px}
-.stats .num{font-size:24px;display:block}
+.stats .num{font-size:28px;display:block}
 .form{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 14px}
-.form span{width:24px;height:24px;border-radius:4px;font:700 13px/24px Barlow;text-align:center;color:#12161a;background:var(--rad)}
+.form span{width:24px;height:24px;border-radius:4px;font:700 15px/24px Grenze,serif;text-align:center;color:var(--ink);background:var(--rad)}
 .form .l{background:var(--dire)}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 0;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-size:14px;font-weight:400}td:not(:first-child),th:not(:first-child){text-align:right}
-form{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 16px}
-label{display:block;font-weight:600;margin-bottom:12px}
-input{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
-input:focus-visible{outline:2px solid var(--gold)}
-select{width:100%;font:600 16px Barlow,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+th{color:var(--dim);font-size:16px;font-weight:500}td:not(:first-child),th:not(:first-child){text-align:right}
+form{background:var(--panel);border-radius:12px;padding:14px;margin:0 0 16px}
+label{display:block;font-weight:700;margin-bottom:12px}
+input,select{display:block;width:100%;margin-top:4px;font:500 18px Grenze,serif;color:var(--ink);background:var(--paper);border:0;border-radius:8px;padding:10px;min-height:44px}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:16px}
-.res{font-size:30px;margin:18px 0 8px}
-.duel td{width:33%}.duel td:nth-child(2){text-align:center;color:var(--dim);font-size:14px}.win{color:var(--rad);font-weight:600}
+.res{font-size:34px;margin:18px 0 8px}
+.duel td{width:33%}.duel td:nth-child(2){text-align:center;color:var(--dim);font-size:16px}.win{color:var(--rad);font-weight:700}
 .lose{color:var(--dim)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<header class="top"><h1>La Escuadra</h1><nav id="tabs" aria-label="Secciones"></nav></header>
 <main>
-<h1>Ranking de la escuadra</h1>
-<p class="dim" id="when">Cargando datos de OpenDota…</p>
-<div class="bar" id="tabs"></div>
-<div class="bar" id="range"></div>
+<section id="hero" aria-label="Noticia del momento" aria-roledescription="carrusel"></section>
+<div class="tools"><div class="bar" id="modes"></div><div class="bar" id="range"></div></div>
 <div id="vrank">
-<p><button id="open" aria-expanded="false" aria-controls="add">Agregar jugador</button></p>
+<div class="bar"><button id="open" aria-expanded="false" aria-controls="add">Agregar jugador</button><button id="openg" aria-expanded="false" aria-controls="addg">Crear grupo</button><button data-s="1">Compartir el mazo</button></div>
 <form id="add" hidden>
 <label>Friend ID de Dota<input id="fid" required autocomplete="off" placeholder="Ejemplo: 1103884583"></label>
 <label>Nombre<input id="fname" required maxlength="20" autocomplete="off"></label>
-<button>Agregar a la lista</button>
+<button>Agregar al mazo</button>
 <p class="dim" style="margin:12px 0 0">El Friend ID sale en tu perfil dentro de Dota 2. También sirve el enlace de OpenDota o Dotabuff.</p>
 </form>
+<form id="addg" hidden><label>Nombre del grupo<input id="gname" required maxlength="24" autocomplete="off"></label><button>Crear grupo</button></form>
 <p id="msg" role="status"></p>
-<p id="share" hidden><button data-s="1">Compartir la lista</button></p>
-<div id="note"></div>
 <div id="list"></div>
+<div id="note"></div>
 <div id="extra"></div>
-<p class="dim">Ordena por porcentaje de victorias, con un mínimo de partidas para clasificar. El KDA desempata. Incluye Turbo. Datos de OpenDota.</p>
+<p class="dim" style="margin-top:20px">Ordena por porcentaje de victorias, con un mínimo de partidas para clasificar. El KDA desempata. Incluye Turbo. Datos de OpenDota.</p>
 </div>
 <div id="view"></div>
+<p class="dim" id="when" style="margin-top:20px">Cargando datos de OpenDota…</p>
 </main>
+<dialog id="sheet" aria-label="Carta del jugador"></dialog>
 <script>
 // Jugadores fijos, los ve todo el mundo. Copia una línea para agregar otro.
 const PLAYERS = [
@@ -80,41 +81,62 @@ const PLAYERS = [
 ];
 const MIN = {7: 5, 30: 10, 90: 20};
 const API = "https://api.opendota.com/api/";
-const KEY = "dota-escuadra-2", TTL = 10 * 60e3;
+const KEY = "dota-escuadra-3", TTL = 10 * 60e3;
 const MEDALS = ["", "Heraldo", "Guardián", "Cruzado", "Arconte", "Leyenda", "Ancestro", "Divino", "Inmortal"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const medal = t => t ? MEDALS[Math.floor(t / 10)] + (t < 80 && t % 10 ? " " + t % 10 : "") : "Sin medalla";
 const won = m => (m.player_slot < 128) === m.radiant_win;
 const pct = n => Math.round(n * 100) + "%";
-const XKEY = "dota-extra-1", MAX = 20;
-let days = 30, data = null, added = [], view = "rank", duel = [], cup = null, lab = 0, titles = {};
-const VIEWS = {rank: "Ranking", duel: "1 contra 1", cup: "Campeonato", lab: "Analizador"};
+const XKEY = "dota-extra-1", MAX = 40, SHKEY = "dota-mazo-1";
+let days = 30, data = null, added = [], mode = "cartas", view = "rank", duel = [], cup = null, lab = 0, titles = {};
+const VIEWS = {rank: "El mazo", duel: "1 contra 1", cup: "Campeonato", lab: "Analizador"};
 const ROLES = {Carry: "Carry", Support: "Soporte", Initiator: "Iniciador", Nuker: "Mago de daño", Durable: "Tanque", Pusher: "Empujador"};
 const heroName = h => data.heroes[h]?.[0] || "Héroe " + h;
 const cl = x => Math.max(0, Math.min(1, x));
 
-// Jugadores agregados con el botón: se guardan en este navegador y viajan en el enlace (#add=id:nombre).
-const all = () => [...PLAYERS, ...added];
-function merge(list) {
+// Lo que edita el grupo: jugadores agregados (p), grupos (g), quién está en cada grupo (m), rol (r) y contratos (c).
+// Cada dato lleva su hora y gana el más nuevo. Se guarda en este navegador y viaja por el chat y por el enlace.
+let shared = {}, sendShared = () => {}, sharedChanged = () => {};
+const idOk = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
+const text = (v, n) => v === null || (typeof v === "string" && v.trim() && v.length <= n);
+function validEntry(k, e) {
+  if (!e || !Number.isFinite(e.at) || e.at > Date.now() + 3e5) return false;
+  const [t, id] = [k.slice(0, 1), k.slice(2)], v = e.v;
+  if (k[1] !== ":") return false;
+  if (t === "g") return /^[\w-]{1,36}$/.test(id) && text(v, 24);
+  if (!/^\d{1,10}$/.test(id) || !idOk(+id)) return false;
+  return t === "p" ? text(v, 20) : t === "m" ? v === null || /^[\w-]{1,36}$/.test(v) : t === "r" ? [0, 1, 2, 3, 4, 5].includes(v) : t === "c" ? Number.isInteger(v?.w) && [0, 1, 2, 3].includes(v.n) : false;
+}
+function take(o) {
   let n = 0;
-  for (const [i, name] of list) {
-    const id = +i, nm = String(name || "").trim().slice(0, 20);
-    if (!Number.isInteger(id) || id < 1 || id > 4294967295 || !nm) continue;
-    if (all().some(p => p[0] === id) || all().length >= MAX) continue;
-    added.push([id, nm]); n++;
+  if (!o || typeof o !== "object") return 0;
+  for (const [k, e] of Object.entries(o).slice(0, 600)) {
+    if (!validEntry(k, e) || (shared[k] && shared[k].at >= e.at) || (!shared[k] && Object.keys(shared).length >= 600)) continue;
+    shared[k] = {v: e.v, at: e.at}; n++;
   }
+  if (n) save();
   return n;
 }
+function put(k, v) {
+  const e = {v, at: Math.max(Date.now(), (shared[k]?.at || 0) + 1)};
+  if (take({[k]: e})) sendShared({[k]: e});
+}
+const val = k => shared[k]?.v ?? null;
+const all = () => [...PLAYERS, ...added];
 function save() {
-  try { localStorage.setItem(XKEY, JSON.stringify(added)); } catch (e) {}
-  $("share").hidden = !added.length;
+  added = Object.entries(shared).filter(([k, e]) => k[0] === "p" && e.v !== null && !PLAYERS.some(p => p[0] === +k.slice(2))).sort((a, b) => a[1].at - b[1].at).slice(0, MAX - PLAYERS.length).map(([k, e]) => [+k.slice(2), e.v]);
+  try { localStorage.setItem(SHKEY, JSON.stringify(shared)); } catch (e) {}
 }
 function readLink() {
-  const h = location.hash;
-  if (!h.startsWith("#add=")) return 0;
+  const h = location.hash, was = added.length;
+  if (!/^#(add|mazo)=/.test(h)) return 0;
   history.replaceState(null, "", location.pathname);
-  try { return merge(h.slice(5).split(",").map(x => { const k = x.indexOf(":"); return [x.slice(0, k), decodeURIComponent(x.slice(k + 1))]; })); } catch (e) { return 0; }
+  try {
+    if (h.startsWith("#mazo=")) take(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(6).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))));
+    else h.slice(5).split(",").forEach(x => { const k = x.indexOf(":"), id = "p:" + +x.slice(0, k); if (val(id) === null) take({[id]: {v: decodeURIComponent(x.slice(k + 1)).trim().slice(0, 20), at: Date.now()}}); });
+  } catch (e) {}
+  return Math.max(0, added.length - was);
 }
 function parseId(t) {
   const d = (t.match(/\d{4,17}/g) || []).pop();
@@ -122,33 +144,40 @@ function parseId(t) {
   return d.length === 17 ? Number(BigInt(d) - 76561197960265728n) : +d;
 }
 
-async function get(path) {
+async function get(path, tries = 5) {
   const r = await fetch(API + path);
+  if (r.status === 429 && tries) { $("when").textContent = "Son muchos jugadores, OpenDota pide ir más despacio. Sigue cargando…"; await new Promise(f => setTimeout(f, 15000)); return get(path, tries - 1); }
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
+let loadNo = 0;
 async function load(force) {
-  try {
-    const c = JSON.parse(localStorage.getItem(KEY));
-    if (!force && c && Date.now() - c.at < TTL && c.players.map(p => p.id).join() === all().map(p => p[0]).join()) { data = c; return draw(); }
-  } catch (e) {}
+  const no = ++loadNo, want = all();
+  let c = data;
+  if (!c) try { c = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (force || !c || Date.now() - c.at > TTL) c = null;
+  const have = new Map((c?.players || []).filter(p => !p.error).map(p => [p.id, p]));
+  const store = () => { try { if (!data.players.some(p => p.error)) localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+  if (want.every(p => have.has(p[0]))) { data = {...c, players: want.map(([id, name]) => ({...have.get(id), name}))}; store(); return draw(); }
   $("when").textContent = "Cargando datos de OpenDota…";
   const f = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min", "hero_damage", "tower_damage", "lobby_type", "game_mode"].map(x => "&project=" + x).join("");
   try {
-    const heroes = {};
-    (await get("heroes")).forEach(h => heroes[h.id] = [h.localized_name, h.roles || []]);
-    const players = await Promise.all(all().map(async ([id, name]) => {
+    const heroes = c?.heroes || {};
+    if (!c) (await get("heroes")).forEach(h => heroes[h.id] = [h.localized_name, h.roles || []]);
+    const players = await Promise.all(want.map(async ([id, name]) => {
+      if (have.has(id)) return {...have.get(id), name};
       try {
-        const [p, m] = await Promise.all([get("players/" + id), get(`players/${id}/matches?date=90&significant=0${f}`)]);
+        const [p, raw] = await Promise.all([get("players/" + id), get(`players/${id}/matches?date=90&significant=0${f}`)]);
+        const m = raw.filter(x => x.radiant_win !== null).sort((a, b) => b.start_time - a.start_time);
         return {id, name, nick: p.profile?.personaname, img: p.profile?.avatarfull, hidden: !!p.profile?.fh_unavailable,
-          tier: p.rank_tier || 0, m: m.filter(x => x.radiant_win !== null && x.game_mode !== 19 && ![4, 12].includes(x.lobby_type)).sort((a, b) => b.start_time - a.start_time)};
-      } catch (e) { return {id, name, tier: 0, m: [], error: true}; }
+          tier: p.rank_tier || 0, rec: m.slice(0, 20), m: m.filter(x => x.game_mode !== 19 && ![4, 12].includes(x.lobby_type))};
+      } catch (e) { return {id, name, tier: 0, m: [], rec: [], error: true}; }
     }));
-    data = {at: Date.now(), heroes, players}; cup = null;
-    try { if (!players.some(p => p.error)) localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-    draw();
+    if (no !== loadNo) return;
+    data = {at: c?.at || Date.now(), heroes, players}; cup = null;
+    store(); draw();
   } catch (e) {
-    $("when").textContent = "OpenDota no respondió. Espera un minuto y pulsa Actualizar.";
+    if (no === loadNo) $("when").textContent = "OpenDota no respondió. Espera un minuto y pulsa Actualizar.";
   }
 }
 function stats(p) {
@@ -170,14 +199,16 @@ function stats(p) {
     gpm: n ? Math.round(sum("gold_per_min") / n) : 0, streak, deaths: n ? sum("deaths") / n : 0,
     heroes: Object.entries(h).sort((a, b) => b[1].n - a[1].n).slice(0, 5), ok: n >= MIN[days]};
 }
+const order = (a, b) => b.ok - a.ok || (a.ok ? b.wr - a.wr || b.kda - a.kda : b.n - a.n || b.tier - a.tier);
 function draw() {
+  const sx = $("tabs").scrollLeft;
   $("tabs").innerHTML = Object.entries(VIEWS).map(([k, t]) => `<button data-v="${k}" aria-pressed="${k === view}">${t}</button>`).join("");
+  $("tabs").scrollLeft = sx;
   $("range").innerHTML = [7, 30, 90].map(d => `<button data-d="${d}" aria-pressed="${d === days}">${d} días</button>`).join("") + `<button data-r="1">Actualizar</button>`;
   $("when").textContent = "Actualizado " + new Date(data.at).toLocaleString("es", {dateStyle: "medium", timeStyle: "short"});
-  const s = data.players.map(stats).sort((a, b) => b.ok - a.ok || (a.ok ? b.wr - a.wr || b.kda - a.kda : b.n - a.n || b.tier - a.tier));
+  const s = data.players.map(stats).sort(order);
   const hid = s.filter(p => p.hidden && !p.n);
   $("note").innerHTML = hid.length ? `<div class="note"><b>Falta activar los datos de: ${hid.map(p => esc(p.name)).join(", ")}</b><p>En Dota 2: Ajustes → Social → «Exponer datos públicos de partidas». Después jueguen una partida y vuelvan aquí.</p><button data-f="1">Ya lo activamos, buscar partidas</button></div>` : "";
-  $("list").innerHTML = s.map((p, i) => card(p, i)).join("");
   extra(s);
   $("vrank").hidden = view !== "rank";
   $("view").innerHTML = view === "duel" ? drawDuel(s) : view === "cup" ? drawCup(s) : view === "lab" ? drawLab(s) : "";
@@ -265,15 +296,6 @@ function drawLab(s) {
   h.push(`<p class="dim" style="margin-top:12px">El rol sale del tipo de héroe, no de la línea que jugaron. Un héroe puede contar en varios roles.</p>`);
   return h.join("");
 }
-function card(p, i) {
-  const sub = p.error ? "No se pudo cargar" : p.n ? `${p.w} ganadas, ${p.n - p.w} perdidas${p.ok ? "" : `. Le faltan ${MIN[days] - p.n} para clasificar`}` : p.hidden ? "Partidas ocultas" : "Sin partidas en este periodo";
-  return `<details class="p ${i === 0 && p.ok ? "first" : ""}"><summary><span class="pos num">${p.ok ? i + 1 : "–"}</span><img src="${esc(p.img)}" alt=""><span><span class="name">${esc(p.name)}</span><br><span class="dim">${medal(p.tier)} · ${sub}</span></span><span class="big num">${p.n ? pct(p.wr) : ""}</span></summary>
-${p.n ? `<div class="split"><i style="width:${p.wr * 100}%"></i><b></b></div>` : ""}
-<div class="more">${p.n ? `<div class="stats"><div><span class="num">${p.kda.toFixed(2)}</span><span class="dim">KDA</span></div><div><span class="num">${p.gpm || "–"}</span><span class="dim">Oro por minuto</span></div><div><span class="num">${p.streak} ${won(p.m[0]) ? "ganadas" : "perdidas"}</span><span class="dim">Racha actual</span></div></div>
-<span class="dim">Últimas partidas, la más reciente primero</span><div class="form">${p.m.slice(0, 20).map(x => won(x) ? "<span>G</span>" : '<span class="l">P</span>').join("")}</div>
-<table><tr><th>Héroe</th><th>Partidas</th><th>Victorias</th></tr>${p.heroes.map(([h, o]) => `<tr><td>${esc(heroName(h))}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>` : `<p>En Steam: ${esc(p.nick || "sin nombre")}</p>`}
-<p style="margin-top:12px"><a style="color:var(--gold)" href="https://www.opendota.com/players/${p.id}" target="_blank" rel="noopener">Ver perfil en OpenDota</a></p>${added.some(x => x[0] === p.id) ? `<button data-q="${p.id}">Quitar de mi lista</button>` : ""}</div></details>`;
-}
 function extra(s) {
   let h = "";
   const r = s.filter(p => p.ok);
@@ -287,7 +309,7 @@ function extra(s) {
     const t = p.m.filter(x => map.has(x.match_id) && (map.get(x.match_id).player_slot < 128) === (x.player_slot < 128));
     if (t.length) duo.push([p.name + " y " + q.name, t.length, t.filter(won).length / t.length]);
   }));
-  if (duo.length) h += `<h2>Jugando juntos</h2><table><tr><th>Dúo</th><th>Partidas</th><th>Victorias</th></tr>${duo.sort((a, b) => b[2] - a[2] || b[1] - a[1]).map(d => `<tr><td>${esc(d[0])}</td><td>${d[1]}</td><td>${pct(d[2])}</td></tr>`).join("")}</table>`;
+  if (duo.length) h += `<h2>Jugando juntos</h2><table><tr><th>Dúo</th><th>Partidas</th><th>Victorias</th></tr>${duo.sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, 10).map(d => `<tr><td>${esc(d[0])}</td><td>${d[1]}</td><td>${pct(d[2])}</td></tr>`).join("")}</table>`;
   $("extra").innerHTML = h;
 }
 document.addEventListener("click", async e => {
@@ -302,15 +324,17 @@ document.addEventListener("click", async e => {
     b.setAttribute("aria-expanded", !f.hidden);
     if (!f.hidden) $("fid").focus();
   }
-  if (b.dataset.q) {
-    added = added.filter(x => x[0] !== +b.dataset.q); save();
-    data.players = data.players.filter(p => p.id !== +b.dataset.q); draw();
+  if (b.id === "openg") {
+    const f = $("addg"); f.hidden = !f.hidden;
+    b.setAttribute("aria-expanded", !f.hidden);
+    if (!f.hidden) $("gname").focus();
   }
+  if (b.dataset.q && confirm("Se quita del mazo para todos. ¿Seguro?")) { put("p:" + b.dataset.q, null); $("sheet").close(); load(); }
   if (b.dataset.s) {
-    const url = location.origin + location.pathname + "#add=" + added.map(x => x[0] + ":" + encodeURIComponent(x[1])).join(",");
+    const url = location.origin + location.pathname + "#mazo=" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(shared)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
     try {
       if (navigator.share) await navigator.share({title: document.title, url});
-      else { await navigator.clipboard.writeText(url); $("msg").textContent = "Enlace copiado. Pégalo en el grupo."; }
+      else { await navigator.clipboard.writeText(url); $("msg").textContent = "Enlace copiado. Lleva los jugadores, grupos y roles de ahora."; }
     } catch (e) { if (e.name !== "AbortError") prompt("Copia este enlace:", url); }
   }
   if (b.dataset.f) {
@@ -335,27 +359,28 @@ $("add").addEventListener("submit", async e => {
   try {
     const p = await get("players/" + id).catch(x => { if (x.message === "404") return {}; throw x; });
     if (!p.profile) return msg.textContent = "OpenDota no encuentra ese ID. Revisa el número.";
-    if (!merge([[id, name]])) return msg.textContent = "Escribe un nombre.";
-    save(); e.target.reset(); e.target.hidden = true; $("open").setAttribute("aria-expanded", "false");
+    if (!name) return msg.textContent = "Escribe un nombre.";
+    put("p:" + id, name); e.target.reset(); e.target.hidden = true; $("open").setAttribute("aria-expanded", "false");
     fetch(`${API}players/${id}/refresh`, {method: "POST"}).catch(() => {});
-    await load(true);
-    msg.textContent = `${name} ya está en tu lista. Pulsa «Compartir la lista» y manda el enlace al grupo para que también les salga a los demás.`;
+    await load();
+    msg.textContent = `${name} ya tiene su carta. ${sharedNote()}`;
   } catch (x) { msg.textContent = "OpenDota no respondió. Espera un minuto e inténtalo otra vez."; }
   finally { b.disabled = false; }
 });
+const sharedNote = () => "Los demás lo ven al entrar al chat, o con el enlace de «Compartir el mazo».";
 function start() {
   const n = readLink();
-  save();
   if (n) $("msg").textContent = n === 1 ? "Se agregó 1 jugador del enlace." : `Se agregaron ${n} jugadores del enlace.`;
   load();
 }
-addEventListener("hashchange", () => { if (location.hash.startsWith("#add=")) start(); });
+addEventListener("hashchange", () => { if (/^#(add|mazo)=/.test(location.hash)) start(); });
 try { titles = JSON.parse(localStorage.getItem("dota-copas")) || {}; } catch (e) {}
-try { merge(JSON.parse(localStorage.getItem(XKEY)) || []); } catch (e) {}
+try { take(JSON.parse(localStorage.getItem(SHKEY))); } catch (e) {}
+try { (JSON.parse(localStorage.getItem(XKEY)) || []).forEach(([id, n]) => take({["p:" + id]: {v: n, at: 1}})); } catch (e) {}
 start();
 </script>
+<script src="diario.js?v=3"></script>
+<script src="sala.js?v=3"></script>
+<script src="mazo.js?v=1"></script>
 </body>
 </html>
-<script src="diario.js?v=2"></script>
-
-<script src="sala.js?v=2"></script>
