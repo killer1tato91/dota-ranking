@@ -53,7 +53,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const id = x => /^\d{1,10}$/.test(x);
     return {mint: d.mint, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500,
       jug: Object.fromEntries(Object.entries(d.jugadores).filter(([k, j]) => id(k) && B.test(j?.w) && num(j.saldo) && num(j.ganado))),
-      espera: (Array.isArray(d.espera) ? d.espera : []).filter(e => id(e?.id) && B.test(e.w)),
+      lista: (Array.isArray(d.lista) ? d.lista : []).filter(id),
       ef: (Array.isArray(d.efectos) ? d.efectos : []).filter(e => TD[e?.item] && id(e.a) && id(e.de) && num(e.t) && num(e.hasta) && Number.isInteger(e.op)),
       hist: (Array.isArray(d.historial) ? d.historial : []).filter(h => h && (TD[h.item] || h.item === "gana" || h.item === "envio") && id(h.a) && id(h.de) && num(h.t) && /^\w{60,90}$/.test(h.sig))};
   };
@@ -143,15 +143,6 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     finally { ocupa = false; pinta(); mira().catch(() => {}); }
   }
   const conecta = () => haz(async () => { W = (await phantom().connect()).publicKey.toString(); await mira(); }, "Abre Phantom y acepta la conexión…");
-  const pideSol = () => haz(async () => {
-    const S = await libreria();
-    try { await confirma(await con.requestAirdrop(new S.PublicKey(W), 1e8)); return "Llegó tu SOL de prueba."; }
-    catch (e) { return "La red de pruebas no dio SOL ahora. Copia tu dirección de abajo y pídelo gratis en faucet.solana.com, eligiendo devnet."; }
-  }, "Pidiendo SOL de prueba…");
-  const alta = () => haz(async () => {
-    await manda((S, w) => [S.SystemProgram.transfer({fromPubkey: w, toPubkey: new S.PublicKey(E.mint), lamports: 0}), memo(S, "escuadra:alta:" + yo.id)]);
-    keep("dota-alta", {id: yo.id, w: W}); return "Pedido enviado. Ahora pon el código en tu perfil de Steam.";
-  }, "Confirma en Phantom. No cuesta monedas…");
   const compra = (k, a, op) => haz(async () => {
     const n = k === "aegis" ? E.aegis : TD[k][1];
     const bien = await manda((S, w) => {
@@ -186,12 +177,10 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const j = E.jug[yo.id], web = `https://phantom.app/ul/browse/${encodeURIComponent(location.origin + location.pathname)}?ref=${encodeURIComponent(location.origin)}`, movil = /Android|iPhone|iPad/i.test(navigator.userAgent);
     if (!W) return `${j ? `<p><span class="mon num">${j.saldo.toLocaleString("es")}</span> ESCUDO. Has ganado ${j.ganado.toLocaleString("es")} en total.</p>` : ""}<p>Tus monedas se guardan en Phantom, una wallet gratis. Antes de conectar, en Phantom abre Ajustes, Configuración de desarrollador y activa el modo Testnet con Solana Devnet.</p>${phantom() ? '<p><button data-econ="1">Conectar Phantom</button></p>' : movil ? `<p><a class="go2" href="${web}">Abrir La Escuadra en Phantom</a></p><p class="dim">Dentro de Phantom tendrás que entrar a tu perfil otra vez. Usa «Usar en otro dispositivo» para llevarlo.</p>` : '<p><a class="go2" href="https://phantom.com/download" target="_blank" rel="noopener">Instalar Phantom</a></p><p class="dim">Al terminar, recarga esta página.</p>'}`;
     const corta = `<span class="cod" style="font-size:14px;overflow-wrap:anywhere">${W}</span>`;
-    if (j?.w === W) return `<p><span class="mon num">${(tengo ?? j.saldo).toLocaleString("es")}</span> ESCUDO. Has ganado ${j.ganado.toLocaleString("es")} en total.</p>${sol < .001 ? '<p>Te falta SOL de prueba para comprar. Es gratis. <button data-esol="1">Pedir SOL de prueba</button></p>' : ""}<p class="dim">Wallet: ${corta}</p>${manos()}`;
-    const pedido = E.espera.some(e => +e.id === yo.id && e.w === W) || (x => x?.id === yo.id && x.w === W)(readJson("dota-alta", null));
-    return `${j ? "<p>Tu perfil usa otra wallet. Si haces estos pasos, pasa a esta. Las monedas de la otra se quedan allá.</p>" : ""}<ol class="pasos">
-<li><b class="${sol >= .001 ? "ya" : ""}">1. SOL de prueba${sol >= .001 ? ": listo" : ""}</b>${sol >= .001 ? "" : `<p>Paga las comisiones de la red. Es gratis y no vale dinero.</p><button data-esol="1">Pedir SOL de prueba</button><p style="margin-top:8px">${corta}</p>`}</li>
-<li><b class="${pedido ? "ya" : ""}">2. Unir tu wallet a tu perfil${pedido ? ": listo" : ""}</b>${pedido ? "" : `<p>Phantom te pedirá confirmar. No cuesta monedas.</p><button data-ealta="1" ${sol >= .001 ? "" : "disabled"}>Unir mi wallet</button>`}</li>
-<li><b>3. Demostrar que la cuenta es tuya</b><p>Copia este código y pégalo en tu perfil de Steam, en el resumen o al final de tu nombre:</p><p><span class="cod">ESC-${W.slice(0, 8)}</span></p><p>Tu perfil de Steam tiene que estar público. Cuando aquí salgan tus monedas, ya lo puedes borrar. Tarda unos 15 minutos.</p><p><a href="https://steamcommunity.com/my/edit/info" target="_blank" rel="noopener" style="color:var(--gold)">Editar mi perfil de Steam</a></p></li></ol>`;
+    if (j?.w === W) return `<p><span class="mon num">${(tengo ?? j.saldo).toLocaleString("es")}</span> ESCUDO. Has ganado ${j.ganado.toLocaleString("es")} en total.</p>${sol < .001 ? '<p>Te falta SOL de prueba para pagar las comisiones. El servidor te manda un poco gratis; puede tardar.</p>' : ""}<p class="dim">Wallet: ${corta}</p>${manos()}`;
+    const cambio = j ? "<p>Tu perfil usa otra wallet. Si pones este código, pasa a esta. Las monedas de la otra se quedan allá.</p>" : "";
+    if (!E.lista.includes(String(yo.id))) return `<p>Tu ID, ${yo.id}, todavía no está en la lista de la moneda. Pídele a Killer que te agregue.</p>`;
+    return `${cambio}<p><b>Un solo paso:</b> copia este código y pégalo en el resumen de tu perfil de Steam. Así sabemos que la cuenta es tuya.</p><p><span class="cod" style="font-size:14px;overflow-wrap:anywhere">ESC-${W}</span></p><div class="bar"><button data-ecod="1">Copiar código</button><a class="go2" href="https://steamcommunity.com/my/edit/info" target="_blank" rel="noopener">Abrir mi perfil de Steam</a></div><p>Tu perfil de Steam tiene que estar público. En unos 15 minutos aparecen aquí tus monedas y el SOL de prueba para comprar. Después ya puedes borrar el código.</p>`;
   }
   function perfilHtml() {
     if (!window.perfil?.mio()) return `<h2>Mi perfil</h2><div class="pf" style="grid-template-columns:1fr"><form id="entrar"><p style="margin:0">Entra una vez con tu ID de Dota y la página te reconoce al volver en este navegador.</p><label>ID de Dota o enlace de tu perfil de Steam<input id="pfid" required autocomplete="off" inputmode="url"></label><label>Tu nombre en la página<input id="pfn" required maxlength="20" autocomplete="off"></label><div><button>Entrar</button></div></form><p class="dim">¿Ya entraste en otro teléfono o PC? Allí abre Mi perfil y pulsa «Usar en otro dispositivo».</p></div>`;
@@ -259,8 +248,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const d = e.target.closest("button")?.dataset;
     if (!d) return;
     if (d.econ) conecta();
-    if (d.esol) pideSol();
-    if (d.ealta) alta();
+    if (d.ecod) navigator.clipboard.writeText("ESC-" + W).then(() => dice("Código copiado. Pégalo en el resumen de tu perfil de Steam y guarda."), () => dice("No se pudo copiar. Selecciónalo y cópialo a mano."));
     if (d.ecom && E) {
       const k = d.ecom, a = TD[k][4] ? caja.querySelector(`[data-riv="${k}"]`)?.value : yo.id, op = caja.querySelector(`[data-ops="${k}"]`)?.value || 0;
       if (a) compra(k, a, op);
