@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranking Dota 2 de la escuadra</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12161a;--panel:#1b2126;--line:#2e373e;--text:#eceae2;--dim:#a3adb3;--rad:#8fbf4d;--dire:#d9583f;--gold:#e0b04c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:28px 16px 56px}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05}
+h1{font-size:clamp(34px,9vw,54px);margin:0 0 6px}
+h2{font-size:26px;margin:36px 0 12px}
+p{margin:0 0 12px}.dim{color:var(--dim);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button{font:600 15px Barlow,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1503}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note{border:1px solid var(--gold);border-radius:8px;padding:14px;margin:16px 0}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+summary{display:grid;grid-template-columns:34px 52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.pos{font-size:32px;color:var(--dim)}.first .pos{color:var(--gold)}
+img{width:52px;height:52px;border-radius:6px;display:block;background:var(--line)}
+.name{font-weight:600;font-size:18px}.big{font-size:32px;text-align:right}
+.split{height:6px;background:var(--line);margin:0 14px 12px;border-radius:3px;overflow:hidden;display:flex}
+.split i{background:var(--rad)}.split b{background:var(--dire);flex:1}
+.more{border-top:1px solid var(--line);padding:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-bottom:14px}
+.stats .num{font-size:24px;display:block}
+.form{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 14px}
+.form span{width:24px;height:24px;border-radius:4px;font:700 13px/24px Barlow;text-align:center;color:#12161a;background:var(--rad)}
+.form .l{background:var(--dire)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 0;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-size:14px;font-weight:400}td:not(:first-child),th:not(:first-child){text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>Ranking de la escuadra</h1>
+<p class="dim" id="when">Cargando datos de OpenDota…</p>
+<div class="bar" id="range"></div>
+<div id="note"></div>
+<div id="list"></div>
+<div id="extra"></div>
+<p class="dim">Ordena por porcentaje de victorias, con un mínimo de partidas para clasificar. El KDA desempata. Incluye Turbo. Datos de OpenDota.</p>
+</main>
+<script>
+// Para agregar un amigo, copia una línea con su Friend ID y su nombre.
+const PLAYERS = [
+  [444325778, "Maykel"],
+  [1138273802, "Jaime"],
+  [1103884583, "Killer"],
+  [1873748917, "Anderson"]
+];
+const MIN = {7: 5, 30: 10, 90: 20};
+const API = "https://api.opendota.com/api/";
+const KEY = "dota-escuadra-1", TTL = 10 * 60e3;
+const MEDALS = ["", "Heraldo", "Guardián", "Cruzado", "Arconte", "Leyenda", "Ancestro", "Divino", "Inmortal"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const medal = t => t ? MEDALS[Math.floor(t / 10)] + (t < 80 && t % 10 ? " " + t % 10 : "") : "Sin medalla";
+const won = m => (m.player_slot < 128) === m.radiant_win;
+const pct = n => Math.round(n * 100) + "%";
+let days = 30, data = null;
+
+async function get(path) {
+  const r = await fetch(API + path);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function load(force) {
+  try {
+    const c = JSON.parse(localStorage.getItem(KEY));
+    if (!force && c && Date.now() - c.at < TTL) { data = c; return draw(); }
+  } catch (e) {}
+  $("when").textContent = "Cargando datos de OpenDota…";
+  const f = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min"].map(x => "&project=" + x).join("");
+  try {
+    const heroes = {};
+    (await get("heroes")).forEach(h => heroes[h.id] = h.localized_name);
+    const players = await Promise.all(PLAYERS.map(async ([id, name]) => {
+      try {
+        const [p, m] = await Promise.all([get("players/" + id), get(`players/${id}/matches?date=90&significant=0${f}`)]);
+        return {id, name, nick: p.profile?.personaname, img: p.profile?.avatarfull, hidden: !!p.profile?.fh_unavailable,
+          tier: p.rank_tier || 0, m: m.filter(x => x.radiant_win !== null).sort((a, b) => b.start_time - a.start_time)};
+      } catch (e) { return {id, name, tier: 0, m: [], error: true}; }
+    }));
+    data = {at: Date.now(), heroes, players};
+    try { if (!players.some(p => p.error)) localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    draw();
+  } catch (e) {
+    $("when").textContent = "OpenDota no respondió. Espera un minuto y pulsa Actualizar.";
+  }
+}
+function stats(p) {
+  const m = p.m.filter(x => x.start_time * 1000 > Date.now() - days * 864e5), n = m.length;
+  const sum = k => m.reduce((a, x) => a + (x[k] || 0), 0), w = m.filter(won).length;
+  let streak = 0;
+  while (streak < n && won(m[streak]) === won(m[0])) streak++;
+  const h = {};
+  m.forEach(x => { const o = h[x.hero_id] ||= {n: 0, w: 0}; o.n++; o.w += won(x); });
+  return {...p, m, n, w, wr: n ? w / n : 0, kda: (sum("kills") + sum("assists")) / Math.max(1, sum("deaths")),
+    gpm: n ? Math.round(sum("gold_per_min") / n) : 0, streak, deaths: n ? sum("deaths") / n : 0,
+    heroes: Object.entries(h).sort((a, b) => b[1].n - a[1].n).slice(0, 5), ok: n >= MIN[days]};
+}
+function draw() {
+  $("range").innerHTML = [7, 30, 90].map(d => `<button data-d="${d}" aria-pressed="${d === days}">${d} días</button>`).join("") + `<button data-r="1">Actualizar</button>`;
+  $("when").textContent = "Actualizado " + new Date(data.at).toLocaleString("es", {dateStyle: "medium", timeStyle: "short"});
+  const s = data.players.map(stats).sort((a, b) => b.ok - a.ok || (a.ok ? b.wr - a.wr || b.kda - a.kda : b.n - a.n || b.tier - a.tier));
+  const hid = s.filter(p => p.hidden && !p.n);
+  $("note").innerHTML = hid.length ? `<div class="note"><b>Falta activar los datos de: ${hid.map(p => esc(p.name)).join(", ")}</b><p>En Dota 2: Ajustes → Social → «Exponer datos públicos de partidas». Después jueguen una partida y vuelvan aquí.</p><button data-f="1">Ya lo activamos, buscar partidas</button></div>` : "";
+  $("list").innerHTML = s.map((p, i) => card(p, i)).join("");
+  extra(s);
+}
+function card(p, i) {
+  const sub = p.error ? "No se pudo cargar" : p.n ? `${p.w} ganadas, ${p.n - p.w} perdidas${p.ok ? "" : `. Le faltan ${MIN[days] - p.n} para clasificar`}` : p.hidden ? "Partidas ocultas" : "Sin partidas en este periodo";
+  return `<details class="p ${i === 0 && p.ok ? "first" : ""}"><summary><span class="pos num">${p.ok ? i + 1 : "–"}</span><img src="${esc(p.img)}" alt=""><span><span class="name">${esc(p.name)}</span><br><span class="dim">${medal(p.tier)} · ${sub}</span></span><span class="big num">${p.n ? pct(p.wr) : ""}</span></summary>
+${p.n ? `<div class="split"><i style="width:${p.wr * 100}%"></i><b></b></div>` : ""}
+<div class="more">${p.n ? `<div class="stats"><div><span class="num">${p.kda.toFixed(2)}</span><span class="dim">KDA</span></div><div><span class="num">${p.gpm || "–"}</span><span class="dim">Oro por minuto</span></div><div><span class="num">${p.streak} ${won(p.m[0]) ? "ganadas" : "perdidas"}</span><span class="dim">Racha actual</span></div></div>
+<span class="dim">Últimas partidas, la más reciente primero</span><div class="form">${p.m.slice(0, 20).map(x => won(x) ? "<span>G</span>" : '<span class="l">P</span>').join("")}</div>
+<table><tr><th>Héroe</th><th>Partidas</th><th>Victorias</th></tr>${p.heroes.map(([h, o]) => `<tr><td>${esc(data.heroes[h] || "Héroe " + h)}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>` : `<p>En Steam: ${esc(p.nick || "sin nombre")}</p>`}
+<p style="margin-top:12px"><a style="color:var(--gold)" href="https://www.opendota.com/players/${p.id}" target="_blank" rel="noopener">Ver perfil en OpenDota</a></p></div></details>`;
+}
+function extra(s) {
+  let h = "";
+  const r = s.filter(p => p.ok);
+  if (r.length > 1) {
+    const top = (f) => [...r].sort((a, b) => f(b) - f(a))[0], a = top(p => p.kda), b = top(p => p.deaths), c = top(p => p.n);
+    h += `<h2>Premios del periodo</h2><table><tr><td>MVP, mejor KDA</td><td>${esc(a.name)}, ${a.kda.toFixed(2)}</td></tr><tr><td>El manco, más muertes por partida</td><td>${esc(b.name)}, ${b.deaths.toFixed(1)}</td></tr><tr><td>El viciado, más partidas</td><td>${esc(c.name)}, ${c.n}</td></tr></table>`;
+  }
+  const duo = [];
+  s.forEach((p, i) => s.slice(i + 1).forEach(q => {
+    const map = new Map(q.m.map(x => [x.match_id, x]));
+    const t = p.m.filter(x => map.has(x.match_id) && (map.get(x.match_id).player_slot < 128) === (x.player_slot < 128));
+    if (t.length) duo.push([p.name + " y " + q.name, t.length, t.filter(won).length / t.length]);
+  }));
+  if (duo.length) h += `<h2>Jugando juntos</h2><table><tr><th>Dúo</th><th>Partidas</th><th>Victorias</th></tr>${duo.sort((a, b) => b[2] - a[2] || b[1] - a[1]).map(d => `<tr><td>${esc(d[0])}</td><td>${d[1]}</td><td>${pct(d[2])}</td></tr>`).join("")}</table>`;
+  $("extra").innerHTML = h;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.d) { days = +b.dataset.d; draw(); }
+  if (b.dataset.r) load(true);
+  if (b.dataset.f) {
+    b.disabled = true; b.textContent = "Pidiendo a OpenDota…";
+    await Promise.allSettled(data.players.filter(p => p.hidden).map(p => fetch(`${API}players/${p.id}/refresh`, {method: "POST"})));
+    setTimeout(() => load(true), 8000);
+  }
+});
+load();
+</script>
+</body>
+</html>
