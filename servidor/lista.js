@@ -1,0 +1,81 @@
+// Lista central de jugadores de miescuadra.com (Cloudflare Worker + Durable Object).
+// GET  /api/jugadores            → {jugadores: [[id, nombre, cuándo]], fuera: [id]}
+// POST /api/jugadores {id, nombre} → agrega. El primer nombre que llega se queda.
+// Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
+import {DurableObject} from "cloudflare:workers";
+
+const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
+const TOPE = 5000, POR_DIA = 15;
+
+const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
+const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
+
+export class Lista extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS jugadores (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, cuando INTEGER NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS cuota (quien TEXT PRIMARY KEY, dia INTEGER NOT NULL, n INTEGER NOT NULL)");
+  }
+  todos() { return this.sql.exec("SELECT id, nombre, cuando FROM jugadores ORDER BY cuando, id").toArray().map(x => [x.id, x.nombre, x.cuando]); }
+  busca(id) { return this.sql.exec("SELECT nombre FROM jugadores WHERE id = ?", id).toArray()[0]?.nombre ?? null; }
+  // Cuenta el intento antes de preguntarle a OpenDota, para que nadie nos use para bombardearlo.
+  permiso(quien) {
+    const dia = Math.floor(Date.now() / 864e5);
+    this.sql.exec("DELETE FROM cuota WHERE dia < ?", dia);
+    const n = this.sql.exec("SELECT n FROM cuota WHERE quien = ?", quien).toArray()[0]?.n ?? 0;
+    if (n >= POR_DIA) return "cuota";
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM jugadores").one().n >= TOPE) return "llena";
+    this.sql.exec("INSERT INTO cuota VALUES (?, ?, 1) ON CONFLICT(quien) DO UPDATE SET n = n + 1", quien, dia);
+    return "";
+  }
+  agrega(id, nombre) {
+    this.sql.exec("INSERT INTO jugadores VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING", id, nombre, Date.now());
+    return this.busca(id);
+  }
+}
+
+async function fuera(env) {
+  const r = await env.ASSETS.fetch("https://miescuadra.com/fuera.txt");
+  if (!r.ok) return [];
+  return (await r.text()).split("\n").map(l => +(l.match(/^\s*(\d{1,10})\b/)?.[1] || 0)).filter(idBien);
+}
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url), de = req.headers.get("Origin") || "";
+    const cab = {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin"};
+    if (ORIGENES.includes(de)) cab["Access-Control-Allow-Origin"] = de;
+    const da = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: cab});
+    if (u.pathname !== "/api/jugadores") return da({error: "no existe"}, 404);
+    if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: {...cab, "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400"}});
+    const lista = env.LISTA.get(env.LISTA.idFromName("escuadra"));
+    try {
+      if (req.method === "GET") {
+        const f = await fuera(env), no = new Set(f);
+        return da({jugadores: (await lista.todos()).filter(x => !no.has(x[0])), fuera: f});
+      }
+      if (req.method !== "POST") return da({error: "metodo"}, 405);
+      if (!ORIGENES.includes(de)) return da({error: "origen"}, 403);
+      if (!(req.headers.get("Content-Type") || "").startsWith("application/json") || +(req.headers.get("Content-Length") || 1e9) > 500) return da({error: "datos"}, 400);
+      let d; try { d = await req.json(); } catch (e) { return da({error: "datos"}, 400); }
+      const id = d?.id, nombre = limpia(d?.nombre);
+      if (!idBien(id) || !nombre || nombre.length > 20) return da({error: "datos"}, 400);
+      if ((await fuera(env)).includes(id)) return da({error: "fuera"}, 403);
+      const ya = await lista.busca(id);
+      if (ya) return da({id, nombre: ya, nuevo: false});
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("escuadra:" + (req.headers.get("CF-Connecting-IP") || "")));
+      const no = await lista.permiso([...new Uint8Array(h).slice(0, 12)].map(x => x.toString(16).padStart(2, "0")).join(""));
+      if (no) return da({error: no}, 429);
+      // Tiene que ser una cuenta de Dota de verdad. Si OpenDota está caído no se guarda: la página lo intenta otra vez después.
+      const r = await fetch((env.OPENDOTA || "https://api.opendota.com/api/") + "players/" + id, {signal: AbortSignal.timeout(12000)}).catch(() => null);
+      if (r && r.status === 404) return da({error: "no es de dota"}, 404);
+      if (!r || !r.ok) return da({error: "opendota"}, 503);
+      if (!(await r.json())?.profile) return da({error: "no es de dota"}, 404);
+      return da({id, nombre: await lista.agrega(id, nombre), nuevo: true}, 201);
+    } catch (e) {
+      console.error(e);
+      return da({error: "falla"}, 500);
+    }
+  }
+};
