@@ -1,23 +1,33 @@
 // Lista central de jugadores de miescuadra.com (Cloudflare Worker + Durable Object).
-// GET  /api/jugadores            → {jugadores: [[id, nombre, cuándo]], fuera: [id]}
+// GET  /api/jugadores?ids=1,2    → {jugadores: [[id, nombre, cuándo]], fuera: [id], nombres: [[id, entrada]], total}
+//      Van los primeros 40 y los que se piden, no todos: así pesa lo mismo con 10 jugadores que con 50.000.
+// GET  /api/ranking?dias=30&desde=0&id=ID → ver ranking.js. GET /api/international → ver internacional.js
 // POST /api/jugadores {id, nombre} → agrega. El primer nombre que llega se queda.
 // Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
-import {DurableObject} from "cloudflare:workers";
+import {personas, fijos} from "./personas.js";
+import {Internacional} from "./internacional.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
-const TOPE = 5000, POR_DIA = 15;
+const TOPE = 50000, POR_DIA = 15;
 
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends DurableObject {
+export class Lista extends Internacional {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec("CREATE TABLE IF NOT EXISTS jugadores (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, cuando INTEGER NOT NULL)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS jugadores_cuando ON jugadores (cuando, id)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS cuota (quien TEXT PRIMARY KEY, dia INTEGER NOT NULL, n INTEGER NOT NULL)");
   }
-  todos() { return this.sql.exec("SELECT id, nombre, cuando FROM jugadores ORDER BY cuando, id").toArray().map(x => [x.id, x.nombre, x.cuando]); }
+  lista(ids, solo) {
+    const f = x => [x.id, x.nombre, x.cuando], j = new Map();
+    if (!solo) {
+      for (const x of this.sql.exec("SELECT id, nombre, cuando FROM jugadores ORDER BY cuando, id LIMIT 40")) j.set(x.id, f(x));
+      for (const id of ids) for (const x of this.sql.exec("SELECT id, nombre, cuando FROM jugadores WHERE id = ?", id)) j.set(id, f(x));
+    }
+    return {jugadores: [...j.values()], nombres: this.nombres([...new Set([...ids, ...j.keys()])]), total: solo ? 0 : this.carga().size};
+  }
   busca(id) { return this.sql.exec("SELECT nombre FROM jugadores WHERE id = ?", id).toArray()[0]?.nombre ?? null; }
   // Cuenta el intento antes de preguntarle a OpenDota, para que nadie nos use para bombardearlo.
   permiso(quien) {
@@ -25,13 +35,12 @@ export class Lista extends DurableObject {
     this.sql.exec("DELETE FROM cuota WHERE dia < ?", dia);
     const n = this.sql.exec("SELECT n FROM cuota WHERE quien = ?", quien).toArray()[0]?.n ?? 0;
     if (n >= POR_DIA) return "cuota";
-    if (this.sql.exec("SELECT COUNT(*) AS n FROM jugadores").one().n >= TOPE) return "llena";
+    if (this.carga().size >= TOPE) return "llena";
     this.sql.exec("INSERT INTO cuota VALUES (?, ?, 1) ON CONFLICT(quien) DO UPDATE SET n = n + 1", quien, dia);
     return "";
   }
   agrega(id, nombre) {
-    this.sql.exec("INSERT INTO jugadores VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING", id, nombre, Date.now());
-    return this.busca(id);
+    return this.mete(id, nombre);
   }
 }
 
@@ -47,13 +56,19 @@ export default {
     const cab = {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin"};
     if (ORIGENES.includes(de)) cab["Access-Control-Allow-Origin"] = de;
     const da = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: cab});
-    if (u.pathname !== "/api/jugadores") return da({error: "no existe"}, 404);
     if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: {...cab, "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400"}});
     const lista = env.LISTA.get(env.LISTA.idFromName("escuadra"));
     try {
+      if (u.pathname === "/api/ranking" && req.method === "GET") {
+        const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;
+        return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await fuera(env), [...await fijos(env)]));
+      }
+      if (u.pathname === "/api/international" && req.method === "GET") return da(await lista.international());
+      if (u.pathname !== "/api/jugadores") return await personas(req, env, u, lista, da) || da({error: "no existe"}, 404);
       if (req.method === "GET") {
-        const f = await fuera(env), no = new Set(f);
-        return da({jugadores: (await lista.todos()).filter(x => !no.has(x[0])), fuera: f});
+        const ids = [...new Set((u.searchParams.get("ids") || "").split(",").map(Number).filter(idBien))].slice(0, 150), solo = u.searchParams.has("solo");
+        const f = solo ? [] : await fuera(env), no = new Set(f), l = await lista.lista(ids, solo);
+        return da({...l, jugadores: l.jugadores.filter(x => !no.has(x[0])), fuera: f});
       }
       if (req.method !== "POST") return da({error: "metodo"}, 405);
       if (!ORIGENES.includes(de)) return da({error: "origen"}, 403);
