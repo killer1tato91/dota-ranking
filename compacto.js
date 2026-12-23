@@ -37,14 +37,14 @@ td,th{padding:5px 0}
 .esc{--w:min(760px,calc(100vw - 72px),calc(52vh*16/9))}
 #mas{display:block;margin:12px auto}
 #sala.esq:not(.min) .wa{height:min(62vh,470px)}
-#sala .wa header{padding:6px 10px}#sala .wa header b{font-size:21px!important}#who{font-size:14px}
+#sala .wa header{padding:6px 10px}#sala .wa header b{font-size:19px!important}#who{font-size:14px}
 @media(min-width:1240px){body{grid-template-columns:minmax(0,1fr) 270px}.deck{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
 @media(max-width:700px){.slide{grid-template-columns:118px minmax(0,1fr);gap:14px}.pic{margin:6px 0;max-width:none}.pic b{font-size:15px}.slide h2{font-size:23px}.slide p{font-size:15px}.pic{font-size:12px}summary .mov{display:block;margin:0}}
-@media(max-width:420px){.c .nm{font-size:19px}}
+@media(max-width:420px){.c .nm{font-size:19px}}@media(min-width:701px){body #col #sala.esq,#sala.esq.min{width:270px!important}#sala.esq:not(.min) .wa{height:min(48vh,380px)}#sala .av{width:32px;height:32px;font-size:16px}#sala .b{font-size:15px}#sala .huge{font-size:26px}#sala .wa header{gap:6px}#sala .ic{width:32px;min-height:32px;font-size:17px}#txt{min-width:0}}#sala .wa header b{white-space:nowrap}#sala:not(.ajustes) #yo>button,#sala:not(.ajustes)>p:has([data-play]){display:none}
 @media(pointer:fine){button,input,select{min-height:36px}.ic{width:38px;min-height:38px}}
 </style>`);
 {
-  const CADA = 20;
+  if (!localStorage.getItem("dota-vista")) mode = "lista"; const CADA = 20;
   let ver = CADA, modoAntes = mode;
   const listaLarga = drawList;
   drawList = function () {
@@ -67,6 +67,6 @@ td,th{padding:5px 0}
     pie(l.length - ver, "jugadores");
   };
   const pie = (faltan, que) => { if (faltan > 0) $("list").insertAdjacentHTML("beforeend", `<button id="mas">Ver más, quedan ${faltan} ${que}</button>`); };
-  document.addEventListener("click", e => { if (e.target.id === "mas") { ver += CADA; drawList(); } });
+  document.addEventListener("click", e => { if (e.target.dataset?.aj) $("sala").classList.toggle("ajustes"); if (e.target.id === "mas") { ver += CADA; drawList(); } });
 }
 if (data) draw();
