@@ -24,7 +24,7 @@ summary{display:grid;grid-template-columns:34px 52px 1fr auto;gap:12px;align-ite
 summary::-webkit-details-marker{display:none}
 .pos{font-size:32px;color:var(--dim)}.first .pos{color:var(--gold)}
 img{width:52px;height:52px;border-radius:6px;display:block;background:var(--line)}
-.name{font-weight:600;font-size:18px}.big{font-size:32px;text-align:right}
+.name{font-weight:600;font-size:18px}.big{font-size:32px;text-align:right}.big:not(:empty)::after{content:"de victorias";display:block;font:14px Barlow,sans-serif;color:var(--dim);margin-top:4px}
 .split{height:6px;background:var(--line);margin:0 14px 12px;border-radius:3px;overflow:hidden;display:flex}
 .split i{background:var(--rad)}.split b{background:var(--dire);flex:1}
 .more{border-top:1px solid var(--line);padding:14px}
