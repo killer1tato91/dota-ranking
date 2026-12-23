@@ -13,38 +13,78 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 #teatro.abre .tela.i{transform:translateX(-101%)}#teatro.abre .tela.d{transform:translateX(101%)}
 .pie{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 0;background:#4d0c15;margin:0 -28px}
 #tabs #tti{border:1px solid var(--gold);color:var(--gold)}
+#tti.vivo::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d5e;margin-right:7px}
+.pie .dim{margin:0}
 #tabs #tti[aria-expanded=true]{background:var(--gold);color:var(--ink)}
 </style>`);
-const PELIS = ["oTQeAywg_3I", "3ElXGllTpp0", "90atFXMqUB4", "z_ft6E3zlDs", "bYa1b5PX7W4", "qazccDQdDig", "dh1-sCIzFCc"];
+// Del más reciente. Cuando el servidor encuentre videos de uno más nuevo, esos los reemplazan solos.
+let PELIS = ["NVT-Iu8ZDxA", "KB5aa3yFa3g", "2eI6EBKD9sU", "qabEdFQPNSM", "Wb3mYdWY1N4", "jgEnTdpt5Bo", "KjE5NKmnWxk", "oWBt1Ygt-KM", "E9bJ07FdMio", "Gh8HoRr4Ml0"], ANO_TI = 2026;
 {
   $("tele").innerHTML = "";
   try { localStorage.setItem("dota-tele", "no"); } catch (e) {}
   document.querySelector(".top").insertAdjacentHTML("afterend", `<section id="teatro" aria-label="Jugadas de The International"><div inert><div class="esc"><div class="pan"><div id="peli" style="height:100%"></div><i class="tela i"></i><i class="tela d"></i></div><div class="pie"><button data-peli="1">Otro video</button><button data-telon="1">Cerrar el telón</button></div></div></div></section>`);
   const t = $("teatro");
-  let abierta = false, reloj = 0;
+  let abierta = false, reloj = 0, vivo = false, modo = "", canal = readJson("dota-ti-canal", "dota2ti_es");
   const espera = (f, ms) => { clearTimeout(reloj); reloj = setTimeout(f, ms); };
   const boton = () => {
     let b = $("tti");
     if (!b) { $("tabs").insertAdjacentHTML("beforeend", '<button id="tti" data-telon="1" aria-controls="teatro">The International</button>'); b = $("tti"); }
     b.setAttribute("aria-expanded", abierta);
+    b.classList.toggle("vivo", vivo);
+    const n = vivo ? "The International en vivo" : "The International";
+    if (b.textContent !== n) b.textContent = n;
+    const p = vivo ? modo === "tv" ? `<button data-tic="${canal === "dota2ti" ? "dota2ti_es" : "dota2ti"}">${canal === "dota2ti" ? "Ver en español" : "Ver en inglés"}</button><button data-tim="pelis">Ver las jugadas</button>` : '<button data-tim="tv">Ver en vivo</button><button data-peli="1">Otro video</button>' : `<p class="dim">Jugadas de ${ANO_TI}</p><button data-peli="1">Otro video</button>`;
+    const h = p + '<button data-telon="1">Cerrar el telón</button>', pie = t.querySelector(".pie");
+    if (pie.dataset.h !== h) { pie.innerHTML = h; pie.dataset.h = h; }
   };
   // Va en orden y recuerda por dónde iba, así no repite hasta pasarlos todos.
   const pon = () => {
-    const i = readJson("dota-peli", 0) % PELIS.length;
-    keep("dota-peli", (i + 1) % PELIS.length);
+    if (modo === "tv") { $("peli").innerHTML = `<iframe title="The International en vivo" allow="autoplay; fullscreen" allowfullscreen src="https://player.twitch.tv/?channel=${canal}&parent=${encodeURIComponent(location.hostname)}&autoplay=true&muted=true"></iframe>`; return; }
+    const i = readJson("dota-peli-" + ANO_TI, 0) % PELIS.length;
+    keep("dota-peli-" + ANO_TI, (i + 1) % PELIS.length);
     $("peli").innerHTML = `<iframe title="Jugadas de The International" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${PELIS[i]}?autoplay=1&mute=1&playsinline=1&rel=0"></iframe>`;
   };
   const cambia = () => {
     t.classList.remove("abre");
-    if (!abierta) { t.firstElementChild.inert = false; abierta = true; scrollTo({top: 0}); t.classList.add("baja"); espera(() => { t.classList.add("abre"); espera(pon, 1300); }, 900); }
+    if (!abierta) { modo = vivo ? "tv" : "pelis"; t.firstElementChild.inert = false; abierta = true; scrollTo({top: 0}); t.classList.add("baja"); espera(() => { t.classList.add("abre"); espera(pon, 1300); }, 900); }
     else { abierta = false; $("peli").innerHTML = ""; t.firstElementChild.inert = true; espera(() => t.classList.remove("baja"), 1200); }
     boton();
   };
   document.addEventListener("click", e => {
     const d = e.target.closest("button")?.dataset;
     if (d?.telon) { const dentro = t.contains(e.target); cambia(); if (dentro) $("tti").focus(); }
-    if (d?.peli) { t.classList.remove("abre"); $("peli").innerHTML = ""; espera(() => { t.classList.add("abre"); espera(pon, 1300); }, 1300); }
+    if (d?.tic) { canal = d.tic; keep("dota-ti-canal", canal); }
+    if (d?.tim) modo = d.tim;
+    if (d?.peli || d?.tic || d?.tim) { boton(); t.classList.remove("abre"); $("peli").innerHTML = ""; espera(() => { t.classList.add("abre"); espera(pon, 1300); }, 1300); }
   });
+  // OpenDota no siempre le contesta al servidor. Entonces mira este navegador, como mucho cada 10 minutos.
+  const TI = /^The International 20\d\d$/;
+  const yoMiro = async () => {
+    const g = readJson("dota-ti", {}), a = Date.now() / 1000;
+    if (a - g.at < 600) return g.v === true;
+    let v = false; const ligas = g.l || {};
+    try {
+      const [viva, hechas] = await Promise.all(["live", "proMatches"].map(p => get(p, 0)));
+      const ids = [...new Set(viva.filter(m => m.league_id > 0 && m.last_update_time > a - 1800).map(m => m.league_id))];
+      for (const id of ids.filter(i => !(i in ligas)).slice(0, 3)) ligas[id] = String((await get("leagues/" + id, 0)).name || "").slice(0, 80);
+      v = ids.some(i => TI.test(ligas[i])) || hechas.some(m => TI.test(m.league_name) && m.start_time + m.duration > a - 10800);
+    } catch (e) {}
+    keep("dota-ti", {at: a, v, l: Object.fromEntries(Object.entries(ligas).slice(-60))});
+    return v;
+  };
+  // El servidor avisa cuando hay partidas del torneo. Mientras tanto salen las jugadas del último.
+  const consulta = async () => {
+    if (document.hidden) return;
+    try {
+      const r = await fetch("https://miescuadra.com/api/international", {signal: AbortSignal.timeout(20000)}), d = await r.json();
+      if (!r.ok) return;
+      vivo = d.vivo === true || await yoMiro();
+      const v = (Array.isArray(d.videos) ? d.videos : []).map(x => x?.[0]).filter(x => /^[\w-]{11}$/.test(x));
+      if (Number.isInteger(d.ano) && d.ano > ANO_TI && v.length > 2) { ANO_TI = d.ano; PELIS = v; }
+      boton();
+    } catch (e) {}
+  };
+  consulta(); setInterval(consulta, 10 * 60e3);
   const dibujaTeatro = draw;
   draw = function () { dibujaTeatro(); boton(); };
 }
