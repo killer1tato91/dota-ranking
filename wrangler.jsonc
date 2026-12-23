@@ -1,9 +1,12 @@
 {
   "name": "miescuadra",
+  "main": "servidor/lista.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "." },
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "LISTA", "class_name": "Lista" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lista"] }],
   "routes": [
     { "pattern": "miescuadra.com", "custom_domain": true },
     { "pattern": "www.miescuadra.com", "custom_domain": true }
