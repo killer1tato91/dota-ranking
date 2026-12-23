@@ -66,7 +66,7 @@ if (location.hash.startsWith("#sala=")) {
 function cleanMsg(m) {
   if (!m || typeof m.id !== "string" || typeof m.t !== "string" || typeof m.n !== "string" || !Number.isFinite(m.at)) return null;
   const t = m.t.trim().slice(0, 500);
-  return t && m.id.length < 60 && m.at < Date.now() + 3e5 ? {id: m.id, n: m.n.slice(0, 20), t, at: m.at} : null;
+  return t && m.id.length < 60 && m.at < Date.now() + 3e5 ? {id: m.id, n: m.n.slice(0, 20), t, at: m.at, ...(Number.isInteger(m.p) && typeof m.s === "string" ? {p: m.p, s: m.s.slice(0, 120)} : {})} : null;
 }
 function addMsgs(list) {
   const have = new Set(chat.map(m => m.id)), fresh = (Array.isArray(list) ? list.slice(-200) : []).map(cleanMsg).filter(m => m && !have.has(m.id));
@@ -119,7 +119,7 @@ function drawPeople() {
 const say = t => { if ($("smsg")) $("smsg").textContent = t; };
 
 let act, hist, mine, est, playing = false;
-const presence = () => ({name: cfg.name, voice: !!voice, muted, playing});
+let quien = p => p?.name ? String(p.name).slice(0, 20) : "", presence = () => ({name: cfg.name, voice: !!voice, muted, playing});
 async function enter(name) {
   const key = cfg.key || OPEN;
   cfg = {name, key};
@@ -155,7 +155,7 @@ async function enter(name) {
 function sync() {
   if (!sala) return;
   people = {};
-  for (const [id, p] of Object.entries(mine.getAll())) if (p?.name) people[id] = {name: String(p.name).slice(0, 20), voice: !!p.voice, muted: !!p.muted, playing: !!p.playing};
+  for (const [id, p] of Object.entries(mine.getAll())) if (quien(p, id)) people[id] = {name: quien(p, id), voice: !!p.voice, muted: !!p.muted, playing: !!p.playing};
   for (const [id, p] of Object.entries(people)) {
     if (id === salaUser) continue;
     if (voice && p.voice && !sent.has(id)) { sent.add(id); sala.addStream(voice, {target: id}).catch(() => sent.delete(id)); }
