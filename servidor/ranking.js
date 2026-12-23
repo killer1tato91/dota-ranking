@@ -1,5 +1,6 @@
 // Ranking de todos, calculado en el servidor. Aguanta decenas de miles de jugadores.
 // Cada minuto actualiza a unos pocos, del más atrasado al más reciente, sin pasar el cupo diario de OpenDota.
+// OpenDota le niega el cupo gratis a Cloudflare casi siempre; por eso ayudan los navegadores (tarea y recibe).
 // Con OPENDOTA_KEY (secreto del Worker) y OPENDOTA_DIARIO (consultas por día) va más rápido.
 import {Personas} from "./personas.js";
 
@@ -16,7 +17,8 @@ export class Ranking extends Personas {
     q.exec("CREATE TABLE IF NOT EXISTS jugadores (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, cuando INTEGER NOT NULL)");
     q.exec("CREATE TABLE IF NOT EXISTS marcas (id INTEGER PRIMARY KEY, toca INTEGER NOT NULL, hecho INTEGER NOT NULL, visto INTEGER NOT NULL, datos TEXT NOT NULL)");
     q.exec("CREATE INDEX IF NOT EXISTS marcas_toca ON marcas (toca)");
-    this.gente = null; this.listas = {}; this.espera = 0;
+    q.exec("CREATE TABLE IF NOT EXISTS votos (id INTEGER NOT NULL, quien INTEGER NOT NULL, t INTEGER NOT NULL, datos TEXT NOT NULL, PRIMARY KEY (id, quien))");
+    this.pedidos = new Map(); this.gente = null; this.listas = {}; this.espera = 0;
   }
   // Todo vive en memoria mientras el objeto está despierto; se lee del disco una sola vez.
   carga() {
@@ -97,6 +99,30 @@ export class Ranking extends Personas {
     const s = q.exec("SELECT MIN(toca) AS t FROM marcas").one().t;
     if (s !== null) await this.ctx.storage.setAlarm(Math.max(Date.now() + 6e4, s));
   }
+  // Trabajo para el navegador de alguien que entró con Steam: los más atrasados que no haya contado ya.
+  tarea(yo) {
+    const a = Date.now(), t = Math.floor(a / HORA) * 3600, q = this.ctx.storage.sql, mios = new Set(q.exec("SELECT id FROM votos WHERE quien = ? AND t = ?", yo, t).toArray().map(x => x.id));
+    const l = [...this.carga()].filter(([id, p]) => a - p.hecho > 2 * HORA && !mios.has(id) && a - (this.pedidos.get(id) || 0) > 3e4).sort((x, y) => x[1].hecho - y[1].hecho).slice(0, 5).map(x => x[0]);
+    for (const id of l) this.pedidos.set(id, a);
+    if (this.pedidos.size > 5000) this.pedidos.clear();
+    return {t, ids: l};
+  }
+  // Vale al momento si lo dice alguien de jugadores.txt. Si no, hace falta que dos cuentas distintas digan lo mismo.
+  recibe(yo, t, l, fijo) {
+    const q = this.ctx.storage.sql, a = Date.now(), h = Math.floor(a / HORA) * 3600;
+    if (t !== h && t !== h - 3600) return 0;
+    q.exec("DELETE FROM votos WHERE t < ?", h - 3600);
+    let n = 0;
+    for (const x of l) {
+      const p = this.carga().get(x?.[0]), d = p && forma(x[1]); if (!d || a - p.hecho < HORA) continue;
+      const s = JSON.stringify(d), otro = q.exec("SELECT 1 FROM votos WHERE id = ? AND quien <> ? AND t = ? AND datos = ?", x[0], yo, t, s).toArray().length;
+      if (!fijo && !otro) { q.exec("INSERT INTO votos VALUES (?, ?, ?, ?) ON CONFLICT(id, quien) DO UPDATE SET t = excluded.t, datos = excluded.datos", x[0], yo, t, s); continue; }
+      p.d = d; p.hecho = a; p.toca = Math.round(a + this.cada(p)); n++;
+      q.exec("UPDATE marcas SET toca = ?, hecho = ?, datos = ? WHERE id = ?", p.toca, p.hecho, s, x[0]);
+      q.exec("DELETE FROM votos WHERE id = ?", x[0]); this.listas = {};
+    }
+    return n;
+  }
   tabla(dias, fuera) {
     const k = dias + ":" + fuera.join();
     if (this.listas[k]) return this.listas[k];
@@ -130,6 +156,17 @@ export function cuenta(l) {
       n++; if ((x.player_slot < 128) === x.radiant_win) w++; k += (x.kills || 0) + (x.assists || 0); m += x.deaths || 0;
     }
     o[dias] = [n, w, Math.round(100 * k / Math.max(1, m)) / 100];
+  }
+  return o;
+}
+
+// Solo se guarda lo que tiene esta forma: {7: [partidas, victorias, kda], 30: …, 90: …}, y cuadra entre sí.
+function forma(d) {
+  const o = {}; let a = [0, 0];
+  for (const k of [7, 30, 90]) {
+    const x = d?.[k]; if (!Array.isArray(x) || x.length !== 3) return null;
+    const [n, w, r] = x; if (![n, w].every(Number.isInteger) || n < a[0] || w < a[1] || w > n || n - w < a[0] - a[1] || n > 3000 || !(r >= 0 && r <= 1000)) return null;
+    o[k] = [n, w, r]; a = x;
   }
   return o;
 }
