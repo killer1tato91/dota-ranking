@@ -1,6 +1,6 @@
 // Chat, canal de voz y jugadas. Los navegadores se conectan entre ellos, sin servidor propio.
 const LIB = "https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm";
-const SKEY = "dota-sala", HKEY = "dota-chat";
+const SKEY = "dota-sala-2", HKEY = "dota-chat", OPEN = "escuadra-abierta";
 const EMOJIS = "😂 🤣 😎 😭 😡 🤡 💀 👀 🔥 💯 👑 🏆 🎯 ⚔️ 🛡️ 🐔 🐐 🤦 🙏 👏 👍 👎 💪 🍺 🎮 😴 🥶 🥵 🤬 🫡 🚑 ⚰️".split(" ");
 let sala = null, salaUser = "", chat = [], people = {}, voice = null, muted = false, sent = new Set(), audios = {}, slugs = {}, unread = 0;
 VIEWS.jug = "Jugadas";
@@ -10,18 +10,31 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 #sala{display:none;padding:0 16px 40px;max-width:860px;margin:auto}
 body[data-view=chat] #sala{display:block}
 body[data-view=chat] main{padding-bottom:0}
-#sala h2{margin-top:0}
-#log{height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}
-#log p{margin:0 0 8px}#log .mine b{color:var(--gold)}#log a{color:var(--gold)}
-#log .huge{font-size:34px;line-height:1.2}
-#log img{width:100%;max-width:240px;height:auto;margin-top:6px}
-.send{display:grid;grid-template-columns:44px 1fr auto;gap:6px;background:none;border:0;padding:0;margin:0 0 8px}
-.send input{margin:0;min-width:0}.send button{padding:10px}
-#emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-bottom:8px}
-#emo button{padding:0;font-size:22px;border:0;background:none}
-#emo button:hover{background:var(--panel)}
-#vox{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
-#vox .bar{margin:8px 0}
+.wa{display:flex;flex-direction:column;height:min(76vh,620px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1417}
+.wa header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1f2c33}
+.wa header>div{flex:1;min-width:0}.wa header b{display:block;line-height:1.2}
+#who{display:block;font-size:13px;color:#a9b6bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:40px;height:40px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:20px;flex:none}
+.ic{width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;font-size:20px;flex:none}
+.ic:hover{background:#2a3942}
+#vox{background:#12352c;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#vox span{flex:1;min-width:120px}#vox button{min-height:36px;padding:6px 12px;font-size:14px}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.b{max-width:82%;align-self:flex-start;background:#1f2c33;border-radius:10px 10px 10px 2px;padding:6px 10px 5px;line-height:1.35;margin-top:4px}
+.b.me{align-self:flex-end;background:#0b5345;border-radius:10px 10px 2px 10px}
+.b b{display:block;font-size:14px}.b a{color:#8fd3ff}
+.b time{float:right;font-size:11px;color:#b4c0c5;margin:7px 0 0 10px}
+.b .huge{font-size:36px;line-height:1.2}
+.b img{width:100%;max-width:220px;height:auto;margin-top:6px;border-radius:6px;display:block}
+.day{align-self:center;background:#1f2c33;color:#a9b6bd;font-size:12px;border-radius:8px;padding:4px 10px;margin:8px 0}
+.send{display:flex;align-items:center;gap:6px;background:#1f2c33;border:0;border-radius:0;padding:8px;margin:0}
+.send input{flex:1;min-width:0;width:auto;margin:0;border:0;border-radius:22px;background:#2a3942;padding:10px 16px}
+.go{background:#1fa47c;color:#fff}.go:hover{background:#25bd90}
+#emo{display:grid;grid-template-columns:repeat(8,1fr);background:#1f2c33;padding:6px 8px 0}
+#emo button{padding:0;font-size:22px;border:0;background:none;min-height:40px}
+#enter{background:#1f2c33;border:0;border-radius:0;margin:0;padding:12px}
+#enter .bar{margin:0 0 8px}#enter .bar button{border-radius:20px}
+#smsg{margin:8px 0 0;font-size:14px}
 .play{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
 .play img{width:36px;height:36px;border-radius:4px}
 .play p{margin:0}
@@ -29,6 +42,7 @@ body[data-view=chat] main{padding-bottom:0}
 #col{width:100%;max-width:330px;padding:28px 16px}
 #sala,body[data-view=chat] #sala{display:block;padding:0 0 28px;max-width:none}
 #right{padding:0;max-width:none}
+#col{max-width:360px}
 [data-v=chat]{display:none}
 }
 </style>`);
@@ -67,39 +81,50 @@ const linked = t => esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" t
 const thumb = t => { const y = ytId(t); return y ? `<br><a href="https://youtu.be/${y}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" width="320" height="180" alt="Ver clip"></a>` : ""; };
 const onlyEmoji = t => /^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D|\s){1,14}$/u.test(t);
 
+const hue = n => ["#ffb74d", "#7ec8ff", "#f48fb1", "#b39ddb", "#a5d66f", "#4dd0c4"][[...n].reduce((a, c) => a + c.codePointAt(0), 0) % 6];
 function drawSala() {
-  $("sala").innerHTML = !sala ? `<h2>Chat y voz</h2><form id="enter"><label>Tu nombre<input id="sname" required maxlength="20" value="${esc(cfg.name)}"></label>
-<label>Clave del grupo<input id="skey" required minlength="4" maxlength="40" value="${esc(cfg.key)}" autocomplete="off"></label><button>Entrar</button>
-<p class="dim" style="margin:12px 0 0">Todos deben escribir la misma clave. Invéntenla entre ustedes.</p></form><p id="smsg" role="status"></p>` :
-`<h2>Chat</h2><p class="dim" id="who" role="status"></p><div id="log" tabindex="0" aria-label="Mensajes"></div>
-<form class="send" id="say"><button type="button" data-emo="1" aria-label="Emojis" aria-expanded="false">😀</button><input id="txt" maxlength="500" autocomplete="off" aria-label="Mensaje" placeholder="Mensaje o enlace de un clip"><button>Enviar</button></form>
+  $("sala").innerHTML = `<div class="wa"><header><span class="av" aria-hidden="true">🛡️</span><div><b>La escuadra</b><span id="who" role="status"></span></div>
+<button class="ic" data-von="1" aria-label="Entrar al canal de voz" title="Entrar al canal de voz">📞</button><button class="ic" data-inv="1" aria-label="Invitar" title="Invitar">🔗</button></header>
+<div id="vox" hidden></div><div id="log" tabindex="0" aria-label="Mensajes"></div>
 <div id="emo" hidden>${EMOJIS.map(x => `<button type="button" data-e="${x}">${x}</button>`).join("")}</div>
-<div id="vox"></div><div class="bar"><button data-inv="1">Invitar</button><button data-out="1">Salir</button></div><p id="smsg" role="status"></p>`;
-  if (sala) { drawLog(); drawPeople(); }
+${cfg.name ? `<form class="send" id="say"><button type="button" class="ic" data-emo="1" aria-label="Emojis" aria-expanded="false">😀</button><input id="txt" maxlength="500" autocomplete="off" aria-label="Mensaje" placeholder="Escribe un mensaje"><button class="ic go" aria-label="Enviar">➤</button></form>` :
+`<form id="enter"><p style="margin:0 0 8px">¿Quién eres?</p><div class="bar">${PLAYERS.map(p => `<button type="button" data-iam="${esc(p[1])}">${esc(p[1])}</button>`).join("")}</div>
+<div style="display:flex;gap:8px"><input id="sname" required maxlength="20" autocomplete="off" aria-label="Otro nombre" placeholder="Otro nombre" style="margin:0"><button>Entrar</button></div></form>`}</div>
+<p id="smsg" role="status"></p>${cfg.name ? `<p class="dim">Escribes como ${esc(cfg.name)}. <button data-name="1" style="min-height:0;padding:0;border:0;background:none;color:var(--gold);font-size:14px">Cambiar</button></p>` : ""}`;
+  drawLog(); drawPeople();
 }
 function drawLog() {
   const l = $("log");
   if (!l) return;
-  const end = l.scrollHeight - l.scrollTop - l.clientHeight < 60 || !l.childElementCount;
-  l.innerHTML = chat.map(m => `<p class="${m.n === cfg.name ? "mine" : ""}"><b>${esc(m.n)}</b> <span class="dim">${new Date(m.at).toLocaleTimeString("es", {hour: "2-digit", minute: "2-digit"})}</span><br>${onlyEmoji(m.t) ? `<span class="huge">${esc(m.t)}</span>` : linked(m.t)}${thumb(m.t)}</p>`).join("") || '<p class="dim">Todavía no hay mensajes. Escribe el primero.</p>';
+  const end = l.scrollHeight - l.scrollTop - l.clientHeight < 80 || !l.childElementCount;
+  let day = "", last = "";
+  l.innerHTML = chat.map(m => {
+    const d = new Date(m.at), k = d.toDateString(), me = m.n === cfg.name;
+    const sep = k === day ? "" : `<span class="day">${k === new Date().toDateString() ? "Hoy" : d.toLocaleDateString("es", {day: "numeric", month: "long"})}</span>`;
+    const who = !me && (sep || last !== m.n) ? `<b style="color:${hue(m.n)}">${esc(m.n)}</b>` : "";
+    day = k; last = m.n;
+    return `${sep}<div class="b ${me ? "me" : ""}">${who}${onlyEmoji(m.t) ? `<span class="huge">${esc(m.t)}</span>` : linked(m.t)}${thumb(m.t)}<time>${d.toLocaleTimeString("es", {hour: "2-digit", minute: "2-digit"})}</time></div>`;
+  }).join("") || '<span class="day">Todavía no hay mensajes. Escribe el primero.</span>';
   if (end) l.scrollTop = l.scrollHeight;
 }
 function drawPeople() {
-  if (!sala || !$("who")) return;
+  if (!$("who")) return;
   const o = Object.entries(people).filter(([id]) => id !== salaUser).map(x => x[1]);
-  $("who").textContent = o.length ? "En línea: tú, " + o.map(p => p.name).join(", ") : "Solo estás tú. Buscando a los demás…";
+  $("who").textContent = !cfg.name ? "Elige tu nombre para entrar" : !sala ? "Conectando…" : o.length ? "En línea: tú, " + o.map(p => p.name).join(", ") : "En línea: solo tú";
   const v = [...(voice ? ["tú" + (muted ? " (silenciado)" : "")] : []), ...o.filter(p => p.voice).map(p => p.name + (p.muted ? " (silenciado)" : ""))];
-  $("vox").innerHTML = `<b>Canal de voz</b><p class="dim" style="margin:4px 0 0">${v.length ? "Hablando: " + esc(v.join(", ")) : "No hay nadie en voz."}</p><div class="bar">${voice ? `<button data-mute="1" aria-pressed="${muted}">${muted ? "Activar micrófono" : "Silenciarme"}</button><button data-voff="1">Salir de voz</button>` : `<button data-von="1">Entrar a voz</button>`}</div>`;
+  $("vox").hidden = !v.length;
+  $("vox").innerHTML = `<span>🎙️ En voz: ${esc(v.join(", "))}</span>${voice ? `<button data-mute="1" aria-pressed="${muted}">${muted ? "Activar micrófono" : "Silenciarme"}</button><button data-voff="1">Colgar</button>` : `<button data-von="1">Unirme</button>`}`;
 }
 const say = t => { if ($("smsg")) $("smsg").textContent = t; };
 
 let act, hist, mine;
-async function enter(name, key) {
+async function enter(name) {
+  const key = cfg.key || OPEN;
   cfg = {name, key};
   keep(SKEY, cfg);
   const old = readJson(HKEY, {});
   chat = old.key === key && Array.isArray(old.chat) ? old.chat.map(cleanMsg).filter(Boolean) : [];
-  say("Conectando…");
+  drawSala();
   try {
     const lib = await import(LIB);
     const r = lib.joinRoom({appId: "killer1tato91-dota-ranking", password: key}, "escuadra");
@@ -120,8 +145,8 @@ async function enter(name, key) {
     sala = r;
     salaUser = (await r.getSelf()).userId;
     await mine.set({name, voice: false, muted: false});
-    drawSala(); sync();
-  } catch (e) { sala = null; drawSala(); say("No se pudo conectar. Revisa el internet y prueba otra vez."); }
+    say(""); sync();
+  } catch (e) { sala = null; say("No hay conexión con el chat. Se vuelve a intentar en 20 segundos."); setTimeout(() => { if (!sala && cfg.name) enter(cfg.name); }, 20000); }
 }
 function sync() {
   if (!sala) return;
@@ -135,6 +160,8 @@ function sync() {
   drawPeople();
 }
 async function voiceOn() {
+  if (voice) return;
+  if (!sala) return say(cfg.name ? "Todavía se está conectando. Prueba en unos segundos." : "Primero elige tu nombre.");
   say("Pidiendo permiso para el micrófono…");
   try { voice = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
   catch (e) { voice = null; return say("El navegador no dio permiso para el micrófono. Actívalo en el candado de la barra de dirección."); }
@@ -155,23 +182,15 @@ async function voiceOff() {
   await mine.set({name: cfg.name, voice: false, muted: false});
   sync();
 }
-async function leaveSala() {
-  await voiceOff();
-  const r = sala;
-  sala = null; people = {};
-  drawSala();
-  await r.leave();
-}
-
 document.addEventListener("submit", e => {
-  if (e.target.id === "enter") { e.preventDefault(); enter($("sname").value.trim() || "Anónimo", $("skey").value.trim()); }
+  if (e.target.id === "enter") { e.preventDefault(); enter($("sname").value.trim() || "Anónimo"); }
   if (e.target.id === "say") {
     e.preventDefault();
     const t = $("txt").value.trim();
     if (!t) return;
     const m = {id: crypto.randomUUID(), n: cfg.name, t, at: Date.now()};
     addMsgs([m]);
-    act.send(m).catch(() => {});
+    if (sala) act.send(m).catch(() => {});
     $("txt").value = "";
     $("log").scrollTop = $("log").scrollHeight;
   }
@@ -185,10 +204,11 @@ document.addEventListener("click", async e => {
   if (d.von) voiceOn();
   if (d.voff) voiceOff();
   if (d.mute) { muted = !muted; voice.getAudioTracks().forEach(t => { t.enabled = !muted; }); await mine.set({name: cfg.name, voice: true, muted}); drawPeople(); }
-  if (d.out) leaveSala();
+  if (d.iam) enter(d.iam);
+  if (d.name) { await voiceOff(); const s = sala; sala = null; people = {}; cfg.name = ""; keep(SKEY, cfg); drawSala(); if (s) await s.leave(); }
   if (d.inv) {
-    const url = location.origin + location.pathname + "#sala=" + encodeURIComponent(cfg.key);
-    try { await navigator.clipboard.writeText(url); say("Enlace copiado, ya lleva la clave. Mándalo solo a tu grupo."); }
+    const url = location.origin + location.pathname + (cfg.key && cfg.key !== OPEN ? "#sala=" + encodeURIComponent(cfg.key) : "");
+    try { await navigator.clipboard.writeText(url); say("Enlace copiado. Mándalo a tu grupo."); }
     catch (x) { prompt("Copia este enlace:", url); }
   }
 });
@@ -219,6 +239,7 @@ draw = function () {
   if (view === "chat") { unread = 0; document.title = "Ranking Dota 2 de la escuadra"; if ($("log")) $("log").scrollTop = $("log").scrollHeight; }
 };
 const old0 = readJson(HKEY, {});
-if (old0.key && old0.key === cfg.key && Array.isArray(old0.chat)) chat = old0.chat.map(cleanMsg).filter(Boolean);
+if (old0.key && old0.key === (cfg.key || OPEN) && Array.isArray(old0.chat)) chat = old0.chat.map(cleanMsg).filter(Boolean);
 drawSala();
+if (cfg.name) enter(cfg.name);
 if (data) draw();
