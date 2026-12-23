@@ -1,10 +1,10 @@
 // Lista central de jugadores de miescuadra.com (Cloudflare Worker + Durable Object).
 // GET  /api/jugadores?ids=1,2    → {jugadores: [[id, nombre, cuándo]], fuera: [id], nombres: [[id, entrada]], total}
 //      Van los primeros 40 y los que se piden, no todos: así pesa lo mismo con 10 jugadores que con 50.000.
-// GET  /api/ranking?dias=30&desde=0&id=ID → ver ranking.js. GET /api/international → ver internacional.js
+// GET  /api/ranking?dias=30&desde=0&id=ID → ver ranking.js. GET y POST /api/tarea → lo mismo. GET /api/international → ver internacional.js
 // POST /api/jugadores {id, nombre} → agrega. El primer nombre que llega se queda.
 // Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
-import {personas, fijos} from "./personas.js";
+import {personas, fijos, sesion} from "./personas.js";
 import {Internacional} from "./internacional.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
@@ -63,6 +63,14 @@ export default {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;
         return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await fuera(env), [...await fijos(env)]));
       }
+      if (u.pathname === "/api/tarea") {
+        const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
+        if (req.method === "GET") return da(await lista.tarea(yo));
+        if (req.method !== "POST" || de !== ORIGENES[0] || +(req.headers.get("Content-Length") || 1e9) > 2000) return da({error: "datos"}, 400);
+        const d = await req.json().catch(() => null);
+        if (!Number.isInteger(d?.t) || !Array.isArray(d.l)) return da({error: "datos"}, 400);
+        return da({vale: await lista.recibe(yo, d.t, d.l.slice(0, 5), (await fijos(env)).has(yo))});
+      }
       if (u.pathname === "/api/international" && req.method === "GET") return da(await lista.international());
       if (u.pathname !== "/api/jugadores") return await personas(req, env, u, lista, da) || da({error: "no existe"}, 404);
       if (req.method === "GET") {
@@ -85,8 +93,9 @@ export default {
       // Tiene que ser una cuenta de Dota de verdad. Si OpenDota está caído no se guarda: la página lo intenta otra vez después.
       const r = await fetch((env.OPENDOTA || "https://api.opendota.com/api/") + "players/" + id, {signal: AbortSignal.timeout(12000)}).catch(() => null);
       if (r && r.status === 404) return da({error: "no es de dota"}, 404);
-      if (!r || !r.ok) return da({error: "opendota", codigo: r?.status || 0, dice: r ? (await r.text()).slice(0, 200) : ""}, 503);
-      if (!(await r.json())?.profile) return da({error: "no es de dota"}, 404);
+      // Cuando OpenDota no deja preguntar, vale la palabra de quien entró con Steam (su navegador ya comprobó la cuenta).
+      if ((!r || !r.ok) && !await sesion(req, lista)) return da({error: "opendota", codigo: r?.status || 0}, 503);
+      if (r?.ok && !(await r.json())?.profile) return da({error: "no es de dota"}, 404);
       return da({id, nombre: await lista.agrega(id, nombre), nuevo: true}, 201);
     } catch (e) {
       console.error(e);
