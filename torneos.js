@@ -154,7 +154,7 @@ function candidatos(u) {
 let opciones = [];
 function pintaQuien() {
   opciones = candidatos(formulario.elements.u.value);
-  formulario.querySelector(".quien").innerHTML = opciones.map((c, i) => `<label><input type="checkbox" name="q" value="${i}" ${i < 32 ? "checked" : ""}>${esc(c.n)}${c.m.length > 1 ? ` (${c.m.length})` : ""}</label>`).join("");
+  formulario.querySelector(".quien").innerHTML = opciones.map((c, i) => `<label><input type="checkbox" name="q" value="${i}" ${i < 32 ? "checked" : ""}>${esc(c.n)}${c.m.length > 1 ? ` (${c.m.length} jugadores)` : ""}</label>`).join("");
   formulario.querySelector("[role=status]").textContent = formulario.elements.u.value === "g" && opciones.length < 2 ? "Hacen falta dos grupos. Créalos en El mazo con «Crear grupo»." : "";
 }
 function abreForm() {
