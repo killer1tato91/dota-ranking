@@ -1,0 +1,127 @@
+// Relojes de la partida: runas, lotos, Tormentor, Roshan… Tiempos del parche 7.42.
+// Es un cronómetro aparte: no lee ni toca Dota 2.
+(() => {
+  "use strict";
+  VIEWS.relojes = "Relojes";
+  document.head.insertAdjacentHTML("beforeend", `<style>
+@media(min-width:1000px){#tabs{flex-wrap:wrap}}
+.rj{font:900 74px/1 "Grenze Gotisch",serif;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.rjl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.rjl li{background:var(--panel);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center}
+.rjl input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--gold)}.rjl b{display:block;line-height:1.2}.rjl .dim{font-size:15px}
+.rjl .num{font-size:30px;font-variant-numeric:tabular-nums}.rjl li.ya{box-shadow:inset 0 0 0 3px var(--gold)}.rjl li.no{opacity:.6}
+#rjf{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#rjf label{margin:0;flex:0 1 150px}
+</style>`);
+  const SK = "dota-relojes", min = m => m * 60;
+  // Cada uno: nombre, cómo se dice, cuándo toca (primera vez y cada cuánto, o una función).
+  const cada = (p, c, fin = Infinity) => t => { const x = t <= p ? p : p + Math.ceil((t - p) / c) * c; return x > fin ? null : x; };
+  const lista = l => t => l.find(x => x >= t) ?? null;
+  const R = {
+    poder: ["Runa de poder", "Río, cada 2 min desde 6:00", cada(min(6), min(2))],
+    oro: ["Runas de recompensa", "Jungla, cada 4 min", cada(0, min(4))],
+    agua: ["Runas de agua", "Río, a los 2:00 y 4:00", lista([min(2), min(4)])],
+    saber: ["Santuarios de sabiduría", "Cada 7 min", cada(min(7), min(7))],
+    loto: ["Lotos", "Uno por estanque cada 3 min", cada(min(3), min(3))],
+    torm: ["Tormentor", "A los 15:00 y 10 min después de morir", t => e.torm ? e.torm + min(10) >= t ? e.torm + min(10) : null : t <= min(15) ? min(15) : null],
+    rosh: ["Roshan", "Marca su muerte y te digo cuándo puede volver", t => { const v = roshan(); return v && v[1] >= t ? v[0] >= t ? v[0] : v[1] : null; }],
+    aegis: ["Se acaba el Aegis", "5 min después de matar a Roshan", t => e.rosh.length && e.rosh.at(-1) + min(5) >= t ? e.rosh.at(-1) + min(5) : null],
+    dia: ["Cambia día y noche", "Cada 5 min", cada(min(5), min(5))],
+    cata: ["Catapulta en la oleada", "Cada 5 min; desde 30:00, cada 2:30", t => t <= min(30) ? cada(min(5), min(5))(t) : cada(min(30), 150)(t)],
+    neu: ["Objetos neutrales nuevos", "15:00, 30:00 y 50:00", lista([min(15), min(30), min(50)])],
+    stack: ["Apilar campamento", "Segundo 54 de cada minuto", cada(114, 60)]
+  };
+  const SI = ["poder", "oro", "agua", "saber", "loto", "torm", "rosh", "aegis"];
+  let e = {t0: 0, pausa: null, rosh: [], torm: 0, antes: 20, son: "voz", si: SI, ...readJson(SK, {})};
+  if (!Array.isArray(e.rosh)) e.rosh = [];
+  if (!Array.isArray(e.si)) e.si = SI;
+  if (e.t0 && Date.now() - e.t0 > 3 * 36e5) Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0});
+  const guarda = () => keep(SK, e);
+  const ahora = () => !e.t0 ? 0 : ((e.pausa || Date.now()) - e.t0) / 1000;
+  // La primera vez tarda de 8 a 11 minutos; con cada muerte, un minuto menos, hasta 5 a 8.
+  function roshan() { const n = e.rosh.length; if (!n) return null; const b = Math.max(5, 9 - n); return [e.rosh.at(-1) + min(b), e.rosh.at(-1) + min(b + 3)]; }
+  const mmss = s => { const x = Math.abs(s), m = Math.floor(x / 60); return (s < 0 ? "-" : "") + m + ":" + String(Math.floor(x % 60)).padStart(2, "0"); };
+  let audio = null, dichos = new Set(), pip = null;
+  const pita = () => { try { audio ||= new AudioContext(); audio.resume(); [0, .18].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = i ? 1175 : 880; g.gain.setValueAtTime(.25, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d + .16); o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .17); }); } catch (x) {} };
+  const habla = t => { if (e.son === "nada") return; if (e.son === "voz" && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(x => x.lang.startsWith("es")); if (v) u.voice = v; u.lang = v?.lang || "es-MX"; u.rate = 1.1; speechSynthesis.speak(u); } else pita(); };
+  const proximos = t => Object.entries(R).map(([k, r]) => ({k, r, x: r[2](t)}));
+  function tic() {
+    const t = ahora();
+    if (e.t0 && !e.pausa) {
+      const l = proximos(t).filter(({k, x}) => e.si.includes(k) && x !== null && x - t <= e.antes && x - t > 0 && !dichos.has(k + x));
+      l.forEach(({k, x}) => dichos.add(k + x));
+      const g = new Map(); l.forEach(p => g.set(p.x, [...(g.get(p.x) || []), p.k === "rosh" ? p.x === roshan()[0] ? "Roshan puede volver" : "Roshan vuelve seguro" : p.r[0]]));
+      g.forEach((n, x) => habla(`${n.join(", ")}, en ${Math.max(1, Math.round(x - t))} segundos`));
+    }
+    pone();
+  }
+  function pone() {
+    const t = ahora();
+    const orden = proximos(t);
+    if (view === "relojes" && $("rjh")) {
+      $("rjh").textContent = mmss(t);
+      orden.forEach(({k, x}) => {
+        const li = $("rj-" + k); if (!li) return;
+        li.querySelector(".num").textContent = x === null ? "" : e.t0 ? mmss(Math.ceil(x - t)) : mmss(x);
+        li.classList.toggle("ya", !!e.t0 && x !== null && x - t <= e.antes); li.classList.toggle("no", !e.si.includes(k));
+        const v = k === "rosh" && roshan();
+        li.querySelector(".dim").textContent = v ? `Puede volver entre ${mmss(v[0])} y ${mmss(v[1])}` : R[k][1];
+      });
+    }
+    if (pip) {
+      const l = orden.filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x).slice(0, 5), b = pip.document.body;
+      b.innerHTML = `<h1>${mmss(t)}</h1>` + l.map(p => `<p class="${e.t0 && p.x - t <= e.antes ? "ya" : ""}"><span>${p.r[0]}</span><b>${e.t0 ? mmss(Math.ceil(p.x - t)) : mmss(p.x)}</b></p>`).join("");
+    }
+  }
+  function pinta() {
+    const v = $("view"), corre = e.t0 && !e.pausa;
+    v.innerHTML = `<h2>Relojes de la partida</h2><p>Pulsa «Empezó» cuando suene el cuerno, en el 0:00 del juego. Si llegaste tarde, escribe el tiempo que marca Dota 2.</p>
+<div class="rj" id="rjh" role="timer" aria-label="Tiempo de la partida">0:00</div>
+<div class="bar">${e.t0 ? `<button data-rj="pausa" aria-pressed="${!!e.pausa}">${corre ? "Pausar" : "Seguir"}</button><button data-rj="-5">Atrasar 5 s</button><button data-rj="5">Adelantar 5 s</button><button data-rj="cero">Terminar</button>` : '<button data-rj="ya" class="go2">Empezó</button>'}${window.documentPictureInPicture ? `<button data-rj="flota">${pip ? "Cerrar la ventana flotante" : "Ventana flotante sobre Dota 2"}</button>` : ""}</div>
+<div class="bar"><button data-rj="rosh" ${e.t0 ? "" : "disabled"}>Murió Roshan</button><button data-rj="torm" ${e.t0 ? "" : "disabled"}>Murió Tormentor</button></div>
+<form id="rjf"><label>El juego marca<input name="t" inputmode="numeric" autocomplete="off" placeholder="12:30" pattern="\\d{1,3}:[0-5]\\d"></label><label>Avisar antes<select name="antes">${[10, 15, 20, 30, 45].map(n => `<option value="${n}" ${n === e.antes ? "selected" : ""}>${n} segundos</option>`).join("")}</select></label><label>Aviso<select name="son">${[["voz", "Con voz"], ["pito", "Con un pitido"], ["nada", "Sin sonido"]].map(([k, t]) => `<option value="${k}" ${k === e.son ? "selected" : ""}>${t}</option>`).join("")}</select></label><button>Poner la hora</button></form>
+<ul class="rjl">${Object.entries(R).map(([k, r]) => `<li id="rj-${k}"><input type="checkbox" data-rjs="${k}" id="c-${k}" ${e.si.includes(k) ? "checked" : ""}><label for="c-${k}" style="margin:0"><b>${r[0]}</b><span class="dim"></span></label><span class="num"></span></li>`).join("")}</ul>
+<p class="dim" style="margin-top:14px">Tiempos del parche 7.42 en partidas normales y ranked. En turbo Roshan y Tormentor van más rápido. Es un cronómetro aparte: no lee ni cambia nada de Dota 2. Para ver la ventana flotante, pon el juego en «Ventana sin bordes».</p>`;
+    pone();
+  }
+  async function flota() {
+    if (pip) { pip.close(); return; }
+    try {
+      const w = await documentPictureInPicture.requestWindow({width: 270, height: 250});
+      w.document.head.insertAdjacentHTML("beforeend", "<title>Relojes</title><style>body{margin:0;padding:10px 14px;background:#1a1024;color:#f3eaf6;font:600 16px system-ui}h1{font-size:34px;margin:0 0 6px;color:#f3b83f}p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:4px 0;border-top:1px solid #4a3a58}b{font-variant-numeric:tabular-nums}.ya{color:#f3b83f}</style>");
+      pip = w; w.addEventListener("pagehide", () => { pip = null; if (view === "relojes") pinta(); }); pinta();
+    } catch (x) { pip = null; }
+  }
+  document.addEventListener("click", ev => {
+    const k = ev.target.closest?.("button[data-rj]")?.dataset.rj; if (!k) return;
+    if (k === "ya") { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); }
+    if (k === "pausa") { if (e.pausa) { e.t0 += Date.now() - e.pausa; e.pausa = null; } else e.pausa = Date.now(); }
+    if (k === "cero") Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0});
+    if (k === "5" || k === "-5") e.t0 = Math.min(e.t0 - k * 1000, e.pausa || Date.now());
+    if (k === "rosh") e.rosh.push(ahora());
+    if (k === "torm") e.torm = ahora();
+    if (k === "flota") return flota();
+    guarda(); pinta(); $("view").querySelector(`[data-rj="${k === "ya" ? "pausa" : k === "cero" ? "ya" : k}"]`)?.focus();
+  });
+  document.addEventListener("change", ev => {
+    const k = ev.target.dataset?.rjs;
+    if (k) { e.si = ev.target.checked ? [...e.si, k] : e.si.filter(x => x !== k); guarda(); pone(); }
+    if (ev.target.form?.id === "rjf" && ev.target.name !== "t") { e.antes = +ev.target.form.elements.antes.value; e.son = ev.target.form.elements.son.value; guarda(); pone(); if (ev.target.name === "son") habla("Así suena el aviso"); }
+  });
+  document.addEventListener("submit", ev => {
+    if (ev.target.id !== "rjf") return;
+    ev.preventDefault();
+    const m = /^(\d{1,3}):([0-5]\d)$/.exec(ev.target.elements.t.value.trim()); if (!m) return ev.target.elements.t.focus();
+    const s = m[1] * 60 + +m[2]; e.t0 = Date.now() - s * 1000; e.pausa = null; e.rosh = e.rosh.filter(x => x <= s); if (e.torm > s) e.torm = 0;
+    dichos.clear(); guarda(); pinta();
+  });
+  const dibuja0 = draw;
+  draw = function () {
+    dibuja0();
+    if (view !== "relojes") return;
+    $("range").hidden = true; $("note").innerHTML = "";
+    if (!$("rjh")) pinta();
+  };
+  // En un «worker» el reloj no se duerme aunque la pestaña quede detrás del juego.
+  try { const w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),500)"]))); w.onmessage = tic; } catch (x) { setInterval(tic, 500); }
+  if (data) draw();
+})();
