@@ -188,7 +188,7 @@ let yo = readJson(DKEY, null);
     if (mio()) {
       const d = document.createElement("div");
       d.id = "yo";
-      d.innerHTML = `<p class="dim">Escribes como ${esc(cfg.name)}. El nombre es solo tuyo.</p><button data-ren="1">Cambiar nombre</button><button data-otro="1">Usar en otro dispositivo</button><button data-suelta="1">Soltar nombre</button>`;
+      d.innerHTML = `<p class="dim">Escribes como ${esc(cfg.name)}. <button data-aj="1">Opciones</button></p><button data-ren="1">Cambiar nombre</button><button data-otro="1">Usar en otro dispositivo</button><button data-suelta="1">Soltar nombre</button>`;
       s.append(d);
     }
   };
