@@ -133,7 +133,7 @@ async function load(force) {
     if (!force && c && Date.now() - c.at < TTL && c.players.map(p => p.id).join() === all().map(p => p[0]).join()) { data = c; return draw(); }
   } catch (e) {}
   $("when").textContent = "Cargando datos de OpenDota…";
-  const f = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min", "hero_damage", "tower_damage"].map(x => "&project=" + x).join("");
+  const f = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min", "hero_damage", "tower_damage", "lobby_type", "game_mode"].map(x => "&project=" + x).join("");
   try {
     const heroes = {};
     (await get("heroes")).forEach(h => heroes[h.id] = [h.localized_name, h.roles || []]);
@@ -141,7 +141,7 @@ async function load(force) {
       try {
         const [p, m] = await Promise.all([get("players/" + id), get(`players/${id}/matches?date=90&significant=0${f}`)]);
         return {id, name, nick: p.profile?.personaname, img: p.profile?.avatarfull, hidden: !!p.profile?.fh_unavailable,
-          tier: p.rank_tier || 0, m: m.filter(x => x.radiant_win !== null).sort((a, b) => b.start_time - a.start_time)};
+          tier: p.rank_tier || 0, m: m.filter(x => x.radiant_win !== null && x.game_mode !== 19 && ![4, 12].includes(x.lobby_type)).sort((a, b) => b.start_time - a.start_time)};
       } catch (e) { return {id, name, tier: 0, m: [], error: true}; }
     }));
     data = {at: Date.now(), heroes, players}; cup = null;
