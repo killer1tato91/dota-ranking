@@ -199,6 +199,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const caja = document.createElement("div");
   let pintado = "";
   const saldo = () => { const j = window.perfil?.mio() && E?.jug[yo.id]; return !j ? 0 : j.w === W ? tengo ?? j.saldo : j.saldo; };
+  window.monedas = {haz, manda, memo, cuenta, dib, dice, saldo, TD, P22, ATA, get W() { return W; }, get E() { return E; }, get ocupa() { return ocupa; }};
   const contador = () => !E || E.jug[yo.id] ? "" : '<p><span class="mon num">0</span> ESCUDO. Para empezar a ganar, termina los pasos de aquí abajo.</p>';
   document.querySelector(".top h1").insertAdjacentHTML("afterend", '<button type="button" id="monedero" data-v="perfil" title="Ver mis monedas" style="border-radius:22px;border-color:var(--gold);display:inline-flex;align-items:center;gap:8px;flex:none"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#f3b83f"/><path d="M24 10L36 15Q36 31 24 38Q12 31 12 15Z" fill="#331a3c"/></svg><span></span></button>');
   const resta = s => { const h = Math.max(1, Math.round((s - ya()) / 3600)); return h < 48 ? `${h} h` : `${Math.round(h / 24)} días`; };
