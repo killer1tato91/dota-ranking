@@ -35,20 +35,43 @@ img{width:52px;height:52px;border-radius:6px;display:block;background:var(--line
 .form .l{background:var(--dire)}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 0;border-bottom:1px solid var(--line)}
 th{color:var(--dim);font-size:14px;font-weight:400}td:not(:first-child),th:not(:first-child){text-align:right}
+form{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 16px}
+label{display:block;font-weight:600;margin-bottom:12px}
+input{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+input:focus-visible{outline:2px solid var(--gold)}
+select{width:100%;font:600 16px Barlow,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:16px}
+.res{font-size:30px;margin:18px 0 8px}
+.duel td{width:33%}.duel td:nth-child(2){text-align:center;color:var(--dim);font-size:14px}.win{color:var(--rad);font-weight:600}
+.lose{color:var(--dim)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>Ranking de la escuadra</h1>
 <p class="dim" id="when">Cargando datos de OpenDota…</p>
+<div class="bar" id="tabs"></div>
 <div class="bar" id="range"></div>
+<div id="vrank">
+<p><button id="open" aria-expanded="false" aria-controls="add">Agregar jugador</button></p>
+<form id="add" hidden>
+<label>Friend ID de Dota<input id="fid" required autocomplete="off" placeholder="Ejemplo: 1103884583"></label>
+<label>Nombre<input id="fname" required maxlength="20" autocomplete="off"></label>
+<button>Agregar a la lista</button>
+<p class="dim" style="margin:12px 0 0">El Friend ID sale en tu perfil dentro de Dota 2. También sirve el enlace de OpenDota o Dotabuff.</p>
+</form>
+<p id="msg" role="status"></p>
+<p id="share" hidden><button data-s="1">Compartir la lista</button></p>
 <div id="note"></div>
 <div id="list"></div>
 <div id="extra"></div>
 <p class="dim">Ordena por porcentaje de victorias, con un mínimo de partidas para clasificar. El KDA desempata. Incluye Turbo. Datos de OpenDota.</p>
+</div>
+<div id="view"></div>
 </main>
 <script>
-// Para agregar un amigo, copia una línea con su Friend ID y su nombre.
+// Jugadores fijos, los ve todo el mundo. Copia una línea para agregar otro.
 const PLAYERS = [
   [444325778, "Maykel"],
   [1138273802, "Jaime"],
@@ -57,14 +80,47 @@ const PLAYERS = [
 ];
 const MIN = {7: 5, 30: 10, 90: 20};
 const API = "https://api.opendota.com/api/";
-const KEY = "dota-escuadra-1", TTL = 10 * 60e3;
+const KEY = "dota-escuadra-2", TTL = 10 * 60e3;
 const MEDALS = ["", "Heraldo", "Guardián", "Cruzado", "Arconte", "Leyenda", "Ancestro", "Divino", "Inmortal"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const medal = t => t ? MEDALS[Math.floor(t / 10)] + (t < 80 && t % 10 ? " " + t % 10 : "") : "Sin medalla";
 const won = m => (m.player_slot < 128) === m.radiant_win;
 const pct = n => Math.round(n * 100) + "%";
-let days = 30, data = null;
+const XKEY = "dota-extra-1", MAX = 20;
+let days = 30, data = null, added = [], view = "rank", duel = [], cup = null, lab = 0, titles = {};
+const VIEWS = {rank: "Ranking", duel: "1 contra 1", cup: "Campeonato", lab: "Analizador"};
+const ROLES = {Carry: "Carry", Support: "Soporte", Initiator: "Iniciador", Nuker: "Mago de daño", Durable: "Tanque", Pusher: "Empujador"};
+const heroName = h => data.heroes[h]?.[0] || "Héroe " + h;
+const cl = x => Math.max(0, Math.min(1, x));
+
+// Jugadores agregados con el botón: se guardan en este navegador y viajan en el enlace (#add=id:nombre).
+const all = () => [...PLAYERS, ...added];
+function merge(list) {
+  let n = 0;
+  for (const [i, name] of list) {
+    const id = +i, nm = String(name || "").trim().slice(0, 20);
+    if (!Number.isInteger(id) || id < 1 || id > 4294967295 || !nm) continue;
+    if (all().some(p => p[0] === id) || all().length >= MAX) continue;
+    added.push([id, nm]); n++;
+  }
+  return n;
+}
+function save() {
+  try { localStorage.setItem(XKEY, JSON.stringify(added)); } catch (e) {}
+  $("share").hidden = !added.length;
+}
+function readLink() {
+  const h = location.hash;
+  if (!h.startsWith("#add=")) return 0;
+  history.replaceState(null, "", location.pathname);
+  try { return merge(h.slice(5).split(",").map(x => { const k = x.indexOf(":"); return [x.slice(0, k), decodeURIComponent(x.slice(k + 1))]; })); } catch (e) { return 0; }
+}
+function parseId(t) {
+  const d = (t.match(/\d{4,17}/g) || []).pop();
+  if (!d) return 0;
+  return d.length === 17 ? Number(BigInt(d) - 76561197960265728n) : +d;
+}
 
 async function get(path) {
   const r = await fetch(API + path);
@@ -74,21 +130,21 @@ async function get(path) {
 async function load(force) {
   try {
     const c = JSON.parse(localStorage.getItem(KEY));
-    if (!force && c && Date.now() - c.at < TTL) { data = c; return draw(); }
+    if (!force && c && Date.now() - c.at < TTL && c.players.map(p => p.id).join() === all().map(p => p[0]).join()) { data = c; return draw(); }
   } catch (e) {}
   $("when").textContent = "Cargando datos de OpenDota…";
-  const f = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min"].map(x => "&project=" + x).join("");
+  const f = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min", "hero_damage", "tower_damage"].map(x => "&project=" + x).join("");
   try {
     const heroes = {};
-    (await get("heroes")).forEach(h => heroes[h.id] = h.localized_name);
-    const players = await Promise.all(PLAYERS.map(async ([id, name]) => {
+    (await get("heroes")).forEach(h => heroes[h.id] = [h.localized_name, h.roles || []]);
+    const players = await Promise.all(all().map(async ([id, name]) => {
       try {
         const [p, m] = await Promise.all([get("players/" + id), get(`players/${id}/matches?date=90&significant=0${f}`)]);
         return {id, name, nick: p.profile?.personaname, img: p.profile?.avatarfull, hidden: !!p.profile?.fh_unavailable,
           tier: p.rank_tier || 0, m: m.filter(x => x.radiant_win !== null).sort((a, b) => b.start_time - a.start_time)};
       } catch (e) { return {id, name, tier: 0, m: [], error: true}; }
     }));
-    data = {at: Date.now(), heroes, players};
+    data = {at: Date.now(), heroes, players}; cup = null;
     try { if (!players.some(p => p.error)) localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     draw();
   } catch (e) {
@@ -102,11 +158,20 @@ function stats(p) {
   while (streak < n && won(m[streak]) === won(m[0])) streak++;
   const h = {};
   m.forEach(x => { const o = h[x.hero_id] ||= {n: 0, w: 0}; o.n++; o.w += won(x); });
-  return {...p, m, n, w, wr: n ? w / n : 0, kda: (sum("kills") + sum("assists")) / Math.max(1, sum("deaths")),
+  const roles = {};
+  m.forEach(x => (data.heroes[x.hero_id]?.[1] || []).forEach(k => {
+    if (ROLES[k]) { const o = roles[k] ||= {n: 0, w: 0}; o.n++; o.w += won(x); }
+  }));
+  // Nivel de 0 a 100: victorias 40, KDA 25, oro 10, medalla 25. Sin partidas, solo la medalla.
+  const med = p.tier ? cl(((Math.floor(p.tier / 10) - 1) * 5 + p.tier % 10) / 36) : 0;
+  const kd = (sum("kills") + sum("assists")) / Math.max(1, sum("deaths"));
+  const power = Math.round(n ? 40 * cl(((w + 5) / (n + 10) - .3) / .4) + 25 * cl((kd - 1) / 4) + 10 * cl((sum("gold_per_min") / n - 250) / 400) + 25 * med : 100 * med);
+  return {...p, roles, power, hd: n ? sum("hero_damage") / n : 0, td: n ? sum("tower_damage") / n : 0, m, n, w, wr: n ? w / n : 0, kda: (sum("kills") + sum("assists")) / Math.max(1, sum("deaths")),
     gpm: n ? Math.round(sum("gold_per_min") / n) : 0, streak, deaths: n ? sum("deaths") / n : 0,
     heroes: Object.entries(h).sort((a, b) => b[1].n - a[1].n).slice(0, 5), ok: n >= MIN[days]};
 }
 function draw() {
+  $("tabs").innerHTML = Object.entries(VIEWS).map(([k, t]) => `<button data-v="${k}" aria-pressed="${k === view}">${t}</button>`).join("");
   $("range").innerHTML = [7, 30, 90].map(d => `<button data-d="${d}" aria-pressed="${d === days}">${d} días</button>`).join("") + `<button data-r="1">Actualizar</button>`;
   $("when").textContent = "Actualizado " + new Date(data.at).toLocaleString("es", {dateStyle: "medium", timeStyle: "short"});
   const s = data.players.map(stats).sort((a, b) => b.ok - a.ok || (a.ok ? b.wr - a.wr || b.kda - a.kda : b.n - a.n || b.tier - a.tier));
@@ -114,6 +179,91 @@ function draw() {
   $("note").innerHTML = hid.length ? `<div class="note"><b>Falta activar los datos de: ${hid.map(p => esc(p.name)).join(", ")}</b><p>En Dota 2: Ajustes → Social → «Exponer datos públicos de partidas». Después jueguen una partida y vuelvan aquí.</p><button data-f="1">Ya lo activamos, buscar partidas</button></div>` : "";
   $("list").innerHTML = s.map((p, i) => card(p, i)).join("");
   extra(s);
+  $("vrank").hidden = view !== "rank";
+  $("view").innerHTML = view === "duel" ? drawDuel(s) : view === "cup" ? drawCup(s) : view === "lab" ? drawLab(s) : "";
+}
+const pick = (s, k, v) => `<select data-k="${k}" aria-label="Elegir jugador">${s.map(p => `<option value="${p.id}" ${p.id === v ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`;
+const find = (s, id, i) => s.find(p => p.id === id) || s[i];
+function drawDuel(s) {
+  if (s.length < 2) return "<p>Hacen falta dos jugadores.</p>";
+  const a = find(s, duel[0], 0), b = find(s, duel[1], 1);
+  duel = [a.id, b.id];
+  let h = `<div class="vs">${pick(s, 0, a.id)}<span class="num">VS</span>${pick(s, 1, b.id)}</div>`;
+  if (a.id === b.id) return h + "<p>Elige dos jugadores distintos.</p>";
+  const full = a.n && b.n, k = x => (x / 1000).toFixed(1) + "k";
+  const rows = [["Medalla", a.tier, b.tier, medal, 1]];
+  if (full) rows.push(["Victorias", a.wr, b.wr, pct, 1], ["KDA", a.kda, b.kda, x => x.toFixed(2), 1], ["Oro por minuto", a.gpm, b.gpm, x => x, 1],
+    ["Daño a héroes", a.hd, b.hd, k, 1], ["Daño a torres", a.td, b.td, k, 1], ["Muertes por partida", a.deaths, b.deaths, x => x.toFixed(1), -1]);
+  let x = 0, y = 0;
+  h += `<table class="duel">` + rows.map(([t, p, q, f, d]) => {
+    const c = Math.sign((p - q) * d); if (c > 0) x++; if (c < 0) y++;
+    return `<tr><td style="text-align:left" class="${c > 0 ? "win" : ""}">${f(p)}</td><td>${t}</td><td class="${c < 0 ? "win" : ""}">${f(q)}</td></tr>`;
+  }).join("") + "</table>";
+  h += `<p class="num res">${x === y ? `Empate a ${x}` : `Gana ${esc(x > y ? a.name : b.name)}, ${Math.max(x, y)} a ${Math.min(x, y)}`}</p>`;
+  if (!full) return h + `<p class="dim">Solo se compara la medalla. Faltan las partidas visibles de ${esc([a, b].filter(p => !p.n).map(p => p.name).join(" y "))}.</p>`;
+  const map = new Map(b.m.map(m => [m.match_id, m])), side = m => m.player_slot < 128;
+  const vs = a.m.filter(m => map.has(m.match_id) && side(map.get(m.match_id)) !== side(m)), w = vs.filter(won).length;
+  return h + `<p>${vs.length ? `En contra de verdad: ${esc(a.name)} ${w}, ${esc(b.name)} ${vs.length - w}.` : "No se han enfrentado en partidas de este periodo."}</p>`;
+}
+function playCup(s) {
+  let r = [...s].sort((a, b) => b.power - a.power), size = 1;
+  while (size < r.length) size *= 2;
+  let seeds = [0];
+  while (seeds.length < size) seeds = seeds.flatMap(i => [i, seeds.length * 2 - 1 - i]);
+  r = seeds.map(i => r[i]);
+  const rounds = [];
+  while (r.length > 1) {
+    const g = [], next = [];
+    for (let i = 0; i < r.length; i += 2) {
+      const a = r[i], b = r[i + 1];
+      if (!a || !b) { next.push(a || b); g.push([(a || b).name]); continue; }
+      const pa = 1 / (1 + 10 ** ((b.power - a.power) / 40));
+      let x = 0, y = 0;
+      while (x < 2 && y < 2) Math.random() < pa ? x++ : y++;
+      next.push(x > y ? a : b); g.push([a.name, x, b.name, y]);
+    }
+    rounds.push(g); r = next;
+  }
+  titles[r[0].id] = (titles[r[0].id] || 0) + 1;
+  try { localStorage.setItem("dota-copas", JSON.stringify(titles)); } catch (e) {}
+  cup = {rounds, champ: r[0].name};
+}
+function drawCup(s) {
+  if (s.length < 2) return "<p>Hacen falta dos jugadores.</p>";
+  const name = n => n === 1 ? "Final" : n === 2 ? "Semifinales" : n === 4 ? "Cuartos de final" : "Primera ronda";
+  let h = `<p>Eliminatoria simulada al mejor de 3. Quien tiene mejor nivel sale favorito, pero puede haber sorpresa.</p><button data-c="1">${cup ? "Jugar otra vez" : "Empezar campeonato"}</button>`;
+  if (cup) h += `<p class="num res" style="color:var(--gold)">Campeón: ${esc(cup.champ)}</p>` + cup.rounds.map(g => `<h2>${name(g.length)}</h2><table>${g.map(m => m.length === 1 ? `<tr><td>${esc(m[0])}</td><td class="dim">Pasa directo</td></tr>` :
+    `<tr><td><span class="${m[1] > m[3] ? "win" : "lose"}">${esc(m[0])}</span> contra <span class="${m[3] > m[1] ? "win" : "lose"}">${esc(m[2])}</span></td><td>${m[1]} a ${m[3]}</td></tr>`).join("")}</table>`).join("");
+  return h + `<h2>Favoritos</h2><table><tr><th>Jugador</th><th>Nivel</th><th>Copas</th></tr>${[...s].sort((a, b) => b.power - a.power).map(p => `<tr><td>${esc(p.name)}</td><td>${p.power}</td><td>${titles[p.id] || 0}</td></tr>`).join("")}</table>
+<p class="dim" style="margin-top:12px">El nivel va de 0 a 100: victorias, KDA, oro y medalla. Quien tiene las partidas ocultas compite solo con su medalla. Las copas se guardan en este aparato.</p>`;
+}
+function verdict(p) {
+  if (p.kda >= 4) return "Difícil de matar y siempre en la pelea.";
+  if (p.deaths >= 9) return "Tiene cuenta VIP en la fuente.";
+  if (p.wr >= .55) return "Cuando está en tu equipo, se gana.";
+  if (p.wr < .45) return "Los rivales piden que siga jugando.";
+  if (p.td >= 4000) return "Las torres le tienen miedo.";
+  return "Una moneda al aire: hoy carga, mañana regala.";
+}
+const best = (o, min) => Object.entries(o).filter(x => x[1].n >= min).sort((a, b) => (b[1].w + 3) / (b[1].n + 6) - (a[1].w + 3) / (a[1].n + 6));
+function drawLab(s) {
+  const p = find(s, lab, 0), h = [pick(s, "lab", p.id)];
+  lab = p.id;
+  if (!p.n) h.push(`<p style="margin-top:16px">${esc(p.name)} no tiene partidas visibles en este periodo, así que no se puede analizar.</p>`);
+  else {
+    const ro = best(p.roles, 5), all = {};
+    p.m.forEach(x => { const o = all[x.hero_id] ||= {n: 0, w: 0}; o.n++; o.w += won(x); });
+    const he = best(all, 5);
+    h.push(`<p class="num res">Nivel ${p.power} de 100</p><p>${verdict(p)}</p>`);
+    if (ro.length) h.push(`<p>Rinde mejor como <b>${ROLES[ro[0][0]]}</b>${ro.length > 1 ? ` y peor como <b>${ROLES[ro.at(-1)[0]]}</b>` : ""}.</p>`);
+    if (he.length > 1) h.push(`<p>Que juegue <b>${esc(heroName(he[0][0]))}</b> (${pct(he[0][1].w / he[0][1].n)}). Que no toque <b>${esc(heroName(he.at(-1)[0]))}</b> (${pct(he.at(-1)[1].w / he.at(-1)[1].n)}).</p>`);
+    if (ro.length) h.push(`<table><tr><th>Rol</th><th>Partidas</th><th>Victorias</th></tr>${ro.map(([k, o]) => `<tr><td>${ROLES[k]}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>`);
+    else h.push("<p>Necesita al menos 5 partidas en un rol para analizarlo.</p>");
+  }
+  const top = Object.keys(ROLES).map(k => [k, s.filter(q => q.roles[k]?.n >= 5).sort((a, b) => (b.roles[k].w + 3) / (b.roles[k].n + 6) - (a.roles[k].w + 3) / (a.roles[k].n + 6))]).filter(x => x[1].length > 1);
+  h.push(`<h2>El mejor en cada rol</h2>`, top.length ? `<table>${top.map(([k, q]) => `<tr><td>${ROLES[k]}</td><td>${esc(q[0].name)}, ${pct(q[0].roles[k].w / q[0].roles[k].n)}</td></tr>`).join("")}</table>` : "<p>Se llena cuando al menos dos jugadores tengan partidas visibles.</p>");
+  h.push(`<p class="dim" style="margin-top:12px">El rol sale del tipo de héroe, no de la línea que jugaron. Un héroe puede contar en varios roles.</p>`);
+  return h.join("");
 }
 function card(p, i) {
   const sub = p.error ? "No se pudo cargar" : p.n ? `${p.w} ganadas, ${p.n - p.w} perdidas${p.ok ? "" : `. Le faltan ${MIN[days] - p.n} para clasificar`}` : p.hidden ? "Partidas ocultas" : "Sin partidas en este periodo";
@@ -121,8 +271,8 @@ function card(p, i) {
 ${p.n ? `<div class="split"><i style="width:${p.wr * 100}%"></i><b></b></div>` : ""}
 <div class="more">${p.n ? `<div class="stats"><div><span class="num">${p.kda.toFixed(2)}</span><span class="dim">KDA</span></div><div><span class="num">${p.gpm || "–"}</span><span class="dim">Oro por minuto</span></div><div><span class="num">${p.streak} ${won(p.m[0]) ? "ganadas" : "perdidas"}</span><span class="dim">Racha actual</span></div></div>
 <span class="dim">Últimas partidas, la más reciente primero</span><div class="form">${p.m.slice(0, 20).map(x => won(x) ? "<span>G</span>" : '<span class="l">P</span>').join("")}</div>
-<table><tr><th>Héroe</th><th>Partidas</th><th>Victorias</th></tr>${p.heroes.map(([h, o]) => `<tr><td>${esc(data.heroes[h] || "Héroe " + h)}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>` : `<p>En Steam: ${esc(p.nick || "sin nombre")}</p>`}
-<p style="margin-top:12px"><a style="color:var(--gold)" href="https://www.opendota.com/players/${p.id}" target="_blank" rel="noopener">Ver perfil en OpenDota</a></p></div></details>`;
+<table><tr><th>Héroe</th><th>Partidas</th><th>Victorias</th></tr>${p.heroes.map(([h, o]) => `<tr><td>${esc(heroName(h))}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>` : `<p>En Steam: ${esc(p.nick || "sin nombre")}</p>`}
+<p style="margin-top:12px"><a style="color:var(--gold)" href="https://www.opendota.com/players/${p.id}" target="_blank" rel="noopener">Ver perfil en OpenDota</a></p>${added.some(x => x[0] === p.id) ? `<button data-q="${p.id}">Quitar de mi lista</button>` : ""}</div></details>`;
 }
 function extra(s) {
   let h = "";
@@ -143,15 +293,66 @@ function extra(s) {
 document.addEventListener("click", async e => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.d) { days = +b.dataset.d; draw(); }
+  if (b.dataset.v) { view = b.dataset.v; draw(); }
+  if (b.dataset.c) { playCup(data.players.map(stats)); draw(); }
+  if (b.dataset.d) { days = +b.dataset.d; cup = null; draw(); }
   if (b.dataset.r) load(true);
+  if (b.id === "open") {
+    const f = $("add"); f.hidden = !f.hidden;
+    b.setAttribute("aria-expanded", !f.hidden);
+    if (!f.hidden) $("fid").focus();
+  }
+  if (b.dataset.q) {
+    added = added.filter(x => x[0] !== +b.dataset.q); save();
+    data.players = data.players.filter(p => p.id !== +b.dataset.q); draw();
+  }
+  if (b.dataset.s) {
+    const url = location.origin + location.pathname + "#add=" + added.map(x => x[0] + ":" + encodeURIComponent(x[1])).join(",");
+    try {
+      if (navigator.share) await navigator.share({title: document.title, url});
+      else { await navigator.clipboard.writeText(url); $("msg").textContent = "Enlace copiado. Pégalo en el grupo."; }
+    } catch (e) { if (e.name !== "AbortError") prompt("Copia este enlace:", url); }
+  }
   if (b.dataset.f) {
     b.disabled = true; b.textContent = "Pidiendo a OpenDota…";
     await Promise.allSettled(data.players.filter(p => p.hidden).map(p => fetch(`${API}players/${p.id}/refresh`, {method: "POST"})));
     setTimeout(() => load(true), 8000);
   }
 });
-load();
+document.addEventListener("change", e => {
+  const k = e.target.dataset.k;
+  if (!k) return;
+  if (k === "lab") lab = +e.target.value; else duel[+k] = +e.target.value;
+  draw();
+});
+$("add").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = parseId($("fid").value), name = $("fname").value.trim(), msg = $("msg"), b = e.target.querySelector("button");
+  if (!id || id < 1 || id > 4294967295) return msg.textContent = "Ese ID no es válido. Copia solo el número de tu perfil de Dota.";
+  if (all().some(p => p[0] === id)) return msg.textContent = "Ese jugador ya está en la lista.";
+  if (all().length >= MAX) return msg.textContent = `La lista admite ${MAX} jugadores como máximo.`;
+  b.disabled = true; msg.textContent = "Buscando ese ID en OpenDota…";
+  try {
+    const p = await get("players/" + id).catch(x => { if (x.message === "404") return {}; throw x; });
+    if (!p.profile) return msg.textContent = "OpenDota no encuentra ese ID. Revisa el número.";
+    if (!merge([[id, name]])) return msg.textContent = "Escribe un nombre.";
+    save(); e.target.reset(); e.target.hidden = true; $("open").setAttribute("aria-expanded", "false");
+    fetch(`${API}players/${id}/refresh`, {method: "POST"}).catch(() => {});
+    await load(true);
+    msg.textContent = `${name} ya está en tu lista. Pulsa «Compartir la lista» y manda el enlace al grupo para que también les salga a los demás.`;
+  } catch (x) { msg.textContent = "OpenDota no respondió. Espera un minuto e inténtalo otra vez."; }
+  finally { b.disabled = false; }
+});
+function start() {
+  const n = readLink();
+  save();
+  if (n) $("msg").textContent = n === 1 ? "Se agregó 1 jugador del enlace." : `Se agregaron ${n} jugadores del enlace.`;
+  load();
+}
+addEventListener("hashchange", () => { if (location.hash.startsWith("#add=")) start(); });
+try { titles = JSON.parse(localStorage.getItem("dota-copas")) || {}; } catch (e) {}
+try { merge(JSON.parse(localStorage.getItem(XKEY)) || []); } catch (e) {}
+start();
 </script>
 </body>
 </html>
