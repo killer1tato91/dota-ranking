@@ -44,6 +44,8 @@ let yo = readJson(DKEY, null);
     if (!forma(k, e)) return false;
     const id = +k.slice(2), v = e.v, c = shared[k];
     if (c && c.v.k === v.k && c.at >= e.at) return false;
+    // Desde esta fecha el nombre es fijo: ni se cambia ni se suelta.
+    if (e.at >= Date.UTC(2026, 11, 23, 22, 30) && (v.l || (c && c.v.k === v.k && !c.v.l && c.v.n !== v.n))) return false;
     if (!await vale(v.k, v.s, ["soy", id, v.n, v.c, e.at])) return false;
     if (v.l && !await vale(v.k, v.l, ["suelto", id, e.at])) return false;
     if (c && c.v.k !== v.k) {
@@ -183,12 +185,12 @@ let yo = readJson(DKEY, null);
     sala0();
     const s = $("sala"), f = $("enter");
     s.querySelector("[data-name]")?.closest("p").remove();
-    if (f && paso) f.outerHTML = `<form id="reserva" class="res0" style="padding:12px"><label>Tu nombre en la página y en el chat<input id="sname" required maxlength="20" autocomplete="off" value="${esc(all().find(p => p[0] === paso)?.[1])}"></label><p class="dim" style="margin:6px 0 10px">Queda guardado en este navegador. Nadie más podrá escribir con él.</p><div class="bar" style="margin:0"><button>${mio() ? "Guardar nombre" : "Soy yo, reservar"}</button><button type="button" data-volver="1">Volver</button></div></form>`;
+    if (f && paso) f.outerHTML = `<form id="reserva" class="res0" style="padding:12px"><label>Tu nombre en la página y en el chat<input id="sname" required maxlength="20" autocomplete="off" value="${esc(all().find(p => p[0] === paso)?.[1])}"></label><p class="dim" style="margin:6px 0 10px">Queda guardado en este navegador. Nadie más podrá escribir con él, y <b>no se puede cambiar después</b>.</p><div class="bar" style="margin:0"><button>${mio() ? "Guardar nombre" : "Soy yo, reservar"}</button><button type="button" data-volver="1">Volver</button></div></form>`;
     else if (f) f.innerHTML = `<p>¿Quién eres? Toca tu nombre para reservarlo. Cada nombre tiene un solo dueño.</p><div class="bar">${all().map(p => dueno(p[0]) ? `<button type="button" disabled>${esc(p[1])}, con dueño</button>` : `<button type="button" data-soy="${p[0]}">${esc(p[1])}</button>`).join("")}</div><button type="button" data-alta="1">No estoy, agregarme</button>`;
     if (mio()) {
       const d = document.createElement("div");
       d.id = "yo";
-      d.innerHTML = `<p class="dim">Escribes como ${esc(cfg.name)}. <button data-aj="1">Opciones</button></p><button data-ren="1">Cambiar nombre</button><button data-otro="1">Usar en otro dispositivo</button><button data-suelta="1">Soltar nombre</button>`;
+      d.innerHTML = `<p class="dim">Escribes como ${esc(cfg.name)}. <button data-aj="1">Opciones</button></p><button data-otro="1">Usar en otro dispositivo</button>`;
       s.append(d);
     }
   };
