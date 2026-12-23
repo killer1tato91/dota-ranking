@@ -220,10 +220,10 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     return `${propia}${cambio}<p><b>Falta un paso:</b> copia este código y pégalo en el resumen de tu perfil de Steam. Así sabemos que la cuenta es tuya.</p><p><span class="cod" style="font-size:14px;overflow-wrap:anywhere">ESC-${W}</span></p><div class="bar"><button data-ecod="1">Copiar código</button><a class="go2" href="https://steamcommunity.com/my/edit/info" target="_blank" rel="noopener">Abrir mi perfil de Steam</a></div><p>Tu perfil de Steam tiene que estar público. En unos 15 minutos aparecen aquí tus monedas y el SOL de prueba para comprar. Después ya puedes borrar el código.</p>`;
   }
   function perfilHtml() {
-    if (!window.perfil?.mio()) return `<h2>Mi perfil</h2><div class="pf" style="grid-template-columns:1fr"><form id="entrar"><p style="margin:0">Entra una vez con tu ID de Dota y la página te reconoce al volver en este navegador.</p><label>ID de Dota o enlace de tu perfil de Steam<input id="pfid" required autocomplete="off" inputmode="url"></label><label>Tu nombre en la página y en el chat. No se puede cambiar después<input id="pfn" required maxlength="20" autocomplete="off"></label><div><button>Entrar</button></div></form><p class="dim">¿Ya entraste en otro teléfono o PC? Allí abre Mi perfil y pulsa «Usar en otro dispositivo».</p></div>`;
+    if (!window.perfil?.mio()) return `<h2>Mi perfil</h2>${window.perfil?.ficha() || '<p>Entra con tu cuenta de Steam. La página sabrá tu ID de Dota y te reconocerá en cualquier teléfono o PC.</p><div class="bar"><button class="go2" data-steam="1">Entrar con Steam</button></div><p class="dim">La contraseña se la das solo a Steam, en steamcommunity.com. Esta página nunca la ve.</p>'}`;
     const s = data ? rankAll() : [], p = s.find(x => x.id === yo.id), l = efs(yo.id);
     return `<h2>Mi perfil</h2><div class="pf"><ul class="deck">${p ? deckCard(p) : ""}</ul><div>
-<div class="bar" style="margin-top:0"><button data-otro="1">Usar en otro dispositivo</button></div>
+<div class="bar" style="margin-top:0"><button data-salir="1">Salir</button></div>
 <label>Mi rol<select id="pfrol">${POS.map((t, i) => `<option value="${i}" ${i === roleOf(yo.id) ? "selected" : ""}>${t}</option>`).join("")}</select></label>
 <h2>Mis monedas</h2>${contador()}${PRUEBA}${pasos()}
 <h2>Mis objetos activos</h2>${l.length ? `<ul>${l.map(e => `<li>${TD[e.item][0]}${+e.de !== yo.id ? `, de ${esc(nom(e.de))}` : ""}. Quedan ${resta(e.hasta)}.</li>`).join("")}</ul>` : "<p>No tienes ninguno. Míralos en la Tienda.</p>"}</div></div>`;
@@ -266,21 +266,6 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
       document.activeElement?.blur();
       return envia(a, n);
     }
-    if (e.target.id !== "entrar") return;
-    e.preventDefault();
-    const id = parseId($("pfid").value), n = $("pfn").value.trim(), b = e.target.querySelector("button");
-    if (!idOk(id)) return dice("Ese ID no es válido. Copia el número de tu perfil de Dota o tu enlace de Steam que termina en números.");
-    b.disabled = true; dice("Buscando tu cuenta…");
-    try {
-      if (all().some(p => p[0] === id)) { await window.perfil.reclama(id, n); }
-      else {
-        $("fid").value = id; $("fname").value = n; $("esmio").checked = true; $("msg").textContent = "";
-        $("add").requestSubmit();
-        for (let i = 0; i < 120 && !window.perfil.mio(); i++) { await new Promise(r => setTimeout(r, 250)); const t = $("msg").textContent; if (t && !/Buscando|ya tiene su carta/.test(t)) return dice(t); }
-      }
-      if (document.activeElement?.matches("#pfid,#pfn")) document.activeElement.blur();
-      if (window.perfil.mio()) { draw(); dice("Listo. Esta página ya te reconoce."); } else dice($("smsg")?.textContent || "No se pudo. Inténtalo otra vez.");
-    } finally { b.disabled = false; }
   });
   document.addEventListener("click", e => {
     const d = e.target.closest("button")?.dataset;
