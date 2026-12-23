@@ -198,6 +198,9 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   // ---------- pantallas ----------
   const caja = document.createElement("div");
   let pintado = "";
+  const saldo = () => { const j = window.perfil?.mio() && E?.jug[yo.id]; return !j ? 0 : j.w === W ? tengo ?? j.saldo : j.saldo; };
+  const contador = () => !E || E.jug[yo.id] ? "" : '<p><span class="mon num">0</span> ESCUDO. Para empezar a ganar, termina los pasos de aquí abajo.</p>';
+  document.querySelector(".top h1").insertAdjacentHTML("afterend", '<button type="button" id="monedero" data-v="perfil" title="Ver mis monedas" style="border-radius:22px;border-color:var(--gold);display:inline-flex;align-items:center;gap:8px;flex:none"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#f3b83f"/><path d="M24 10L36 15Q36 31 24 38Q12 31 12 15Z" fill="#331a3c"/></svg><span></span></button>');
   const resta = s => { const h = Math.max(1, Math.round((s - ya()) / 3600)); return h < 48 ? `${h} h` : `${Math.round(h / 24)} días`; };
   const PRUEBA = '<p class="aviso">ESCUDO es una moneda de prueba. No vale dinero. Se gana jugando, se gasta aquí y se la puedes enviar a otros jugadores.</p>';
   const manos = () => {
@@ -221,7 +224,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     return `<h2>Mi perfil</h2><div class="pf"><ul class="deck">${p ? deckCard(p) : ""}</ul><div>
 <div class="bar" style="margin-top:0"><button data-ren="1">Cambiar nombre</button><button data-otro="1">Usar en otro dispositivo</button><button data-suelta="1">Soltar mi perfil</button></div>
 <label>Mi rol<select id="pfrol">${POS.map((t, i) => `<option value="${i}" ${i === roleOf(yo.id) ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-<h2>Mis monedas</h2>${PRUEBA}${pasos()}
+<h2>Mis monedas</h2>${contador()}${PRUEBA}${pasos()}
 <h2>Mis objetos activos</h2>${l.length ? `<ul>${l.map(e => `<li>${TD[e.item][0]}${+e.de !== yo.id ? `, de ${esc(nom(e.de))}` : ""}. Quedan ${resta(e.hasta)}.</li>`).join("")}</ul>` : "<p>No tienes ninguno. Míralos en la Tienda.</p>"}</div></div>`;
   }
   function tiendaHtml() {
@@ -235,6 +238,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
 <h2>Últimos movimientos</h2>${E?.hist.length ? E.hist.slice(0, 15).map(h => `<div class="n"><p>${h.item === "envio" ? `<b>${esc(nom(h.de))} le envió ${+h.n || 0} ESCUDO a ${esc(nom(h.a))}</b>` : h.item === "gana" ? `<b>${esc(nom(h.a))} ganó ${+h.n || 0} ESCUDO</b> por ${h.v > 1 ? `${+h.v} victorias` : "una victoria"}.` : `<b>${esc(nom(h.de))}: ${TD[h.item][0]}${h.a !== h.de ? ` a ${esc(nom(h.a))}` : ""}</b>${h.r === "bloqueado" ? "Lo bloqueó su Linken." : h.r === "devuelto" ? `Se le devolvieron las monedas. ${esc(h.por || "")}` : "Activado."}`}</p><span class="dim">${ago(h.t)}. <a class="dim" href="https://explorer.solana.com/tx/${h.sig}?cluster=devnet" target="_blank" rel="noopener">Ver en Solana</a></span></div>`).join("") : "<p>Todavía no hay movimientos.</p>"}`;
   }
   function pinta() {
+    $("monedero").lastChild.textContent = saldo().toLocaleString("es") + " ESCUDO";
     if (view !== "perfil" && view !== "tienda") return;
     if (caja.parentNode !== $("view")) $("view").replaceChildren(caja);
     const h = view === "perfil" ? perfilHtml() : tiendaHtml(), k = view + h;
