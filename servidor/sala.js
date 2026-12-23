@@ -1,0 +1,167 @@
+// El chat por canales, los permisos y los torneos. Todo pasa por aquí: el servidor sabe quién es cada uno por su sesión de Steam.
+// Se entra al lobby, donde no se habla. Cada quien crea su canal debajo. La voz va de navegador a navegador dentro del canal,
+// en una sala cuya clave solo reciben los que están dentro.
+import {Internacional} from "./internacional.js";
+
+const DUENO = 1103884583, NIVEL = {dueno: 3, admin: 2, mod: 1}, HISTORIA = 60, CUPO = {user: 12, torneo: 30}, CANALES = 300, SEMANA = 6048e5;
+const limpia = (t, n) => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim().slice(0, n) : "";
+const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("");
+const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
+
+export class Sala extends Internacional {
+  constructor(ctx, env) {
+    super(ctx, env);
+    const q = ctx.storage.sql;
+    for (const t of ["roles (id INTEGER PRIMARY KEY, rol TEXT NOT NULL)", "canales (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, dueno INTEGER NOT NULL, tipo TEXT NOT NULL, clave TEXT NOT NULL, visto INTEGER NOT NULL)",
+      "textos (id TEXT PRIMARY KEY, canal TEXT NOT NULL, at INTEGER NOT NULL, m TEXT NOT NULL)", "torneos (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)",
+      "callados (id INTEGER PRIMARY KEY, hasta INTEGER NOT NULL)", "ocultos (id INTEGER PRIMARY KEY)", "estado (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL, quien INTEGER NOT NULL)"]) q.exec("CREATE TABLE IF NOT EXISTS " + t);
+    q.exec("CREATE INDEX IF NOT EXISTS textos_canal ON textos (canal, at)");
+    if (!this.lee("roles-1", 0)) { q.exec("INSERT INTO roles VALUES (1138273802, 'admin') ON CONFLICT(id) DO NOTHING"); this.pone("roles-1", 1); }
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    this.ritmo = new WeakMap(); this.reloj = null;
+  }
+  q(s, ...a) { return this.ctx.storage.sql.exec(s, ...a).toArray(); }
+  rol(id) { return id === DUENO ? "dueno" : this.q("SELECT rol FROM roles WHERE id = ?", id)[0]?.rol || ""; }
+  nivel(id) { return NIVEL[this.rol(id)] || 0; }
+  ocultos() { return this.q("SELECT id FROM ocultos").map(x => x.id); }
+  torneos() { return Object.fromEntries(this.q("SELECT k, v, at FROM torneos").map(x => [x.k, {v: JSON.parse(x.v), at: x.at}])); }
+  apodo(id) { return this.persona(id)?.nombre || this.busca(id) || String(id); }
+  todas() { return this.ctx.getWebSockets().filter(w => w.readyState === 1).map(w => ({w, s: w.deserializeAttachment()})).filter(x => x.s); }
+  da(w, o) { try { w.send(typeof o === "string" ? o : JSON.stringify(o)); } catch (e) {} }
+
+  async fetch(req) {
+    const id = +req.headers.get("X-Id"), n = decodeURIComponent(req.headers.get("X-Nombre") || "");
+    if (!idBien(id) || !n || req.headers.get("Upgrade") !== "websocket") return new Response(null, {status: 400});
+    const mias = this.ctx.getWebSockets(String(id));
+    if (this.ctx.getWebSockets().length > 8000) return new Response(null, {status: 503});
+    if (mias.length > 4) try { mias[0].close(4001, "otra pestaña"); } catch (e) {}
+    const [c, w] = Object.values(new WebSocketPair()), u = azar(8);
+    this.ctx.acceptWebSocket(w, [String(id)]);
+    w.serializeAttachment({u, id, n, c: "lobby", f: 0, tv: null});
+    this.da(w, {k: "hola", u, rol: this.rol(id), callado: this.callado(id), est: Object.fromEntries(this.q("SELECT k, v, at FROM estado ORDER BY at DESC LIMIT 500").map(x => [x.k, {v: JSON.parse(x.v), at: x.at}]))});
+    if (this.nivel(id)) this.da(w, this.admin());
+    this.cambia();
+    return new Response(null, {status: 101, webSocket: c});
+  }
+  callado(id) { const h = this.q("SELECT hasta FROM callados WHERE id = ?", id)[0]?.hasta || 0; return h > Date.now() ? h : 0; }
+  admin() {
+    return {k: "admin", roles: [[DUENO, this.apodo(DUENO), "dueno"], ...this.q("SELECT id, rol FROM roles ORDER BY rol, id").map(x => [x.id, this.apodo(x.id), x.rol])],
+      callados: this.q("SELECT id, hasta FROM callados WHERE hasta > ?", Date.now()).map(x => [x.id, this.apodo(x.id), x.hasta]), ocultos: this.ocultos().map(i => [i, this.apodo(i)])};
+  }
+  avisaAdmin() { const m = JSON.stringify(this.admin()); for (const {w, s} of this.todas()) if (this.nivel(s.id)) this.da(w, m); }
+
+  // La lista de quién está dónde sale junta, no una vez por cada cambio.
+  cambia() { this.reloj ||= setTimeout(() => { this.reloj = null; this.reparte(); }, Math.min(3000, 150 + this.ctx.getWebSockets().length * 3)); }
+  reparte() {
+    const t = this.todas(), n = {}; for (const {s} of t) n[s.c] = (n[s.c] || 0) + 1;
+    const viejos = this.q("SELECT id FROM canales WHERE tipo = 'user' AND visto < ?", Date.now() - SEMANA).filter(x => !n[x.id]);
+    viejos.forEach(x => this.quita(x.id));
+    const gente = [...t.filter(x => x.s.c !== "lobby").slice(0, 1000), ...t.filter(x => x.s.c === "lobby").slice(0, 200)].map(({s}) => [s.u, s.id, s.n, s.c, s.f, s.tv]);
+    const m = JSON.stringify({k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno])});
+    for (const {w} of t) this.da(w, m);
+  }
+  quita(c) { this.q("DELETE FROM canales WHERE id = ?", c); this.q("DELETE FROM textos WHERE canal = ?", c); }
+  mueve(w, s, c, aviso) {
+    s.c = c; s.f &= 4; w.serializeAttachment(s);
+    const x = c === "lobby" ? null : this.q("SELECT clave FROM canales WHERE id = ?", c)[0];
+    if (x) this.q("UPDATE canales SET visto = ? WHERE id = ?", Date.now(), c);
+    this.da(w, {k: "canal", c, clave: x?.clave || "", hist: x ? this.q("SELECT m FROM textos WHERE canal = ? ORDER BY at", c).map(y => JSON.parse(y.m)) : [], aviso: aviso || ""});
+    this.cambia();
+  }
+  crea(id, n, tipo, dueno) { this.q("INSERT INTO canales VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET nombre = excluded.nombre", id, n, dueno, tipo, azar(16), Date.now()); }
+  cierra(c, aviso) { for (const {w, s} of this.todas()) if (s.c === c) this.mueve(w, s, "lobby", aviso); this.quita(c); this.cambia(); }
+
+  webSocketMessage(w, t) {
+    const s = w.deserializeAttachment(); if (!s || typeof t !== "string" || t.length > 70000) return;
+    // Doce acciones de golpe y luego dos por segundo.
+    const a = Date.now(), r = this.ritmo.get(w) || {t: a, n: 12}; r.n = Math.min(12, r.n + (a - r.t) / 500); r.t = a; this.ritmo.set(w, r);
+    if (r.n < 1) return this.da(w, {k: "err", t: "rapido"}); r.n--;
+    let d; try { d = JSON.parse(t); } catch (e) { return; }
+    const f = d && typeof d === "object" && Object.hasOwn(ACCIONES, d.k) && ACCIONES[d.k]; if (f) f.call(this, w, s, d);
+  }
+  webSocketClose(w) { try { w.close(); } catch (e) {} this.cambia(); }
+  webSocketError() { this.cambia(); }
+}
+
+const ACCIONES = {
+  // Voz encendida, silenciado, jugando y dónde transmite.
+  yo(w, s, d) { s.f = (d.voice && s.c !== "lobby" && !this.callado(s.id) ? 1 : 0) | (d.muted ? 2 : 0) | (d.playing ? 4 : 0); s.tv = d.tv && JSON.stringify(d.tv).length < 900 ? d.tv : null; w.serializeAttachment(s); this.cambia(); },
+  ir(w, s, d) {
+    if (d.c === s.c) return;
+    if (d.c === "lobby") return this.mueve(w, s, "lobby");
+    const c = typeof d.c === "string" && this.q("SELECT tipo FROM canales WHERE id = ?", d.c)[0]; if (!c) return this.da(w, {k: "err", t: "no-canal"});
+    if (this.todas().filter(x => x.s.c === d.c).length >= CUPO[c.tipo] && !this.nivel(s.id)) return this.da(w, {k: "err", t: "lleno"});
+    this.mueve(w, s, d.c);
+  },
+  crea(w, s, d) {
+    const n = limpia(d.n, 24), tipo = d.tipo === "torneo" ? "torneo" : "user"; if (!n) return;
+    if (this.callado(s.id)) return this.da(w, {k: "err", t: "callado"});
+    if (tipo === "torneo" && !this.nivel(s.id)) return this.da(w, {k: "err", t: "permiso"});
+    if (tipo === "user" && this.q("SELECT 1 FROM canales WHERE dueno = ? AND tipo = 'user'", s.id).length) return this.da(w, {k: "err", t: "ya-tienes"});
+    if (this.q("SELECT COUNT(*) AS n FROM canales")[0].n >= CANALES) return this.da(w, {k: "err", t: "muchos"});
+    const c = azar(5); this.crea(c, n, tipo, s.id); this.mueve(w, s, c);
+  },
+  borra(w, s, d) { const c = this.q("SELECT id, dueno, tipo FROM canales WHERE id = ?", String(d.c))[0]; if (c && (this.nivel(s.id) || c.tipo === "user" && c.dueno === s.id)) this.cierra(c.id, "cerrado"); },
+  saca(w, s, d) {
+    const x = this.todas().find(y => y.s.u === d.u); if (!x || x.s.c === "lobby") return;
+    const c = this.q("SELECT dueno FROM canales WHERE id = ?", x.s.c)[0], m = this.nivel(s.id), o = this.nivel(x.s.id);
+    if (!(m > o || c?.dueno === s.id && !o) || x.s.id === s.id) return;
+    const donde = x.s.c, clave = azar(16); this.mueve(x.w, x.s, "lobby", "sacado");
+    // Clave nueva, para que no siga oyendo la voz.
+    this.q("UPDATE canales SET clave = ? WHERE id = ?", clave, donde);
+    for (const y of this.todas()) if (y.s.c === donde) this.da(y.w, {k: "clave", c: donde, clave});
+  },
+  msg(w, s, d) {
+    const m = d.m, h = this.callado(s.id); if (h) return this.da(w, {k: "callado", hasta: h});
+    if (s.c === "lobby" || !m || typeof m.id !== "string" || !/^[\w-]{8,59}$/.test(m.id) || !Number.isFinite(m.at) || Math.abs(m.at - Date.now()) > 3e5) return;
+    const t = limpia(m.t, 500); if (!t || m.p !== s.id) return;
+    const o = {id: m.id, n: s.n, p: s.id, t, at: Math.round(m.at), s: String(m.s || "").slice(0, 120)};
+    this.q("INSERT INTO textos VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING", o.id, s.c, o.at, JSON.stringify(o));
+    this.q("DELETE FROM textos WHERE canal = ? AND id NOT IN (SELECT id FROM textos WHERE canal = ? ORDER BY at DESC LIMIT ?)", s.c, s.c, HISTORIA);
+    const j = JSON.stringify({k: "msg", m: o}); for (const x of this.todas()) if (x.s.c === s.c && x.w !== w) this.da(x.w, j);
+  },
+  // Grupos (g), en qué grupo está cada uno (m), rol en el juego (r) y contratos (c). Cada quien cambia lo suyo; el equipo, todo.
+  est(w, s, d) {
+    if (!d.o || typeof d.o !== "object") return;
+    const o = {}, m = this.nivel(s.id), a = Date.now();
+    for (const [k, e] of Object.entries(d.o).slice(0, 60)) {
+      const x = /^([gmrc]):([\w-]{1,36})$/.exec(k); if (!x || !e || !Number.isFinite(e.at) || e.at > a + 3e5) continue;
+      const v = JSON.stringify(e.v ?? null), ya = this.q("SELECT at, quien FROM estado WHERE k = ?", k)[0];
+      if (v.length > 200 || ya && ya.at >= e.at || !m && (x[1] === "g" ? ya && ya.quien !== s.id : +x[2] !== s.id)) continue;
+      this.q("INSERT INTO estado VALUES (?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, at = excluded.at", k, v, Math.round(e.at), s.id); o[k] = {v: e.v ?? null, at: Math.round(e.at)};
+    }
+    if (Object.keys(o).length) { const j = JSON.stringify({k: "est", o}); for (const x of this.todas()) if (x.w !== w) this.da(x.w, j); }
+  },
+  // Torneos: solo el equipo. Cada torneo trae su canal.
+  tor(w, s, d) {
+    if (!this.nivel(s.id)) return this.da(w, {k: "err", t: "permiso"});
+    if (typeof d.c !== "string" || !/^(t:[\w-]{1,12}|x:[\w-]{1,12}\.\w{1,12})$/.test(d.c)) return;
+    const v = JSON.stringify(d.v ?? null), at = Date.now(), id = d.c.slice(2).split(".")[0]; if (v.length > 9000) return;
+    if (d.c[0] === "t" && d.v === null) { this.q("DELETE FROM torneos WHERE k = ? OR k LIKE ?", d.c, `x:${id}.%`); this.cierra("t-" + id, "cerrado"); }
+    else {
+      if (d.c[0] === "t" && this.q("SELECT COUNT(*) AS n FROM torneos WHERE k LIKE 't:%'")[0].n >= 100) return this.da(w, {k: "err", t: "muchos"});
+      this.q("INSERT INTO torneos VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, at = excluded.at", d.c, v, at);
+      if (d.c[0] === "t") { this.crea("t-" + id, limpia(d.v?.n, 24) || "Torneo", "torneo", s.id); this.cambia(); }
+    }
+    const j = JSON.stringify({k: "tor", o: {[d.c]: {v: d.v ?? null, at}}}); for (const x of this.todas()) this.da(x.w, j);
+  },
+  // Permisos: el dueño pone administradores y moderadores; un administrador, solo moderadores.
+  rol(w, s, d) {
+    const m = this.nivel(s.id), n = NIVEL[d.rol] || 0; if (!idBien(d.id) || d.id === DUENO || !["admin", "mod", ""].includes(d.rol) || m < 2 || m <= n || m <= this.nivel(d.id)) return this.da(w, {k: "err", t: "permiso"});
+    if (n) this.q("INSERT INTO roles VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET rol = excluded.rol", d.id, d.rol); else this.q("DELETE FROM roles WHERE id = ?", d.id);
+    for (const x of this.todas()) if (x.s.id === d.id) this.da(x.w, {k: "rol", rol: this.rol(d.id)});
+    this.avisaAdmin();
+  },
+  calla(w, s, d) {
+    const m = this.nivel(s.id); if (!idBien(d.id) || !m || m <= this.nivel(d.id)) return this.da(w, {k: "err", t: "permiso"});
+    const h = Date.now() + Math.min(525600, Math.max(0, +d.min || 0)) * 6e4; this.q("DELETE FROM callados WHERE id = ? OR hasta < ?", d.id, Date.now());
+    if (+d.min > 0) this.q("INSERT INTO callados VALUES (?, ?)", d.id, h);
+    for (const x of this.todas()) if (x.s.id === d.id) { if (+d.min > 0) { x.s.f &= 6; x.w.serializeAttachment(x.s); } this.da(x.w, {k: "callado", hasta: this.callado(d.id)}); }
+    this.cambia(); this.avisaAdmin();
+  },
+  oculta(w, s, d) {
+    if (!idBien(d.id) || this.nivel(s.id) < 2 || this.nivel(d.id)) return this.da(w, {k: "err", t: "permiso"});
+    if (d.si) this.q("INSERT INTO ocultos VALUES (?) ON CONFLICT(id) DO NOTHING", d.id); else this.q("DELETE FROM ocultos WHERE id = ?", d.id);
+    this.avisaAdmin();
+  }
+};
