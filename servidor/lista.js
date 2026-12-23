@@ -85,7 +85,7 @@ export default {
       // Tiene que ser una cuenta de Dota de verdad. Si OpenDota está caído no se guarda: la página lo intenta otra vez después.
       const r = await fetch((env.OPENDOTA || "https://api.opendota.com/api/") + "players/" + id, {signal: AbortSignal.timeout(12000)}).catch(() => null);
       if (r && r.status === 404) return da({error: "no es de dota"}, 404);
-      if (!r || !r.ok) return da({error: "opendota"}, 503);
+      if (!r || !r.ok) return da({error: "opendota", codigo: r?.status || 0, dice: r ? (await r.text()).slice(0, 200) : ""}, 503);
       if (!(await r.json())?.profile) return da({error: "no es de dota"}, 404);
       return da({id, nombre: await lista.agrega(id, nombre), nuevo: true}, 201);
     } catch (e) {
