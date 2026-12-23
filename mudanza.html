@@ -22,13 +22,14 @@
     hecho = true;
     const d = Object.entries(e.data.datos).filter(([k, v]) => /^dota-[a-z0-9-]{1,30}$/.test(k) && typeof v === "string");
     try {
-      if (d.some(([k, v]) => (k === "dota-wallet" || k === "dota-dueno") && localStorage.getItem(k) !== null && localStorage.getItem(k) !== v)) {
+      if (d.some(([k, v]) => k === "dota-wallet" && localStorage.getItem(k) !== null && localStorage.getItem(k) !== v)) {
         jefe.postMessage({mudanza: "choca"}, VIEJA);
         return pon("Aquí ya tienes otro perfil u otra wallet", "No se cambió nada. Lo de la dirección vieja sigue allá completo.");
       }
       // Primero lo que no se puede volver a bajar.
       d.sort(([a], [b]) => (/wallet|dueno/.test(b) ? 1 : 0) - (/wallet|dueno/.test(a) ? 1 : 0));
-      for (const [k, v] of d) { localStorage.setItem(k, v); if (localStorage.getItem(k) !== v) throw Error(k); }
+      // Quién eres lo dice Steam, no la dirección vieja.
+      for (const [k, v] of d) { if (k === "dota-dueno" || k === "dota-sala-2") continue; localStorage.setItem(k, v); if (localStorage.getItem(k) !== v) throw Error(k); }
     } catch (x) {
       jefe.postMessage({mudanza: "falla"}, VIEJA);
       return pon("No se pudo guardar", "Quita el modo incógnito e inténtalo otra vez. Tus datos siguen en la dirección vieja.");
