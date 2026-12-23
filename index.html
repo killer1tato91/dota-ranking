@@ -354,7 +354,7 @@ $("add").addEventListener("submit", async e => {
   const id = parseId($("fid").value), name = $("fname").value.trim(), msg = $("msg"), b = e.target.querySelector("button");
   if (!id || id < 1 || id > 4294967295) return msg.textContent = "Ese ID no es válido. Copia solo el número de tu perfil de Dota.";
   if (all().some(p => p[0] === id)) return msg.textContent = "Ese jugador ya está en la lista.";
-  if (all().length >= MAX) return msg.textContent = `La lista admite ${MAX} jugadores como máximo.`;
+  if (!window.lista && all().length >= MAX) return msg.textContent = `La lista admite ${MAX} jugadores como máximo.`;
   b.disabled = true; msg.textContent = "Buscando ese ID en OpenDota…";
   try {
     const p = await get("players/" + id).catch(x => { if (x.message === "404") return {}; throw x; });
@@ -363,11 +363,11 @@ $("add").addEventListener("submit", async e => {
     put("p:" + id, name); e.target.reset(); e.target.hidden = true; $("open").setAttribute("aria-expanded", "false");
     fetch(`${API}players/${id}/refresh`, {method: "POST"}).catch(() => {});
     await load();
-    msg.textContent = `${name} ya tiene su carta. ${sharedNote()}`;
+    msg.textContent = `${name} ya tiene su carta. ${await sharedNote()}`;
   } catch (x) { msg.textContent = "OpenDota no respondió. Espera un minuto e inténtalo otra vez."; }
   finally { b.disabled = false; }
 });
-const sharedNote = () => "Los demás lo ven al entrar al chat, o con el enlace de «Compartir el mazo».";
+const sharedNote = () => window.lista ? lista.nota() : "Los demás lo ven al entrar al chat, o con el enlace de «Compartir el mazo».";
 function start() {
   const n = readLink();
   if (n) $("msg").textContent = n === 1 ? "Se agregó 1 jugador del enlace." : `Se agregaron ${n} jugadores del enlace.`;
@@ -381,6 +381,6 @@ start();
 </script>
 <script src="diario.js?v=3"></script>
 <script src="sala.js?v=4"></script>
-<script src="mazo.js?v=2"></script><script src="fondo.js?v=1"></script><script src="vivo.js?v=1"></script><script src="taberna.js?v=1"></script><script src="puestos.js?v=2"></script><script src="torneos.js?v=1"></script><script src="esquina.js?v=1"></script><script src="teatro.js?v=1"></script><script src="compacto.js?v=2"></script><script src="endota.js?v=1"></script><script src="duenos.js?v=3"></script><script src="sorteo.js?v=1"></script><script src="racha.js?v=1"></script><script src="transmitir.js?v=1"></script><script src="moneda.js?v=1"></script><script src="refresco.js?v=1"></script>
+<script src="mazo.js?v=2"></script><script src="fondo.js?v=1"></script><script src="vivo.js?v=1"></script><script src="taberna.js?v=1"></script><script src="puestos.js?v=2"></script><script src="torneos.js?v=1"></script><script src="esquina.js?v=1"></script><script src="teatro.js?v=1"></script><script src="compacto.js?v=2"></script><script src="endota.js?v=1"></script><script src="duenos.js?v=3"></script><script src="sorteo.js?v=1"></script><script src="racha.js?v=1"></script><script src="transmitir.js?v=1"></script><script src="moneda.js?v=2"></script><script src="refresco.js?v=1"></script><script src="lista.js?v=1"></script>
 </body>
 </html>
