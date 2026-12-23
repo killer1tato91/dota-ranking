@@ -9,8 +9,10 @@
     if (!d || !Array.isArray(d.jugadores) || !Array.isArray(d.fuera)) return false;
     central = new Map(d.jugadores.filter(x => Array.isArray(x) && idOk(x[0]) && typeof x[1] === "string" && x[1].trim() && x[1].length <= 20).map(x => [x[0], [x[1], +x[2] || 0]]));
     fuera = new Set(d.fuera.filter(idOk));
+    if (d.total > 0) hay = d.total;
     return true;
   };
+  let hay = 0;
   const fijo = id => PLAYERS.some(p => p[0] === id);
   const nombre = (id, n) => { const c = shared["k:" + id]?.v; return c && !c.l && c.n ? c.n : n; };
   function mezcla() {
@@ -22,7 +24,7 @@
     const cerca = id => id === yo ? 0 : mios.has(id) ? 1 : g && val("m:" + id) === g ? 2 : 3;
     const l = [...m].filter(([id]) => !fijo(id) && !fuera.has(id) && !ocultos.has(id)).sort((a, b) => cerca(a[0]) - cerca(b[0]) || a[1][1] - b[1][1] || a[0] - b[0]);
     added = l.slice(0, MAX - PLAYERS.length).map(([id, x]) => [id, nombre(id, x[0])]);
-    ultimoTotal = l.length + PLAYERS.length;
+    ultimoTotal = Math.max(hay, l.length + PLAYERS.length);
   }
   let ultimoTotal = 0;
   const save0 = save;
@@ -55,8 +57,13 @@
   async function baja(primera) {
     const antes = clave();
     try {
-      const r = await fetch(URL_L, {cache: "no-store", signal: AbortSignal.timeout(12000)});
-      if (!r.ok || !pon(await r.json())) return;
+      // Solo se piden los míos, los de mi grupo y los del chat; el servidor suma los primeros de la lista.
+      const yo = window.perfil?.mio?.() ? readJson("dota-dueno", {}).id : 0, g = yo ? val("m:" + yo) : null, de = t => Object.entries(shared).filter(([k, e]) => k[0] === t && e.v !== null);
+      const pido = [...new Set([yo, ...PLAYERS.map(p => p[0]), ...mios, ...de("m").filter(([k, e]) => g && e.v === g).map(([k]) => +k.slice(2)), ...chat.map(m => m.p), ...de("p").map(([k]) => +k.slice(2))])].filter(idOk).slice(0, 150);
+      const r = await fetch(URL_L + "?ids=" + pido.join(), {cache: "no-store", signal: AbortSignal.timeout(12000)});
+      const d = r.ok ? await r.json() : null;
+      if (!pon(d)) return;
+      window.perfil?.pon?.(d.nombres);
       sirve = true; guarda(); mezcla();
       if (clave() !== antes) await load();
       pinta();
@@ -67,7 +74,7 @@
   function pinta() {
     let p = $("cuantos");
     if (!p) { p = document.createElement("p"); p.id = "cuantos"; p.className = "dim"; $("list").after(p); }
-    p.textContent = ultimoTotal > all().length ? `Hay ${ultimoTotal} jugadores en la lista. Aquí salen ${all().length}: primero tú, los que agregaste y tu grupo.` : "";
+    p.textContent = ultimoTotal > all().length ? `Hay ${ultimoTotal.toLocaleString("es")} jugadores. Aquí salen ${all().length} cartas: primero tú, los que agregaste y tu grupo. El puesto de cada uno entre todos está en «Ranking».` : "";
     p.hidden = !p.textContent;
   }
   // «Quitar» ya no borra a nadie para los demás.
