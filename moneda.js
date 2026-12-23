@@ -51,7 +51,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const sano = d => {
     if (d?.version !== 1 || !B.test(d.mint) || typeof d.jugadores !== "object") return null;
     const id = x => /^\d{1,10}$/.test(x);
-    return {mint: d.mint, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500,
+    return {mint: d.mint, total: ['tope', 'reserva', 'juego'].every(k => num(d.total?.[k])) ? d.total : null, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500,
       jug: Object.fromEntries(Object.entries(d.jugadores).filter(([k, j]) => id(k) && B.test(j?.w) && num(j.saldo) && num(j.ganado))),
       lista: (Array.isArray(d.lista) ? d.lista : []).filter(id),
       ef: (Array.isArray(d.efectos) ? d.efectos : []).filter(e => TD[e?.item] && id(e.a) && id(e.de) && num(e.t) && num(e.hasta) && Number.isInteger(e.op)),
@@ -230,7 +230,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   function tiendaHtml() {
     const j = window.perfil?.mio() && E?.jug[yo.id], puede = j && j.w === W && !ocupa, hay = tengo ?? j?.saldo ?? 0, rivales = all().filter(p => p[0] !== yo?.id);
     const por = !E ? falta || "Cargando…" : !window.perfil?.mio() ? "Para comprar, entra primero en Mi perfil." : !W || !j || j.w !== W ? "Para comprar, crea tu wallet en Mi perfil." : `Tienes ${hay.toLocaleString("es")} ESCUDO.`;
-    return `<h2>Tienda</h2>${PRUEBA}<p>${por}</p><ul class="tien">${Object.entries(TD).map(([k, [t, n, d, s, riv, ops]]) => {
+    return `<h2>Tienda</h2>${PRUEBA}${E?.total ? `<p>En juego hay ${E.total.juego.toLocaleString("es")} ESCUDO. El tope es de ${E.total.tope.toLocaleString("es")}, y ${E.total.reserva.toLocaleString("es")} están apartados como reserva de La Escuadra.</p>` : ""}<p>${por}</p><ul class="tien">${Object.entries(TD).map(([k, [t, n, d, s, riv, ops]]) => {
       const pr = k === "aegis" ? E?.aegis || n : n, falt = puede && hay < pr;
       return `<li><h3>${dib(s)}${t}</h3><p>${d}</p>${riv ? `<select data-riv="${k}" aria-label="Rival para ${t}">${rivales.map(p => `<option value="${p[0]}">${esc(p[1])}</option>`).join("")}</select>` : ""}${ops ? `<select data-ops="${k}" aria-label="Texto para ${t}">${ops.map((x, i) => `<option value="${i}">${x}</option>`).join("")}</select>` : ""}<div class="pre"><b>${pr.toLocaleString("es")} ESCUDO</b><button data-ecom="${k}" ${puede && !falt ? "" : "disabled"}>${falt ? `Faltan ${(pr - hay).toLocaleString("es")}` : "Comprar"}</button></div></li>`;
     }).join("")}</ul>
