@@ -42,6 +42,39 @@
       (r.fin || !r.filas.length ? "" : `<div class="bar"><button data-rk="2" ${estado === "carga" ? "disabled" : ""}>${estado === "carga" ? "Cargando…" : "Ver más puestos"}</button></div>`) + (estado === "falla" ? "<p>No se pudo actualizar. Inténtalo otra vez.</p>" : "") +
       `<p class="dim" style="margin-top:14px">Hay ${num(r.total)} jugadores y ${num(r.conPuesto)} tienen puesto (mínimo ${r.minimo} partidas en ${r.dias} días).${r.sinRevisar ? ` Faltan ${num(r.sinRevisar)} por revisar.` : ""} Los puntos salen del porcentaje de victorias, pero con pocas partidas cuentan menos: ganar 10 de 10 vale menos que ganar 150 de 200.</p>`;
   }
+  // El servidor casi nunca puede preguntarle a OpenDota, así que ayudan los navegadores: cada uno cuenta a unos pocos.
+  const cuenta = (l, t) => {
+    const o = {};
+    for (const dias of [7, 30, 90]) {
+      let n = 0, w = 0, k = 0, m = 0;
+      for (const x of l) {
+        if (typeof x.radiant_win !== "boolean" || x.game_mode === 19 || x.lobby_type === 4 || x.lobby_type === 12 || !(x.start_time > t - dias * 86400) || x.start_time + (x.duration || 0) > t) continue;
+        n++; if ((x.player_slot < 128) === x.radiant_win) w++; k += (x.kills || 0) + (x.assists || 0); m += x.deaths || 0;
+      }
+      o[dias] = [n, w, Math.round(100 * k / Math.max(1, m)) / 100];
+    }
+    return o;
+  };
+  let ayudando = false;
+  async function ayuda() {
+    const hoy = new Date().toDateString(), g = readJson("dota-ayuda", {}), van = g.d === hoy ? g.n : 0;
+    if (ayudando || document.hidden || !miId() || location.hostname !== "miescuadra.com" || van >= 300) return;
+    ayudando = true;
+    try {
+      const x = await fetch("/api/tarea", {cache: "no-store", signal: AbortSignal.timeout(12000)}); if (!x.ok) return;
+      const {t, ids} = await x.json(), l = [];
+      for (const id of (Array.isArray(ids) ? ids.filter(idOk) : []).slice(0, 5)) {
+        const y = await fetch(`${API}players/${id}/matches?date=92&significant=0` + ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode"].map(k => "&project=" + k).join(""), {signal: AbortSignal.timeout(20000)});
+        if (!y.ok) break;
+        const m = await y.json(); if (Array.isArray(m)) l.push([id, cuenta(m, t)]);
+      }
+      if (!l.length) return;
+      keep("dota-ayuda", {d: hoy, n: van + l.length});
+      const z = await fetch("/api/tarea", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({t, l}), signal: AbortSignal.timeout(12000)});
+      if (z.ok && (await z.json()).vale && view === "todos") trae();
+    } catch (e) {} finally { ayudando = false; }
+  }
+  setTimeout(ayuda, 8000); setInterval(ayuda, 6e4);
   const dibuja0 = draw;
   draw = function () {
     dibuja0();
