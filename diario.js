@@ -1,24 +1,15 @@
 // Diario y récords de la escuadra. Usa las funciones de index.html.
-const DKEY = "dota-diario-2", TKEY = "dota-medallas";
-let recent = {}, recentAt = 0, medals = {};
+const TKEY = "dota-medallas";
+let recent = {}, medals = {};
 VIEWS.news = "Diario";
 VIEWS.rec = "Récords";
 
 document.head.insertAdjacentHTML("beforeend", `<style>
-aside{display:none}
 .n{border-top:1px solid var(--line);padding:12px 0}
-.n b{display:block;font-size:17px;line-height:1.25;margin-bottom:4px}
-.n.good b{color:var(--rad)}.n.bad b{color:#ec7a63}
+.n b{display:block;font-size:20px;line-height:1.2;margin-bottom:4px}
+.n.good b{color:var(--rad)}.n.bad b{color:var(--dire)}
 .n p{margin:0 0 4px}
-@media(min-width:1240px){
-body{display:grid;grid-template-columns:1fr minmax(0,720px) 1fr;gap:12px}
-main{width:100%}
-aside{display:block;width:100%;max-width:310px;padding:28px 16px}
-#left{justify-self:end}
-aside h2{margin-top:0}
-}
 </style>`);
-document.querySelector("main").insertAdjacentHTML("beforebegin", '<aside id="left" aria-label="Diario"></aside>');
 document.querySelector("main").insertAdjacentHTML("afterend", '<aside id="right" aria-label="Última partida"></aside>');
 try { medals = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch (e) {}
 
@@ -31,7 +22,174 @@ const LOBBY = {1: "sala privada", 2: "campeonato", 4: "contra bots", 5: "ranked"
 const MODE = {2: "modo capitanes", 3: "Random Draft", 4: "Single Draft", 5: "All Random", 18: "Ability Draft", 19: "modo evento", 21: "1 contra 1", 23: "Turbo"};
 const kindOf = m => LOBBY[m.lobby_type] || MODE[m.game_mode] || "normal";
 const kdaText = m => `${m.kills}/${m.deaths}/${m.assists}`;
-const one = (list, seed) => list[seed % list.length];
+const mix = s => { let h = 7; for (const c of String(s)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h; };
+// Frases de risa. Para agregar otra, ponla entre comillas dentro de su lista.
+const FRASES = {
+  gana: [
+    "Está intratable. Métanlo en el equipo ya.",
+    "Alguien revise si es él quien juega.",
+    "Aprovechen antes de que se le pase.",
+    "Valve ya le pidió un análisis de orina.",
+    "Hoy hasta los creeps le piden autógrafo.",
+    "Se cree profesional. Déjenlo soñar.",
+    "Su mouse pidió vacaciones.",
+    "No le hablen, que se desconcentra.",
+    "Que compre lotería hoy mismo.",
+    "Sospechamos que juega el primo.",
+    "Ya anda buscando patrocinador.",
+    "Los rivales ponen pausa para llorar."
+  ],
+  pierde: [
+    "Se le recomienda descansar y tomar agua.",
+    "Dice que es culpa del equipo.",
+    "Los rivales ya lo tienen en favoritos.",
+    "El botón de buscar partida le tiene miedo.",
+    "Que alguien le esconda el mouse.",
+    "Su medalla está haciendo las maletas.",
+    "Hasta los bots piden no jugar con él.",
+    "Prueba el buscaminas, ahí no hay equipo.",
+    "Ya lo contrataron como creep.",
+    "Hoy tampoco era el día.",
+    "La próxima sí, dijo hace tres partidas.",
+    "El enemigo le mandó flores."
+  ],
+  manco: [
+    "Es un manco.",
+    "Manco certificado.",
+    "El monitor estaba apagado.",
+    "Jugó con los codos.",
+    "La fuente ya le cobra alquiler.",
+    "El cementerio le hizo descuento por volumen.",
+    "Los rivales lo tenían en la lista de compras.",
+    "Repartió más oro que Santa Claus.",
+    "Creyó que ganaba el que más moría.",
+    "Se compró una tumba con vista al río.",
+    "Jugó con el mando de la tele.",
+    "Conoce la pantalla gris de memoria.",
+    "Su mapa solo tenía una salida: el más allá.",
+    "El teclado declaró en su contra.",
+    "Ni el buyback lo quería de vuelta.",
+    "Le pusieron su nombre a un campo de neutrales."
+  ],
+  peleo: [
+    "Entró a todas.",
+    "Primero entraba y después preguntaba.",
+    "Murió por la patria.",
+    "Fue el escudo humano del equipo.",
+    "Kamikaze profesional.",
+    "No conoce el botón de retirada.",
+    "Mucho corazón y poca vida.",
+    "Si había pelea, ahí estaba el cadáver.",
+    "Se fue con honores.",
+    "Pagó cada kill en cuotas."
+  ],
+  lucio: [
+    "Cargó al equipo.",
+    "Pide aumento.",
+    "Hoy no se le puede decir nada.",
+    "Le duele la espalda de tanto cargar.",
+    "Va a hablar de esto un mes entero.",
+    "Guarden la repetición, no pasa seguido.",
+    "Los rivales lo reportaron por abuso.",
+    "Ya mandó la captura al grupo de la familia.",
+    "Que alguien le baje el ego.",
+    "Se desayunó al mid.",
+    "Hizo ver fácil lo que nunca le sale.",
+    "Hasta el Ancestro enemigo aplaudió."
+  ],
+  gano: [
+    "Puntos son puntos.",
+    "Ganó, pero no pregunten cómo.",
+    "El equipo hizo su trabajo. Él también estaba.",
+    "Sin brillo, pero con victoria.",
+    "Un día normal en la oficina.",
+    "Victoria de las que no se enseñan.",
+    "Se subió al bus y llegó a destino.",
+    "Hoy se cena tranquilo.",
+    "El Ancestro enemigo ya no está entre nosotros.",
+    "Ganó y no lo presumió. Raro."
+  ],
+  perdio: [
+    "Dice que fue el lag.",
+    "El equipo tenía la culpa, según él.",
+    "Pidió revancha y nadie contestó.",
+    "Iban ganando hasta que empezó.",
+    "El Ancestro no lo perdona.",
+    "Faltó suerte, wards y habilidad.",
+    "El árbitro estaba comprado.",
+    "Jugó bien en su cabeza.",
+    "Se le olvidó comprar botas.",
+    "La culpa es del soporte. Siempre.",
+    "Prometió dejar el Dota. Otra vez.",
+    "Perdió, pero con estilo. Bueno, sin estilo."
+  ],
+  sube: [
+    "Que invite.",
+    "Ya no saluda a los de abajo.",
+    "Cambió la foto de perfil en tres segundos.",
+    "El sistema se equivocó, pero nadie diga nada.",
+    "Hoy paga él la cena.",
+    "Avísenle a su mamá.",
+    "Ya se siente comentarista."
+  ],
+  baja: [
+    "Minuto de silencio.",
+    "La gravedad funciona.",
+    "El ascensor solo tenía un botón.",
+    "Dice que está probando héroes.",
+    "Excavando se llega a Heraldo.",
+    "Sus amigos fingen no conocerlo.",
+    "Se aceptan abrazos y coaching."
+  ],
+  oculta: [
+    "Algo no quiere que veamos.",
+    "Más escondido que un Riki.",
+    "Dicen que juega. Nadie tiene pruebas.",
+    "Su historial es secreto de estado.",
+    "Si no lo vemos, seguro perdió.",
+    "Ni con Dust lo encontramos.",
+    "Compró Smoke y no ha salido.",
+    "Sus derrotas piden ser liberadas."
+  ],
+  camino: [
+    "Que nadie lo toque.",
+    "Va lanzado, no le hablen de turbo.",
+    "Ya está probándose el marco nuevo.",
+    "Una racha más y se pone insoportable.",
+    "Prendan una vela."
+  ],
+  peligro: [
+    "Agárrenlo entre todos.",
+    "Que alguien le apague la PC.",
+    "Su medalla ya firmó la renuncia.",
+    "Un pie en el hoyo y el otro también.",
+    "Se busca coach, urge."
+  ],
+  vicio: [
+    "Que alguien le abra la ventana.",
+    "La silla ya tiene su forma.",
+    "Su familia puso un cartel de desaparecido.",
+    "El sol pregunta por él.",
+    "Comió frente al monitor, si es que comió.",
+    "Su cama lo extraña.",
+    "El dedo del clic pidió sindicato."
+  ],
+  busca: [
+    "Se ofrece recompensa: un Tango.",
+    "Dicen que tiene novia. Sin confirmar.",
+    "Lo vieron tocando pasto.",
+    "El equipo sigue esperando los wards.",
+    "Quizás consiguió trabajo.",
+    "Su courier lo espera en la fuente."
+  ],
+  evento: [
+    "Practicando donde no duele.",
+    "Andaba de paseo.",
+    "Se fue de recreo.",
+    "Calentando para perder en ranked.",
+    "Fue por la diversión, dice."
+  ]
+};
 const up = t => t >= 75 ? 80 : t % 10 >= 5 ? t + 6 : t + 1;
 const down = t => t >= 80 ? 75 : t % 10 <= 1 ? t - 6 : t - 1;
 
@@ -47,42 +205,53 @@ function trackMedals() {
 
 function news() {
   const out = [], now = Date.now() / 1000;
-  const add = (at, kind, title, text) => out.push({at, kind, title, text});
+  const add = (at, kind, title, text, art, m) => out.push({at, kind, title, text, art, m, who});
+  let who = "";
+  // Cada noticia elige frase por la partida; si ya salió en esta tanda, pasa a la siguiente.
+  const used = new Set();
+  const one = (list, seed) => {
+    let i = mix(seed) % list.length, n = 0;
+    while (used.has(list[i]) && n++ < list.length) i = (i + 1) % list.length;
+    used.add(list[i]);
+    return list[i];
+  };
+  const joke = (k, seed) => one(FRASES[k], k + seed), today = new Date().toDateString();
   data.players.forEach(p => {
+    who = p.name;
     const every = recent[p.id] || [], r = every.filter(m => !isEvent(m)), N = p.name, md = medals[p.id];
     if (md?.old && now - md.at < 7 * 86400) {
       const g = p.tier > md.old;
-      add(md.at, g ? "good" : "bad", g ? `${N} subió a ${medal(p.tier)}` : `${N} bajó a ${medal(p.tier)}`, g ? `Deja atrás ${medal(md.old)}. Que invite.` : `Se despide de ${medal(md.old)}. Minuto de silencio.`);
+      add(md.at, g ? "good" : "bad", g ? `${N} subió a ${medal(p.tier)}` : `${N} bajó a ${medal(p.tier)}`, g ? `Deja atrás ${medal(md.old)}. ${joke("sube", p.id + p.tier)}` : `Se despide de ${medal(md.old)}. ${joke("baja", p.id + p.tier)}`, g ? "trofeo" : "escudo");
     }
     const ev = every[0];
-    if (ev && isEvent(ev)) add(ev.start_time + 1, "", `${N} jugó ${kindOf(ev)}`, `${kdaText(ev)} con ${heroName(ev.hero_id)}, ${won(ev) ? "victoria" : "derrota"}. No cuenta para el ranking.`);
+    if (ev && isEvent(ev)) add(ev.start_time + 1, "", `${N} jugó ${kindOf(ev)}`, `${kdaText(ev)} con ${heroName(ev.hero_id)}, ${won(ev) ? "victoria" : "derrota"}. ${joke("evento", ev.match_id)} No cuenta para el ranking.`, "desvelado", ev);
     if (!r.length) {
-      if (p.hidden && !ev) add(0, "", `${N} esconde sus partidas`, "Algo no quiere que veamos. Que active los datos públicos.");
+      if (p.hidden && !ev) add(0, "", `${N} esconde sus partidas`, `${joke("oculta", p.id + today)} Que active los datos públicos.`, "fantasma");
       return;
     }
     const m = r[0], id = m.match_id, hero = heroName(m.hero_id), type = kindOf(m);
     let k = 1;
     while (k < r.length && won(r[k]) === won(m)) k++;
     if (k >= 3) won(m)
-      ? add(m.start_time + 2, "good", `${N} lleva ${k}${k === r.length ? " o más" : ""} victorias seguidas`, one(["Está intratable. Métanlo en el equipo ya.", "Alguien revise si es él quien juega.", "Aprovechen antes de que se le pase."], id))
-      : add(m.start_time + 2, "bad", `${N} lleva ${k}${k === r.length ? " o más" : ""} derrotas seguidas`, one(["Se le recomienda descansar y tomar agua.", "Dice que es culpa del equipo.", "Los rivales ya lo tienen en favoritos."], id));
+      ? add(m.start_time + 2, "good", `${N} lleva ${k}${k === r.length ? " o más" : ""} victorias seguidas`, joke("gana", id), "espada", m)
+      : add(m.start_time + 2, "bad", `${N} lleva ${k}${k === r.length ? " o más" : ""} derrotas seguidas`, joke("pierde", id), "escudo", m);
     const ratio = (m.kills + m.assists) / Math.max(1, m.deaths);
-    if (m.deaths >= 10 && ratio < 1.5) add(m.start_time + 1, "bad", `${N} terminó con ${m.deaths} muertes`, `${kdaText(m)} con ${hero} en ${type}. Jugabilidad pobre. ${one(["Es un manco.", "Manco certificado.", "El monitor estaba apagado."], id)}`);
-    else if (m.deaths >= 10) add(m.start_time + 1, "", `${N} murió ${m.deaths} veces, pero peleó`, `${kdaText(m)} con ${hero} en ${type}. Entró a todas.`);
-    else if (won(m) && ratio >= 5) add(m.start_time + 1, "good", `${N} se lució con ${hero}`, `${kdaText(m)} y victoria en ${type}. ${one(["Cargó al equipo.", "Pide aumento.", "Hoy no se le puede decir nada."], id)}`);
-    else add(m.start_time + 1, won(m) ? "good" : "bad", `${N} ${won(m) ? "ganó" : "perdió"} con ${hero}`, `${kdaText(m)} en ${type}, ${Math.round(m.duration / 60)} minutos.`);
+    if (m.deaths >= 10 && ratio < 1.5) add(m.start_time + 1, "bad", one([`${N} perdió la cabeza ${m.deaths} veces`, `A ${N} le salió la peor carta`, `${N} terminó con ${m.deaths} muertes`, `${N} visitó la fuente ${m.deaths} veces`, `${N} descansa en paz, ${m.deaths} veces`, `${N} donó ${m.deaths} kills al rival`], id), `${kdaText(m)} con ${hero} en ${type}. Jugabilidad pobre. ${joke("manco", id)}`, "cabeza", m);
+    else if (m.deaths >= 10) add(m.start_time + 1, "", `${N} murió ${m.deaths} veces, pero peleó`, `${kdaText(m)} con ${hero} en ${type}. ${joke("peleo", id)}`, "lapida", m);
+    else if (won(m) && ratio >= 5) add(m.start_time + 1, "good", `${N} se lució con ${hero}`, `${kdaText(m)} y victoria en ${type}. ${joke("lucio", id)}`, "trofeo", m);
+    else add(m.start_time + 1, won(m) ? "good" : "bad", `${N} ${won(m) ? "ganó" : "perdió"} con ${hero}`, `${kdaText(m)} en ${type}, ${Math.round(m.duration / 60)} minutos. ${joke(won(m) ? "gano" : "perdio", id)}`, won(m) ? "trofeo" : "lapida", m);
     const rk = r.filter(x => x.lobby_type === 7 && now - x.start_time < 14 * 86400), w = rk.filter(won).length, net = 2 * w - rk.length;
-    if (p.tier && p.tier < 80 && net >= 3) add(rk[0].start_time, "good", `${N} va camino de ${medal(up(p.tier))}`, `${w} ganadas y ${rk.length - w} perdidas en sus últimas ranked. Cálculo aproximado.`);
-    if (p.tier > 11 && net <= -3) add(rk[0].start_time, "bad", `${N} está en peligro de bajar a ${medal(down(p.tier))}`, `${w} ganadas y ${rk.length - w} perdidas en sus últimas ranked. Cálculo aproximado.`);
+    if (p.tier && p.tier < 80 && net >= 3) add(rk[0].start_time, "good", `${N} va camino de ${medal(up(p.tier))}`, `${w} ganadas y ${rk.length - w} perdidas en sus últimas ranked. ${joke("camino", p.id + today)} Cálculo aproximado.`, "espada");
+    if (p.tier > 11 && net <= -3) add(rk[0].start_time, "bad", `${N} está en peligro de bajar a ${medal(down(p.tier))}`, `${w} ganadas y ${rk.length - w} perdidas en sus últimas ranked. ${joke("peligro", p.id + today)} Cálculo aproximado.`, "escudo");
     const day = r.filter(x => now - x.start_time < 86400).length;
-    if (day >= 5) add(m.start_time, "", `${N} jugó ${day}${day === r.length ? " o más" : ""} partidas en 24 horas`, "Que alguien le abra la ventana.");
-    if (now - m.start_time > 5 * 86400) add(m.start_time, "", `Se busca a ${N}`, `Su última partida fue ${ago(m.start_time)}.`);
+    if (day >= 5) add(m.start_time, "", `${N} jugó ${day}${day === r.length ? " o más" : ""} partidas en 24 horas`, joke("vicio", id), "desvelado");
+    if (now - m.start_time > 5 * 86400) add(m.start_time, "", `Se busca a ${N}`, `Su última partida fue ${ago(m.start_time)}. ${joke("busca", p.id + today)}`, "busca");
   });
   return out.sort((a, b) => b.at - a.at);
 }
 const newsHtml = n => n.length ? n.map(x => `<div class="n ${x.kind}"><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.at ? `<span class="dim">${ago(x.at)}</span>` : ""}</div>`).join("") : "<p>Todavía no hay noticias.</p>";
 function lastHtml() {
-  const r = data.players.filter(p => recent[p.id]?.length).sort((a, b) => recent[b.id][0].start_time - recent[a.id][0].start_time);
+  const r = data.players.filter(p => recent[p.id]?.length).sort((a, b) => recent[b.id][0].start_time - recent[a.id][0].start_time).slice(0, 8);
   return "<h2>Última partida</h2>" + (r.map(p => {
     const m = recent[p.id][0];
     return `<div class="n ${won(m) ? "good" : "bad"}"><b>${esc(p.name)}: ${won(m) ? "victoria" : "derrota"}</b><p>${esc(heroName(m.hero_id))}, ${kdaText(m)}</p><span class="dim">Tipo: ${kindOf(m)}. ${Math.round(m.duration / 60)} min, ${ago(m.start_time)}. </span><a class="dim" href="https://www.opendota.com/matches/${m.match_id}" target="_blank" rel="noopener">Ver partida</a></div>`;
@@ -112,33 +281,15 @@ ${row("Partida más larga", m => m.duration, min)}</table>
 
 function paint() {
   const n = news();
-  $("left").innerHTML = "<h2>El diario</h2>" + newsHtml(n.slice(0, 8));
   $("right").innerHTML = lastHtml();
   if (view === "news") $("view").innerHTML = "<h2>El diario</h2>" + newsHtml(n) + lastHtml();
   if (view === "rec") $("view").innerHTML = records();
 }
-async function loadRecent() {
-  const at = data.at;
-  recentAt = at;
-  try {
-    const c = JSON.parse(localStorage.getItem(DKEY));
-    if (c?.at === at) { recent = c.r; return paint(); }
-  } catch (e) {}
-  const r = {};
-  let ok = true;
-  await Promise.all(data.players.filter(p => p.m.length || !p.hidden).slice(0, 12).map(async p => {
-    try { r[p.id] = (await get(`players/${p.id}/recentMatches`)).filter(m => m.radiant_win !== null).sort((a, b) => b.start_time - a.start_time); }
-    catch (e) { ok = false; }
-  }));
-  if (data.at !== at) return;
-  recent = r;
-  try { if (ok) localStorage.setItem(DKEY, JSON.stringify({at, r})); } catch (e) {}
-  paint();
-}
 const drawBase = draw;
 draw = function () {
   drawBase();
-  if (recentAt !== data.at) { trackMedals(); loadRecent(); }
+  recent = Object.fromEntries(data.players.map(p => [p.id, p.rec || []]));
+  trackMedals();
   paint();
 };
 if (data) draw();
