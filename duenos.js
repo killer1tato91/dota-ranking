@@ -254,7 +254,7 @@ let yo = readJson(DKEY, null);
   save();
   const antes = cfg.name;
   cfg.name = mio() ? dueno(yo.id).n : ""; keep(SKEY, cfg);
-  ajusta(); drawSala();
+  window.perfil = {mio, reclama}; ajusta(); drawSala();
   if (cfg.name && !antes) enter(cfg.name);
   else if (sala || antes) { const t = setInterval(() => { if (sala && salaUser) { clearInterval(t); presentate(); } }, 500); }
 }
