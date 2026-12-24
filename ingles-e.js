@@ -100,4 +100,9 @@ Descarga la imagen y mándala tú.|Download the image and send it yourself.
 con|with
 el mejor de su equipo|best on the team
 Tu ranking de Dota 2|Your Dota 2 ranking
+Qué enseña la ventana flotante|What the floating window shows
+La hora|Clock
+Runas y avisos|Runes and alerts
+Arrástrala a donde no te estorbe y estira una esquina para el tamaño.|Drag it out of your way and pull a corner to resize it.
+El texto se ajusta solo.|The text adjusts by itself.
 `);
