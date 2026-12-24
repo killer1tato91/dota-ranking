@@ -1,5 +1,5 @@
 // Dota 2 manda aquí el estado de la partida de cada jugador (Game State Integration, función oficial de Valve) y se pasa a su propia página abierta.
-// Solo se usan los datos del jugador: reloj, héroe, oro y objetos. Lo que mande de los demás se descarta aquí mismo y nada queda guardado.
+// Solo se usan los datos del jugador: reloj, héroe, oro, objetos y sus números (asesinatos, muertes, asistencias, últimos golpes y oro por minuto). Lo que mande de los demás se descarta aquí mismo y nada queda guardado.
 // GET /api/gsi (con sesión) → {token, visto}. POST /api/gsi?nuevo=1 (con sesión) → otra llave, la anterior deja de servir. POST /api/gsi → lo que manda Dota.
 import {Recoge} from "./recoge.js";
 import {sesion} from "./personas.js";
@@ -25,7 +25,7 @@ export function resume(d, id) {
   if (!e || typeof p?.steamid !== "string") return {s: 0};   // en el menú, o mirando la partida de otro
   const it = [], v = d.items && typeof d.items === "object" ? Object.entries(d.items) : [];
   for (const [k, x] of v) if (/^(slot|stash|neutral)\d$/.test(k) && typeof x?.name === "string" && /^item_[a-z0-9_]{2,40}$/.test(x.name) && it.length < 20) it.push(x.name.slice(5));
-  return {s: e, m: String(m.matchid || "").slice(0, 20).replace(/\D/g, ""), c: ent(m.clock_time, -600, 36000), p: m.paused ? 1 : 0, h: ent(d.hero?.id, 0, 999), g: ent(p.gold, 0, 199999), i: it};
+  return {s: e, m: String(m.matchid || "").slice(0, 20).replace(/\D/g, ""), c: ent(m.clock_time, -600, 36000), p: m.paused ? 1 : 0, h: ent(d.hero?.id, 0, 999), g: ent(p.gold, 0, 199999), i: it, n: [p.kills, p.deaths, p.assists, p.last_hits, p.gpm].map(x => ent(x, 0, 9999))};
 }
 
 export async function gsi(req, u, lista, da, propio) {
