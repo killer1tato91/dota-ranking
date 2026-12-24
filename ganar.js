@@ -24,6 +24,11 @@
     const l = (Array.isArray(j.ult) ? j.ult : []).filter(u => num(u?.t) && NOM[u.m] && Number.isInteger(u.n) && Number.isInteger(u.q) && u.q >= 0 && u.q < 6);
     return `<p><b>Hoy llevas ${j.pend.toLocaleString("es")} ESCUDO por cobrar.</b></p>${l.length ? `<h2>Tus últimas partidas</h2><div class="rueda"><table class="gan"><tr><th>Partida</th><th>Tu puesto</th><th>ESCUDO</th></tr>${l.map(u => `<tr><td>${u.g ? "Ganada" : "Perdida"}, ${NOM[u.m]}, ${ago(u.t)}</td><td>${u.q ? PUE[u.q - 1] : "Sin datos"}</td><td><b>${sig(u.n)}</b></td></tr>`).join("")}</table></div>` : ""}`;
   }
+  // Cuánto deja una victoria con esa medalla: [lo normal, lo del MVP]. Lo usan los avisos de misiones.js.
+  window.ganas = (tier, id, k = "ranked") => {
+    const D = datos(), b = PR[Math.min(8, Math.max(1, Math.floor((tier || 10) / 10))) - 1] * D.modos[k] / 100 * (num(D.sus[id]) && D.sus[id] * 1000 > Date.now() ? D.veces || 1 : 1), N = D.notas?.gana || [100, 100, 100];
+    return [Math.round(b * N[2] / 100), Math.round(b * N[0] / 100)];
+  };
   const caja = document.createElement("div"); caja.id = "ganar";
   let pintado = "";
   function html() {
