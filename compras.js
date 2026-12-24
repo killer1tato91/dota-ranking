@@ -174,6 +174,6 @@
   // Se pueden escribir varios: «pudge, lion, pa». Con Enter entran todos.
   document.addEventListener("input", e => { if (e.target.id === "qbus") { filtro = e.target.value.split(/[,;\n]/).pop(); if (filtro) caja.querySelector(".reja").hidden = false; caja.querySelector(".reja").innerHTML = reja(); } });
   document.addEventListener("submit", e => { if (!e.target.closest("#qc")) return; e.preventDefault(); const i = caja.querySelector("#qbus"); for (const t of i.value.split(/[,;\n]/)) { const h = busca(t)[0]; if (h && S.yo !== h.id && !S.e.includes(h.id)) mete(h.id); } i.value = filtro = ""; pinta(); });
-  window.compras = {plan, HE, OB, PRE, POR};
+  window.compras = {plan, HE, OB, PRE, POR, yo(id) { if (!POR.has(id) || S.yo === id) return; S.yo = id; S.e = S.e.filter(x => x !== id); guarda(); trae(id); pinta(); }, otra() { S.e = []; S.yo = 0; pone = "e"; guarda(); pinta(); }};
   if (data) draw();
 })();
