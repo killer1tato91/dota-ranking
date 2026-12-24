@@ -8,7 +8,7 @@
 import {personas, fijos, sesion} from "./personas.js";
 import {recoge} from "./recoge.js";
 import {gsi} from "./juego.js";
-import {Canje} from "./canje.js";
+import {App, app} from "./app.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -16,7 +16,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Canje {
+export class Lista extends App {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -86,6 +86,7 @@ export default {
         return da({vale: await lista.recibe(yo, d.t, d.l.slice(0, 5), (await fijos(env)).has(yo))});
       }
       if (u.pathname === "/api/gsi") return await gsi(req, u, lista, da, de === ORIGENES[0]);   // Dota 2 en vivo, ver juego.js
+      if (u.pathname === "/api/app") return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
       if (u.pathname === "/api/recoge") return await recoge(req, env, lista, da, afuera, fijos);   // ver recoge.js
       if (u.pathname === "/api/international" && req.method === "GET") return da(await lista.international());
       if (u.pathname !== "/api/jugadores") return await personas(req, env, u, lista, da) || da({error: "no existe"}, 404);
