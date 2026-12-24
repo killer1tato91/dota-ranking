@@ -64,7 +64,7 @@ Tarjeta de su última partida|Card of their last match
 Ver mi tarjeta|See my card
 Sonido encendido|Sound on
 Sonido apagado|Sound off
-¡Te ganaste un cofre!|You won a chest!
+Te ganaste un cofre|You won a chest!
 Así se abre un cofre|How a chest opens
 Es una muestra.|This is a sample.
 No gastas ni ganas nada.|You neither spend nor win anything.
@@ -72,9 +72,11 @@ Abrir el cofre|Open the chest
 Ver otro|See another
 Ver mis objetos|See my items
 Siguiente premio|Next prize
-¡Victoria!|Victory!
+Victoria|Victory
+ESCUDO en tu wallet|ESCUDO in your wallet
+ESCUDO por cobrar|ESCUDO to collect
 Bien jugado|Well played
-¡Premio del campeonato!|Championship prize!
+Premio del campeonato|Championship prize!
 Ya está en tu wallet.|It is already in your wallet.
 Se suma a lo que tienes por cobrar.|It is added to what you have to collect.
 Por jugar tus partidas de la semana.|For playing your matches this week.
