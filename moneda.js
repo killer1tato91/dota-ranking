@@ -40,7 +40,8 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     courier: ["Courier", 600, "Un burrito con tus compras camina por tu carta durante 30 días.", burro, 0],
     rapier: ["Rapier", 800, "Borde dorado con brillo durante 30 días.", '<path d="M42 4L45 7L22 32L16 27Z" fill="#fff0b8"/><path d="M42 4L45 7L22 32L19 29.500Z" fill="#f3b83f"/><path d="M10 24L25 38L21 41L7 28Z" fill="#c4472f"/><path d="M13 33L17 37L8 46L3 41Z" fill="#8a5a2b"/>', 0],
     titulo: ["Título", 500, "Un título junto a tu nombre durante 30 días.", '<path d="M4 14H44V34H4Z" fill="#f3b83f"/><path d="M4 14L10 24L4 34ZM44 14L38 24L44 34Z" fill="#c4472f"/><path d="M14 21H34M17 27H31" stroke="#331a3c" stroke-width="3"/>', 0, TI],
-    aegis: ["Aegis", 1500, "Un marco único. Solo lo tiene uno: quien lo compre después te lo quita, y cada vez cuesta 250 más.", '<path d="M24 3L43 11Q43 35 24 46Q5 35 5 11Z" fill="#f3b83f"/><path d="M24 9L37 15Q36 32 24 40Q12 32 11 15Z" fill="#c4472f"/><path d="M24 15L28 22L35 24L28 27L24 35L20 27L13 24L20 22Z" fill="#fff0b8"/>', 0]
+    aegis: ["Aegis", 1500, "Un marco único. Solo lo tiene uno: quien lo compre después te lo quita, y cada vez cuesta 250 más.", '<path d="M24 3L43 11Q43 35 24 46Q5 35 5 11Z" fill="#f3b83f"/><path d="M24 9L37 15Q36 32 24 40Q12 32 11 15Z" fill="#c4472f"/><path d="M24 15L28 22L35 24L28 27L24 35L20 27L13 24L20 22Z" fill="#fff0b8"/>', 0],
+    pase: ["Pase", 500, "Con él un jugador entra a un campeonato. Cómpralo para ti o regálalo. No se revende.", '<path d="M4 13H44V20A4 4 0 0 0 44 28V35H4V28A4 4 0 0 0 4 20Z" fill="#f3b83f"/><path d="M31 14V34" stroke="#8a5a2b" stroke-width="2" stroke-dasharray="3 3"/><path d="M18 17L20.500 22L26 23L22 27L23 32L18 29.500L13 32L14 27L10 23L15.500 22Z" fill="#c4472f"/>', 2]
   };
   const PG = [["Heraldo", 15], ["Guardián", 20], ["Cruzado", 35], ["Arconte", 45], ["Leyenda", 55], ["Ancestro", 65], ["Divino", 80], ["Inmortal", 100]];
   const dib = (d, c = "") => `<svg class="${c}" viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`;
@@ -51,11 +52,11 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const sano = d => {
     if (d?.version !== 1 || !B.test(d.mint) || typeof d.jugadores !== "object") return null;
     const id = x => /^\d{1,10}$/.test(x);
-    return {mint: d.mint, total: ['tope', 'reserva', 'juego'].every(k => num(d.total?.[k])) ? d.total : null, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500,
+    return {mint: d.mint, total: ['tope', 'reserva', 'juego'].every(k => num(d.total?.[k])) ? d.total : null, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500, auto: d.auto === 1, pase: num(d.pase) ? d.pase : 0,
       jug: Object.fromEntries(Object.entries(d.jugadores).filter(([k, j]) => id(k) && B.test(j?.w) && num(j.saldo) && num(j.ganado))),
       lista: (Array.isArray(d.lista) ? d.lista : []).filter(id),
       ef: (Array.isArray(d.efectos) ? d.efectos : []).filter(e => TD[e?.item] && id(e.a) && id(e.de) && num(e.t) && num(e.hasta) && Number.isInteger(e.op)),
-      hist: (Array.isArray(d.historial) ? d.historial : []).filter(h => h && (TD[h.item] || h.item === "gana" || h.item === "envio") && id(h.a) && id(h.de) && num(h.t) && /^\w{60,90}$/.test(h.sig))};
+      hist: (Array.isArray(d.historial) ? d.historial : []).filter(h => h && (TD[h.item] || h.item === "gana" || h.item === "envio" || h.item === "copa") && id(h.a) && id(h.de) && num(h.t) && /^\w{60,90}$/.test(h.sig))};
   };
   let E = sano(readJson("dota-escudo", null)), falta = "";
   async function trae() {
@@ -199,7 +200,16 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const caja = document.createElement("div");
   let pintado = "";
   const saldo = () => { const j = window.perfil?.mio() && E?.jug[yo.id]; return !j ? 0 : j.w === W ? tengo ?? j.saldo : j.saldo; };
-  window.monedas = {haz, manda, memo, cuenta, dib, dice, saldo, TD, P22, ATA, get W() { return W; }, get E() { return E; }, get ocupa() { return ocupa; }};
+  // Firma para demostrar que la wallet es tuya. Es una operación que nunca se manda a la red.
+  const b64 = b => btoa(String.fromCharCode(...b));
+  const firma = async id => {
+    const S = await libreria(), w = W, mia = copiaDe(), tx = new S.Transaction().add(memo(S, "escuadra:wallet:" + id));
+    tx.feePayer = new S.PublicKey(w); tx.recentBlockhash = E.mint;
+    if (mia) tx.sign(await abre(mia));
+    const f = mia ? tx : await phantom().signTransaction(tx);
+    return {w, m: b64(f.serializeMessage()), f: b64(f.signature)};
+  };
+  window.monedas = {firma, pinta: () => pinta(), get propia() { return !!copiaDe(); }, haz, manda, memo, cuenta, dib, dice, saldo, TD, P22, ATA, get W() { return W; }, get E() { return E; }, get ocupa() { return ocupa; }};
   const contador = () => !E || E.jug[yo.id] ? "" : '<p><span class="mon num">0</span> ESCUDO. Para empezar a ganar, termina los pasos de aquí abajo.</p>';
   document.querySelector(".top h1").insertAdjacentHTML("afterend", '<button type="button" id="monedero" data-v="perfil" title="Ver mis monedas" style="border-radius:22px;border-color:var(--gold);display:inline-flex;align-items:center;gap:8px;flex:none"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#f3b83f"/><path d="M24 10L36 15Q36 31 24 38Q12 31 12 15Z" fill="#331a3c"/></svg><span></span></button>');
   const resta = s => { const h = Math.max(1, Math.round((s - ya()) / 3600)); return h < 48 ? `${h} h` : `${Math.round(h / 24)} días`; };
@@ -216,6 +226,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const corta = `<span class="cod" style="font-size:14px;overflow-wrap:anywhere">${W}</span>`;
     if (j?.w === W) return `<p><span class="mon num">${(tengo ?? j.saldo).toLocaleString("es")}</span> ESCUDO. Has ganado ${j.ganado.toLocaleString("es")} en total.</p>${sol < .001 ? '<p>Te falta SOL de prueba para pagar las comisiones. El servidor te manda un poco gratis; puede tardar.</p>' : ""}<p class="dim">Wallet: ${corta}</p>${propia}${manos()}`;
     const cambio = j ? "<p>Tu perfil usa otra wallet. Si pones este código, pasa a esta. Las monedas de la otra se quedan allá.</p>" : "";
+    if (E.auto) return `${propia}${window.pases?.wallet === W ? "<p><b>Tu wallet ya está unida a tu cuenta.</b> En unos 15 minutos aparecen aquí tus monedas y el SOL de prueba para comprar.</p>" : j || window.pases?.wallet || !copiaDe() ? `${j ? "<p>Tu perfil usa otra wallet. Las monedas de la otra se quedan allá.</p>" : ""}<div class="bar"><button class="go2" data-eune="1">Usar esta wallet</button></div>` : "<p>Uniendo tu wallet a tu cuenta…</p>"}`;
     if (!E.lista.includes(String(yo.id))) return `<p>Tu ID, ${yo.id}, todavía no está en la lista de la moneda. Pídele a Killer que te agregue.</p>`;
     return `${propia}${cambio}<p><b>Falta un paso:</b> copia este código y pégalo en el resumen de tu perfil de Steam. Así sabemos que la cuenta es tuya.</p><p><span class="cod" style="font-size:14px;overflow-wrap:anywhere">ESC-${W}</span></p><div class="bar"><button data-ecod="1">Copiar código</button><a class="go2" href="https://steamcommunity.com/my/edit/info" target="_blank" rel="noopener">Abrir mi perfil de Steam</a></div><p>Tu perfil de Steam tiene que estar público. En unos 15 minutos aparecen aquí tus monedas y el SOL de prueba para comprar. Después ya puedes borrar el código.</p>`;
   }
@@ -231,12 +242,12 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   function tiendaHtml() {
     const j = window.perfil?.mio() && E?.jug[yo.id], puede = j && j.w === W && !ocupa, hay = tengo ?? j?.saldo ?? 0, rivales = all().filter(p => p[0] !== yo?.id);
     const por = !E ? falta || "Cargando…" : !window.perfil?.mio() ? "Para comprar, entra primero en Mi perfil." : !W || !j || j.w !== W ? "Para comprar, crea tu wallet en Mi perfil." : `Tienes ${hay.toLocaleString("es")} ESCUDO.`;
-    return `<h2>Tienda</h2>${PRUEBA}${E?.total ? `<p>En juego hay ${E.total.juego.toLocaleString("es")} ESCUDO. El tope es de ${E.total.tope.toLocaleString("es")}, y ${E.total.reserva.toLocaleString("es")} están apartados como reserva de La Escuadra.</p>` : ""}<p>${por}</p><ul class="tien">${Object.entries(TD).map(([k, [t, n, d, s, riv, ops]]) => {
-      const pr = k === "aegis" ? E?.aegis || n : n, falt = puede && hay < pr;
-      return `<li><h3>${dib(s)}${t}</h3><p>${d}</p>${riv ? `<select data-riv="${k}" aria-label="Rival para ${t}">${rivales.map(p => `<option value="${p[0]}">${esc(p[1])}</option>`).join("")}</select>` : ""}${ops ? `<select data-ops="${k}" aria-label="Texto para ${t}">${ops.map((x, i) => `<option value="${i}">${x}</option>`).join("")}</select>` : ""}<div class="pre"><b>${pr.toLocaleString("es")} ESCUDO</b><button data-ecom="${k}" ${puede && !falt ? "" : "disabled"}>${falt ? `Faltan ${(pr - hay).toLocaleString("es")}` : "Comprar"}</button></div></li>`;
+    return `<h2>Tienda</h2>${PRUEBA}${E?.total ? `<p>En juego hay ${E.total.juego.toLocaleString("es")} ESCUDO. El tope es de ${E.total.tope.toLocaleString("es")}, y ${E.total.reserva.toLocaleString("es")} están apartados como reserva de La Escuadra.</p>` : ""}<p>${por}</p><ul class="tien">${Object.entries(TD).filter(([k]) => k !== "pase" || E?.pase).map(([k, [t, n, d, s, riv, ops]]) => {
+      const pr = k === "aegis" ? E?.aegis || n : n, quienes = riv === 2 && yo ? [[yo.id, "Para mí"], ...rivales] : rivales, falt = puede && hay < pr;
+      return `<li><h3>${dib(s)}${t}</h3><p>${d}</p>${riv ? `<select data-riv="${k}" aria-label="${riv === 2 ? "Para quién" : `Rival para ${t}`}">${quienes.map(p => `<option value="${p[0]}">${esc(p[1])}</option>`).join("")}</select>` : ""}${ops ? `<select data-ops="${k}" aria-label="Texto para ${t}">${ops.map((x, i) => `<option value="${i}">${x}</option>`).join("")}</select>` : ""}<div class="pre"><b>${pr.toLocaleString("es")} ESCUDO</b><button data-ecom="${k}" ${puede && !falt ? "" : "disabled"}>${falt ? `Faltan ${(pr - hay).toLocaleString("es")}` : "Comprar"}</button></div></li>`;
     }).join("")}</ul>
 <h2>Cómo se gana</h2><p>Ganando partidas de Dota. Cada modo y cada medalla pagan distinto.</p><div class="bar"><button data-v="ganar">Ver cuánto se gana</button></div>
-<h2>Últimos movimientos</h2>${E?.hist.length ? E.hist.slice(0, 15).map(h => `<div class="n"><p>${h.item === "envio" ? `<b>${esc(nom(h.de))} le envió ${+h.n || 0} ESCUDO a ${esc(nom(h.a))}</b>` : h.item === "gana" ? `<b>${esc(nom(h.a))} ganó ${+h.n || 0} ESCUDO</b> por ${h.v > 1 ? `${+h.v} victorias` : "una victoria"}.` : `<b>${esc(nom(h.de))}: ${TD[h.item][0]}${h.a !== h.de ? ` a ${esc(nom(h.a))}` : ""}</b>${h.r === "bloqueado" ? "Lo bloqueó su Linken." : h.r === "devuelto" ? `Se le devolvieron las monedas. ${esc(h.por || "")}` : "Activado."}`}</p><span class="dim">${ago(h.t)}. <a class="dim" href="https://explorer.solana.com/tx/${h.sig}?cluster=devnet" target="_blank" rel="noopener">Ver en Solana</a></span></div>`).join("") : "<p>Todavía no hay movimientos.</p>"}`;
+<h2>Últimos movimientos</h2>${E?.hist.length ? E.hist.slice(0, 15).map(h => `<div class="n"><p>${h.item === "envio" ? `<b>${esc(nom(h.de))} le envió ${+h.n || 0} ESCUDO a ${esc(nom(h.a))}</b>` : h.item === "copa" ? `<b>${esc(nom(h.a))} ganó ${+h.n || 0} ESCUDO</b> en un campeonato.` : h.item === "gana" ? `<b>${esc(nom(h.a))} ganó ${+h.n || 0} ESCUDO</b> por ${h.v > 1 ? `${+h.v} victorias` : "una victoria"}.` : `<b>${esc(nom(h.de))}: ${TD[h.item][0]}${h.a !== h.de ? ` a ${esc(nom(h.a))}` : ""}</b>${h.r === "bloqueado" ? "Lo bloqueó su Linken." : h.r === "devuelto" ? `Se le devolvieron las monedas. ${esc(h.por || "")}` : "Activado."}`}</p><span class="dim">${ago(h.t)}. <a class="dim" href="https://explorer.solana.com/tx/${h.sig}?cluster=devnet" target="_blank" rel="noopener">Ver en Solana</a></span></div>`).join("") : "<p>Todavía no hay movimientos.</p>"}`;
   }
   function pinta() {
     $("monedero").lastChild.textContent = saldo().toLocaleString("es") + " ESCUDO";
