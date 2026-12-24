@@ -39,7 +39,7 @@ export class Sala extends Internacional {
     if (mias.length > 4) try { mias[0].close(4001, "otra pestaña"); } catch (e) {}
     const [c, w] = Object.values(new WebSocketPair()), u = azar(8);
     this.ctx.acceptWebSocket(w, [String(id)]);
-    w.serializeAttachment({u, id, n, c: "lobby", f: 0, tv: null});
+    w.serializeAttachment({u, id, n, c: "lobby", f: 0, tv: null, at: Date.now()});
     this.da(w, {k: "hola", u, rol: this.rol(id), callado: this.callado(id), est: Object.fromEntries(this.q("SELECT k, v, at FROM estado ORDER BY at DESC LIMIT 500").map(x => [x.k, {v: JSON.parse(x.v), at: x.at}]))});
     if (this.nivel(id)) this.da(w, this.admin());
     this.cambia();
@@ -55,12 +55,16 @@ export class Sala extends Internacional {
   // La lista de quién está dónde sale junta, no una vez por cada cambio.
   cambia() { this.reloj ||= setTimeout(() => { this.reloj = null; this.reparte(); }, Math.min(3000, 150 + this.ctx.getWebSockets().length * 3)); }
   reparte() {
-    const t = this.todas(), n = {}; for (const {s} of t) n[s.c] = (n[s.c] || 0) + 1;
+    // Una persona sale una sola vez, aunque tenga la página abierta en varios sitios: manda donde habla, donde transmite, donde está en un canal o lo último que abrió.
+    const todo = this.todas(), mejor = new Map(), n = {}, vale = s => (s.f & 1 ? 8 : 0) + (s.tv ? 4 : 0) + (s.c !== "lobby" ? 2 : 0), dos = new Set();
+    for (const x of todo) { const y = mejor.get(x.s.id); if (y) dos.add(x.s.id); if (!y || vale(x.s) > vale(y.s) || vale(x.s) === vale(y.s) && (x.s.at || 0) > (y.s.at || 0)) mejor.set(x.s.id, x); }
+    const t = [...mejor.values()]; for (const {s} of t) n[s.c] = (n[s.c] || 0) + 1;
     const viejos = this.q("SELECT id FROM canales WHERE tipo = 'user' AND visto < ?", Date.now() - SEMANA).filter(x => !n[x.id]);
     viejos.forEach(x => this.quita(x.id));
     const gente = [...t.filter(x => x.s.c !== "lobby").slice(0, 1000), ...t.filter(x => x.s.c === "lobby").slice(0, 200)].map(({s}) => [s.u, s.id, s.n, s.c, s.f, s.tv]);
-    const m = JSON.stringify({k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno]), busca: this.buscan(n)});
-    for (const {w} of t) this.da(w, m);
+    const o = {k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno]), busca: this.buscan(n)}, m = JSON.stringify(o);
+    // Cada pestaña de quien tiene varias se ve a sí misma, no a la otra.
+    for (const {w, s} of todo) this.da(w, dos.has(s.id) && mejor.get(s.id).s.u !== s.u ? {...o, gente: [[s.u, s.id, s.n, s.c, s.f, s.tv], ...gente.filter(g => g[1] !== s.id)]} : m);
   }
   buscan() { return []; }   // ver equipo.js
   quita(c) { this.q("DELETE FROM canales WHERE id = ?", c); this.q("DELETE FROM textos WHERE canal = ?", c); }
