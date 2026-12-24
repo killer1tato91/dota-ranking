@@ -1,0 +1,21 @@
+# Hace la imagen que sale al compartir el enlace (og.svg) y el icono para iPhone, y los guarda en el repositorio.
+name: Imagen
+on:
+  push:
+    branches: [main]
+    paths: ["og.svg", "icono.svg", ".github/workflows/imagen.yml"]
+permissions:
+  contents: write
+jobs:
+  imagen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q librsvg2-bin
+          mkdir -p ~/.fonts && cd ~/.fonts
+          curl -fsSLO "https://raw.githubusercontent.com/google/fonts/main/ofl/grenzegotisch/GrenzeGotisch%5Bwght%5D.ttf"
+          fc-cache -f && fc-list | grep -c Grenze && cd "$GITHUB_WORKSPACE"
+          rsvg-convert -w 1200 og.svg -o og.png && rsvg-convert -w 192 icono.svg -o icono-192.png
+          git add og.png icono-192.png
+          git diff --cached --quiet || { git -c user.name=escuadra -c user.email=escuadra@users.noreply.github.com commit -qm "Imagen del enlace"; git pull -q --rebase; git push -q; }
