@@ -35,7 +35,7 @@ const estadoDota = s => enPartida(s) ? "En partida de Dota 2" : /finding|buscand
   let turno = 0, antes = "";
   // Diez jugadores por minuto, por turnos: el puente gratis no admite muchos más.
   async function ronda() {
-    if (document.hidden) return;
+    if (document.hidden && !window.retos?.vivo()) return;   // jugando, la página sigue despierta detrás de Dota
     const ids = all().map(p => p[0]), n = Math.min(10, ids.length);
     await Promise.all(Array.from({length: n}, (_, i) => mirar(ids[(turno + i) % ids.length])));
     turno = ids.length ? (turno + n) % ids.length : 0;
