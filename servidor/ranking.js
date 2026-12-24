@@ -97,8 +97,8 @@ export class Ranking extends Personas {
       this.gastado(1);
       let r = null;
       try { r = await fetch((this.env.OPENDOTA || "https://api.opendota.com/api/") + `players/${id}/matches?date=90&significant=0` + ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode"].map(x => "&project=" + x).join("") + (this.env.OPENDOTA_KEY ? "&api_key=" + this.env.OPENDOTA_KEY : ""), {signal: AbortSignal.timeout(15000)}); } catch (e) {}
-      let d = null;
-      if (r?.ok) try { d = cuenta(await r.json()); } catch (e) {}
+      let d = null, m = null;
+      if (r?.ok) try { m = await r.json(); d = cuenta(m); } catch (e) {}
       if (!d && (!r || r.status === 429 || r.status >= 500)) {
         // OpenDota pide calma: se espera cada vez más, hasta una hora. Nadie pierde lo que ya tenía.
         this.fallos = Math.min((this.fallos || 0) + 1, 6); this.espera = Date.now() + 2 ** this.fallos * 6e4;
@@ -106,7 +106,7 @@ export class Ranking extends Personas {
         return this.ctx.storage.setAlarm(this.espera);
       }
       this.fallos = 0; this.espera = 0;
-      if (d) { p.d = d; p.hecho = Date.now(); }
+      if (d) { p.d = d; p.hecho = Date.now(); try { await this.termino?.(id, m); } catch (e) { console.error(e); } }
       p.toca = Math.round(Date.now() + (d ? this.cada(p) : 7 * DIA));
       q.exec("UPDATE marcas SET toca = ?, hecho = ?, datos = ? WHERE id = ?", p.toca, p.hecho, JSON.stringify(p.d), id);
       this.listas = {};
