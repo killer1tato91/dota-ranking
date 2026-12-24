@@ -2,10 +2,11 @@
 // GET  /api/jugadores?ids=1,2    → {jugadores: [[id, nombre, cuándo]], fuera: [id], nombres: [[id, entrada]], total}
 //      Van los primeros 40 y los que se piden, no todos: así pesa lo mismo con 10 jugadores que con 50.000.
 // GET  /api/ranking?dias=30&desde=0&id=ID → ver ranking.js. GET y POST /api/tarea → lo mismo. GET /api/international → ver internacional.js
+// GET  /api/sala (WebSocket) y /api/torneos → ver sala.js
 // POST /api/jugadores {id, nombre} → agrega. El primer nombre que llega se queda.
 // Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
 import {personas, fijos, sesion} from "./personas.js";
-import {Internacional} from "./internacional.js";
+import {Sala} from "./sala.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -13,7 +14,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Internacional {
+export class Lista extends Sala {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -58,10 +59,17 @@ export default {
     const da = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: cab});
     if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: {...cab, "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400"}});
     const lista = env.LISTA.get(env.LISTA.idFromName("escuadra"));
+    const afuera = async () => [...await fuera(env), ...await lista.ocultos()];
     try {
+      if (u.pathname === "/api/sala") {
+        const yo = de === ORIGENES[0] && req.headers.get("Upgrade") === "websocket" ? await sesion(req, lista) : 0, p = yo && await lista.persona(yo);
+        if (!p) return da({error: "sesion"}, 401);
+        return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre)}});
+      }
+      if (u.pathname === "/api/torneos" && req.method === "GET") return da(await lista.torneos());
       if (u.pathname === "/api/ranking" && req.method === "GET") {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;
-        return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await fuera(env), [...await fijos(env)]));
+        return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await afuera(), [...await fijos(env)]));
       }
       if (u.pathname === "/api/tarea") {
         const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
@@ -75,7 +83,7 @@ export default {
       if (u.pathname !== "/api/jugadores") return await personas(req, env, u, lista, da) || da({error: "no existe"}, 404);
       if (req.method === "GET") {
         const ids = [...new Set((u.searchParams.get("ids") || "").split(",").map(Number).filter(idBien))].slice(0, 150), solo = u.searchParams.has("solo");
-        const f = solo ? [] : await fuera(env), no = new Set(f), l = await lista.lista(ids, solo);
+        const f = solo ? [] : await afuera(), no = new Set(f), l = await lista.lista(ids, solo);
         return da({...l, jugadores: l.jugadores.filter(x => !no.has(x[0])), fuera: f});
       }
       if (req.method !== "POST") return da({error: "metodo"}, 405);
@@ -84,7 +92,7 @@ export default {
       let d; try { d = await req.json(); } catch (e) { return da({error: "datos"}, 400); }
       const id = d?.id, nombre = limpia(d?.nombre);
       if (!idBien(id) || !nombre || nombre.length > 20) return da({error: "datos"}, 400);
-      if ((await fuera(env)).includes(id)) return da({error: "fuera"}, 403);
+      if ((await afuera()).includes(id)) return da({error: "fuera"}, 403);
       const ya = await lista.busca(id);
       if (ya) return da({id, nombre: ya, nuevo: false});
       const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("escuadra:" + (req.headers.get("CF-Connecting-IP") || "")));
