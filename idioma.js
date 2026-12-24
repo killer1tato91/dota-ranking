@@ -65,12 +65,12 @@
     mira(document);
   }
   window.idioma = {en, di, mira, empieza};
-  const est = document.createElement("style"); est.textContent = "#idioma{display:flex;margin-left:auto}#idioma button{padding:4px 9px;font-size:14px;min-width:0;border-radius:0}#idioma button:first-child{border-radius:6px 0 0 6px}#idioma button:last-child{border-radius:0 6px 6px 0;border-left:0}html[lang=en] .big:not(:empty)::after{content:\"win rate\"}@media(max-width:760px){.top nav{order:3}.top{column-gap:8px}.top h1{font-size:27px}#idioma button{padding:4px 6px}}";
+  const est = document.createElement("style"); est.textContent = "#idioma{display:flex;margin-left:auto}#idioma button{padding:4px 9px;font-size:14px;min-width:0;border-radius:0}#idioma button:first-child{border-radius:6px 0 0 6px}#idioma button:last-child{border-radius:0 6px 6px 0;border-left:0}html[lang=en] .big:not(:empty)::after{content:\"win rate\"}@media(max-width:760px){.top nav{order:3}.top{column-gap:8px}.top h1{font-size:27px}#monedero{padding:4px 9px;gap:6px!important;font-size:14px}#idioma button{padding:4px 8px;border-radius:6px!important;border-left:1px solid var(--line)!important}#idioma button[aria-pressed=true]{display:none}}";
   document.head.append(est); boton();
   if (!en) return;
   document.documentElement.lang = "en";
   for (const k of ["confirm", "alert", "prompt"]) { const f = window[k].bind(window); window[k] = (t, ...r) => f(di(String(t ?? "")), ...r); }
   for (const [P, l] of [[Date.prototype, ["toLocaleString", "toLocaleDateString", "toLocaleTimeString"]], [Number.prototype, ["toLocaleString"]]])
     for (const k of l) { const f = P[k]; P[k] = function (loc, o) { return f.call(this, loc === "es" ? "en" : loc, o); }; }
-  document.write('<script src="ingles-a.js?v=1"><\/script><script src="ingles-b.js?v=1"><\/script><script src="ingles-c.js?v=1"><\/script><script>idioma.empieza()<\/script>');
+  document.write('<script src="ingles-a.js?v=1"><\/script><script src="ingles-b.js?v=1"><\/script><script src="ingles-c.js?v=1"><\/script><script src="ingles-d.js?v=1"><\/script><script>idioma.empieza()<\/script>');
 })();
