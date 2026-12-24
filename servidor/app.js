@@ -1,0 +1,62 @@
+// La app de Windows de La Escuadra: arranca con Windows, avisa y enseña las tarjetas encima de Dota 2.
+// La app abre miescuadra.com/#app=<huella>; el dueño de la sesión pulsa Conectar y la app recoge su llave una sola vez con el secreto de esa huella.
+// La llave es la misma que usa Dota (ver juego.js): solo sirve para leer sus avisos y mandar el estado de su partida.
+import {Misiones} from "./misiones.js";
+import {sesion} from "./personas.js";
+
+export const VERSION = 1;
+const PAGO = [15, 20, 35, 45, 55, 65, 80, 100], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
+const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
+
+export class App extends Misiones {
+  constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS appav (i INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL)"); this.pares = new Map(); this.viva = new Map(); }
+  une(h, id) { const a = Date.now(); for (const [k, x] of this.pares) if (a - x.at > dif) this.pares.delete(k); if (this.pares.size > 2000) return 0; this.pares.set(h, {id, at: a}); return 1; }
+  recoge1(h) { const x = this.pares.get(h); if (!x || Date.now() - x.at > dif) return null; this.pares.delete(h); this.pone("app-" + x.id, Date.now()); return this.gsi(x.id); }
+  // Todo aviso que va al teléfono va también a la app de quien la tiene.
+  manda(ids, es, en, donde) {
+    super.manda(ids, es, en, donde); const a = Date.now();
+    for (const id of ids.slice(0, 500)) if (a - this.lee("app-" + id, 0) < 12096e5) this.q("INSERT INTO appav (id, at, v) VALUES (?, ?, ?)", id, a, JSON.stringify([es, en, donde]));
+  }
+  juega(id, t, d) { const r = super.juega(id, t, d); if (r) { if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null}); else this.viva.delete(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }
+  jugando(id) { const x = this.viva.get(id); return x && Date.now() - x.at < 9e4 ? x : null; }
+  lineas(id, en, fuera) {
+    const o = [], T = (a, b) => en ? b : a, pon = (p, c, x) => o.push([p, c, x]), no = new Set(fuera);
+    const r = [...this.carga()].filter(([i, p]) => p.d?.[30]?.[0] >= 10 && !no.has(i)).map(([i, p]) => ({i, n: p.n, m: p.d[30][0], w: p.d[30][1], k: p.d[30][2]})).sort((a, b) => b.w / b.m - a.w / a.m || b.k - a.k), y = r.findIndex(x => x.i === id), p = r[y];
+    if (p) {
+      const A = r[y - 1], B = r[y + 1], s = A && pasar(p, A), c = B && pasar(B, p);
+      if (s === 1) pon(0, 0, T(`Si ganas, pasas a ${A.n} y quedas en el puesto ${y}`, `Win and you pass ${A.n} to place ${y}`)); else if (s) pon(s < 4 ? 3 : 7, 0, T(`A ${s} victorias de pasar a ${A.n}`, `${s} wins away from passing ${A.n}`));
+      if (A && this.jugando(A.i) && caer(A, p) === 1) pon(1, 0, T(`${A.n} está jugando: si pierde, lo pasas tú`, `${A.n} is playing: if they lose, you pass them`));
+      if (c === 1) { const j = this.jugando(B.i); pon(j ? 0 : 4, 1, j ? T(`${B.n} está jugando: si gana, te quita el puesto ${y + 1}`, `${B.n} is playing: a win takes your place ${y + 1}`) : T(`${B.n} te quita el puesto ${y + 1} con 1 victoria`, `${B.n} takes your place ${y + 1} with 1 win`)); }
+      if (B && caer(p, B) === 1) pon(2, 1, T(`Si pierdes, caes ante ${B.n}`, `Lose and you drop behind ${B.n}`));
+    }
+    const g = PAGO[Math.min(8, Math.max(1, Math.floor((this.q("SELECT tier FROM liga WHERE id = ?", id)[0]?.tier || 10) / 10))) - 1]; pon(2, 2, T(`Si ganas: unos ${g} ESCUDO, y ${Math.round(g * 1.5)} si eres el mejor de tu equipo`, `Win for about ${g} ESCUDO, or ${Math.round(g * 1.5)} as your team's best`));
+    const M = this.mision(id), v = this.jugando(id)?.n, a = Date.now() / 1000;
+    for (const x of M.mios) if (x.est === "activo" && x.vence > a) pon(1, 2, `${x.t[en ? 1 : 0]}: +${x.n} ESCUDO${v ? falta(x.q, v, T) : ""}`);
+    for (const s of M.sem) if (s.va < s.x && s.va / s.x >= .7) pon(3, 2, T(`Misión de la semana: ${s.t[0]}. Llevas ${s.va}. +${s.n} ESCUDO`, `Weekly mission: ${s.t[1]}. You have ${s.va}. +${s.n} ESCUDO`));
+    return {puesto: p ? y + 1 : 0, de: r.length, libres: M.max - M.mios.filter(x => x.dia === M.dia).length, l: o.sort((x, z) => x[0] - z[0]).map(x => x.slice(1))};
+  }
+  // desde: el último aviso que la app ya enseñó. La primera vez (-1) no se repite nada viejo.
+  app(id, t, desde, en, fuera) {
+    if (this.lee("gsi-" + id, null)?.t !== t) return null; const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
+    this.q("DELETE FROM appav WHERE at < ?", a - 6048e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
+    const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 12 : 240, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera)};
+  }
+}
+function falta(q, [k, d, a, u, o], T) {
+  const f = []; if (q.k > k) f.push(T(`faltan ${q.k - k} asesinatos`, `${q.k - k} more kills`)); if (q.a > a) f.push(T(`faltan ${q.a - a} asistencias`, `${q.a - a} more assists`)); if (q.u > u) f.push(T(`faltan ${q.u - u} últimos golpes`, `${q.u - u} more last hits`)); if (q.o > o) f.push(T(`vas a ${o} de oro por minuto`, `you are at ${o} gold per minute`));
+  if (q.d !== undefined) f.push(d > q.d ? T("ya no se cumple en esta", "no longer possible this match") : T(`puedes morir ${q.d - d === 1 ? "1 vez" : `${q.d - d} veces`} más`, `${q.d - d === 1 ? "1 death" : `${q.d - d} deaths`} left`));
+  if (q.r && (k + a) / Math.max(1, d) < q.r) f.push(T(`tu KDA va en ${((k + a) / Math.max(1, d)).toFixed(1)}`, `your KDA is ${((k + a) / Math.max(1, d)).toFixed(1)}`));
+  const x = f.join(", ") || (q.w ? T("solo falta ganar", "just win it") : T("ya lo tienes", "you have it")); return ". " + x[0].toUpperCase() + x.slice(1);
+}
+
+// GET /api/app con X-Codigo → la llave, si el dueño ya pulsó Conectar. GET con X-Llave → sus avisos. POST {h} con sesión → conecta esa app.
+export async function app(req, u, lista, da, propio, fuera) {
+  if (req.method === "POST") {
+    const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401); const d = propio && +(req.headers.get("Content-Length") || 1e9) < 200 ? await req.json().catch(() => null) : null;
+    return /^[0-9a-f]{40}$/.test(d?.h || "") ? da({vale: await lista.une(d.h, yo)}) : da({error: "datos"}, 400);
+  }
+  const c = req.headers.get("X-Codigo"), k = /^([1-9]\d{0,9})\.([0-9a-f]{40})$/.exec(req.headers.get("X-Llave") || "");
+  if (/^[0-9a-f]{40}$/.test(c || "")) return da(await lista.recoge1(await huella(c)) || {espera: 1});
+  if (!k) return da({error: "llave"}, 403); const n = Math.floor(+(u.searchParams.get("n") ?? -1));
+  const r = await lista.app(+k[1], k[2], Number.isFinite(n) ? n : -1, u.searchParams.has("en"), await fuera()); return r ? da(r) : da({error: "llave"}, 403);
+}
