@@ -62,9 +62,28 @@ Tarjeta|Card
 Tarjeta de la partida|Match card
 Tarjeta de su última partida|Card of their last match
 Ver mi tarjeta|See my card
-Ahora no|Not now
-Terminó tu partida con ~: victoria.|Your match with ~ is over: a win.
-Terminó tu partida con ~: derrota.|Your match with ~ is over: a loss.
+Sonido encendido|Sound on
+Sonido apagado|Sound off
+¡Te ganaste un cofre!|You won a chest!
+Así se abre un cofre|How a chest opens
+Es una muestra.|This is a sample.
+No gastas ni ganas nada.|You neither spend nor win anything.
+Abrir el cofre|Open the chest
+Ver otro|See another
+Ver mis objetos|See my items
+Siguiente premio|Next prize
+¡Victoria!|Victory!
+Bien jugado|Well played
+¡Premio del campeonato!|Championship prize!
+Ya está en tu wallet.|It is already in your wallet.
+Se suma a lo que tienes por cobrar.|It is added to what you have to collect.
+Por jugar tus partidas de la semana.|For playing your matches this week.
+Por tu suscripción.|For your subscription.
+Por tus victorias.|For your wins.
+Común|Common
+Poco común|Uncommon
+Ver cómo se abre un cofre|See how a chest opens
+Cuando te toca uno, sale en grande para que lo abras, y el objeto queda en Mis objetos.|When you get one, it pops up full screen for you to open, and the item stays in My items.
 Haciendo la tarjeta…|Making the card…
 No se pudo hacer la tarjeta.|The card could not be made.
 Descargar imagen|Download image
