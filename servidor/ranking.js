@@ -96,7 +96,7 @@ export class Ranking extends Personas {
       const p = g.get(id); if (!p) { q.exec("DELETE FROM marcas WHERE id = ?", id); continue; }
       this.gastado(1);
       let r = null;
-      try { r = await fetch((this.env.OPENDOTA || "https://api.opendota.com/api/") + `players/${id}/matches?date=90&significant=0` + ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode"].map(x => "&project=" + x).join("") + (this.env.OPENDOTA_KEY ? "&api_key=" + this.env.OPENDOTA_KEY : ""), {signal: AbortSignal.timeout(15000)}); } catch (e) {}
+      try { r = await fetch((this.env.OPENDOTA || "https://api.opendota.com/api/") + `players/${id}/matches?date=90&significant=0` + ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode", "hero_id", "gold_per_min", "last_hits", "hero_damage", "tower_damage", "hero_healing"].map(x => "&project=" + x).join("") + (this.env.OPENDOTA_KEY ? "&api_key=" + this.env.OPENDOTA_KEY : ""), {signal: AbortSignal.timeout(15000)}); } catch (e) {}
       let d = null, m = null;
       if (r?.ok) try { m = await r.json(); d = cuenta(m); } catch (e) {}
       if (!d && (!r || r.status === 429 || r.status >= 500)) {
