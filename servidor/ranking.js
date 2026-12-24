@@ -10,6 +10,21 @@ const hoy = () => Math.floor(Date.now() / DIA);
 // Puntos: victorias entre partidas, sumando 20 partidas neutras. Así un 10 de 10 no le gana a quien lleva 200 partidas ganando.
 export const puntos = (w, n) => Math.round(10000 * (w + 10) / (n + 20)) / 10;
 
+// La liga: semanas que empiezan el lunes a las 5:00 UTC, medianoche en Cancún. Ver liga.js.
+const SEMANA = 604800, LUNES = 363600, CUENTAN = 20;
+export const semanaDe = t => Math.floor((t - LUNES) / SEMANA), empieza = s => LUNES + s * SEMANA;
+// Primeras 20 partidas de más de 15 minutos: 3 puntos por victoria (2 en Turbo) y 1 más si el KDA es de 3 o mejor.
+// [semana, partidas, victorias, puntos de esa semana, y lo mismo de la anterior]
+export function deLiga(l, t) {
+  const S = semanaDe(t), o = [S];
+  for (const s of [S, S - 1]) {
+    const m = l.filter(x => typeof x.radiant_win === "boolean" && x.game_mode !== 19 && x.lobby_type !== 4 && x.lobby_type !== 12 && x.duration >= 900 && x.start_time >= empieza(s) && x.start_time < empieza(s + 1) && x.start_time + x.duration <= t).sort((a, b) => a.start_time - b.start_time).slice(0, CUENTAN);
+    let w = 0, p = 0; for (const x of m) { const g = (x.player_slot < 128) === x.radiant_win; if (g) { w++; p += x.game_mode === 23 ? 2 : 3; } if ((x.kills || 0) + (x.assists || 0) >= 3 * Math.max(1, x.deaths || 0)) p++; }
+    o.push(m.length, w, p);
+  }
+  return o;
+}
+
 export class Ranking extends Personas {
   constructor(ctx, env) {
     super(ctx, env);
@@ -81,7 +96,7 @@ export class Ranking extends Personas {
       const p = g.get(id); if (!p) { q.exec("DELETE FROM marcas WHERE id = ?", id); continue; }
       this.gastado(1);
       let r = null;
-      try { r = await fetch((this.env.OPENDOTA || "https://api.opendota.com/api/") + `players/${id}/matches?date=90&significant=0` + ["start_time", "kills", "deaths", "assists", "lobby_type", "game_mode"].map(x => "&project=" + x).join("") + (this.env.OPENDOTA_KEY ? "&api_key=" + this.env.OPENDOTA_KEY : ""), {signal: AbortSignal.timeout(15000)}); } catch (e) {}
+      try { r = await fetch((this.env.OPENDOTA || "https://api.opendota.com/api/") + `players/${id}/matches?date=90&significant=0` + ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode"].map(x => "&project=" + x).join("") + (this.env.OPENDOTA_KEY ? "&api_key=" + this.env.OPENDOTA_KEY : ""), {signal: AbortSignal.timeout(15000)}); } catch (e) {}
       let d = null;
       if (r?.ok) try { d = cuenta(await r.json()); } catch (e) {}
       if (!d && (!r || r.status === 429 || r.status >= 500)) {
@@ -102,10 +117,10 @@ export class Ranking extends Personas {
   // Trabajo para el navegador de alguien que entró con Steam: los más atrasados que no haya contado ya.
   tarea(yo) {
     const a = Date.now(), t = Math.floor(a / HORA) * 3600, q = this.ctx.storage.sql, mios = new Set(q.exec("SELECT id FROM votos WHERE quien = ? AND t = ?", yo, t).toArray().map(x => x.id));
-    const l = [...this.carga()].filter(([id, p]) => a - p.hecho > 2 * HORA && !mios.has(id) && a - (this.pedidos.get(id) || 0) > 3e4).sort((x, y) => x[1].hecho - y[1].hecho).slice(0, 5).map(x => x[0]);
+    const l = [...this.carga()].filter(([id, p]) => a - p.hecho > (a - p.visto < 3 * DIA ? HORA : 2 * HORA) && !mios.has(id) && a - (this.pedidos.get(id) || 0) > 3e4).sort((x, y) => x[1].hecho - y[1].hecho).slice(0, 5).map(x => x[0]);
     for (const id of l) this.pedidos.set(id, a);
     if (this.pedidos.size > 5000) this.pedidos.clear();
-    return {t, ids: l};
+    return {t, ids: l, med: this.sinMedalla(l)};
   }
   // Vale al momento si lo dice alguien de jugadores.txt. Si no, hace falta que dos cuentas distintas digan lo mismo.
   recibe(yo, t, l, fijo) {
@@ -114,15 +129,16 @@ export class Ranking extends Personas {
     q.exec("DELETE FROM votos WHERE t < ?", h - 3600);
     let n = 0;
     for (const x of l) {
-      const p = this.carga().get(x?.[0]), d = p && forma(x[1]); if (!d || a - p.hecho < HORA) continue;
-      const s = JSON.stringify(d), otro = q.exec("SELECT 1 FROM votos WHERE id = ? AND quien <> ? AND t = ? AND datos = ?", x[0], yo, t, s).toArray().length;
+      const p = this.carga().get(x?.[0]), d = p && forma(x[1], t); if (!d || a - p.hecho < .8 * HORA) continue;
+      const med = Number.isInteger(x[2]) && x[2] >= 0 && x[2] <= 85 ? x[2] : null, s = JSON.stringify(d) + (med === null ? "" : "|" + med), otro = q.exec("SELECT 1 FROM votos WHERE id = ? AND quien <> ? AND t = ? AND datos = ?", x[0], yo, t, s).toArray().length;
       if (!fijo && !otro) { q.exec("INSERT INTO votos VALUES (?, ?, ?, ?) ON CONFLICT(id, quien) DO UPDATE SET t = excluded.t, datos = excluded.datos", x[0], yo, t, s); continue; }
       p.d = d; p.hecho = a; p.toca = Math.round(a + this.cada(p)); n++;
-      q.exec("UPDATE marcas SET toca = ?, hecho = ?, datos = ? WHERE id = ?", p.toca, p.hecho, s, x[0]);
+      q.exec("UPDATE marcas SET toca = ?, hecho = ?, datos = ? WHERE id = ?", p.toca, p.hecho, JSON.stringify(d), x[0]); if (med !== null) this.medalla(x[0], med);
       q.exec("DELETE FROM votos WHERE id = ?", x[0]); this.listas = {};
     }
     return n;
   }
+  sinMedalla() { return []; } medalla() {}   // ver liga.js
   tabla(dias, fuera) {
     const k = dias + ":" + fuera.join();
     if (this.listas[k]) return this.listas[k];
@@ -157,16 +173,19 @@ export function cuenta(l) {
     }
     o[dias] = [n, w, Math.round(100 * k / Math.max(1, m)) / 100];
   }
+  o.s = deLiga(l, a);
   return o;
 }
 
-// Solo se guarda lo que tiene esta forma: {7: [partidas, victorias, kda], 30: …, 90: …}, y cuadra entre sí.
-function forma(d) {
+// Solo se guarda lo que tiene esta forma: {7: [partidas, victorias, kda], 30: …, 90: …, s: lo de la liga}, y cuadra entre sí.
+function forma(d, t) {
   const o = {}; let a = [0, 0];
   for (const k of [7, 30, 90]) {
     const x = d?.[k]; if (!Array.isArray(x) || x.length !== 3) return null;
     const [n, w, r] = x; if (![n, w].every(Number.isInteger) || n < a[0] || w < a[1] || w > n || n - w < a[0] - a[1] || n > 3000 || !(r >= 0 && r <= 1000)) return null;
     o[k] = [n, w, r]; a = x;
   }
-  return o;
+  const s = d.s; if (!Array.isArray(s) || s.length !== 7 || !s.every(Number.isInteger) || s[0] !== semanaDe(t)) return null;
+  for (const i of [1, 4]) { const [n, w, p] = s.slice(i, i + 3); if (n < 0 || n > CUENTAN || w < 0 || w > n || p < 2 * w || p > 3 * w + n) return null; }
+  o.s = s; return o;
 }
