@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 
 const WEB = process.env.WEB || "https://miescuadra.com", DOTA = process.env.OPENDOTA || "https://api.opendota.com/api/", PAUSA = +(process.env.PAUSA || 1100);
-const CAMPOS = ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode"], duerme = t => new Promise(r => setTimeout(r, t));
+const CAMPOS = ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode", "hero_id", "gold_per_min", "last_hits", "hero_damage", "tower_damage", "hero_healing"], duerme = t => new Promise(r => setTimeout(r, t));
 async function firma() {
   if (process.env.FIRMA) return process.env.FIRMA;
   const r = await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=" + encodeURIComponent("https://miescuadra.com"), {headers: {Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
