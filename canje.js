@@ -58,7 +58,7 @@
   const hola0 = L.LLEGA.hola; L.LLEGA.hola = d => { hola0(d); if (guardada) setTimeout(avisaPago, 1500); if (view === "premios") trae(); servidor(d.rol); };
 
   // El dueño conecta el programa de su servidor con un enlace «#servidor=llave pública».
-  let nuevo = /^#servidor=([0-9a-f]{64})$/.exec(location.hash)?.[1] || ""; if (nuevo) { history.replaceState(null, "", location.pathname); if (!miId()) setTimeout(() => { if (nuevo && !sala) alert("Entra con la cuenta de Steam del dueño y abre el enlace otra vez."); }, 6000); }
+  let nuevo = /^#servidor=([0-9a-f]{64})$/.exec(location.hash)?.[1] || ""; if (nuevo) { history.replaceState(null, "", location.pathname); if (!miId()) setTimeout(() => { if (nuevo && !sala) alert("Entra con la cuenta de Steam del dueño y abre el enlace otra vez."); }, 6000); setTimeout(() => { if (sala) servidor(L.nivel() === 3 ? "dueno" : ""); }, 4000); }
   function servidor(rol) {
     if (!nuevo) return; const p = nuevo; nuevo = "";
     if (rol !== "dueno") return alert("Solo el dueño de la página puede conectar un servidor.");
