@@ -55,6 +55,17 @@
     }
     return o;
   };
+  // Los puntos de la liga: la misma cuenta que deLiga en servidor/ranking.js.
+  const SEMANA = 604800, LUNES = 363600, empieza = s => LUNES + s * SEMANA;
+  window.deLiga = (l, t) => {
+    const S = Math.floor((t - LUNES) / SEMANA), o = [S];
+    for (const s of [S, S - 1]) {
+      const m = l.filter(x => typeof x.radiant_win === "boolean" && x.game_mode !== 19 && x.lobby_type !== 4 && x.lobby_type !== 12 && x.duration >= 900 && x.start_time >= empieza(s) && x.start_time < empieza(s + 1) && x.start_time + x.duration <= t).sort((a, b) => a.start_time - b.start_time).slice(0, 20);
+      let w = 0, p = 0; for (const x of m) { const g = (x.player_slot < 128) === x.radiant_win; if (g) { w++; p += x.game_mode === 23 ? 2 : 3; } if ((x.kills || 0) + (x.assists || 0) >= 3 * Math.max(1, x.deaths || 0)) p++; }
+      o.push(m.length, w, p);
+    }
+    return o;
+  };
   let ayudando = false;
   async function ayuda() {
     const hoy = new Date().toDateString(), g = readJson("dota-ayuda", {}), van = g.d === hoy ? g.n : 0;
@@ -62,11 +73,14 @@
     ayudando = true;
     try {
       const x = await fetch("/api/tarea", {cache: "no-store", signal: AbortSignal.timeout(12000)}); if (!x.ok) return;
-      const {t, ids} = await x.json(), l = [];
+      const {t, ids, med} = await x.json(), l = [];
       for (const id of (Array.isArray(ids) ? ids.filter(idOk) : []).slice(0, 5)) {
         const y = await fetch(`${API}players/${id}/matches?date=92&significant=0` + ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode"].map(k => "&project=" + k).join(""), {signal: AbortSignal.timeout(20000)});
         if (!y.ok) break;
-        const m = await y.json(); if (Array.isArray(m)) l.push([id, cuenta(m, t)]);
+        const m = await y.json(); if (!Array.isArray(m)) continue;
+        const e = [id, {...cuenta(m, t), s: deLiga(m, t)}];
+        if (Array.isArray(med) && med.includes(id)) { const z = await fetch(`${API}players/${id}`, {signal: AbortSignal.timeout(20000)}).catch(() => null); if (!z?.ok) break; e.push((await z.json()).rank_tier || 0); }
+        l.push(e);
       }
       if (!l.length) return;
       keep("dota-ayuda", {d: hoy, n: van + l.length});
