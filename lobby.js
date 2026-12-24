@@ -137,8 +137,8 @@ body #col #sala.esq:not(.min){width:min(350px,100vw)!important}#sala.esq:not(.mi
   drawPeople = function () { gente0(); pinta(); };
 
   // Torneos: los guarda el servidor y solo los crea el equipo.
-  const DELTOR = /^[tx]:/;
-  function torneo(o) { for (const [k, e] of Object.entries(o || {})) { if (!DELTOR.test(k)) continue; if (e.v === null) { delete shared[k]; if (k[0] === "t") Object.keys(shared).forEach(x => { if (x.startsWith("x:" + k.slice(2) + ".")) delete shared[x]; }); } else if (validEntry(k, e)) shared[k] = {v: e.v, at: e.at}; } save(); }
+  const DELTOR = /^[tix]:/;
+  function torneo(o) { for (const [k, e] of Object.entries(o || {})) { if (!DELTOR.test(k)) continue; if (e.v === null) { delete shared[k]; if (k[0] === "t") delete shared["i:" + k.slice(2)]; if (k[0] === "t") Object.keys(shared).forEach(x => { if (x.startsWith("x:" + k.slice(2) + ".")) delete shared[x]; }); } else if (validEntry(k, e)) shared[k] = {v: e.v, at: e.at}; } save(); }
   const toma0 = take, put0 = put;
   take = o => o && typeof o === "object" ? toma0(Object.fromEntries(Object.entries(o).filter(([k]) => !DELTOR.test(k)))) : 0;
   put = function (k, v) {
@@ -168,7 +168,7 @@ body #col #sala.esq:not(.min){width:min(350px,100vw)!important}#sala.esq:not(.mi
 <h2>Equipo</h2><ul class="adm">${equipo.roles.map(([i, n, r]) => `<li><b>${nom(i, n)}</b><span class="ins">${ROL[r]}</span>${r !== "dueno" && nivel() > ({admin: 2, mod: 1})[r] ? `<button data-norol="${i}">Quitar</button>` : ""}</li>`).join("")}</ul>
 ${nivel() > 1 ? `<form class="admf" id="frol">${id}<label>Permiso<select name="rol"><option value="mod">Moderador</option>${nivel() > 2 ? '<option value="admin">Administrador</option>' : ""}</select></label><button>Dar permiso</button></form><p class="dim">Un moderador crea torneos, borra canales, saca y silencia gente. Un administrador, además, nombra moderadores y oculta jugadores.</p>` : ""}
 <h2>Silenciar a alguien</h2>${equipo.callados.length ? `<ul class="adm">${equipo.callados.map(([i, n, h]) => `<li><b>${nom(i, n)}</b><span class="dim">${cuando(h)}</span><button data-nocalla="${i}">Quitar</button></li>`).join("")}</ul>` : ""}<form class="admf" id="fcalla">${id}<label>Cuánto<select name="min"><option value="60">1 hora</option><option value="1440">1 día</option><option value="10080">1 semana</option><option value="525600">Para siempre</option></select></label><button>Silenciar</button></form>
-${nivel() > 1 ? `<h2>Ocultar un jugador</h2><p class="dim">Deja de salir en la lista y en el ranking de todos.</p>${equipo.ocultos.length ? `<ul class="adm">${equipo.ocultos.map(([i, n]) => `<li><b>${nom(i, n)}</b><button data-nooculta="${i}">Mostrar</button></li>`).join("")}</ul>` : ""}<form class="admf" id="foculta">${id}<button>Ocultar</button></form>` : ""}<p id="admsg" role="status"></p>`;
+${nivel() > 1 ? `<h2>Ocultar un jugador</h2><p class="dim">Deja de salir en la lista y en el ranking de todos.</p>${equipo.ocultos.length ? `<ul class="adm">${equipo.ocultos.map(([i, n]) => `<li><b>${nom(i, n)}</b><button data-nooculta="${i}">Mostrar</button></li>`).join("")}</ul>` : ""}<form class="admf" id="foculta">${id}<button>Ocultar</button></form>${window.pases?.regalo(id) || ""}` : ""}<p id="admsg" role="status"></p>`;
   }
   const dibuja0 = draw;
   draw = function () {
@@ -205,6 +205,6 @@ ${nivel() > 1 ? `<h2>Ocultar un jugador</h2><p class="dim">Deja de salir en la l
   });
   const di0 = say;
   say = t => { di0(t); if (view === "admin" && $("admsg")) $("admsg").textContent = t; };
-  window.lobby = {conecta}; drawSala(); conecta();
+  window.lobby = {conecta, manda, nivel, LLEGA, AVISO, trae: traeTor}; drawSala(); conecta();
   if (data) draw();
 })();
