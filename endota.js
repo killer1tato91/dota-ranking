@@ -17,7 +17,7 @@ const estadoDota = s => enPartida(s) ? "En partida de Dota 2" : /finding|buscand
   const vivos0 = livePlayers;
   livePlayers = function () { return [...new Set([...vivos0(), ...all().filter(p => enPartida(enDota(p[0]))).map(p => p[1])])]; };
   const aros = () => document.querySelectorAll("#list [data-on]").forEach(x => {
-    x.closest(".c, details.p")?.classList.toggle("endota", !!enDota(+x.dataset.on) || x.textContent === "Jugando Dota 2");
+    x.closest(".c, details.p")?.classList.toggle("endota", !!enDota(+x.dataset.on) || ["Jugando Dota 2", "Playing Dota 2"].includes(x.textContent));
   });
   const online0 = showOnline;
   showOnline = () => { online0(); aros(); };
