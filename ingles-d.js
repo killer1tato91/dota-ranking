@@ -99,4 +99,8 @@ Actívalo en el candado de la barra de dirección.|Turn it on from the padlock i
 Te avisaremos aunque la página esté cerrada.|We will alert you even when the page is closed.
 Este navegador no deja activar los avisos.|This browser cannot turn on alerts.
 Avisos quitados.|Alerts are off.
+Ayuda|Help
+¿Primera vez aquí?|First time here?
+Mira cómo funciona|See how it works
+Soporte|Support
 `);
