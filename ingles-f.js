@@ -164,6 +164,7 @@ Primero los que sigo|People I follow first
 Solo los que sigo|Only people I follow
 De los demás|From everyone else
 Misiones|Missions
+Rol y grupo|Role and group
 Puestos y misiones|Ranks and missions
 Ya elegiste tus contratos de hoy.|You already picked today's contracts.
 Ese contrato ya cambió.|That contract has changed.
