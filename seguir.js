@@ -1,4 +1,5 @@
-// Seguir jugadores. El diario y los avisos al teléfono son solo de los que sigues y los tuyos.
+// Seguir jugadores. El diario pone primero a los que sigues y a ti, y después a los demás; quien no sigue a nadie los ve a todos.
+// Con «Solo los que sigo» salen nada más esos. Los avisos al teléfono son siempre solo de los que sigues.
 (() => {
   "use strict";
   if (!window.lobby?.LLEGA) return;
@@ -12,21 +13,31 @@
 
   // ---------- diario ----------
   const news0 = news, last0 = lastHtml;
-  news = () => miId() ? news0().filter(n => vale(idDe(n.who))) : news0();
-  lastHtml = () => { const p = data.players; try { data.players = p.filter(x => vale(x.id)); return last0(); } finally { data.players = p; } };
+  let solo = readJson("dota-diario", "") === "solo", mias = 0;
+  const aparta = () => !!miId() && sigo.size > 0;
+  news = () => {
+    const l = news0(); mias = 0; if (!aparta()) return l;
+    const a = l.filter(n => vale(idDe(n.who))); mias = a.length; return solo ? a : [...a, ...l.filter(n => !a.includes(n))];
+  };
+  lastHtml = () => {
+    if (!aparta()) return last0(); const p = data.players, con = p.filter(x => recent[x.id]?.length), hace = x => -recent[x.id][0].start_time, a = con.filter(x => vale(x.id)), b = solo ? [] : con.filter(x => !vale(x.id)).sort((x, y) => hace(x) - hace(y));
+    try { data.players = [...a, ...b.slice(0, Math.max(0, 8 - a.length))]; return last0(); } finally { data.players = p; }
+  };
   const puedeAvisar = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   const esIphone = /iPhone|iPad/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
   function cabeza() {
-    if (!miId()) return '<p class="dim">Entra con Steam para seguir jugadores y ver solo sus noticias.</p>';
+    if (!miId()) return '<p class="dim">Entra con Steam para seguir jugadores y ver primero sus noticias.</p>';
     const nom = id => esc(all().find(p => p[0] === id)?.[1] || "Jugador " + id);
     const av = mio ? '<button data-av="0" aria-pressed="true">Quitar los avisos</button>' : puedeAvisar() ? '<button class="go2" data-av="1">Avisarme en este aparato</button>' : "";
-    return `<div class="bar">${av}</div>${!puedeAvisar() && esIphone ? '<p class="dim">En iPhone, primero agrega la página a tu pantalla de inicio y ábrela desde ahí para activar los avisos.</p>' : ""}<p id="sgmsg" role="status"></p>${sigo.size ? `<details class="note"><summary style="display:block;cursor:pointer;padding:0">Sigues a ${sigo.size === 1 ? "1 jugador" : `${sigo.size} jugadores`}</summary><ul class="sgl">${[...sigo].map(id => `<li><span>${nom(id)}</span>${boton(id)}</li>`).join("")}</ul></details>` : "<p>Todavía no sigues a nadie. Toca «Seguir» en la carta de un jugador o en el Ranking.</p>"}`;
+    return `<div class="bar">${av}</div>${!puedeAvisar() && esIphone ? '<p class="dim">En iPhone, primero agrega la página a tu pantalla de inicio y ábrela desde ahí para activar los avisos.</p>' : ""}<p id="sgmsg" role="status"></p>${sigo.size ? `<details class="note"><summary style="display:block;cursor:pointer;padding:0">Sigues a ${sigo.size === 1 ? "1 jugador" : `${sigo.size} jugadores`}</summary><ul class="sgl">${[...sigo].map(id => `<li><span>${nom(id)}</span>${boton(id)}</li>`).join("")}</ul></details><div class="bar" role="group" aria-label="Qué noticias salen"><button data-nsolo="0" aria-pressed="${!solo}">Primero los que sigo</button><button data-nsolo="1" aria-pressed="${solo}">Solo los que sigo</button></div>` : "<p>Todavía no sigues a nadie, así que salen las noticias de todos. Toca «Seguir» en la carta de un jugador o en el Ranking.</p>"}`;
   }
   let abierta = false;
   const draw0 = draw;
   draw = function () {
     const m = $("sgmsg")?.textContent; draw0();
-    if (view === "news") { $("view").insertAdjacentHTML("afterbegin", `<div id="sgc">${cabeza()}</div>`); if (abierta) document.querySelector("#sgc details")?.setAttribute("open", ""); if (m && $("sgmsg")) $("sgmsg").textContent = m; }
+    if (view === "news") {
+      if (aparta() && !solo) { news(); const l = [...$("view").querySelectorAll(":scope > .n")], b = l[mias], h = [...$("view").querySelectorAll(":scope > h2")]; if (mias && b && h[1] && b.compareDocumentPosition(h[1]) & 4) b.insertAdjacentHTML("beforebegin", "<h2>De los demás</h2>"); }
+      $("view").insertAdjacentHTML("afterbegin", `<div id="sgc">${cabeza()}</div>`); if (abierta) document.querySelector("#sgc details")?.setAttribute("open", ""); if (m && $("sgmsg")) $("sgmsg").textContent = m; }
   };
   document.addEventListener("toggle", e => { if (e.target.closest?.("#sgc")) abierta = e.target.open; }, true);
   const hoja0 = drawSheet;
@@ -73,6 +84,7 @@
   document.addEventListener("click", e => {
     const d = e.target.closest?.("button")?.dataset; if (!d) return;
     if (d.sg) { const id = +d.sg, si = !sigo.has(id); si ? sigo.add(id) : sigo.delete(id); guarda(); L.manda({k: "sg", l: [id], si}); pinta(); }
+    if (d.nsolo) { solo = d.nsolo === "1"; keep("dota-diario", solo ? "solo" : "todos"); draw(); }
     if (d.av === "1") activa(); if (d.av === "0") quita();
   });
   const va = h => { if (VIEWS[h] && view !== h) document.querySelector(`#tabs [data-v="${h}"]`)?.click(); };
