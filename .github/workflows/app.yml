@@ -1,0 +1,49 @@
+# Compila la app de Windows (windows/LaEscuadra.cs), comprueba que abre y la deja en Releases para descargar.
+name: App de Windows
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**", ".github/workflows/app.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $l = foreach ($n in 16, 32, 48, 256) {
+            $b = New-Object Drawing.Bitmap $n, $n; $g = [Drawing.Graphics]::FromImage($b); $g.SmoothingMode = 'AntiAlias'; $g.ScaleTransform($n / 192, $n / 192)
+            foreach ($f in @(@('#1a1024', '4,4 188,4 188,188 4,188'), @('#f3b83f', '96,22 160,46 154,100 134,138 96,170 58,138 38,100 32,46'), @('#331a3c', '96,46 141,63 136,98 121,126 96,149 71,126 56,98 51,63'))) {
+              $p = $f[1].Split(' ') | % { $q = $_.Split(','); New-Object Drawing.PointF ([float]$q[0]), ([float]$q[1]) }
+              $g.FillPolygon((New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml($f[0]))), [Drawing.PointF[]]$p)
+            }
+            $m = New-Object IO.MemoryStream; $b.Save($m, [Drawing.Imaging.ImageFormat]::Png); , @($n, $m.ToArray())
+          }
+          $o = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $o; $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]4); $d = 70
+          foreach ($x in $l) { $s = [byte]($x[0] % 256); $w.Write($s); $w.Write($s); $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$x[1].Length); $w.Write([uint32]$d); $d += $x[1].Length }
+          foreach ($x in $l) { $w.Write([byte[]]$x[1]) }
+          [IO.File]::WriteAllBytes("$pwd\e.ico", $o.ToArray())
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /optimize /target:winexe /win32icon:e.ico /out:LaEscuadra.exe /r:System.Web.Extensions.dll /r:System.Security.dll windows\LaEscuadra.cs
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Comprobar que abre
+        shell: powershell
+        run: |
+          $p = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 8; $p.Refresh()
+          if ($p.HasExited -or $p.MainWindowTitle -ne 'La Escuadra') { throw "No abre: $($p.MainWindowTitle)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; $p.Kill()
+      - uses: actions/upload-artifact@v4
+        with: {name: captura, path: captura.png}
+      - name: Publicar
+        shell: bash
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          V=$(grep -o 'VERSION = [0-9]*' windows/LaEscuadra.cs | grep -o '[0-9]*')
+          gh release view "app-v$V" >/dev/null 2>&1 || gh release create "app-v$V" --latest --title "La Escuadra para Windows, versión $V" --notes "Descarga LaEscuadra.exe y ábrela. Arranca con Windows, avisa y enseña tarjetas encima de Dota 2."
+          gh release upload "app-v$V" LaEscuadra.exe --clobber
