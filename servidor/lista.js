@@ -7,7 +7,8 @@
 // Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
 import {personas, fijos, sesion} from "./personas.js";
 import {recoge} from "./recoge.js";
-import {Juego, gsi} from "./juego.js";
+import {gsi} from "./juego.js";
+import {Canje} from "./canje.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -15,7 +16,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Juego {
+export class Lista extends Canje {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -74,6 +75,7 @@ export default {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;
         return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await afuera(), [...await fijos(env)]));
       }
+      if (u.pathname === "/api/premios" && req.method === "GET") return da(await lista.premios());   // recompensas, ver canje.js
       if (u.pathname === "/api/liga" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0; return da(await lista.liga(idBien(id) ? id : 0, await afuera(), [...await fijos(env)])); }   // ver liga.js
       if (u.pathname === "/api/tarea") {
         const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
