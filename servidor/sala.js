@@ -17,6 +17,8 @@ export class Sala extends Internacional {
       "callados (id INTEGER PRIMARY KEY, hasta INTEGER NOT NULL)", "ocultos (id INTEGER PRIMARY KEY)", "estado (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL, quien INTEGER NOT NULL)"]) q.exec("CREATE TABLE IF NOT EXISTS " + t);
     q.exec("CREATE INDEX IF NOT EXISTS textos_canal ON textos (canal, at)");
     if (!this.lee("roles-1", 0)) { q.exec("INSERT INTO roles VALUES (1138273802, 'admin') ON CONFLICT(id) DO NOTHING"); this.pone("roles-1", 1); }
+    // El canal Soporte está siempre.
+    q.exec("INSERT INTO canales VALUES ('soporte', 'Soporte', 0, 'torneo', ?, ?) ON CONFLICT(id) DO NOTHING", azar(16), Date.now());
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     this.ritmo = new WeakMap(); this.reloj = null;
   }
@@ -101,7 +103,7 @@ export const ACCIONES = {
     if (this.q("SELECT COUNT(*) AS n FROM canales")[0].n >= CANALES) return this.da(w, {k: "err", t: "muchos"});
     const c = azar(5); this.crea(c, n, tipo, s.id); this.mueve(w, s, c);
   },
-  borra(w, s, d) { const c = this.q("SELECT id, dueno, tipo FROM canales WHERE id = ?", String(d.c))[0]; if (c && (this.nivel(s.id) || c.tipo === "user" && c.dueno === s.id)) this.cierra(c.id, "cerrado"); },
+  borra(w, s, d) { if (d.c === "soporte") return; const c = this.q("SELECT id, dueno, tipo FROM canales WHERE id = ?", String(d.c))[0]; if (c && (this.nivel(s.id) || c.tipo === "user" && c.dueno === s.id)) this.cierra(c.id, "cerrado"); },
   saca(w, s, d) {
     const x = this.todas().find(y => y.s.u === d.u); if (!x || x.s.c === "lobby") return;
     const c = this.q("SELECT dueno FROM canales WHERE id = ?", x.s.c)[0], m = this.nivel(s.id), o = this.nivel(x.s.id);
