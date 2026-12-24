@@ -1,0 +1,130 @@
+// Misiones: contratos del día que eliges tú, misiones de la semana y los avisos mientras juegas (puestos, ESCUDO y lo que te falta).
+// Las reglas y los pagos los lleva servidor/misiones.js. Aquí se dibuja, y los avisos salen en la esquina de la página o en la ventana flotante sobre Dota 2.
+(() => {
+  "use strict";
+  if (!window.lobby?.LLEGA) return;
+  const L = window.lobby, EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, miId = () => window.perfil?.mio?.() ? yo.id : 0, num = n => Math.round(n).toLocaleString(EN ? "en" : "es"), seg = () => Date.now() / 1000;
+  const NIV = [T("Fácil", "Easy"), T("Media", "Medium"), T("Difícil", "Hard")], ROLG = {c: "Carry", s: T("Soporte", "Support"), x: T("Cualquier rol", "Any role")};
+  Object.assign(L.AVISO, {"mis-tope": "Ya elegiste tus contratos de hoy.", "mis-otro": "Ese contrato ya cambió. Mira los de hoy."});
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#sheet fieldset:has([data-con]){display:none}
+#mis .cons{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+#mis .con{--c:#8fd6b4;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 20%,var(--panel)),var(--panel) 62%);border-top:4px solid var(--c);border-radius:4px 4px 14px 14px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:172px;margin:0}
+#mis .n1{--c:#7ec8ff}#mis .n2{--c:#c58bff}#mis .con.si{box-shadow:inset 0 0 0 2px var(--gold)}#mis .con.ya{--c:#f3b83f}#mis .con.ido{opacity:.55}
+#mis .con b{font:700 22px/1.15 Grenze,Georgia,serif}#mis .con .niv{color:var(--c);font-weight:700}#mis .con .mpi{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}#mis .con .oro{font:900 26px/1 "Grenze Gotisch",Grenze,serif;color:var(--gold)}
+#mis .sem{max-width:640px;margin:0 0 14px}#mis .sem>div{display:flex;justify-content:space-between;gap:12px}#mis .ba{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;margin:6px 0 0}#mis .ba i{display:block;height:100%;background:var(--gold)}
+#mis .aho{background:var(--panel);border-radius:14px;padding:14px;margin:0 0 20px;max-width:760px}#mis .aho ul{list-style:none;margin:0 0 12px;padding:0}#mis .aho li{padding:7px 0 7px 14px;border-left:4px solid #8fd6b4;margin:0 0 8px}#mis .aho li.ojo{border-color:#ff9d80}#mis .aho li.oro{border-color:var(--gold)}#mis .aho p:last-child{margin:0}
+#avi{position:fixed;left:16px;bottom:16px;z-index:29;width:min(340px,calc(100vw - 32px));display:grid;gap:8px;pointer-events:none}#avi>div{pointer-events:auto;background:#22162c;border-left:5px solid #8fd6b4;border-radius:10px;box-shadow:0 6px 26px #0009;padding:11px 44px 11px 14px;position:relative;font-size:18px;line-height:1.25;animation:avin .3s ease-out}
+#avi .ojo{border-color:#ff9d80}#avi .oro{border-color:var(--gold)}#avi small{display:block;color:var(--dim);font-size:15px;margin-bottom:2px}#avi button{position:absolute;right:4px;top:4px;width:36px;min-height:36px;padding:0;background:none;border:0;font-size:20px;color:var(--dim)}
+@keyframes avin{from{transform:translateX(-24px);opacity:0}}@media(prefers-reduced-motion:reduce){#avi>div{animation:none}}@media(max-width:700px){#avi{bottom:76px}}
+body:has(#nueva) #avi{bottom:84px}@media(max-width:700px){body:has(#nueva) #avi{bottom:140px}}
+</style>`);
+  contractRow = () => "";   // los contratos viejos, que se marcaban a mano en la carta
+  const orden = Object.entries(VIEWS); orden.forEach(([k]) => delete VIEWS[k]);
+  let puesto = false; const mete = () => { VIEWS.retos = "Misiones"; puesto = true; }; orden.forEach(([k, t]) => { if (k === "premios") mete(); VIEWS[k] = t; }); if (!puesto) mete();
+
+  let D = null, cuando = 0, vivo = null, msg = "", cerrado = 0;
+  const t = x => x.t[EN ? 1 : 0], activos = () => (D?.mios || []).filter(x => x.est === "activo" && x.vence > seg());
+  const pide = () => { if (miId() && sala) { cuando = Date.now(); L.manda({k: "mis"}); } };
+
+  // ---------- en partida ----------
+  const yoS = () => { const i = miId(); return i ? enDota(i) : null; };
+  const enVivo = () => !!vivo && Date.now() - vivo.at < 75e3 && vivo.s === 2;
+  const jugando = () => !!miId() && (enVivo() || enPartida(yoS()) || !!window.relojes?.hay());
+  const cuantas = (k, a, b, c, d) => k === 1 ? T("falta 1 " + a, "1 more " + c) : T(`faltan ${k} ${b}`, `${k} more ${d}`);
+  // Lo que falta de un contrato con los números de la partida, si Dota los manda.
+  function falta(q) {
+    if (!enVivo()) return ""; const [k, d, a, u, o] = vivo.n, f = [];
+    if (q.k > k) f.push(cuantas(q.k - k, "asesinato", "asesinatos", "kill", "kills")); if (q.a > a) f.push(cuantas(q.a - a, "asistencia", "asistencias", "assist", "assists")); if (q.u > u) f.push(cuantas(q.u - u, "último golpe", "últimos golpes", "last hit", "last hits"));
+    if (q.o && o < q.o) f.push(T(`vas a ${o} de oro por minuto`, `you are at ${o} gold per minute`));
+    if (q.d !== undefined) f.push(d > q.d ? T("ya no se cumple en esta", "no longer possible this match") : T(`puedes morir ${q.d - d === 1 ? "1 vez" : `${q.d - d} veces`} más`, `${q.d - d === 1 ? "1 death" : `${q.d - d} deaths`} left`));
+    if (q.r) { const r = (k + a) / Math.max(1, d); if (r < q.r) f.push(T(`tu KDA va en ${r.toFixed(1)}`, `your KDA is ${r.toFixed(1)}`)); }
+    return f.length ? f.join(", ") : q.w ? T("solo falta ganar", "just win it") : T("ya lo tienes", "you have it");
+  }
+  // Todos los avisos que valen ahora, del más urgente al menos.
+  function avisos() {
+    const id = miId(); if (!id || !data) return []; const o = [], pon = (p, c, x) => o.push({p, c, x}), corre = new Set(livePlayers()), r = rankAll().filter(p => p.ok), i = r.findIndex(p => p.id === id), p = r[i];
+    if (p) {
+      const m = movimiento(r, p), A = m.arriba, B = m.abajo, nA = A && esc(censor(A.name)), nB = B && esc(censor(B.name));
+      if (m.sube === 1) pon(0, "", T(`Si ganas, pasas a <b>${nA}</b> y quedas en el puesto ${i}`, `Win and you pass <b>${nA}</b> to place ${i}`)); else if (m.sube) pon(m.sube < 4 ? 3 : 7, "", T(`A ${m.sube} victorias de pasar a <b>${nA}</b>`, `${m.sube} wins away from passing <b>${nA}</b>`));
+      if (A && corre.has(A.name) && caer(A, p) === 1) pon(1, "", T(`<b>${nA}</b> está jugando: si pierde, lo pasas tú`, `<b>${nA}</b> is playing: if they lose, you pass them`));
+      if (m.acoso === 1) pon(corre.has(B.name) ? 0 : 4, "ojo", corre.has(B.name) ? T(`<b>${nB}</b> está jugando: si gana, te quita el puesto ${i + 1}`, `<b>${nB}</b> is playing: a win takes your place ${i + 1}`) : T(`<b>${nB}</b> te quita el puesto ${i + 1} con 1 victoria`, `<b>${nB}</b> takes your place ${i + 1} with 1 win`)); else if (m.acoso && m.acoso < 4) pon(6, "ojo", T(`<b>${nB}</b> te pasa con ${m.acoso} victorias`, `<b>${nB}</b> passes you with ${m.acoso} wins`));
+      if (m.baja === 1) pon(2, "ojo", T(`Si pierdes, caes ante <b>${nB}</b>`, `Lose and you drop behind <b>${nB}</b>`));
+    }
+    const yoP = data.players.find(x => x.id === id), g = window.ganas?.(yoP?.tier, id, /turbo/i.test(yoS()?.txt || "") ? "turbo" : "ranked");
+    if (g) pon(2, "oro", T(`Si ganas: unos <b>${g[0]} ESCUDO</b>${g[1] > g[0] ? `, y ${g[1]} si eres el mejor de tu equipo` : ""}`, `Win for about <b>${g[0]} ESCUDO</b>${g[1] > g[0] ? `, or ${g[1]} as your team's best` : ""}`));
+    for (const c of activos()) { const f = falta(c.q); pon(1, "oro", `${t(c)}: <b>+${c.n} ESCUDO</b>${f ? `. ${f[0].toUpperCase() + f.slice(1)}` : ""}`); }
+    for (const s of D?.sem || []) if (s.va < s.x && (s.x - s.va <= 2 || s.va / s.x >= .8)) pon(3, "oro", T(`Misión de la semana: ${t(s)}. Llevas ${num(s.va)}`, `Weekly mission: ${t(s)}. You have ${num(s.va)}`) + `: <b>+${s.n} ESCUDO</b>`);
+    return o.sort((a, b) => a.p - b.p);
+  }
+  // Cambian solos cada 7 segundos. Los dos primeros salen más seguido.
+  const turno = (l, n) => { if (l.length <= n) return l; const k = Math.floor(Date.now() / 7000) % l.length; return Array.from({length: n}, (_, i) => l[(k + i) % l.length]); };
+  const linea = n => turno(avisos(), n).map(a => `<div class="re ${a.c}">${a.x}</div>`).join("");
+
+  // ---------- esquina de la página ----------
+  const pila = document.createElement("div"); pila.id = "avi"; pila.dataset.es = "1"; pila.setAttribute("role", "status"); document.body.append(pila);
+  let sueltos = [], pint = "";
+  const suelta = (c, x, s = 12) => { sueltos = [...sueltos.filter(y => y.x !== x), {c, x, h: Date.now() + s * 1000}].slice(-3); esquina(); };
+  function esquina() {
+    sueltos = sueltos.filter(x => x.h > Date.now()); const l = sueltos.map((x, i) => `<div class="${x.c}">${x.x}<button type="button" data-avi="${i}" aria-label="${T("Cerrar", "Close")}">×</button></div>`);
+    if (jugando() && Date.now() > cerrado && view !== "retos" && !window.relojes?.flotando()) { const a = turno(avisos(), 1)[0]; if (a) l.push(`<div class="${a.c}"><small>${T("Tu partida", "Your match")}</small>${a.x}<button type="button" data-avi="p" aria-label="${T("Ocultar por esta partida", "Hide for this match")}">×</button></div>`); }
+    const h = l.join(""); if (h !== pint) { pila.innerHTML = h; pint = h; }
+  }
+  // Lo que cambia: tú empiezas, un rival cercano empieza, o cambia tu puesto.
+  let antes = {j: false, corre: null, pos: 0}, saludo = false;
+  function mira() {
+    const id = miId(); if (!id || !data) return esquina(); const j = jugando(), corre = new Set(livePlayers()), r = rankAll().filter(p => p.ok), i = r.findIndex(p => p.id === id), p = r[i];
+    if (j && !antes.j) { pide(); if (window.relojes?.flotando()) avisos().slice(0, 2).forEach(a => relojes.habla(a.x.replace(/<[^>]+>/g, ""))); }
+    if (!j && antes.j) cerrado = 0;
+    if (p && antes.corre) for (const x of [r[i - 1], r[i + 1]]) if (x && corre.has(x.name) && !antes.corre.has(x.name)) { const m = movimiento(r, p), n = esc(censor(x.name)); suelta(x === r[i + 1] && m.acoso === 1 ? "ojo" : "", `<b>${n}</b> ${T("empezó una partida", "started a match")}${x === r[i + 1] && m.acoso === 1 ? T(`. Si gana, te quita el puesto ${i + 1}`, `. A win takes your place ${i + 1}`) : ""}`); }
+    if (p && antes.pos && antes.pos !== i + 1 && antes.n === r.length) { const sube = i + 1 < antes.pos, q = r[sube ? i + 1 : i - 1]; suelta(sube ? "" : "ojo", sube ? T(`Pasaste a <b>${esc(censor(q?.name || ""))}</b>. Ahora eres el ${i + 1}`, `You passed <b>${esc(censor(q?.name || ""))}</b>. You are now number ${i + 1}`) : T(`<b>${esc(censor(q?.name || ""))}</b> te pasó. Ahora eres el ${i + 1}`, `<b>${esc(censor(q?.name || ""))}</b> passed you. You are now number ${i + 1}`), 20); }
+    antes = {j, corre, pos: p ? i + 1 : 0, n: r.length};
+    if (!saludo && p && D) { saludo = true; const a = !j && avisos().find(x => x.p === 0 || x.p === 3); if (a) suelta(a.c, a.x, 14); else if (!D.mios.some(x => x.dia === D.dia)) suelta("oro", T('Hay contratos nuevos. Elige 3 en <b>Misiones</b>', "New contracts are here. Pick 3 in <b>Missions</b>"), 14); }
+    acabo(); esquina();
+  }
+  // Esta página ya vio tu partida nueva: le pide al servidor que la cuente.
+  let dicha = 0;
+  function acabo() {
+    const m = data.players.find(x => x.id === miId())?.rec?.[0]; if (!m || !sala || !D || m.match_id === dicha || seg() - m.start_time - m.duration > 7200) return;
+    dicha = m.match_id; if (activos().some(c => m.start_time >= c.at) || D.sem.some(s => s.va < s.x)) L.manda({k: "misr"});
+  }
+
+  // ---------- pantalla ----------
+  const caja = document.createElement("div"); caja.id = "mis"; caja.dataset.es = "1"; let pintado = "";
+  const queda = s => { const h = Math.max(0, s - seg()) / 3600; return h < 1 ? T(`${Math.ceil(h * 60)} min`, `${Math.ceil(h * 60)} min`) : h < 48 ? `${Math.round(h)} h` : T(`${Math.round(h / 24)} días`, `${Math.round(h / 24)} days`); };
+  const cab = x => `<span class="niv">${NIV[x.v]}, ${ROLG[x.g]}</span><b>${t(x)}</b>`, oro = x => `<span class="oro">+${x.n}</span>`;
+  function html() {
+    if (!miId()) return `<h2>${T("Misiones", "Missions")}</h2><p>${T("Cada día salen contratos nuevos. Eliges hasta 3, los cumples jugando Dota y ganas ESCUDO.", "New contracts come out every day. Pick up to 3, complete them by playing Dota and earn ESCUDO.")}</p><p><button class="go2" data-steam="1">${T("Entrar con Steam", "Sign in with Steam")}</button></p>`;
+    if (!D) return `<h2>${T("Misiones", "Missions")}</h2><p>${T("Cargando…", "Loading…")}</p>`;
+    const hoy = D.mios.filter(x => x.dia === D.dia), otros = D.mios.filter(x => x.dia !== D.dia), libres = D.max - hoy.length, a = avisos().slice(0, 5), flota = window.relojes?.puede?.();
+    const tarj = x => { const m = hoy.find(y => y.c === x.c), f = m && falta(m.q); return `<li class="con n${x.v} ${m ? m.est === "cumplido" ? "ya" : m.est === "vencido" ? "ido" : "si" : libres ? "" : "ido"}">${cab(x)}${m ? `<span>${m.est === "cumplido" ? T("Cumplido", "Completed") : m.est === "vencido" ? T("Se acabó el tiempo", "Time ran out") : f || T(`Te quedan ${queda(m.vence)}`, `${queda(m.vence)} left`)}</span>` : ""}<div class="mpi">${oro(x)}${m || !libres ? "" : `<button class="go2" data-mist="${x.c}">${T("Elegir", "Choose")}</button>`}</div></li>`; };
+    return `<h2>${T("Tu próxima partida", "Your next match")}</h2><div class="aho">${a.length ? `<ul>${a.map(x => `<li class="${x.c}">${x.x}</li>`).join("")}</ul>` : `<p>${T("Juega unas partidas para ver aquí a quién puedes pasar.", "Play a few matches to see who you can pass.")}</p>`}${flota ? `<p><button class="go2" data-misf="1">${window.relojes.flotando() ? T("Cerrar la ventana flotante", "Close the floating window") : T("Verlo encima de Dota 2", "Show it over Dota 2")}</button></p><p class="dim">${T("Se abre una ventana pequeña que queda encima del juego. Ponla en la esquina que quieras y estírala a tu gusto. Dota tiene que estar en «Ventana sin bordes».", "Opens a small window that stays on top of the game. Put it in any corner and resize it. Dota must be in borderless window mode.")}</p>` : `<p class="dim">${T("En una PC con Chrome o Edge puedes ponerlo encima de Dota 2. En el teléfono sale aquí, en la esquina.", "On a PC with Chrome or Edge you can show it over Dota 2. On a phone it appears here, in the corner.")}</p>`}</div>
+${window.appwin?.html() || ""}<h2>${T("Contratos de hoy", "Today's contracts")}</h2><p>${libres > 0 ? T(`Elige ${libres === 1 ? "1 más" : libres}. Cuentan las partidas que empieces después de elegir, durante 24 horas.`, `Pick ${libres === 1 ? "1 more" : libres}. Matches you start after picking count, for 24 hours.`) : T(`Ya elegiste tus ${D.max}. Salen nuevos en ${queda(D.cierra)}.`, `You picked your ${D.max}. New ones in ${queda(D.cierra)}.`)}</p><ul class="cons">${D.of.map(tarj).join("")}</ul>
+${otros.length ? `<h2>${T("De días anteriores", "From previous days")}</h2><ul class="cons">${otros.slice(-6).map(x => `<li class="con n${x.v} ${x.est === "cumplido" ? "ya" : x.est === "vencido" ? "ido" : "si"}" style="min-height:0">${cab(x)}<div class="mpi"><span>${x.est === "cumplido" ? T("Cumplido", "Completed") : x.est === "vencido" ? T("Se acabó el tiempo", "Time ran out") : T(`Te quedan ${queda(x.vence)}`, `${queda(x.vence)} left`)}</span>${oro(x)}</div></li>`).join("")}</ul>` : ""}
+<h2>${T("Misiones de la semana", "Weekly missions")}</h2><p>${T(`Son iguales para todos y se cumplen solas. Cierran en ${queda(D.semfin)}.`, `The same for everyone, tracked automatically. They close in ${queda(D.semfin)}.`)}</p>${D.sem.map(s => `<div class="sem"><div><b>${t(s)}</b><span>${s.va >= s.x ? T("Cumplida", "Completed") : `${num(s.va)} / ${num(s.x)}`} <b style="color:var(--gold)">+${s.n}</b></span></div><div class="ba"><i style="width:${Math.min(100, s.va / s.x * 100)}%"></i></div></div>`).join("")}
+<p>${T(`Has ganado <b>${num(D.tot)} ESCUDO</b> con misiones.`, `You have earned <b>${num(D.tot)} ESCUDO</b> from missions.`)}</p><p class="dim">${T("Cuentan ranked y normales, incluido Turbo, de más de 15 minutos. El servidor revisa cada partida, así que puede tardar un rato en marcarse. Los ESCUDO llegan a tu wallet en la próxima vuelta de pagos.", "Ranked and normal matches count, Turbo included, if they last over 15 minutes. The server checks every match, so it can take a while to show. ESCUDO reaches your wallet in the next payment run.")}</p>`;
+  }
+  function pinta() {
+    if (view !== "retos") return; if (caja.parentNode !== $("view")) $("view").replaceChildren(caja);
+    const h = html(); if (h === pintado) return; const f = document.activeElement?.dataset?.mist; pintado = h; caja.innerHTML = '<p id="pfmsg" role="status"></p>' + h; caja.firstChild.textContent = msg; if (f) caja.querySelector(`[data-mist="${f}"]`)?.focus();
+  }
+  Object.assign(L.LLEGA, {
+    mis(d) { D = d; pinta(); mira(); },
+    misok(d) { suelta("oro", `<small>${d.s ? T("Misión de la semana cumplida", "Weekly mission completed") : T("Contrato cumplido", "Contract completed")}</small>${esc(d.t[EN ? 1 : 0])}: <b>+${+d.n} ESCUDO</b>`, 25); pide(); }
+  });
+  // Los números de la partida, si conectaste Dota. Van aunque «Qué armar» esté apagado.
+  const dota0 = L.LLEGA.dota; L.LLEGA.dota = d => { vivo = d.s ? {s: d.s, n: Array.isArray(d.n) && d.n.length === 5 ? d.n.map(x => +x || 0) : [0, 0, 0, 0, 0], at: Date.now()} : null; dota0?.(d); pinta(); mira(); };
+  const err0 = L.LLEGA.err; L.LLEGA.err = d => { err0(d); if (view === "retos") { msg = window.idioma?.di(L.AVISO[d.t] || "No se pudo.") ?? L.AVISO[d.t]; if (caja.firstChild) caja.firstChild.textContent = msg; if (/^mis-/.test(d.t)) pide(); } };
+  const hola0 = L.LLEGA.hola; L.LLEGA.hola = d => { hola0(d); pide(); };
+  const draw0 = draw; draw = function () { draw0(); if (view !== "retos") { msg = ""; return; } $("range").hidden = true; $("note").innerHTML = ""; pinta(); if (Date.now() - cuando > 6e4) pide(); };
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.("button"), d = b?.dataset; if (!d) return;
+    if (d.mist) { b.disabled = true; L.manda({k: "mist", c: d.mist}); }
+    if (d.misf) relojes.flota().then(() => { pintado = ""; pinta(); });
+    if (d.avi) { if (d.avi === "p") cerrado = Date.now() + 36e5; else sueltos.splice(+d.avi, 1); esquina(); }
+  });
+  // «vivo» mantiene la página despierta detrás del juego.
+  window.retos = {linea, vivo: () => jugando() || !!window.relojes?.flotando()};
+  let n = 0; const tic = () => { if (++n % 5 === 0) mira(); else esquina(); if (view === "retos" && n % 7 === 0) pinta(); if (n % 300 === 0) pide(); };
+  setInterval(tic, 1000); if (sala) pide(); if (data) draw();
+})();
