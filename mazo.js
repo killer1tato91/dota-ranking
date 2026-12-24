@@ -109,7 +109,7 @@ function detail(p) {
 <p style="margin-top:12px"><a style="color:var(--gold)" href="https://www.opendota.com/players/${p.id}" target="_blank" rel="noopener">Ver perfil en OpenDota</a></p>`;
 }
 const row = (p, open) => `<details class="p ${p.badge === "corona" ? "first" : ""}" data-id="${p.id}" ${open ? "open" : ""}><summary><span class="pos num">${p.pos || "–"}</span>${icon(p.badge, "ico")}<span><span class="name">${esc(p.name)}</span>, ${BADGE[p.badge][0].toLowerCase()}<br><span class="dim">${POS[roleOf(p.id)]}. ${medal(p.tier)}. ${line(p)}</span></span><span class="big num">${p.n ? pct(p.wr) : ""}</span></summary>
-<div class="more">${contractRow(p.id, 1)}${online(p.id)}<p style="margin-top:10px"><button data-card="${p.id}">Rol, grupo y contratos</button></p>${detail(p)}</div></details>`;
+<div class="more">${contractRow(p.id, 1)}${online(p.id)}<p style="margin-top:10px"><button data-card="${p.id}">Rol y grupo</button></p>${detail(p)}</div></details>`;
 
 // Grupos propios de hasta 5. Quien no tiene grupo cae en uno automático, por orden del ranking.
 function teams(s) {
