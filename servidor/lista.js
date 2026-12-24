@@ -6,7 +6,7 @@
 // POST /api/jugadores {id, nombre} → agrega. El primer nombre que llega se queda.
 // Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
 import {personas, fijos, sesion} from "./personas.js";
-import {Pases} from "./pases.js";
+import {Avisos} from "./avisos.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -14,7 +14,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Pases {
+export class Lista extends Avisos {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -29,6 +29,7 @@ export class Lista extends Pases {
     }
     return {jugadores: [...j.values()], nombres: this.nombres([...new Set([...ids, ...j.keys()])]), total: solo ? 0 : this.carga().size};
   }
+  async fijos() { return fijos(this.env); }
   busca(id) { return this.sql.exec("SELECT nombre FROM jugadores WHERE id = ?", id).toArray()[0]?.nombre ?? null; }
   // Cuenta el intento antes de preguntarle a OpenDota, para que nadie nos use para bombardearlo.
   permiso(quien) {
