@@ -116,7 +116,7 @@ function drawPeople() {
   $("vox").hidden = !v.length;
   $("vox").innerHTML = `<span>🎙️ En voz: ${esc(v.join(", "))}</span>${voice ? `<button data-mute="1" aria-pressed="${muted}">${muted ? "Activar micrófono" : "Silenciarme"}</button><button data-voff="1">Colgar</button>` : `<button data-von="1">Unirme</button>`}`;
 }
-const say = t => { if ($("smsg")) $("smsg").textContent = t; };
+let say = t => { if ($("smsg")) $("smsg").textContent = t; };
 
 let act, hist, mine, est, playing = false;
 let quien = p => p?.name ? String(p.name).slice(0, 20) : "", presence = () => ({name: cfg.name, voice: !!voice, muted, playing});
@@ -127,30 +127,7 @@ async function enter(name) {
   const old = readJson(HKEY, {});
   chat = old.key === key && Array.isArray(old.chat) ? old.chat.map(cleanMsg).filter(Boolean) : [];
   drawSala(); if (data) draw();
-  try {
-    const lib = await import(LIB);
-    const r = lib.joinRoom({appId: "killer1tato91-dota-ranking", password: key}, "escuadra");
-    act = r.makeAction("msg"); hist = r.makeAction("hist"); est = r.makeAction("estado");
-    mine = r.makeUserState("yo", {name: "", voice: false, muted: false});
-    act.onMessage(m => { if (addMsgs([m]) && (document.hidden || (view !== "chat" && innerWidth < 1240))) document.title = `(${++unread}) La Escuadra`; });
-    hist.onMessage(l => addMsgs(l));
-    est.onMessage(o => { if (take(o)) sharedChanged(); });
-    sendShared = o => { est.send(o).catch(() => {}); };
-    r.onPeerStream((stream, {userId}) => {
-      audios[userId]?.remove();
-      const a = audios[userId] = document.createElement("audio");
-      a.autoplay = true; a.srcObject = stream; a.muted = !voice;
-      document.body.append(a);
-      a.play().catch(() => {});
-    });
-    r.onUserJoin(({userId}) => { if (Object.keys(shared).length) est.send(shared, {target: userId}).catch(() => {}); if (chat.length) hist.send(chat.slice(-100), {target: userId}).catch(() => {}); });
-    r.onUserLeave(({userId}) => { sent.delete(userId); audios[userId]?.remove(); delete audios[userId]; sync(); });
-    mine.onChange(sync);
-    sala = r;
-    salaUser = (await r.getSelf()).userId;
-    await mine.set(presence());
-    say(""); sync();
-  } catch (e) { sala = null; say("No hay conexión con el chat. Se vuelve a intentar en 20 segundos."); setTimeout(() => { if (!sala && cfg.name) enter(cfg.name); }, 20000); }
+  return window.lobby?.conecta();   // ver lobby.js
 }
 function sync() {
   if (!sala) return;
