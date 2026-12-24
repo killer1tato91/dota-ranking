@@ -3,7 +3,8 @@
   "use strict";
   document.head.insertAdjacentHTML("beforeend", `<style>
 #tj{border:0;border-radius:16px;background:var(--panel);color:var(--text);padding:14px;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}#tj::backdrop{background:#1a0a20cc}#tj img{display:block;width:100%;max-height:calc(100dvh - 190px);object-fit:contain;border-radius:10px}#tj .bar{margin:12px 0 0}#tj p{margin:10px 0 0}
-#fintj{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 14px;margin:0 0 12px}#fintj span{flex:1 1 200px}#fintj .tjb{margin:0}.tjb{min-height:32px;padding:3px 10px;font-size:14px;margin-left:8px}
+.tjb{min-height:32px;padding:3px 10px;font-size:14px;margin-left:8px}.n .tjb{display:block;margin:6px 0 0}
+@media(min-width:1000px){.top{row-gap:4px}.top #tabs{order:5;flex:1 1 100%;gap:2px}#tabs button{padding:6px clamp(5px,.56vw,11px);font-size:clamp(14px,1.02vw,15.5px)}.top #idioma{margin-left:auto}}
 </style>`);
   const d = document.createElement("dialog"); d.id = "tj"; d.setAttribute("aria-label", "Tarjeta de la partida"); document.body.append(d);
   const T = t => window.idioma?.di(t) ?? t, W = 1080, H = 1350, F = "Grenze, Georgia, serif", G = '"Grenze Gotisch", Grenze, serif';
@@ -51,21 +52,12 @@
     } catch (e) { d.innerHTML = '<p>No se pudo hacer la tarjeta.</p><div class="bar"><button data-tjx="1">Cerrar</button></div>'; }
   }
   const boton = (id, m, t = "Tarjeta") => `<button class="tjb" data-tj="${id}:${m}">${t}</button>`;
-  // Al terminar una partida tuya, se ofrece aquí arriba.
-  const aviso = document.createElement("div"); aviso.id = "fintj"; aviso.hidden = true; $("hero").before(aviso);
-  function mira() {
-    const id = window.perfil?.mio?.() ? yo.id : 0, m = id && data?.players.find(p => p.id === id)?.rec?.[0], a = Date.now() / 1000;
-    const si = m && m.start_time + (m.duration || 0) > a - 10800 && readJson("dota-tarjeta", 0) !== m.match_id; aviso.hidden = !si; if (!si || aviso.dataset.m === String(m.match_id)) return;
-    aviso.dataset.m = m.match_id; aviso.innerHTML = `<span>Terminó tu partida con ${esc(heroName(m.hero_id))}: ${won(m) ? "victoria" : "derrota"}.</span>${boton(id, m.match_id, "Ver mi tarjeta")}<button class="tjb" data-tjn="${m.match_id}">Ahora no</button>`;
-  }
-  const draw0 = draw; draw = function () { draw0(); mira(); };
   const hoja0 = drawSheet;
   drawSheet = function () { hoja0(); const m = data?.players.find(p => p.id === +sheetId)?.rec?.[0]; if (m) $("sheet").insertAdjacentHTML("beforeend", `<p style="margin-top:12px">${boton(sheetId, m.match_id, "Tarjeta de su última partida").replace("tjb", "")}</p>`); };
   document.addEventListener("click", async e => {
     if (e.target === d) return d.close();
     const b = e.target.closest?.("button")?.dataset; if (!b) return; const di = t => { if ($("tjmsg")) $("tjmsg").textContent = t; };
-    if (b.tj) { const [i, m] = b.tj.split(":"); if (+i === yo?.id) keep("dota-tarjeta", +m); abre(i, m); mira(); }
-    if (b.tjn) { keep("dota-tarjeta", +b.tjn); mira(); }
+    if (b.tj) { const [i, m] = b.tj.split(":"); abre(i, m); }
     if (b.tjx) d.close();
     if (b.tjd && hecha) { const a = document.createElement("a"); a.href = url; a.download = "partida.png"; a.click(); di("Imagen descargada."); }
     if (b.tjs && hecha) navigator.share({files: [new File([hecha.b], "partida.png", {type: "image/png"})], text: "https://miescuadra.com"}).catch(x => { if (x.name !== "AbortError") di("No se pudo compartir. Descarga la imagen y mándala tú."); });
