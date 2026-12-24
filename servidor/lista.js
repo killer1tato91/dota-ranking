@@ -6,7 +6,7 @@
 // POST /api/jugadores {id, nombre} → agrega. El primer nombre que llega se queda.
 // Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
 import {personas, fijos, sesion} from "./personas.js";
-import {Avisos} from "./avisos.js";
+import {Equipo} from "./equipo.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -14,7 +14,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Avisos {
+export class Lista extends Equipo {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -27,7 +27,7 @@ export class Lista extends Avisos {
       for (const x of this.sql.exec("SELECT id, nombre, cuando FROM jugadores ORDER BY cuando, id LIMIT 40")) j.set(x.id, f(x));
       for (const id of ids) for (const x of this.sql.exec("SELECT id, nombre, cuando FROM jugadores WHERE id = ?", id)) j.set(id, f(x));
     }
-    return {jugadores: [...j.values()], nombres: this.nombres([...new Set([...ids, ...j.keys()])]), total: solo ? 0 : this.carga().size};
+    return {jugadores: [...j.values()], nombres: this.nombres([...new Set([...ids, ...j.keys()])]), total: solo ? 0 : this.carga().size, copas: this.q("SELECT id, copas FROM liga WHERE copas > 0 ORDER BY copas DESC LIMIT 500").map(x => [x.id, x.copas])};
   }
   async fijos() { return fijos(this.env); }
   busca(id) { return this.sql.exec("SELECT nombre FROM jugadores WHERE id = ?", id).toArray()[0]?.nombre ?? null; }
@@ -73,6 +73,7 @@ export default {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;
         return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await afuera(), [...await fijos(env)]));
       }
+      if (u.pathname === "/api/liga" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0; return da(await lista.liga(idBien(id) ? id : 0, await afuera(), [...await fijos(env)])); }   // ver liga.js
       if (u.pathname === "/api/tarea") {
         const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
         if (req.method === "GET") return da(await lista.tarea(yo));
