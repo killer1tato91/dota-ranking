@@ -83,4 +83,20 @@ Las monedas de la otra se quedan allá.|The coins in the other one stay there.
 Usar esta wallet|Use this wallet
 Uniendo tu wallet a tu cuenta…|Linking your wallet to your account…
 en un campeonato.|in a tournament.
+Seguir|Follow
+Siguiendo|Following
+Entra con Steam para seguir jugadores y ver solo sus noticias.|Sign in with Steam to follow players and see only their news.
+Quitar los avisos|Turn off alerts
+Avisarme en este aparato|Alert me on this device
+En iPhone, primero agrega la página a tu pantalla de inicio y ábrela desde ahí para activar los avisos.|On iPhone, first add the page to your home screen and open it from there to turn on alerts.
+Sigues a 1 jugador|You follow 1 player
+Sigues a ~ jugadores|You follow ~ players
+Todavía no sigues a nadie.|You do not follow anyone yet.
+Toca «Seguir» en la carta de un jugador o en el Ranking.|Tap "Follow" on a player's card or in the Ranking.
+Pidiendo permiso para avisarte…|Asking for permission to alert you…
+El navegador no dio permiso.|Your browser did not allow it.
+Actívalo en el candado de la barra de dirección.|Turn it on from the padlock in the address bar.
+Te avisaremos aunque la página esté cerrada.|We will alert you even when the page is closed.
+Este navegador no deja activar los avisos.|This browser cannot turn on alerts.
+Avisos quitados.|Alerts are off.
 `);
