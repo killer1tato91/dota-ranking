@@ -89,7 +89,7 @@
   });
   const va = h => { if (VIEWS[h] && view !== h) document.querySelector(`#tabs [data-v="${h}"]`)?.click(); };
   navigator.serviceWorker?.addEventListener("message", e => va(e.data?.ve));
-  if (/^#(news|cup|perfil|liga|equipo|premios)$/.test(location.hash)) { const h = location.hash.slice(1); addEventListener("load", () => va(h)); history.replaceState(null, "", location.pathname); }
+  if (/^#(news|cup|perfil|liga|equipo|premios|retos)$/.test(location.hash)) { const h = location.hash.slice(1); addEventListener("load", () => va(h)); history.replaceState(null, "", location.pathname); }
 
   // Este navegador ya mira las partidas de sus cartas: si una acaba de terminar, se lo cuenta al servidor.
   function cuentaPartidas() {
