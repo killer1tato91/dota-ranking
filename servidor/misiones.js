@@ -1,0 +1,123 @@
+// Contratos y misiones. Cada día salen 6 contratos distintos para cada jugador y elige hasta 3; cada semana hay 3 misiones iguales para todos.
+// Se cumplen con partidas de verdad: las trae el servidor desde OpenDota (ver recoge.js y ranking.js), nunca lo que diga el navegador.
+// El pago lo hace el servidor de la moneda, que lee la lista en /api/monedero.
+import {Canje} from "./canje.js";
+import {ACCIONES} from "./sala.js";
+import {semanaDe, empieza} from "./ranking.js";
+
+const DIA = 86400, TOMA = 3, DURA = 86400, ESPERA = 6 * 3600, PAGO = [10, 20, 30], ESC = "https://api.opendota.com/api/";
+export const CAMPOS = ["hero_id", "gold_per_min", "last_hits", "hero_damage", "tower_damage", "hero_healing"];
+// n: nivel (0 fácil, 1 media, 2 difícil). g: a qué rol le va mejor (c carry, s soporte, x cualquiera). q: lo que pide.
+// En q: w ganar, k asesinatos, a asistencias, d muertes como máximo, r KDA, o oro por minuto, u últimos golpes, h daño a héroes, t daño a torres, s curación, v minutos como máximo, m hay que jugar ranked.
+const C = {
+  gana: {n: 0, g: "x", q: {w: 1}, t: ["Gana una partida", "Win a match"]},
+  a15: {n: 0, g: "s", q: {a: 15}, t: ["Da 15 asistencias", "Get 15 assists"]},
+  k8: {n: 0, g: "c", q: {k: 8}, t: ["Consigue 8 asesinatos", "Get 8 kills"]},
+  d5: {n: 0, g: "x", q: {d: 5}, t: ["Muere 5 veces o menos", "Die 5 times or fewer"]},
+  r3: {n: 0, g: "x", q: {r: 3}, t: ["Termina con KDA de 3 o mejor", "Finish with a KDA of 3 or better"]},
+  t2: {n: 0, g: "c", q: {t: 2000}, t: ["Haz 2,000 de daño a torres", "Deal 2,000 tower damage"]},
+  s2: {n: 0, g: "s", q: {s: 1500}, t: ["Cura 1,500 a tu equipo", "Heal your team for 1,500"]},
+  wa18: {n: 1, g: "s", q: {w: 1, a: 18}, t: ["Gana con 18 asistencias", "Win with 18 assists"]},
+  wk11: {n: 1, g: "c", q: {w: 1, k: 11}, t: ["Gana con 11 asesinatos", "Win with 11 kills"]},
+  wd4: {n: 1, g: "x", q: {w: 1, d: 4}, t: ["Gana muriendo 4 veces o menos", "Win with 4 deaths or fewer"]},
+  wr4: {n: 1, g: "x", q: {w: 1, r: 4}, t: ["Gana con KDA de 4 o mejor", "Win with a KDA of 4 or better"]},
+  wo5: {n: 1, g: "c", q: {w: 1, o: 520}, t: ["Gana con 520 de oro por minuto", "Win with 520 gold per minute"]},
+  wu2: {n: 1, g: "c", q: {w: 1, u: 200}, t: ["Gana con 200 últimos golpes", "Win with 200 last hits"]},
+  wh2: {n: 1, g: "x", q: {w: 1, h: 22000}, t: ["Gana con 22,000 de daño a héroes", "Win with 22,000 hero damage"]},
+  ws4: {n: 1, g: "s", q: {w: 1, s: 4000}, t: ["Gana curando 4,000 a tu equipo", "Win healing your team for 4,000"]},
+  xd2: {n: 2, g: "x", q: {w: 1, d: 2}, t: ["Gana muriendo 2 veces o menos", "Win with 2 deaths or fewer"]},
+  xa28: {n: 2, g: "s", q: {w: 1, a: 28}, t: ["Gana con 28 asistencias", "Win with 28 assists"]},
+  xk17: {n: 2, g: "c", q: {w: 1, k: 17}, t: ["Gana con 17 asesinatos", "Win with 17 kills"]},
+  xr8: {n: 2, g: "x", q: {w: 1, r: 8}, t: ["Gana con KDA de 8 o mejor", "Win with a KDA of 8 or better"]},
+  xo6: {n: 2, g: "c", q: {w: 1, o: 650}, t: ["Gana con 650 de oro por minuto", "Win with 650 gold per minute"]},
+  xh4: {n: 2, g: "x", q: {w: 1, h: 38000}, t: ["Gana con 38,000 de daño a héroes", "Win with 38,000 hero damage"]},
+  xt9: {n: 2, g: "c", q: {w: 1, t: 9000}, t: ["Gana con 9,000 de daño a torres", "Win with 9,000 tower damage"]},
+  xv28: {n: 2, g: "x", q: {w: 1, v: 28, m: 1}, t: ["Gana una ranked en menos de 28 minutos", "Win a ranked match in under 28 minutes"]}
+};
+// Misiones de la semana: una de cada fila. f cuenta lo que llevas con las partidas de la semana.
+const gano = m => (m.player_slot < 128) === m.radiant_win, suma = k => l => l.reduce((a, m) => a + (m[k] || 0), 0);
+const S = [
+  [{c: "w7", n: 50, x: 7, t: ["Gana 7 partidas", "Win 7 matches"], f: l => l.filter(gano).length}, {c: "wr4", n: 50, x: 4, t: ["Gana 4 rankeds", "Win 4 ranked matches"], f: l => l.filter(m => m.lobby_type === 7 && gano(m)).length}],
+  [{c: "a120", n: 40, x: 120, t: ["Suma 120 asistencias", "Get 120 assists in total"], f: suma("assists")}, {c: "k70", n: 40, x: 70, t: ["Suma 70 asesinatos", "Get 70 kills in total"], f: suma("kills")}, {c: "h5", n: 40, x: 5, t: ["Juega con 5 héroes distintos", "Play 5 different heroes"], f: l => new Set(l.map(m => m.hero_id).filter(Boolean)).size}],
+  [{c: "c5", n: 60, x: 5, t: ["Cumple 5 contratos", "Complete 5 contracts"], f: null}, {c: "c7", n: 80, x: 7, t: ["Cumple 7 contratos", "Complete 7 contracts"], f: null}]
+];
+const mezcla = s => { let a = 2166136261; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0; a ^= a >>> 13; a = Math.imul(a, 0x5bd1e995) >>> 0; return (a ^ a >>> 15) >>> 0; };
+const seg = () => Math.floor(Date.now() / 1000);
+// El día cambia a las 5:00 UTC, medianoche en Nueva York en invierno, igual que la liga.
+export const diaDe = t => Math.floor((t - 18000) / DIA);
+export function oferta(id, dia) {
+  return [0, 1, 2].flatMap(n => { const l = Object.keys(C).filter(k => C[k].n === n).sort((a, b) => mezcla(`${id}.${dia}.${a}`) - mezcla(`${id}.${dia}.${b}`)), a = l[0]; return [a, l.find(k => k !== a && C[k].g !== C[a].g)]; });
+}
+export const semanales = s => S.map((l, i) => l[(s + i) % l.length]);
+// Partidas que cuentan: ranked o normales, de 15 minutos o más, sin bots ni eventos.
+const sirve = m => typeof m.radiant_win === "boolean" && m.duration >= 900 && [0, 7].includes(m.lobby_type) && m.game_mode !== 19;
+export function pasa(q, m) {
+  const mas = (k, v) => q[k] === undefined || Number.isFinite(v) && v >= q[k];
+  return (!q.w || gano(m)) && (!q.m || m.lobby_type === 7) && mas("k", m.kills) && mas("a", m.assists) && mas("o", m.gold_per_min) && mas("u", m.last_hits) && mas("h", m.hero_damage) && mas("t", m.tower_damage) && mas("s", m.hero_healing) &&
+    (q.d === undefined || Number.isFinite(m.deaths) && m.deaths <= q.d) && (q.v === undefined || m.duration <= q.v * 60) && mas("r", ((m.kills || 0) + (m.assists || 0)) / Math.max(1, m.deaths || 0));
+}
+
+export class Misiones extends Canje {
+  constructor(ctx, env) {
+    super(ctx, env); const q = ctx.storage.sql;
+    q.exec("CREATE TABLE IF NOT EXISTS contratos (quien INTEGER NOT NULL, dia INTEGER NOT NULL, c TEXT NOT NULL, at INTEGER NOT NULL, est TEXT NOT NULL, m INTEGER NOT NULL DEFAULT 0, fin INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (quien, dia, c))");
+    q.exec("CREATE TABLE IF NOT EXISTS semana (quien INTEGER NOT NULL, s INTEGER NOT NULL, c TEXT NOT NULL, va INTEGER NOT NULL, PRIMARY KEY (quien, s, c))");
+    q.exec("CREATE TABLE IF NOT EXISTS pagosm (k TEXT PRIMARY KEY, quien INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL)"); q.exec("CREATE INDEX IF NOT EXISTS pagosm_at ON pagosm (at)");
+    if (!this.lee("mis-desde", 0)) this.pone("mis-desde", seg());
+    this.prisa = new Map();
+  }
+  paga(k, id, n, es, en) {
+    if (this.q("SELECT 1 FROM pagosm WHERE k = ?", k).length) return;
+    this.q("INSERT INTO pagosm VALUES (?, ?, ?, ?)", k, id, n, seg());
+    this.manda([id], [es[0], `${es[1]}. Ganaste ${n} ESCUDO.`], [en[0], `${en[1]}. You earned ${n} ESCUDO.`], "retos");
+    for (const w of this.ctx.getWebSockets(String(id))) this.da(w, {k: "misok", t: [es[1], en[1]], n, s: k[0] === "s" ? 1 : 0});
+  }
+  // l: las partidas de OpenDota de ese jugador. Se puede llamar muchas veces con lo mismo.
+  evalua(id, l) {
+    const a = seg(), v = l.filter(sirve).sort((x, y) => x.start_time - y.start_time);
+    for (const x of this.q("SELECT dia, c, at FROM contratos WHERE quien = ? AND est = 'activo'", id)) {
+      const c = C[x.c], m = c && v.find(y => y.start_time >= x.at && y.start_time <= x.at + DURA && pasa(c.q, y));
+      if (m) { this.q("UPDATE contratos SET est = 'cumplido', m = ?, fin = ? WHERE quien = ? AND dia = ? AND c = ?", m.match_id, a, id, x.dia, x.c); this.paga(`c-${x.dia}-${id}-${x.c}`, id, PAGO[c.n], ["Contrato cumplido", c.t[0]], ["Contract completed", c.t[1]]); }
+      else if (!c || a > x.at + DURA + ESPERA) this.q("UPDATE contratos SET est = 'vencido', fin = ? WHERE quien = ? AND dia = ? AND c = ?", a, id, x.dia, x.c);
+    }
+    const s = semanaDe(a), d = Math.max(empieza(s), this.lee("mis-desde", 0)), w = v.filter(y => y.start_time >= d);
+    for (const x of semanales(s)) {
+      const n = x.f ? x.f(w) : this.q("SELECT COUNT(*) AS n FROM contratos WHERE quien = ? AND est = 'cumplido' AND at >= ?", id, d)[0].n; if (!n) continue;
+      this.q("INSERT INTO semana VALUES (?, ?, ?, ?) ON CONFLICT(quien, s, c) DO UPDATE SET va = MAX(va, excluded.va)", id, s, x.c, Math.min(n, x.x));
+      if (n >= x.x) this.paga(`s-${s}-${id}-${x.c}`, id, x.n, ["Misión de la semana cumplida", x.t[0]], ["Weekly mission completed", x.t[1]]);
+    }
+  }
+  async termino(id, l) { try { this.evalua(id, l); } catch (e) { console.error(e); } await super.termino(id, l); }
+  mision(id) {
+    const a = seg(), d = diaDe(a), s = semanaDe(a), va = new Map(this.q("SELECT c, va FROM semana WHERE quien = ? AND s = ?", id, s).map(x => [x.c, x.va]));
+    this.q("UPDATE contratos SET est = 'vencido', fin = ? WHERE quien = ? AND est = 'activo' AND at < ?", a, id, a - DURA - ESPERA);
+    const f = c => ({c, n: PAGO[C[c].n], v: C[c].n, g: C[c].g, q: C[c].q, t: C[c].t});
+    return {k: "mis", max: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: oferta(id, d).map(f), mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
+      sem: semanales(s).map(x => ({c: x.c, n: x.n, x: x.x, t: x.t, va: va.get(x.c) || 0})), semfin: empieza(s + 1), tot: this.q("SELECT COALESCE(SUM(n), 0) AS n FROM pagosm WHERE quien = ?", id)[0].n};
+  }
+  monedero() { return {...super.monedero(), misiones: this.q("SELECT k, quien, n FROM pagosm WHERE at > ? ORDER BY at LIMIT 5000", seg() - 45 * DIA).map(x => [x.k, x.quien, x.n])}; }
+  // Quien acaba de jugar va primero en la próxima vuelta, y se intenta preguntar ya mismo.
+  async apura(id) {
+    const a = Date.now(), x = this.prisa.get(id); if (x && a - x.at < 12e4) return; if (this.prisa.size > 5000) this.prisa.clear(); this.prisa.set(id, {at: a, pide: 0});
+    if (!this.carga().has(id) || this.gastado() >= this.cupo()) return; this.gastado(1);
+    const r = await fetch((this.env.OPENDOTA || ESC) + `players/${id}/matches?date=9&significant=0` + ["start_time", "duration", "kills", "deaths", "assists", "lobby_type", "game_mode", ...CAMPOS].map(y => "&project=" + y).join("") + (this.env.OPENDOTA_KEY ? "&api_key=" + this.env.OPENDOTA_KEY : ""), {signal: AbortSignal.timeout(12000)}).catch(() => null);
+    const l = r?.ok && await r.json().catch(() => null); if (Array.isArray(l)) await this.termino(id, l);
+  }
+  pendientes(fuera, fijos) {
+    const o = super.pendientes(fuera, fijos), a = Date.now(), p = [...this.prisa].filter(([id, x]) => a - x.at < 45 * 6e4 && a - x.pide > 6 * 6e4 && !o.ids.includes(id) && !fuera.includes(id)).slice(0, 10).map(x => x[0]);
+    for (const id of p) this.prisa.get(id).pide = a; if (p.length) this.gastoRecoge(p.length); return {...o, ids: [...p, ...o.ids]};
+  }
+  // Dota avisa que la partida terminó (ver juego.js).
+  juega(id, t, d) { const r = super.juega(id, t, d); if (r && d.s === 3 && !(Date.now() - this.prisa.get(id)?.at < 6e5)) this.ctx.waitUntil(this.apura(id)); return r; }
+}
+
+Object.assign(ACCIONES, {
+  mis(w, s) { this.da(w, this.mision(s.id)); },
+  mist(w, s, d) {
+    const a = seg(), dia = diaDe(a), c = String(d.c); if (this.callado(s.id)) return this.da(w, {k: "err", t: "callado"});
+    if (!oferta(s.id, dia).includes(c)) return this.da(w, {k: "err", t: "mis-otro"});
+    if (this.q("SELECT COUNT(*) AS n FROM contratos WHERE quien = ? AND dia = ?", s.id, dia)[0].n >= TOMA) return this.da(w, {k: "err", t: "mis-tope"});
+    this.q("INSERT INTO contratos (quien, dia, c, at, est) VALUES (?, ?, ?, ?, 'activo') ON CONFLICT DO NOTHING", s.id, dia, c, a); this.da(w, this.mision(s.id));
+  },
+  async misr(w, s) { await this.apura(s.id); this.da(w, this.mision(s.id)); }
+});
