@@ -163,5 +163,10 @@ Qué noticias salen|Which news to show
 Primero los que sigo|People I follow first
 Solo los que sigo|Only people I follow
 De los demás|From everyone else
+Misiones|Missions
+Puestos y misiones|Ranks and missions
+Ya elegiste tus contratos de hoy.|You already picked today's contracts.
+Ese contrato ya cambió.|That contract has changed.
+Mira los de hoy.|Look at today's.
 Pedir premios en Recompensas, comprar objetos y pases en la Tienda, enviarlos a otros jugadores o usarlos en el Mercado.|Request prizes in Rewards, buy items and passes in the Shop, send them to other players or use them in the Market.
 `);
