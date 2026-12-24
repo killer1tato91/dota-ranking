@@ -28,7 +28,7 @@ details.ensteam summary .ico,.ensteam .face img{border-radius:50%;box-shadow:0 0
     return true;
   }
   async function turno(cuantos) {
-    if (ocupado || document.hidden || !data) return;
+    if (ocupado || document.hidden && !window.retos?.vivo() || !data) return;
     ocupado = true;
     try {
       // Primero quien está jugando o jugó hace poco; después, el que lleva más tiempo sin mirarse.
