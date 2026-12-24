@@ -32,7 +32,7 @@
     stack: ["Apilar campamento", "Segundo 54 de cada minuto", cada(114, 60)]
   };
   const SI = ["poder", "oro", "agua", "saber", "loto", "torm", "rosh", "aegis"];
-  let e = {vh: 1, vr: 1, vc: 1, t0: 0, pausa: null, rosh: [], torm: 0, antes: 20, son: "voz", si: SI, ...readJson(SK, {})};
+  let e = {vh: 1, vr: 1, vc: 1, vm: 1, t0: 0, pausa: null, rosh: [], torm: 0, antes: 20, son: "voz", si: SI, ...readJson(SK, {})};
   if (!Array.isArray(e.rosh)) e.rosh = [];
   if (!Array.isArray(e.si)) e.si = SI;
   if (e.t0 && Date.now() - e.t0 > 3 * 36e5) Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0});
@@ -71,10 +71,10 @@
       });
     }
     if (pip) {
-      const w = pip.innerWidth, al = pip.innerHeight, z = Math.max(11, Math.min(34, w / 17)), compra = e.vc ? window.arma?.linea(al < z * 9) || "" : "", b = pip.document.body;
+      const w = pip.innerWidth, al = pip.innerHeight, z = Math.max(11, Math.min(34, w / 17)), compra = e.vc ? window.arma?.linea(al < z * 9) || "" : "", mis = e.vm ? window.retos?.linea(al < z * 14 ? 1 : 2) || "" : "", b = pip.document.body;
       // Caben más o menos avisos según el tamaño que le des a la ventana.
-      const n = !e.vr ? 0 : Math.max(e.vh || compra ? 0 : 1, Math.min(8, Math.floor((al - z * 1.1 - (e.vh ? z * 2.6 : 0) - (compra ? z * (al < z * 9 ? 2.2 : 5.6) : 0)) / (z * 1.75)))), l = orden.filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x).slice(0, n);
-      b.style.fontSize = z + "px"; b.className = al < z * 6.5 ? "mini" : ""; const h = (e.vh ? `<h1>${mmss(t)}</h1>` : "") + l.map(p => `<p class="${e.t0 && p.x - t <= e.antes ? "ya" : ""}"><span>${p.r[0]}</span><b>${e.t0 ? mmss(Math.ceil(p.x - t)) : mmss(p.x)}</b></p>`).join("") + compra; if (b.innerHTML !== h && b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
+      const n = !e.vr ? 0 : Math.max(e.vh || compra || mis ? 0 : 1, Math.min(8, Math.floor((al - z * 1.1 - (e.vh ? z * 2.6 : 0) - (compra ? z * (al < z * 9 ? 2.2 : 5.6) : 0) - (mis ? z * (al < z * 14 ? 3.4 : 6.8) : 0)) / (z * 1.75)))), l = orden.filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x).slice(0, n);
+      b.style.fontSize = z + "px"; b.className = al < z * 6.5 ? "mini" : ""; const h = (e.vh ? `<h1>${mmss(t)}</h1>` : "") + l.map(p => `<p class="${e.t0 && p.x - t <= e.antes ? "ya" : ""}"><span>${p.r[0]}</span><b>${e.t0 ? mmss(Math.ceil(p.x - t)) : mmss(p.x)}</b></p>`).join("") + compra + mis; if (b.innerHTML !== h && b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
     }
   }
   function pinta() {
@@ -84,7 +84,7 @@
 <div class="bar">${e.t0 ? `<button data-rj="pausa" aria-pressed="${!!e.pausa}">${corre ? "Pausar" : "Seguir"}</button><button data-rj="-5">Atrasar 5 s</button><button data-rj="5">Adelantar 5 s</button><button data-rj="cero">Terminar</button>` : '<button data-rj="ya" class="go2">Empezó</button>'}${window.documentPictureInPicture ? `<button data-rj="flota">${pip ? "Cerrar la ventana flotante" : "Ventana flotante sobre Dota 2"}</button>` : ""}</div>
 <div class="bar"><button data-rj="rosh" ${e.t0 ? "" : "disabled"}>Murió Roshan</button><button data-rj="torm" ${e.t0 ? "" : "disabled"}>Murió Tormentor</button></div>
 <form id="rjf"><label>El juego marca<input name="t" inputmode="numeric" autocomplete="off" placeholder="12:30" pattern="\\d{1,3}:[0-5]\\d"></label><label>Avisar antes<select name="antes">${[10, 15, 20, 30, 45].map(n => `<option value="${n}" ${n === e.antes ? "selected" : ""}>${n} segundos</option>`).join("")}</select></label><label>Aviso<select name="son">${[["voz", "Con voz"], ["pito", "Con un pitido"], ["nada", "Sin sonido"]].map(([k, t]) => `<option value="${k}" ${k === e.son ? "selected" : ""}>${t}</option>`).join("")}</select></label><button>Poner la hora</button></form>
-<fieldset class="rjv"><legend>Qué enseña la ventana flotante</legend>${[["vh", "La hora"], ["vr", "Runas y avisos"], ["vc", "Qué comprar"]].map(([k, t]) => `<label><input type="checkbox" data-rjv="${k}" ${e[k] ? "checked" : ""}>${t}</label>`).join("")}<p class="dim">Arrástrala a donde no te estorbe y estira una esquina para el tamaño. El texto se ajusta solo.</p></fieldset>
+<fieldset class="rjv"><legend>Qué enseña la ventana flotante</legend>${[["vh", "La hora"], ["vr", "Runas y avisos"], ["vc", "Qué comprar"], ["vm", "Puestos y misiones"]].map(([k, t]) => `<label><input type="checkbox" data-rjv="${k}" ${e[k] ? "checked" : ""}>${t}</label>`).join("")}<p class="dim">Arrástrala a donde no te estorbe y estira una esquina para el tamaño. El texto se ajusta solo.</p></fieldset>
 <ul class="rjl">${Object.entries(R).map(([k, r]) => `<li id="rj-${k}"><input type="checkbox" data-rjs="${k}" id="c-${k}" ${e.si.includes(k) ? "checked" : ""}><label for="c-${k}" style="margin:0"><b>${r[0]}</b><span class="dim"></span></label><span class="num"></span></li>`).join("")}</ul>
 <p class="dim" style="margin-top:14px">Tiempos del parche 7.42 en partidas normales y ranked. En turbo Roshan y Tormentor van más rápido. Es un cronómetro aparte: no lee ni cambia nada de Dota 2. Para ver la ventana flotante, pon el juego en «Ventana sin bordes».</p>`;
     pone();
@@ -93,7 +93,7 @@
     if (pip) { pip.close(); return; }
     try {
       const w = await documentPictureInPicture.requestWindow({width: 280, height: 350, preferInitialWindowPlacement: false});
-      w.document.head.insertAdjacentHTML("beforeend", "<title>Relojes</title><style>html,body{height:100%;overflow:hidden}body{margin:0;padding:.55em .8em;box-sizing:border-box;background:#1a1024;color:#f3eaf6;font:600 16px system-ui}h1{font-size:2em;line-height:1.1;margin:0 0 .2em;color:#f3b83f}p{display:flex;justify-content:space-between;gap:.6em;margin:0;padding:.22em 0;border-top:1px solid #4a3a58;white-space:nowrap}p span{overflow:hidden;text-overflow:ellipsis}b{font-variant-numeric:tabular-nums}.ya{color:#f3b83f}.co{background:#33203f;border-left:3px solid #f3b83f;padding:.4em .6em;margin-top:.4em}.co.una{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.mini{display:flex;align-items:center;gap:.7em;padding:.2em .7em}.mini h1{font-size:1.35em;margin:0}.mini p{border:0;padding:0;flex:1;min-width:0}.mini .co{margin:0;flex:1;min-width:0;padding:.2em .5em}.mini p+.co,.mini p+p{display:none}.co button{font:600 .9em system-ui;margin-top:.4em;padding:.3em .8em;border:0;border-radius:.4em;background:#f3b83f;color:#1a1024;cursor:pointer}</style>");
+      w.document.head.insertAdjacentHTML("beforeend", "<title>Relojes</title><style>html,body{height:100%;overflow:hidden}body{margin:0;padding:.55em .8em;box-sizing:border-box;background:#1a1024;color:#f3eaf6;font:600 16px system-ui}h1{font-size:2em;line-height:1.1;margin:0 0 .2em;color:#f3b83f}p{display:flex;justify-content:space-between;gap:.6em;margin:0;padding:.22em 0;border-top:1px solid #4a3a58;white-space:nowrap}p span{overflow:hidden;text-overflow:ellipsis}b{font-variant-numeric:tabular-nums}.ya{color:#f3b83f}.re{background:#22372f;border-left:3px solid #8fd6b4;padding:.35em .6em;margin-top:.4em;line-height:1.25;white-space:normal}.re.ojo{background:#44241f;border-color:#ff9d80}.re.oro{background:#3a2c12;border-color:#f3b83f}.mini .re{margin:0;flex:1;min-width:0;font-size:.85em}.co{background:#33203f;border-left:3px solid #f3b83f;padding:.4em .6em;margin-top:.4em}.co.una{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.mini{display:flex;align-items:center;gap:.7em;padding:.2em .7em}.mini h1{font-size:1.35em;margin:0}.mini p{border:0;padding:0;flex:1;min-width:0}.mini .co{margin:0;flex:1;min-width:0;padding:.2em .5em}.mini p+.co,.mini p+p{display:none}.co button{font:600 .9em system-ui;margin-top:.4em;padding:.3em .8em;border:0;border-radius:.4em;background:#f3b83f;color:#1a1024;cursor:pointer}</style>");
       pip = w; w.document.addEventListener("pointerdown", x => { if (x.target.closest("[data-arma]")) window.arma?.compro(); }); w.addEventListener("resize", pone); window.idioma?.mira(w.document); w.addEventListener("pagehide", () => { pip = null; if (view === "relojes") pinta(); }); pone(); if (view === "relojes") pinta();
     } catch (x) { pip = null; }
   }
@@ -128,7 +128,7 @@
     if (nueva || pausa || e.pausa || Math.abs(e.t0 - t0) > 1500) { e.t0 = t0; const p = pausa ? Date.now() : null, cambia = !!e.pausa !== !!p; e.pausa = p; guarda(); if (view === "relojes" && (nueva || cambia || !antes)) pinta(); }
   }
   const fin = () => { if (!e.t0) return; Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0}); guarda(); if (view === "relojes") pinta(); };
-  window.relojes = {pon, fin, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, puede: () => !!window.documentPictureInPicture};
+  window.relojes = {pon, fin, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, habla, flotando: () => !!pip, puede: () => !!window.documentPictureInPicture};
   const dibuja0 = draw;
   draw = function () {
     dibuja0();
