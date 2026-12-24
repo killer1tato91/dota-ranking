@@ -21,7 +21,7 @@
     for (const [id, x] of central) m.set(id, x);
     // Cada navegador baja las partidas de cada carta, así que hay un tope. Primero lo tuyo: tú, los que agregaste y tu grupo.
     const yo = window.perfil?.mio?.() ? readJson("dota-dueno", {}).id : 0, g = yo ? val("m:" + yo) : null;
-    const cerca = id => id === yo ? 0 : mios.has(id) ? 1 : g && val("m:" + id) === g ? 2 : 3;
+    const cerca = id => id === yo ? 0 : mios.has(id) || window.sigue?.tiene(id) ? 1 : g && val("m:" + id) === g ? 2 : 3;
     const l = [...m].filter(([id]) => !fijo(id) && !fuera.has(id) && !ocultos.has(id)).sort((a, b) => cerca(a[0]) - cerca(b[0]) || a[1][1] - b[1][1] || a[0] - b[0]);
     added = l.slice(0, MAX - PLAYERS.length).map(([id, x]) => [id, nombre(id, x[0])]);
     ultimoTotal = Math.max(hay, l.length + PLAYERS.length);
@@ -59,7 +59,7 @@
     try {
       // Solo se piden los míos, los de mi grupo y los del chat; el servidor suma los primeros de la lista.
       const yo = window.perfil?.mio?.() ? readJson("dota-dueno", {}).id : 0, g = yo ? val("m:" + yo) : null, de = t => Object.entries(shared).filter(([k, e]) => k[0] === t && e.v !== null);
-      const pido = [...new Set([yo, ...PLAYERS.map(p => p[0]), ...mios, ...de("m").filter(([k, e]) => g && e.v === g).map(([k]) => +k.slice(2)), ...chat.map(m => m.p), ...de("p").map(([k]) => +k.slice(2))])].filter(idOk).slice(0, 150);
+      const pido = [...new Set([yo, ...PLAYERS.map(p => p[0]), ...mios, ...(window.sigue?.lista() || []), ...de("m").filter(([k, e]) => g && e.v === g).map(([k]) => +k.slice(2)), ...chat.map(m => m.p), ...de("p").map(([k]) => +k.slice(2))])].filter(idOk).slice(0, 150);
       const r = await fetch(URL_L + "?ids=" + pido.join(), {cache: "no-store", signal: AbortSignal.timeout(12000)});
       const d = r.ok ? await r.json() : null;
       if (!pon(d)) return;
@@ -89,6 +89,7 @@
   }, true);
 
   window.lista = {
+    mezcla: () => { const a = clave(); baja(false).then(() => { mezcla(); if (clave() !== a) load(); }); },
     nota: async () => {
       const r = await sola; pinta();
       return r === "cuota" ? "Hoy ya se agregaron muchos desde tu conexión; mañana se guarda para todos." : r === "ok" || r === "" ? "Ya les sale a todos." : r === "fuera" ? "Pero el administrador lo sacó de la lista." : "Por ahora sale solo aquí. La página lo vuelve a intentar cuando la abras.";
