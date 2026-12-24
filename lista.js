@@ -10,6 +10,7 @@
     central = new Map(d.jugadores.filter(x => Array.isArray(x) && idOk(x[0]) && typeof x[1] === "string" && x[1].trim() && x[1].length <= 20).map(x => [x[0], [x[1], +x[2] || 0]]));
     fuera = new Set(d.fuera.filter(idOk));
     if (d.total > 0) hay = d.total;
+    if (Array.isArray(d.copas)) window.copas = new Map(d.copas);   // semanas ganadas en la liga
     return true;
   };
   let hay = 0;
