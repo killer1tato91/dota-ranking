@@ -157,5 +157,11 @@ Escribe la dirección completa de la wallet.|Write the full wallet address.
 En Recompensas.|In Rewards.
 Pides el premio, un administrador lo revisa y, si se aprueba, lo pagas con los ESCUDO que ganaste jugando.|You request the prize, an administrator reviews it and, if approved, you pay with the ESCUDO you earned by playing.
 Los que te envían otros no cuentan.|Those sent to you by others do not count.
+Entra con Steam para seguir jugadores y ver primero sus noticias.|Sign in with Steam to follow players and see their news first.
+Todavía no sigues a nadie, así que salen las noticias de todos.|You do not follow anyone yet, so you see everyone's news.
+Qué noticias salen|Which news to show
+Primero los que sigo|People I follow first
+Solo los que sigo|Only people I follow
+De los demás|From everyone else
 Pedir premios en Recompensas, comprar objetos y pases en la Tienda, enviarlos a otros jugadores o usarlos en el Mercado.|Request prizes in Rewards, buy items and passes in the Shop, send them to other players or use them in the Market.
 `);
