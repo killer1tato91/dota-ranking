@@ -123,7 +123,7 @@ let yo = readJson(DKEY, null);
   const entrar = () => { if (AQUI) keep("dota-volver", view); location.href = CASA + "/api/entrar"; };
   async function soy(p) {
     if (!p || !idOk(p.id)) return yo || cfg.name ? fuera("Ahora se entra con Steam.") : undefined;
-    if (!p.nombre) { falta = p.id; yo = null; drawSala(); view = "perfil"; if (data) draw(); return; }
+    if (!p.nombre) { falta = p.id; yo = null; if (await solo(p.id)) return; drawSala(); view = "perfil"; if (data) draw(); return; }
     if (![p.llave?.x, p.llave?.y, p.llave?.d].every(t => /^[\w-]{43}$/.test(t)) || !forma("k:" + p.id, p.entrada)) return;
     const nuevo = !mio() || yo.id !== p.id || cfg.name !== p.nombre;
     falta = 0; yo = {x: p.llave.x, y: p.llave.y, d: p.llave.d, id: p.id}; keep(DKEY, yo); shared["k:" + p.id] = p.entrada;
@@ -133,6 +133,19 @@ let yo = readJson(DKEY, null);
     cfg.name = p.nombre; keep(SKEY, cfg); drawSala(); sharedChanged();
     if (sala) await presentate(); else enter(cfg.name);
     if (data) load();
+  }
+  // Se queda con su nombre de Steam sin preguntar nada. Si no se puede usar, entonces sí lo elige.
+  async function solo(id) {
+    try {
+      const n = ((await get("players/" + id, 0).catch(() => ({}))).profile?.personaname || all().find(p => p[0] === id)?.[1] || "").normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20).trim(), c = n.slice(0, 16).trim();
+      if (!n || censor(n) !== n) return false;
+      for (const x of [n, c + " 2", c + " 3", c + " " + id % 1000]) {
+        const r = await fetch(CASA + "/api/nombre", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({nombre: x}), signal: AbortSignal.timeout(15000)});
+        if (r.ok) { await soy(await r.json()); return true; }
+        if (r.status !== 409) return false;
+      }
+    } catch (e) {}
+    return false;
   }
   async function bautiza(nombre) {
     nombre = nombre.trim().replace(/\s+/g, " ").slice(0, 20);
