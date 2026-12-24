@@ -59,9 +59,10 @@ export class Sala extends Internacional {
     const viejos = this.q("SELECT id FROM canales WHERE tipo = 'user' AND visto < ?", Date.now() - SEMANA).filter(x => !n[x.id]);
     viejos.forEach(x => this.quita(x.id));
     const gente = [...t.filter(x => x.s.c !== "lobby").slice(0, 1000), ...t.filter(x => x.s.c === "lobby").slice(0, 200)].map(({s}) => [s.u, s.id, s.n, s.c, s.f, s.tv]);
-    const m = JSON.stringify({k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno])});
+    const m = JSON.stringify({k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno]), busca: this.buscan(n)});
     for (const {w} of t) this.da(w, m);
   }
+  buscan() { return []; }   // ver equipo.js
   quita(c) { this.q("DELETE FROM canales WHERE id = ?", c); this.q("DELETE FROM textos WHERE canal = ?", c); }
   mueve(w, s, c, aviso) {
     s.c = c; s.f &= 4; w.serializeAttachment(s);
