@@ -77,7 +77,7 @@
   });
   const va = h => { if (VIEWS[h] && view !== h) document.querySelector(`#tabs [data-v="${h}"]`)?.click(); };
   navigator.serviceWorker?.addEventListener("message", e => va(e.data?.ve));
-  if (/^#(news|cup|perfil)$/.test(location.hash)) { va(location.hash.slice(1)); history.replaceState(null, "", location.pathname); }
+  if (/^#(news|cup|perfil|liga|equipo)$/.test(location.hash)) { va(location.hash.slice(1)); history.replaceState(null, "", location.pathname); }
 
   // Este navegador ya mira las partidas de sus cartas: si una acaba de terminar, se lo cuenta al servidor.
   function cuentaPartidas() {
