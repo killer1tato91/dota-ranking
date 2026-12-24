@@ -42,7 +42,8 @@
   const mmss = s => { const x = Math.abs(s), m = Math.floor(x / 60); return (s < 0 ? "-" : "") + m + ":" + String(Math.floor(x % 60)).padStart(2, "0"); };
   let audio = null, dichos = new Set(), pip = null;
   const pita = () => { try { audio ||= new AudioContext(); audio.resume(); [0, .18].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = i ? 1175 : 880; g.gain.setValueAtTime(.25, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d + .16); o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .17); }); } catch (x) {} };
-  const habla = t => { if (e.son === "nada") return; if (e.son === "voz" && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(x => x.lang.startsWith("es")); if (v) u.voice = v; u.lang = v?.lang || "es-MX"; u.rate = 1.1; speechSynthesis.speak(u); } else pita(); };
+  const L = window.idioma?.en ? "en" : "es";
+  const habla = t => { t = window.idioma?.di(t) ?? t; if (e.son === "nada") return; if (e.son === "voz" && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(x => x.lang.startsWith(L)); if (v) u.voice = v; u.lang = v?.lang || (L === "en" ? "en-US" : "es-MX"); u.rate = 1.1; speechSynthesis.speak(u); } else pita(); };
   const proximos = t => Object.entries(R).map(([k, r]) => ({k, r, x: r[2](t)}));
   function tic() {
     const t = ahora();
@@ -88,7 +89,7 @@
     try {
       const w = await documentPictureInPicture.requestWindow({width: 270, height: 250});
       w.document.head.insertAdjacentHTML("beforeend", "<title>Relojes</title><style>body{margin:0;padding:10px 14px;background:#1a1024;color:#f3eaf6;font:600 16px system-ui}h1{font-size:34px;margin:0 0 6px;color:#f3b83f}p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:4px 0;border-top:1px solid #4a3a58}b{font-variant-numeric:tabular-nums}.ya{color:#f3b83f}</style>");
-      pip = w; w.addEventListener("pagehide", () => { pip = null; if (view === "relojes") pinta(); }); pinta();
+      pip = w; window.idioma?.mira(w.document); w.addEventListener("pagehide", () => { pip = null; if (view === "relojes") pinta(); }); pinta();
     } catch (x) { pip = null; }
   }
   document.addEventListener("click", ev => {
