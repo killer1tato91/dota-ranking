@@ -6,7 +6,7 @@
 // POST /api/jugadores {id, nombre} → agrega. El primer nombre que llega se queda.
 // Para sacar a alguien de la lista de todos: poner su ID en fuera.txt.
 import {personas, fijos, sesion} from "./personas.js";
-import {Sala} from "./sala.js";
+import {Pases} from "./pases.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -14,7 +14,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Sala {
+export class Lista extends Pases {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -67,6 +67,7 @@ export default {
         return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre)}});
       }
       if (u.pathname === "/api/torneos" && req.method === "GET") return da(await lista.torneos());
+      if (u.pathname === "/api/monedero" && req.method === "GET") return da(await lista.monedero());   // wallets unidas y premios, ver pases.js
       if (u.pathname === "/api/ranking" && req.method === "GET") {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;
         return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await afuera(), [...await fijos(env)]));
