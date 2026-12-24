@@ -6,6 +6,7 @@
   const nomO = t => MAR[t]?.[0] || M.TD[t]?.[0], dibO = t => M.dib(MAR[t] ? marco(MAR[t][1]) : M.TD[t][3]);
   const desc = t => MAR[t] ? "Para siempre. Lo ven todos en tu carta. Solo sale en cofres." : M.TD[t][2];
   const f = n => (+n).toLocaleString("es");
+  window.objetos = {nomO, dibO, desc, raro: t => MAR[t] ? ["", "Raro", "Muy raro", "El más raro"][["", "hielo", "fuego", "arcana"].indexOf(t)] : ["courier", "rapier", "titulo"].includes(t) ? "Poco común" : "Común"};
   VIEWS.mercado = "Mercado";
   document.head.insertAdjacentHTML("beforeend", `<style>
 details.mhielo,.c.mhielo{outline:3px solid #9fdcff;outline-offset:-3px;box-shadow:0 0 16px #6cc6ff!important}
@@ -78,7 +79,7 @@ ${T?.[4] ? `<select data-mriv="${o.n}" aria-label="Rival para ${nomO(o.t)}">${ri
 <h2>En venta</h2>${tipos.length > 1 ? `<label style="display:inline-grid;gap:6px;margin-bottom:12px">Ver<select id="mfil"><option value="">Todo</option>${tipos.map(t => `<option value="${t}" ${t === filtro ? "selected" : ""}>${nomO(t)}</option>`).join("")}</select></label>` : ""}
 ${venta.length ? `<ul class="tien">${venta.map(o => `<li><h3>${dibO(o.t)}${nomO(o.t)}</h3><p>${desc(o.t)}</p><p class="dim">Lo vende ${esc(nom(o.de))}</p><div class="pre"><b>${f(o.v)} ESCUDO</b>${o.de === yo ? "<span class=\"dim\">Es tuyo</span>" : enCamino(o) ? "<span class=\"dim\">En camino</span>" : `<button data-mcom="${o.n}" ${puede && hay >= o.v ? "" : "disabled"}>${puede && hay < o.v ? `Faltan ${f(o.v - hay)}` : "Comprar"}</button>`}</div></li>`).join("")}</ul>` : "<p>Todavía nadie vende nada. Los objetos salen en los cofres.</p>"}
 <h2>Mis objetos</h2>${mios.length ? `<p>Los objetos se venden solo aquí. La comisión es de ${com}%: si vendes en 500, recibes ${f(500 - Math.ceil(500 * com / 100))}.${sus ? "" : ` Con la suscripción es de ${D.m.comision.sus}%.`} El precio va de ${f(D.m.min)} a ${f(D.m.max)}.</p><ul class="tien">${mios.map(mio).join("")}</ul>` : "<p>No tienes ninguno todavía.</p>"}
-<h2>Cofres gratis</h2><p>Se abren solos y el objeto aparece en Mis objetos. Nunca se pagan.</p>
+<h2>Cofres gratis</h2><p>Cuando te toca uno, sale en grande para que lo abras, y el objeto queda en Mis objetos. Nunca se pagan.</p>${window.premio ? '<p><button data-prm="1">Ver cómo se abre un cofre</button></p>' : ""}
 <div class="cuad"><div><p><b>Cada ${D.m.victorias} victorias</b>${j ? `. Llevas ${v}` : ""}</p>${j ? `<div class="barra"><i style="width:${v / D.m.victorias * 100}%"></i></div>` : ""}</div><div><p><b>Cada semana, al jugar ${D.m.semana} partidas</b>, ganes o pierdas${j ? `. Llevas ${s}` : ""}</p>${j ? `<div class="barra"><i style="width:${s / D.m.semana * 100}%"></i></div>` : ""}</div></div>
 <p class="dim">Con la suscripción, el cofre de la semana es doble.</p>
 <details class="note"><summary style="display:block;cursor:pointer;padding:0">Qué puede salir y con qué probabilidad</summary><table>${Object.entries(D.m.cofre).filter(([t]) => nomO(t)).map(([t, p]) => `<tr><td>${nomO(t)}</td><td>${(p / total * 100).toLocaleString("es", {maximumFractionDigits: 1})}%</td></tr>`).join("")}</table></details>
