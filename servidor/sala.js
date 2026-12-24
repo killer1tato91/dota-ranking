@@ -77,13 +77,13 @@ export class Sala extends Internacional {
     const a = Date.now(), r = this.ritmo.get(w) || {t: a, n: 12}; r.n = Math.min(12, r.n + (a - r.t) / 500); r.t = a; this.ritmo.set(w, r);
     if (r.n < 1) return this.da(w, {k: "err", t: "rapido"}); r.n--;
     let d; try { d = JSON.parse(t); } catch (e) { return; }
-    const f = d && typeof d === "object" && Object.hasOwn(ACCIONES, d.k) && ACCIONES[d.k]; if (f) f.call(this, w, s, d);
+    const f = d && typeof d === "object" && Object.hasOwn(ACCIONES, d.k) && ACCIONES[d.k]; if (f) return f.call(this, w, s, d);
   }
   webSocketClose(w) { try { w.close(); } catch (e) {} this.cambia(); }
   webSocketError() { this.cambia(); }
 }
 
-const ACCIONES = {
+export const ACCIONES = {
   // Voz encendida, silenciado, jugando y dónde transmite.
   yo(w, s, d) { s.f = (d.voice && s.c !== "lobby" && !this.callado(s.id) ? 1 : 0) | (d.muted ? 2 : 0) | (d.playing ? 4 : 0); s.tv = d.tv && JSON.stringify(d.tv).length < 900 ? d.tv : null; w.serializeAttachment(s); this.cambia(); },
   ir(w, s, d) {
