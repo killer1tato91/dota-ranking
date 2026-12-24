@@ -52,6 +52,7 @@
       l.forEach(({k, x}) => dichos.add(k + x));
       const g = new Map(); l.forEach(p => g.set(p.x, [...(g.get(p.x) || []), p.k === "rosh" ? p.x === roshan()[0] ? "Roshan puede volver" : "Roshan vuelve seguro" : p.r[0]]));
       g.forEach((n, x) => habla(`${n.join(", ")}, en ${Math.max(1, Math.round(x - t))} segundos`));
+      window.arma?.tic(t, habla);
     }
     pone();
   }
@@ -70,7 +71,7 @@
     }
     if (pip) {
       const l = orden.filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x).slice(0, 5), b = pip.document.body;
-      b.innerHTML = `<h1>${mmss(t)}</h1>` + l.map(p => `<p class="${e.t0 && p.x - t <= e.antes ? "ya" : ""}"><span>${p.r[0]}</span><b>${e.t0 ? mmss(Math.ceil(p.x - t)) : mmss(p.x)}</b></p>`).join("");
+      b.innerHTML = `<h1>${mmss(t)}</h1>` + l.map(p => `<p class="${e.t0 && p.x - t <= e.antes ? "ya" : ""}"><span>${p.r[0]}</span><b>${e.t0 ? mmss(Math.ceil(p.x - t)) : mmss(p.x)}</b></p>`).join("") + (window.arma?.linea() || "");
     }
   }
   function pinta() {
@@ -87,9 +88,9 @@
   async function flota() {
     if (pip) { pip.close(); return; }
     try {
-      const w = await documentPictureInPicture.requestWindow({width: 270, height: 250});
-      w.document.head.insertAdjacentHTML("beforeend", "<title>Relojes</title><style>body{margin:0;padding:10px 14px;background:#1a1024;color:#f3eaf6;font:600 16px system-ui}h1{font-size:34px;margin:0 0 6px;color:#f3b83f}p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:4px 0;border-top:1px solid #4a3a58}b{font-variant-numeric:tabular-nums}.ya{color:#f3b83f}</style>");
-      pip = w; window.idioma?.mira(w.document); w.addEventListener("pagehide", () => { pip = null; if (view === "relojes") pinta(); }); pinta();
+      const w = await documentPictureInPicture.requestWindow({width: 280, height: 350});
+      w.document.head.insertAdjacentHTML("beforeend", "<title>Relojes</title><style>body{margin:0;padding:10px 14px;background:#1a1024;color:#f3eaf6;font:600 16px system-ui}h1{font-size:34px;margin:0 0 6px;color:#f3b83f}p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:4px 0;border-top:1px solid #4a3a58}b{font-variant-numeric:tabular-nums}.ya{color:#f3b83f}.co{display:block;background:#33203f;border:0;border-left:3px solid #f3b83f;padding:8px 10px;margin-top:8px}.co button{font:600 14px system-ui;margin-top:6px;padding:5px 12px;border:0;border-radius:6px;background:#f3b83f;color:#1a1024;cursor:pointer}</style>");
+      pip = w; w.document.addEventListener("pointerdown", x => { if (x.target.closest("[data-arma]")) window.arma?.compro(); }); window.idioma?.mira(w.document); w.addEventListener("pagehide", () => { pip = null; if (view === "relojes") pinta(); }); pinta();
     } catch (x) { pip = null; }
   }
   document.addEventListener("click", ev => {
@@ -115,6 +116,7 @@
     const s = m[1] * 60 + +m[2]; e.t0 = Date.now() - s * 1000; e.pausa = null; e.rosh = e.rosh.filter(x => x <= s); if (e.torm > s) e.torm = 0;
     dichos.clear(); guarda(); pinta();
   });
+  window.relojes = {ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, puede: () => !!window.documentPictureInPicture};
   const dibuja0 = draw;
   draw = function () {
     dibuja0();
