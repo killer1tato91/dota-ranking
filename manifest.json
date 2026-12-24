@@ -1,0 +1,1 @@
+{"name": "La Escuadra", "short_name": "La Escuadra", "start_url": "/", "display": "standalone", "background_color": "#1a1024", "theme_color": "#1a1024", "icons": [{"src": "/icono.svg", "sizes": "any", "type": "image/svg+xml"}]}
