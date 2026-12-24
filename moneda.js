@@ -5,6 +5,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .pf form,.pf label{display:grid;gap:6px;max-width:420px}.pf form{gap:12px}.pf input,.pf select{margin:0}
 .pasos{list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:62ch}
 .pasos p{margin:0 0 8px}.pasos b{display:block}.pasos .ya{color:#8fd6b4}
+#emov{background:var(--panel);border-radius:14px;padding:14px;margin:0 0 16px;max-width:560px}#emov form{padding:0;border:0;background:none}#emov [hidden]{display:none}#emov>:last-child{margin-bottom:0}[data-emov][aria-expanded=true]{outline:2px solid var(--gold);outline-offset:2px}
 .cod{display:inline-block;font:700 20px/1.3 ui-monospace,Consolas,monospace;padding:4px 12px;border:1px dashed var(--gold);border-radius:8px;user-select:all}
 .mon{font-size:34px;color:var(--gold)}
 .tien{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:0 0 20px;padding:0;list-style:none}
@@ -157,14 +158,15 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     }
     return false;
   }
-  async function manda(arma, pregunta) {
+  async function manda(arma, pregunta, firmada) {
     const mia = copiaDe();
     if (mia && !confirm(pregunta)) throw {code: 4001};
     const S = await libreria(), yoW = new S.PublicKey(W), tx = new S.Transaction().add(...arma(S, yoW));
     tx.feePayer = yoW; tx.recentBlockhash = (await con.getLatestBlockhash()).blockhash;
     if (mia) tx.sign(await abre(mia));
     const f = mia ? tx : await phantom().signTransaction(tx);
-    return confirma(await con.sendRawTransaction(f.serialize()));
+    const g = await con.sendRawTransaction(f.serialize()); firmada?.(g);
+    return confirma(g);
   }
   const memo = (S, t) => new S.TransactionInstruction({programId: new S.PublicKey(MEM), keys: [], data: new TextEncoder().encode(t)});
   const dice = t => { if ($("pfmsg")) $("pfmsg").textContent = t; };
@@ -185,16 +187,20 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     return bien ? `Compraste ${TD[k][0]}. Se ve en la página en unos 15 minutos.` : "La red está lenta. Mira tus monedas en un minuto antes de volver a comprar.";
   }, `Confirma en Phantom: ${TD[k][0]}…`);
 
+  const quien = a => E.jug[a] ? nom(a) : a.slice(0, 4) + "…" + a.slice(-4);
   const envia = (a, n) => haz(async () => {
-    const para = E.jug[a].w;
+    const para = E.jug[a]?.w || a, S = await libreria();
+    if (para === W) throw Error("Esa es tu propia wallet.");
+    if (!E.jug[a]) { let k; try { k = de58(para); } catch (e) {} if (k?.length !== 32 || !S.PublicKey.isOnCurve(k)) throw Error("Esa dirección no es de una wallet. Cópiala otra vez completa."); }
     const bien = await manda((S, w) => {
       const K = (k, s, e) => ({pubkey: new S.PublicKey(k), isSigner: s, isWritable: e}), d = new Uint8Array(10);
       d[0] = 12; new DataView(d.buffer).setBigUint64(1, BigInt(n), true);
       return [new S.TransactionInstruction({programId: new S.PublicKey(ATA), data: Uint8Array.of(1), keys: [K(W, true, true), K(cuenta(S, para), false, true), K(para, false, false), K(E.mint, false, false), K(S.SystemProgram.programId, false, false), K(P22, false, false)]}),
         new S.TransactionInstruction({programId: new S.PublicKey(P22), data: d, keys: [K(cuenta(S, W), false, true), K(E.mint, false, false), K(cuenta(S, para), false, true), K(W, true, false)]}), memo(S, "escuadra:envio")];
-    }, `¿Enviar ${n} ESCUDO a ${nom(a)}? No se puede deshacer.`);
-    return bien ? `Enviaste ${n.toLocaleString("es")} ESCUDO a ${nom(a)}.` : "La red está lenta. Mira tus monedas en un minuto antes de volver a enviar.";
-  }, `Confirma en Phantom: ${n.toLocaleString("es")} ESCUDO para ${nom(a)}…`);
+    }, `¿Enviar ${n} ESCUDO a ${quien(a)}? No se puede deshacer.`);
+    if (bien) mov = "";
+    return bien ? `Enviaste ${n.toLocaleString("es")} ESCUDO a ${quien(a)}.` : "La red está lenta. Mira tus monedas en un minuto antes de volver a enviar.";
+  }, `Confirma en Phantom: ${n.toLocaleString("es")} ESCUDO para ${quien(a)}…`);
 
   // ---------- pantallas ----------
   const caja = document.createElement("div");
@@ -214,17 +220,22 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   document.querySelector(".top h1").insertAdjacentHTML("afterend", '<button type="button" id="monedero" data-v="perfil" title="Ver mis monedas" style="border-radius:22px;border-color:var(--gold);display:inline-flex;align-items:center;gap:8px;flex:none"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#f3b83f"/><path d="M24 10L36 15Q36 31 24 38Q12 31 12 15Z" fill="#331a3c"/></svg><span></span></button>');
   const resta = s => { const h = Math.max(1, Math.round((s - ya()) / 3600)); return h < 48 ? `${h} h` : `${Math.round(h / 24)} días`; };
   const PRUEBA = '<p class="aviso">ESCUDO es una moneda de prueba. No vale dinero. Se gana jugando, se gasta aquí y se la puedes enviar a otros jugadores.</p>';
+  // Enviar y Recibir están siempre a la vista. mov: qué panel está abierto; a quién: el jugador de un enlace «#enviar=ID».
+  let mov = "", aQuien = "";
   const manos = () => {
-    const l = Object.keys(E.jug).filter(id => +id !== yo.id);
-    return l.length ? `<h2>Enviar monedas</h2><form id="mandar"><label>Para<select id="mdq">${l.map(id => `<option value="${id}">${esc(nom(id))}</option>`).join("")}</select></label><label>Cuántas<input id="mdn" required inputmode="numeric" maxlength="7" autocomplete="off"></label><div><button ${ocupa ? "disabled" : ""}>Enviar</button></div><p class="dim" style="margin:0">Un envío no se puede deshacer.</p></form>` : '<p class="dim">Cuando otro jugador tenga su wallet unida, aquí le podrás enviar monedas.</p>';
+    const l = Object.keys(E.jug).filter(id => +id !== yo.id), b = (k, t) => `<button type="button" class="go2" data-emov="${k}" aria-expanded="${mov === k}">${t}</button>`;
+    const env = !W ? "<p>Primero crea tu wallet, aquí abajo.</p>" : `<form id="mandar"><label>Para<select id="mdq">${l.map(id => `<option value="${id}" ${id === aQuien ? "selected" : ""}>${esc(nom(id))}</option>`).join("")}<option value="">Otra dirección</option></select></label><label id="mdwl" ${l.length ? "hidden" : ""}>Dirección de la wallet<input id="mdw" maxlength="44" autocomplete="off" spellcheck="false"></label><label>Cuántas<input id="mdn" required inputmode="numeric" maxlength="7" autocomplete="off"></label><div class="bar" style="margin:0"><button class="go2" ${ocupa ? "disabled" : ""}>Enviar</button><button type="button" data-etodo="1">Poner todo mi saldo</button></div><p class="dim" style="margin:0">Un envío no se puede deshacer.${l.length ? "" : " Cuando otros jugadores unan su wallet, los verás aquí por su nombre."}</p></form>`;
+    const rec = !W ? "<p>Primero crea tu wallet, aquí abajo.</p>" : `<p>Esta es tu dirección. Pásasela a quien te va a enviar ESCUDO.</p><p><span class="cod" style="font-size:14px;overflow-wrap:anywhere" data-es="1">${W}</span></p><div class="bar"><button data-edir="1">Copiar mi dirección</button>${E.jug[yo.id]?.w === W ? '<button data-eenl="1">Compartir un enlace para que me envíen</button>' : ""}</div><p class="dim">Solo sirve para ESCUDO, la moneda de prueba. No mandes aquí monedas con dinero de verdad.</p>`;
+    return `<div class="bar">${b("env", "Enviar")}${b("rec", "Recibir")}</div>${mov ? `<div id="emov">${mov === "env" ? env : rec}</div>` : ""}`;
   };
-  function pasos() {
+  const pasos = () => { const h = pasos0(), t = "en total.</p>"; return !E ? h : h.includes(t) ? h.replace(t, () => t + manos()) : manos() + h; };
+  function pasos0() {
     if (!E) return `<p>${falta || "Cargando la moneda…"}</p>`;
     const j = E.jug[yo.id];
     if (!W) return `${j ? `<p><span class="mon num">${j.saldo.toLocaleString("es")}</span> ESCUDO. Has ganado ${j.ganado.toLocaleString("es")} en total.</p>` : ""}<p><b>Necesitas una wallet.</b> Es donde se guardan tus monedas. Se crea aquí mismo, gratis y sin instalar nada.</p><div class="bar"><button class="go2" data-ecrea="1">Crear mi wallet</button><button data-erec="1">Ya tengo una copia</button>${phantom() ? '<button data-econ="1">Usar Phantom</button>' : ""}</div>`;
     const propia = !copiaDe() ? "" : `<div class="bar"><button data-ecopia="1">Guardar copia de mi wallet</button></div>${readJson("dota-copia", "") === W ? "" : '<p><b>Guarda la copia.</b> Tu wallet vive en este navegador: si borras sus datos o cambias de teléfono, sin la copia pierdes tus monedas.</p>'}`;
     const corta = `<span class="cod" style="font-size:14px;overflow-wrap:anywhere">${W}</span>`;
-    if (j?.w === W) return `<p><span class="mon num">${(tengo ?? j.saldo).toLocaleString("es")}</span> ESCUDO. Has ganado ${j.ganado.toLocaleString("es")} en total.</p>${sol < .001 ? '<p>Te falta SOL de prueba para pagar las comisiones. El servidor te manda un poco gratis; puede tardar.</p>' : ""}<p class="dim">Wallet: ${corta}</p>${propia}${manos()}`;
+    if (j?.w === W) return `<p><span class="mon num">${(tengo ?? j.saldo).toLocaleString("es")}</span> ESCUDO. Has ganado ${j.ganado.toLocaleString("es")} en total.</p>${sol < .001 ? '<p>Te falta SOL de prueba para pagar las comisiones. El servidor te manda un poco gratis; puede tardar.</p>' : ""}<p class="dim">Wallet: ${corta}</p>${propia}`;
     const cambio = j ? "<p>Tu perfil usa otra wallet. Si pones este código, pasa a esta. Las monedas de la otra se quedan allá.</p>" : "";
     if (E.auto) return `${propia}${window.pases?.wallet === W ? "<p><b>Tu wallet ya está unida a tu cuenta.</b> En unos 15 minutos aparecen aquí tus monedas y el SOL de prueba para comprar.</p>" : j || window.pases?.wallet || !copiaDe() ? `${j ? "<p>Tu perfil usa otra wallet. Las monedas de la otra se quedan allá.</p>" : ""}<div class="bar"><button class="go2" data-eune="1">Usar esta wallet</button></div>` : "<p>Uniendo tu wallet a tu cuenta…</p>"}`;
     if (!E.lista.includes(String(yo.id))) return `<p>Tu ID, ${yo.id}, todavía no está en la lista de la moneda. Pídele a Killer que te agregue.</p>`;
@@ -259,7 +270,9 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     if (foco && pintado.startsWith(view)) return;   // no se borra lo que estás escribiendo
     const m = $("pfmsg")?.textContent || "", v = {};
     caja.querySelectorAll("select[data-riv],select[data-ops]").forEach(s => { v[(s.dataset.riv ? "riv" : "ops") + (s.dataset.riv || s.dataset.ops)] = s.value; });
+    const F = ["mdq", "mdw", "mdn"].map(i => $(i)?.value);
     caja.innerHTML = '<p id="pfmsg" role="status"></p>' + h; pintado = k;
+    if (F[0] !== undefined && $("mdq")) { if ([...$("mdq").options].some(o => o.value === F[0])) $("mdq").value = F[0]; $("mdw").value = F[1]; $("mdn").value = F[2]; $("mdwl").hidden = !!$("mdq").value; }
     $("pfmsg").textContent = pintado.startsWith(view) ? m : "";
     caja.querySelectorAll("select[data-riv],select[data-ops]").forEach(s => { const x = v[(s.dataset.riv ? "riv" : "ops") + (s.dataset.riv || s.dataset.ops)]; if (x && [...s.options].some(o => o.value === x)) s.value = x; });
     decora(caja);
@@ -267,13 +280,15 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const dibuja0 = draw;
   draw = function () { dibuja0(); if (view === "perfil" || view === "tienda") $("range").hidden = true; pinta(); };
   document.addEventListener("focusout", () => setTimeout(pinta, 300));
-  document.addEventListener("change", e => { if (e.target.id === "pfrol") { edit("r:" + yo.id, +e.target.value); } });
+  document.addEventListener("change", e => { if (e.target.id === "mdq") { $("mdwl").hidden = !!e.target.value; if (!e.target.value) $("mdw").focus(); }
+    if (e.target.id === "pfrol") { edit("r:" + yo.id, +e.target.value); } });
   document.addEventListener("submit", async e => {
     if (e.target.id === "mandar") {
       e.preventDefault();
-      const n = Number($("mdn").value.replace(/[.,\s]/g, "")), a = $("mdq").value;
+      const n = Number($("mdn").value.replace(/[.,\s]/g, "")), a = $("mdq").value || $("mdw").value.trim();
+      if (!$("mdq").value && !B.test(a)) return dice("Escribe la dirección completa de la wallet.");
       if (!Number.isInteger(n) || n < 1) return dice("Escribe cuántas monedas quieres enviar.");
-      if (tengo !== null && n > tengo) return dice(`Solo tienes ${tengo.toLocaleString("es")} ESCUDO.`);
+      if (n > saldo()) return dice(`Solo tienes ${saldo().toLocaleString("es")} ESCUDO.`);
       document.activeElement?.blur();
       return envia(a, n);
     }
@@ -281,6 +296,11 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   document.addEventListener("click", e => {
     const d = e.target.closest("button")?.dataset;
     if (!d) return;
+    if (d.emov) { mov = mov === d.emov ? "" : d.emov; pinta(); $("emov")?.scrollIntoView({block: "nearest"}); }
+    if (d.etodo) $("mdn").value = saldo();
+    const copia = (t, bien) => navigator.clipboard.writeText(t).then(() => dice(bien), () => dice("No se pudo copiar. Selecciónalo y cópialo a mano."));
+    if (d.edir) copia(W, "Dirección copiada.");
+    if (d.eenl) { const u = "https://miescuadra.com/#enviar=" + yo.id; navigator.share && matchMedia("(hover:none)").matches ? navigator.share({title: "La Escuadra", url: u}).catch(() => {}) : copia(u, "Enlace copiado. Quien lo abra ya te tiene elegido para enviarte."); }
     if (d.econ) conecta();
     if (d.ecrea) crea();
     if (d.erec) recupera();
@@ -294,6 +314,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   // La wallet de aquí manda. Si no hay, y ya diste permiso antes, Phantom conecta solo.
   if (copiaDe()) abre(copiaDe()).then(k => { W = k.publicKey.toString(); pinta(); return mira(); }).catch(() => {});
   else setTimeout(() => { if (copiaDe()) return; const p = phantom(); p?.connect({onlyIfTrusted: true}).then(r => { W = r.publicKey.toString(); return mira(); }).catch(() => {}); p?.on?.("accountChanged", k => { if (copiaDe()) return; W = k ? k.toString() : ""; tengo = null; pinta(); mira().catch(() => {}); }); }, 800);
+  { const m = /^#enviar=(\d{1,10})$/.exec(location.hash); if (m) { mov = "env"; aQuien = m[1]; history.replaceState(null, "", location.pathname); addEventListener("load", () => document.querySelector('#tabs [data-v="perfil"]')?.click()); } }
   trae(); setInterval(() => { if (!document.hidden) trae(); }, 120e3);
 }
 if (data) draw();
