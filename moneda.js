@@ -228,7 +228,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const rec = !W ? "<p>Primero crea tu wallet, aquí abajo.</p>" : `<p>Esta es tu dirección. Pásasela a quien te va a enviar ESCUDO.</p><p><span class="cod" style="font-size:14px;overflow-wrap:anywhere" data-es="1">${W}</span></p><div class="bar"><button data-edir="1">Copiar mi dirección</button>${E.jug[yo.id]?.w === W ? '<button data-eenl="1">Compartir un enlace para que me envíen</button>' : ""}</div><p class="dim">Solo sirve para ESCUDO, la moneda de prueba. No mandes aquí monedas con dinero de verdad.</p>`;
     return `<div class="bar">${b("env", "Enviar")}${b("rec", "Recibir")}</div>${mov ? `<div id="emov">${mov === "env" ? env : rec}</div>` : ""}`;
   };
-  const pasos = () => { const h = pasos0(), t = "en total.</p>"; return !E ? h : h.includes(t) ? h.replace(t, () => t + manos()) : manos() + h; };
+  const pasos = () => { const h = pasos0(), t = "en total.</p>"; return !E ? h : h.includes(t) ? h.replace(t, () => t + (window.reparto?.(saldo()) || "") + manos()) : manos() + h; };
   function pasos0() {
     if (!E) return `<p>${falta || "Cargando la moneda…"}</p>`;
     const j = E.jug[yo.id];
@@ -253,7 +253,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   function tiendaHtml() {
     const j = window.perfil?.mio() && E?.jug[yo.id], puede = j && j.w === W && !ocupa, hay = tengo ?? j?.saldo ?? 0, rivales = all().filter(p => p[0] !== yo?.id);
     const por = !E ? falta || "Cargando…" : !window.perfil?.mio() ? "Para comprar, entra primero en Mi perfil." : !W || !j || j.w !== W ? "Para comprar, crea tu wallet en Mi perfil." : `Tienes ${hay.toLocaleString("es")} ESCUDO.`;
-    return `<h2>Tienda</h2>${PRUEBA}${E?.total ? `<p>En juego hay ${E.total.juego.toLocaleString("es")} ESCUDO. El tope es de ${E.total.tope.toLocaleString("es")}, y ${E.total.reserva.toLocaleString("es")} están apartados como reserva de La Escuadra.</p>` : ""}<p>${por}</p><ul class="tien">${Object.entries(TD).filter(([k]) => k !== "pase" || E?.pase).map(([k, [t, n, d, s, riv, ops]]) => {
+    return `<h2>Tienda</h2>${PRUEBA}${E?.total ? `<p>En juego hay ${E.total.juego.toLocaleString("es")} ESCUDO. El tope es de ${E.total.tope.toLocaleString("es")}, y ${E.total.reserva.toLocaleString("es")} están apartados como reserva de La Escuadra.</p>` : ""}<p>${por}</p>${puede ? window.reparto?.(hay) || "" : ""}<ul class="tien">${Object.entries(TD).filter(([k]) => k !== "pase" || E?.pase).map(([k, [t, n, d, s, riv, ops]]) => {
       const pr = k === "aegis" ? E?.aegis || n : n, quienes = riv === 2 && yo ? [[yo.id, "Para mí"], ...rivales] : rivales, falt = puede && hay < pr;
       return `<li><h3>${dib(s)}${t}</h3><p>${d}</p>${riv ? `<select data-riv="${k}" aria-label="${riv === 2 ? "Para quién" : `Rival para ${t}`}">${quienes.map(p => `<option value="${p[0]}">${esc(p[1])}</option>`).join("")}</select>` : ""}${ops ? `<select data-ops="${k}" aria-label="Texto para ${t}">${ops.map((x, i) => `<option value="${i}">${x}</option>`).join("")}</select>` : ""}<div class="pre"><b>${pr.toLocaleString("es")} ESCUDO</b><button data-ecom="${k}" ${puede && !falt ? "" : "disabled"}>${falt ? `Faltan ${(pr - hay).toLocaleString("es")}` : "Comprar"}</button></div></li>`;
     }).join("")}</ul>
