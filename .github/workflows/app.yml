@@ -29,15 +29,19 @@ jobs:
           foreach ($x in $l) { $s = [byte]($x[0] % 256); $w.Write($s); $w.Write($s); $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$x[1].Length); $w.Write([uint32]$d); $d += $x[1].Length }
           foreach ($x in $l) { $w.Write([byte[]]$x[1]) }
           [IO.File]::WriteAllBytes("$pwd\e.ico", $o.ToArray())
-          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /optimize /target:winexe /win32icon:e.ico /out:LaEscuadra.exe /r:System.Web.Extensions.dll /r:System.Security.dll windows\LaEscuadra.cs
+          # WebView2: el componente oficial de Microsoft para mostrar páginas. Va dentro del .exe.
+          Invoke-WebRequest https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.2739.15/microsoft.web.webview2.1.0.2739.15.nupkg -OutFile wv.zip; Expand-Archive wv.zip wv
+          $c = (Get-ChildItem wv\lib -Recurse -Filter Microsoft.Web.WebView2.Core.dll | ? FullName -match 'net4').FullName | select -First 1; $f = (Get-ChildItem wv\lib -Recurse -Filter Microsoft.Web.WebView2.WinForms.dll | ? FullName -match 'net4').FullName | select -First 1
+          $n = 'wv\runtimes\win-x64\native\WebView2Loader.dll'; foreach ($x in $c, $f) { if ((Get-AuthenticodeSignature $x).Status -ne 'Valid') { throw "Firma no válida: $x" } }
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /optimize /target:winexe /platform:x64 /win32icon:e.ico /out:LaEscuadra.exe /r:System.Web.Extensions.dll /r:System.Security.dll /r:$c /r:$f "/resource:$c,Microsoft.Web.WebView2.Core.dll" "/resource:$f,Microsoft.Web.WebView2.WinForms.dll" "/resource:$n,WebView2Loader.dll" windows\LaEscuadra.cs
           if ($LASTEXITCODE) { exit 1 }
       - name: Comprobar que abre
         shell: powershell
         run: |
-          $p = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 8; $p.Refresh()
+          $p = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 40; $p.Refresh()
           if ($p.HasExited -or $p.MainWindowTitle -ne 'La Escuadra') { throw "No abre: $($p.MainWindowTitle)" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
-          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; $p.Kill()
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $er = "$env:LOCALAPPDATA\LaEscuadra\error.txt"; if (Test-Path $er) { Get-Content $er; throw "La página no abrió" }; $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; $p.Kill()
       - uses: actions/upload-artifact@v4
         with: {name: captura, path: captura.png}
       - name: Publicar
@@ -45,5 +49,5 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           V=$(grep -o 'VERSION = [0-9]*' windows/LaEscuadra.cs | grep -o '[0-9]*')
-          gh release view "app-v$V" >/dev/null 2>&1 || gh release create "app-v$V" --latest --title "La Escuadra para Windows, versión $V" --notes "Descarga LaEscuadra.exe y ábrela. Arranca con Windows, avisa y enseña tarjetas encima de Dota 2."
+          gh release view "app-v$V" >/dev/null 2>&1 || gh release create "app-v$V" --latest --title "La Escuadra para Windows, versión $V" --notes "Descarga LaEscuadra.exe y ábrela. Es miescuadra.com completa en su propia ventana, y enseña tarjetas encima de Dota 2."
           gh release upload "app-v$V" LaEscuadra.exe --clobber
