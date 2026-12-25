@@ -9,6 +9,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
 using System.Net;
+using System.Net.WebSockets;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -21,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("6.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("7.0.0.0")]
 
 static class App {
-  public const int VERSION = 6;
+  public const int VERSION = 7;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -141,6 +142,58 @@ class Capa : Form {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics; int y = 0; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
     foreach (var x in L) { int h = Alto(g, x[1]); using (var b = new SolidBrush(App.Panel)) g.FillRectangle(b, 0, y, Width, h); using (var b = new SolidBrush(x[0] == "2" ? App.Oro : x[0] == "1" ? App.Rojo : App.Verde)) g.FillRectangle(b, 0, y, App.E(3), h); using (var b = new SolidBrush(App.Letra)) g.DrawString(x[1], f, b, new RectangleF(App.E(11), y + App.E(tam == 0 ? 3 : 6), Width - App.E(18), h)); y += h + 4; }
+  }
+}
+
+// El aviso que sube desde la esquina de abajo, como los de Steam. No quita el foco. Al pulsarlo abre lo que toca.
+class Tostada : Form {
+  static readonly List<Tostada> todas = new List<Tostada>(); static readonly Dictionary<string, Image> fotos = new Dictionary<string, Image>(); static byte[] tono;
+  readonly string nom, txt, sub; readonly Action al; Image foto; readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 15 }; float k; int quedan; bool sale, encima, cruz; readonly Font f1 = new Font("Segoe UI", 11.5f, FontStyle.Bold), f2 = new Font("Segoe UI", 10f), f3 = new Font("Segoe UI", 8.5f);
+  public Tostada(string nombre, string subt, string texto, string id, Action abre, int seg = 9) {
+    nom = nombre; sub = subt; txt = texto; al = abre; quedan = seg * 1000; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None; BackColor = App.Fondo; DoubleBuffered = true; Cursor = Cursors.Hand; Size = new Size(App.E(350), App.E(104)); Text = "Aviso de La Escuadra";
+    while (todas.Count > 2) todas[0].Fin(); todas.Add(this); Pon(); t.Tick += delegate { Paso(); }; if (id != "") Foto(id);
+  }
+  protected override bool ShowWithoutActivation { get { return true; } }
+  protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x80 | 0x8 | 0x8000000; c.ClassStyle |= 0x20000; return c; } }
+  protected override void OnShown(EventArgs e) { base.OnShown(e); t.Start(); if (todas.Count > 0 && todas[todas.Count - 1] == this) Suena(); }
+  void Pon() { var a = Screen.PrimaryScreen.WorkingArea; int y = a.Bottom - App.E(12); for (int i = todas.Count - 1; i >= 0 && todas[i] != this; i--) y -= todas[i].Height + App.E(8); float s = 1 - (1 - k) * (1 - k) * (1 - k); Location = new Point(a.Right - Width - App.E(12), y - Height + (int)((1 - s) * (Height + App.E(30)))); Opacity = Math.Min(1, .15 + s); }
+  void Paso() { if (sale) { k -= .09f; if (k <= 0) { Fin(); return; } } else { if (k < 1) k = Math.Min(1, k + .06f); if (!encima && (quedan -= 15) <= 0) sale = true; } Pon(); }
+  void Fin() { t.Stop(); todas.Remove(this); if (!IsDisposed) { Close(); Dispose(); } }
+  Rectangle X { get { return new Rectangle(Width - App.E(30), App.E(4), App.E(26), App.E(26)); } }
+  protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); encima = true; Invalidate(); }
+  protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); encima = cruz = false; quedan = Math.Max(quedan, 2500); Invalidate(); }
+  protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); bool c = X.Contains(e.Location); if (c != cruz) { cruz = c; Invalidate(); } }
+  protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); if (e.Button == MouseButtons.Left && !X.Contains(e.Location) && al != null) al(); sale = true; }
+  protected override void OnPaint(PaintEventArgs e) {
+    var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit; var r = new Rectangle(0, 0, Width, Height); int m = App.E(14), a = App.E(56);
+    using (var b = new LinearGradientBrush(r, encima ? Color.FromArgb(84, 44, 108) : Color.FromArgb(66, 34, 86), Color.FromArgb(24, 13, 34), 25f)) g.FillRectangle(b, r); using (var b = new SolidBrush(App.Oro)) g.FillRectangle(b, 0, 0, App.E(4), Height); using (var p = new Pen(Color.FromArgb(110, 74, 138))) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+    var q = new Rectangle(m + App.E(4), m, a, a);
+    using (var c = new GraphicsPath()) {
+      int d = App.E(12); c.AddArc(q.X, q.Y, d, d, 180, 90); c.AddArc(q.Right - d, q.Y, d, d, 270, 90); c.AddArc(q.Right - d, q.Bottom - d, d, d, 0, 90); c.AddArc(q.X, q.Bottom - d, d, d, 90, 90); c.CloseFigure(); var st = g.Save(); g.SetClip(c);
+      if (foto != null) g.DrawImage(foto, q); else { using (var b = new SolidBrush(Color.FromArgb(90, 52, 116))) g.FillRectangle(b, q); using (var z = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center }) using (var fg = new Font("Georgia", 22f, FontStyle.Bold)) using (var b = new SolidBrush(App.Oro)) g.DrawString(nom == "" ? "E" : nom.Substring(0, 1).ToUpper(), fg, b, q, z); }
+      g.Restore(st); using (var p = new Pen(App.Oro, App.E(2))) g.DrawPath(p, c);
+    }
+    int x = q.Right + App.E(12), w = Width - x - App.E(12);
+    using (var z = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.LineLimit }) {
+      using (var b = new SolidBrush(App.Oro)) g.DrawString(nom, f1, b, new RectangleF(x, App.E(9), w - App.E(22), f1.Height + 2), z); using (var b = new SolidBrush(App.Suave)) g.DrawString(sub, f3, b, new RectangleF(x, App.E(32), w, f3.Height + 3), z); using (var b = new SolidBrush(App.Letra)) g.DrawString(txt, f2, b, new RectangleF(x, App.E(51), w, f2.Height * 2 + 5), z);
+    }
+    if (encima) using (var p = new Pen(cruz ? Color.White : App.Suave, 1.6f * App.Esc)) { var c = X; int o = App.E(8); g.DrawLine(p, c.X + o, c.Y + o, c.Right - o, c.Bottom - o); g.DrawLine(p, c.Right - o, c.Y + o, c.X + o, c.Bottom - o); }
+  }
+  // La foto de Steam de quien escribe. Es pública; si no se puede leer, queda su inicial.
+  void Foto(string id) {
+    lock (fotos) if (fotos.TryGetValue(id, out foto)) return; long n; if (!long.TryParse(id, out n)) return;
+    ThreadPool.QueueUserWorkItem(delegate { try { using (var c = new WebClient()) { string s = c.DownloadString("https://steamcommunity.com/profiles/" + (76561197960265728L + n) + "?xml=1"); var m = Regex.Match(s, "<avatarMedium><!\\[CDATA\\[(https://avatars\\.[a-z.]*steamstatic\\.com/[\\w/.]+)\\]\\]>"); if (!m.Success) return; var i = Image.FromStream(new MemoryStream(c.DownloadData(m.Groups[1].Value))); lock (fotos) fotos[id] = i; BeginInvoke((Action)(() => { foto = i; Invalidate(); })); } } catch { } });
+  }
+  // Dos notas cortas, hechas aquí mismo.
+  static void Suena() {
+    try {
+      if (tono == null) {
+        int R = 22050, n = R * 42 / 100; var o = new MemoryStream(); var w = new BinaryWriter(o); w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + n * 2); w.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(R); w.Write(R * 2); w.Write((short)2); w.Write((short)16); w.Write(Encoding.ASCII.GetBytes("data")); w.Write(n * 2);
+        for (int i = 0; i < n; i++) { double s = i / (double)R, v = Math.Sin(6.2832 * 659 * s) * Math.Exp(-s * 14); if (s > .11) v += Math.Sin(6.2832 * 988 * (s - .11)) * Math.Exp(-(s - .11) * 11); w.Write((short)(v * 7000)); }
+        tono = o.ToArray();
+      }
+      new System.Media.SoundPlayer(new MemoryStream(tono)).Play();
+    } catch { }
   }
 }
 
@@ -289,7 +342,26 @@ class Ventana : Marco {
     Pon(new Label { ForeColor = App.Suave, Font = new Font("Segoe UI", 9.5f), Text = T("En Dota usa el modo «Ventana sin bordes» para ver las tarjetas. La app sigue junto al reloj de Windows aunque la cierres.", "Use borderless window mode in Dota to see the cards. The app stays next to the Windows clock even if you close it.") }, 20, 570, 420, 80);
     var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
     icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
-    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; reloj.Start(); if (App.Llave != "") App.PonDota();
+    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
+    if (Environment.GetEnvironmentVariable("ESCUADRA_AVISO") == "1") BeginInvoke((Action)(() => { new Tostada("Killer", T("te escribió un mensaje", "sent you a message"), T("Entra, que nos falta uno para la ranked. Ya estamos en el canal de voz.", "Come in, we need one more for ranked. We are already in the voice channel."), "1103884583", null, 90).Show(); }));
+  }
+  // Una conexión abierta con la página: cuando hay algo nuevo para ti, avisa y se pide en ese momento.
+  void Escucha() {
+    int mal = 0; while (true) {
+      string ll = App.Llave; if (ll == "") { Thread.Sleep(4000); continue; }
+      try {
+        using (var c = new ClientWebSocket()) {
+          c.Options.SetRequestHeader("X-Llave", ll); c.Options.KeepAliveInterval = TimeSpan.FromSeconds(30); var fin = new CancellationTokenSource(20000); c.ConnectAsync(new Uri(Regex.Replace(App.Web, "^http", "ws") + "/api/aviso"), fin.Token).Wait(); mal = 0; Ya(); var b = new ArraySegment<byte>(new byte[256]);
+          while (c.State == WebSocketState.Open && App.Llave == ll) { var r = c.ReceiveAsync(b, CancellationToken.None).Result; if (r.MessageType == WebSocketMessageType.Close) break; Ya(); }
+        }
+      } catch { } mal = Math.Min(mal + 1, 6); Thread.Sleep(5000 * mal * mal);
+    }
+  }
+  bool otra; void Ya() { try { BeginInvoke((Action)(() => { proxima = seg; if (pidiendo) otra = true; })); } catch { } }
+  void Aviso(string[] x) {
+    if (pag != null && !pag.IsDisposed && pag.Visible && Form.ActiveForm == pag) return;   // ya lo está viendo en la página
+    var m = Regex.Match(x[2], "^pm(\\d{1,10})$"); string u = Regex.IsMatch(x[2], "^\\w{1,20}$") ? "#" + x[2] : ""; Action abre = delegate { Ve(u); };
+    if (m.Success) new Tostada(Regex.Replace(x[0], "^(Mensaje de|Message from) ", ""), T("te escribió un mensaje", "sent you a message"), x[1], m.Groups[1].Value, abre).Show(); else new Tostada(x[0], "La Escuadra", x[1], "", abre).Show();
   }
   static bool Seguro(Func<bool> f) { try { return f(); } catch { return false; } }
   X Pon<X>(X c, int x, int y, int w, int h) where X : Control { c.SetBounds(App.E(x), App.E(y) + Alto, App.E(w), App.E(h)); if (c is Label && c.BackColor == BackColor) c.BackColor = Color.Transparent; Controls.Add(c); return c; }
@@ -350,7 +422,7 @@ class Ventana : Marco {
     var fi = new StringBuilder(); foreach (var x in datos) fi.Append(x[1]).Append('\n'); if (fi.ToString() != firma) { firma = fi.ToString(); finNuevo = DateTime.Now.AddSeconds(16); }
     var nuevos = new List<string[]>(); if (d.TryGetValue("av", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; nuevos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]), Convert.ToString(y[2]) }); }
     ult = N(d, "ult"); Pinta(d);
-    if (nuevos.Count > 0 && App.Lee("avisa", "1") == "1") { var u = nuevos[nuevos.Count - 1]; if (dotaDelante) { sueltos.Clear(); foreach (var x in nuevos) sueltos.Add(new[] { "2", x[0] + "\n" + x[1] }); finSueltos = DateTime.Now.AddSeconds(14); } else Globo(nuevos.Count > 1 ? T(nuevos.Count + " avisos. ", nuevos.Count + " notices. ") + u[0] : u[0], u[1], App.Web + "/#" + (Regex.IsMatch(u[2], "^\\w{1,20}$") ? u[2] : "")); }
+    if (nuevos.Count > 0 && App.Lee("avisa", "1") == "1") { if (dotaDelante) { sueltos.Clear(); foreach (var x in nuevos) sueltos.Add(new[] { "2", x[0] + "\n" + x[1] }); finSueltos = DateTime.Now.AddSeconds(14); } else foreach (var x in nuevos) Aviso(x); } if (otra) { otra = false; proxima = seg + 1; }
     if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); Globo(T("Hay una versión nueva", "New version available"), T("Abre La Escuadra y pulsa Actualizar.", "Open La Escuadra and press Update."), ""); }
   }
   void Pinta(Dictionary<string, object> d) {
