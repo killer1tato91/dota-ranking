@@ -10,10 +10,10 @@ const limpia = (t, n) => typeof t === "string" ? t.normalize("NFC").replace(/[\p
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join(""), ent = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
 // n: nombre. d: descripción. p: precio en ESCUDO. c: lo que cuesta, en centavos. u: unidades. f: qué datos hacen falta para enviarlo (0 nada, 1 dirección, 2 correo electrónico, 3 enlace de intercambio de Steam).
 const PRIMEROS = [
-  {n: "Tarjeta de Steam de $5", d: "Saldo para tu cuenta de Steam. Se envía como regalo digital.", p: 3000, c: 500, u: 8, f: 0},
-  {n: "Tarjeta de Steam de $10", d: "Saldo para tu cuenta de Steam. Se envía como regalo digital.", p: 5500, c: 1000, u: 2, f: 0},
-  {n: "Figura impresa en 3D", d: "El escudo de La Escuadra con tu nombre, hecho en nuestra impresora. Envío a Estados Unidos incluido.", p: 4500, c: 800, u: 2, f: 1},
-  {n: "Camiseta de La Escuadra", d: "De algodón, en tu talla. Envío a Estados Unidos incluido.", p: 11000, c: 2200, u: 1, f: 1}
+  {n: "Tarjeta de Steam de $5", d: "Saldo para tu cuenta de Steam. Se envía como regalo digital.", p: 15000, c: 500, u: 8, f: 0},
+  {n: "Tarjeta de Steam de $10", d: "Saldo para tu cuenta de Steam. Se envía como regalo digital.", p: 28000, c: 1000, u: 2, f: 0},
+  {n: "Figura impresa en 3D", d: "El escudo de La Escuadra con tu nombre, hecho en nuestra impresora. Envío a Estados Unidos incluido.", p: 20000, c: 800, u: 2, f: 1},
+  {n: "Camiseta de La Escuadra", d: "De algodón, en tu talla. Envío a Estados Unidos incluido.", p: 55000, c: 2200, u: 1, f: 1}
 ];
 
 export class Canje extends Bolsa {
@@ -26,6 +26,12 @@ export class Canje extends Bolsa {
     if (!this.lee("premios-2", 0)) {
       for (const x of this.q("SELECT id, v FROM premios")) { const v = JSON.parse(x.v); if (/^Tarjeta de Steam/.test(v.n)) this.q("UPDATE premios SET v = ? WHERE id = ?", JSON.stringify({...v, f: 2, d: "Saldo para tu cuenta de Steam. Te llega por correo electrónico."}), x.id); }
       this.q("INSERT INTO premios VALUES (?, ?, 1)", azar(4), JSON.stringify({n: "Objeto de Dota 2", d: "Un objeto sencillo del mercado de Steam, de unos 10 centavos. Lo elegimos nosotros y se envían todos juntos una vez al mes.", p: 1500, c: 10, u: 999, f: 3, g: 1})); this.pone("premios-2", 1);
+    }
+    // Precios nuevos: con los de antes, una racha de un solo día alcanzaba para una tarjeta. Si alguien ya cambió un precio a mano, se respeta.
+    if (!this.lee("premios-3", 0)) {
+      const N = {3000: 15000, 5500: 28000, 4500: 20000, 11000: 55000};
+      for (const x of this.q("SELECT id, v FROM premios")) { const v = JSON.parse(x.v), y = PRIMEROS.find(z => z.n === v.n); if (y && N[v.p] === y.p) this.q("UPDATE premios SET v = ? WHERE id = ?", JSON.stringify({...v, p: y.p}), x.id); }
+      this.pone("premios-3", 1);
     }
   }
   // Lo que se aprobó y no se pagó en 3 días vuelve a estar disponible.
