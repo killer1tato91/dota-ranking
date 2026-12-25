@@ -1,14 +1,14 @@
-// Recompensas: premios de verdad que se piden con ESCUDO ganado jugando. Los paga un fondo en dólares que pone La Escuadra.
+// Recompensas: premios de verdad que se piden con ESCUDO ganado jugando. Los paga un fondo en dólares y la bolsa de las suscripciones (ver bolsa.js). Las tarjetas y lo demás son para suscriptores; los premios con g: 1 los pide cualquiera.
 // Pasos: el jugador pide → un administrador aprueba → el jugador paga (quema las monedas con la nota «escuadra:canje:ID») → se entrega.
 // Así nadie gasta monedas en algo que no se va a entregar. ESCUDO no se compra ni se cambia por dinero.
-import {Juego} from "./juego.js";
+import {Bolsa} from "./bolsa.js";
 import {ACCIONES} from "./sala.js";
 
 const RED = "https://api.devnet.solana.com", DIA = 864e5, PLAZO = 3 * DIA, CADA = 30 * DIA, PARTIDAS = 20, FONDO = 10000, HORA = 36e5;
 const VIVOS = "('pedido', 'aprobado', 'pagado', 'entregado')";
 const limpia = (t, n) => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join(""), ent = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
-// n: nombre. d: descripción. p: precio en ESCUDO. c: lo que cuesta, en centavos. u: unidades. f: 1 si se envía por correo.
+// n: nombre. d: descripción. p: precio en ESCUDO. c: lo que cuesta, en centavos. u: unidades. f: qué datos hacen falta para enviarlo (0 nada, 1 dirección, 2 correo electrónico, 3 enlace de intercambio de Steam).
 const PRIMEROS = [
   {n: "Tarjeta de Steam de $5", d: "Saldo para tu cuenta de Steam. Se envía como regalo digital.", p: 3000, c: 500, u: 8, f: 0},
   {n: "Tarjeta de Steam de $10", d: "Saldo para tu cuenta de Steam. Se envía como regalo digital.", p: 5500, c: 1000, u: 2, f: 0},
@@ -16,39 +16,44 @@ const PRIMEROS = [
   {n: "Camiseta de La Escuadra", d: "De algodón, en tu talla. Envío a Estados Unidos incluido.", p: 11000, c: 2200, u: 1, f: 1}
 ];
 
-export class Canje extends Juego {
+export class Canje extends Bolsa {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS premios (id TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)");
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS canjes (id TEXT PRIMARY KEY, quien INTEGER NOT NULL, premio TEXT NOT NULL, n TEXT NOT NULL, p INTEGER NOT NULL, c INTEGER NOT NULL, f INTEGER NOT NULL, est TEXT NOT NULL, at INTEGER NOT NULL, cambio INTEGER NOT NULL, ver INTEGER NOT NULL, sig TEXT UNIQUE, falla INTEGER NOT NULL DEFAULT 0, dato TEXT NOT NULL DEFAULT '', nota TEXT NOT NULL DEFAULT '')");
     if (!this.lee("premios-1", 0)) { PRIMEROS.forEach((x, i) => this.q("INSERT INTO premios VALUES (?, ?, ?)", azar(4), JSON.stringify(x), Date.now() + i)); this.pone("fondo", FONDO); this.pone("premios-1", 1); }
+    try { ctx.storage.sql.exec("ALTER TABLE canjes ADD COLUMN g INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
+    if (!this.lee("premios-2", 0)) {
+      for (const x of this.q("SELECT id, v FROM premios")) { const v = JSON.parse(x.v); if (/^Tarjeta de Steam/.test(v.n)) this.q("UPDATE premios SET v = ? WHERE id = ?", JSON.stringify({...v, f: 2, d: "Saldo para tu cuenta de Steam. Te llega por correo electrónico."}), x.id); }
+      this.q("INSERT INTO premios VALUES (?, ?, 1)", azar(4), JSON.stringify({n: "Objeto de Dota 2", d: "Un objeto sencillo del mercado de Steam, de unos 10 centavos. Lo elegimos nosotros y se envían todos juntos una vez al mes.", p: 1500, c: 10, u: 999, f: 3, g: 1})); this.pone("premios-2", 1);
+    }
   }
   // Lo que se aprobó y no se pagó en 3 días vuelve a estar disponible.
   vence() { this.q("UPDATE canjes SET est = 'vencido', cambio = ? WHERE est = 'aprobado' AND sig IS NULL AND cambio < ?", Date.now(), Date.now() - PLAZO); }
-  libre() { return this.lee("fondo", 0) - this.q(`SELECT COALESCE(SUM(c), 0) AS n FROM canjes WHERE est IN ${VIVOS}`)[0].n; }
+  libre() { return this.lee("fondo", 0) + this.enPremios() - this.q(`SELECT COALESCE(SUM(c), 0) AS n FROM canjes WHERE est IN ${VIVOS}`)[0].n; }
   premio(id) { const x = this.q("SELECT v FROM premios WHERE id = ?", String(id))[0]; if (!x) return null; const v = JSON.parse(x.v); return {id, ...v, q: Math.max(0, v.u - this.q(`SELECT COUNT(*) AS n FROM canjes WHERE premio = ? AND est IN ${VIVOS}`, id)[0].n)}; }
   premios() {
-    this.vence(); const l = this.libre();
-    return {fondo: this.lee("fondo", 0), libre: Math.max(0, l), min: PARTIDAS, l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : x.q})),
+    this.vence(); const l = this.libre(), mes = this.delMes();
+    return {bol: this.bolsa(0), fondo: this.lee("fondo", 0), libre: Math.max(0, l), min: PARTIDAS, l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : x.g && c ? Math.min(x.q, Math.floor(mes / c)) : x.q})),
       dados: this.q("SELECT quien, n, cambio, ver FROM canjes WHERE est = 'entregado' ORDER BY cambio DESC LIMIT 20").map(x => [x.ver ? this.apodo(x.quien) : "", x.n, x.cambio])};
   }
   // La moneda: quién tiene cuánto. Se guarda un minuto; si no se puede leer, vale lo último.
   async moneda() {
     if (!this.mon || Date.now() - this.mon.at > this.minimo) try {
       const r = await fetch(this.fuente + "?t=" + Math.floor(Date.now() / 6e4), {signal: AbortSignal.timeout(10000)}), d = r.ok && await r.json();
-      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), j: d.jugadores || {}}; this.pone("sus", d.sus || {}); }
+      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), j: d.jugadores || {}}; this.pone("sus", d.sus || {}); this.mira(this.mon.j); }
     } catch (e) { console.error(e); }
     return this.mon || {at: 0, mint: "", j: {}};
   }
   // Solo cuentan las monedas ganadas jugando, no las que te enviaron: así no sirve juntar varias cuentas.
   cuentas(id, m) {
-    const j = m.j[id] || {}, uso = this.q("SELECT COALESCE(SUM(p), 0) AS n FROM canjes WHERE quien = ? AND est IN ('aprobado', 'pagado', 'entregado')", id)[0].n;
-    return {saldo: +j.saldo || 0, puede: Math.max(0, (+j.ganado || 0) - uso), w: typeof j.w === "string" ? j.w : "", partidas: this.carga().get(id)?.d?.[90]?.[0] ?? 0};
+    const j = m.j[id] || {}, uso = this.q("SELECT COALESCE(SUM(p), 0) AS n FROM canjes WHERE quien = ? AND est IN ('aprobado', 'pagado', 'entregado')", id)[0].n, usoS = this.q("SELECT COALESCE(SUM(p), 0) AS n FROM canjes WHERE quien = ? AND g = 0 AND at >= COALESCE((SELECT alta FROM suscr WHERE id = quien), 0) AND est IN ('aprobado', 'pagado', 'entregado')", id)[0].n, puede = Math.max(0, (+j.ganado || 0) - uso);
+    return {saldo: +j.saldo || 0, puede, puedeS: Math.min(puede, Math.max(0, this.minado(id, +j.ganado || 0) - usoS)), w: typeof j.w === "string" ? j.w : "", partidas: this.carga().get(id)?.d?.[90]?.[0] ?? 0};
   }
   async misPremios(w, id) {
     const m = await this.moneda(), x = this.cuentas(id, m), adm = this.nivel(id) > 1, C = "id, premio, n, p, f, est, at, cambio, sig, falla, nota";
-    this.da(w, {k: "prs", ...this.premios(), yo: {saldo: x.saldo, puede: x.puede, partidas: x.partidas, w: x.w}, m: this.q(`SELECT ${C} FROM canjes WHERE quien = ? ORDER BY at DESC LIMIT 20`, id),
-      ...adm ? {adm: this.q(`SELECT ${C}, quien, c, dato FROM canjes WHERE est IN ('pedido', 'aprobado', 'pagado') ORDER BY at LIMIT 100`).map(y => ({...y, quien: [y.quien, this.apodo(y.quien)]})), costos: Object.fromEntries(this.q("SELECT id FROM premios").map(y => [y.id, this.premio(y.id).c]))} : {}});
+    this.da(w, {k: "prs", ...this.premios(), bol: this.bolsa(id), yo: {saldo: x.saldo, puede: x.puede, puedeS: x.puedeS, sus: this.susc(id) ? 1 : 0, partidas: x.partidas, w: x.w}, m: this.q(`SELECT ${C} FROM canjes WHERE quien = ? ORDER BY at DESC LIMIT 20`, id),
+      ...adm ? {adm: this.q(`SELECT ${C}, quien, c, dato FROM canjes WHERE est IN ('pedido', 'aprobado', 'pagado') ORDER BY at LIMIT 100`).map(y => ({...y, quien: [y.quien, this.apodo(y.quien)]})), costos: Object.fromEntries(this.q("SELECT id FROM premios").map(y => [y.id, this.premio(y.id).c])), ...this.nivel(id) > 2 ? {badm: this.bolsaAdm()} : {}} : {}});
   }
   refresca(...ids) { for (const x of this.todas()) if (ids.includes(x.s.id) || this.nivel(x.s.id) > 1) this.misPremios(x.w, x.s.id); }
   jefes() { return [...new Set([1103884583, ...this.q("SELECT id FROM roles WHERE rol = 'admin'").map(x => x.id)])]; }
@@ -74,10 +79,11 @@ Object.assign(ACCIONES, {
       if (this.callado(s.id)) return err("callado"); if (!d.mayor) return err("pr-edad");
       const m = await this.moneda(); this.vence();
       const x = this.premio(String(d.id)), y = this.cuentas(s.id, m); if (!x || !x.q || x.c > this.libre()) return err("pr-agotado");
+      if (x.g ? x.c > this.delMes() : !this.susc(s.id)) return err(x.g ? "pr-agotado" : "pr-sus");
       if (this.q("SELECT 1 FROM canjes WHERE quien = ? AND est IN ('pedido', 'aprobado', 'pagado')", s.id).length) return err("pr-ya");
       if (this.q("SELECT 1 FROM canjes WHERE quien = ? AND est = 'entregado' AND at > ?", s.id, Date.now() - CADA).length) return err("pr-mes");
-      if (y.partidas < PARTIDAS) return err("pr-partidas"); if (y.saldo < x.p || y.puede < x.p) return err("pr-monedas");
-      const a = Date.now(); this.q("INSERT INTO canjes (id, quien, premio, n, p, c, f, est, at, cambio, ver) VALUES (?, ?, ?, ?, ?, ?, ?, 'pedido', ?, ?, ?)", azar(6), s.id, x.id, x.n, x.p, x.c, x.f, a, a, d.ver ? 1 : 0);
+      if (y.partidas < PARTIDAS) return err("pr-partidas"); if (y.saldo < x.p || (x.g ? y.puede : y.puedeS) < x.p) return err("pr-monedas");
+      const a = Date.now(); this.q("INSERT INTO canjes (id, quien, premio, n, p, c, f, est, at, cambio, ver, g) VALUES (?, ?, ?, ?, ?, ?, ?, 'pedido', ?, ?, ?, ?)", azar(6), s.id, x.id, x.n, x.p, x.c, x.f, a, a, d.ver ? 1 : 0, x.g ? 1 : 0);
       this.manda(this.jefes(), ["Piden un premio", `${this.apodo(s.id)} pide: ${x.n}.`], ["Prize request", `${this.apodo(s.id)} asks for: ${x.n}.`], "premios");
       return this.refresca(s.id);
     }
@@ -102,7 +108,7 @@ Object.assign(ACCIONES, {
     if (this.nivel(s.id) < 2) return this.da(w, {k: "err", t: "permiso"}); const a = Date.now();
     if (d.q === "fondo") { if (this.nivel(s.id) < 3) return this.da(w, {k: "err", t: "permiso"}); if (ent(d.v, 0, 1e6)) this.pone("fondo", d.v); return this.refresca(s.id); }
     if (d.q === "premio") {
-      const x = d.v, v = x && {n: limpia(x.n, 40), d: limpia(x.d, 160), p: x.p, c: x.c, u: x.u, f: x.f ? 1 : 0}, id = String(d.id || "");
+      const x = d.v, v = x && {n: limpia(x.n, 40), d: limpia(x.d, 160), p: x.p, c: x.c, u: x.u, f: ent(x.f, 0, 3) ? x.f : 0, g: x.g ? 1 : 0}, id = String(d.id || "");
       if (d.v === null) this.q("DELETE FROM premios WHERE id = ?", id);
       else if (!v || v.n.length < 3 || !ent(v.p, 1, 1e6) || !ent(v.c, 0, 1e5) || !ent(v.u, 0, 999)) return this.da(w, {k: "err", t: "pr-datos"});
       else if (id) this.q("UPDATE premios SET v = ? WHERE id = ?", JSON.stringify(v), id);
