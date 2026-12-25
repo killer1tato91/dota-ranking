@@ -20,7 +20,7 @@ export const conBotin = B => class extends B {
   constructor(ctx, env) {
     super(ctx, env); const q = ctx.storage.sql;
     q.exec("CREATE TABLE IF NOT EXISTS botin (quien INTEGER NOT NULL, o TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (quien, o))"); q.exec("CREATE TABLE IF NOT EXISTS cofresz (quien INTEGER NOT NULL, dia INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (quien, dia))");
-    q.exec("CREATE TABLE IF NOT EXISTS mazg (quien INTEGER PRIMARY KEY, polvo INTEGER NOT NULL DEFAULT 0, eq TEXT NOT NULL DEFAULT '{}')"); q.exec("CREATE TABLE IF NOT EXISTS mazr (quien INTEGER NOT NULL, dif INTEGER NOT NULL, piso INTEGER NOT NULL, t INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (quien, dif))");
+    q.exec("CREATE TABLE IF NOT EXISTS mazg (quien INTEGER PRIMARY KEY, polvo INTEGER NOT NULL DEFAULT 0, eq TEXT NOT NULL DEFAULT '{}')"); q.exec("CREATE TABLE IF NOT EXISTS mazr (quien INTEGER NOT NULL, dif INTEGER NOT NULL, piso INTEGER NOT NULL, t INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (quien, dif))"); q.exec("CREATE TABLE IF NOT EXISTS duelos (quien INTEGER NOT NULL, modo INTEGER NOT NULL, g INTEGER NOT NULL DEFAULT 0, j INTEGER NOT NULL DEFAULT 0, b INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (quien, modo))");
   }
   mazg(id) { const x = this.q("SELECT polvo, eq FROM mazg WHERE quien = ?", id)[0]; return {polvo: x?.polvo || 0, eq: x ? JSON.parse(x.eq) : {}}; }
   cofresDe(id) { const max = this.susc(id) ? 3 : 1; return {max, van: Math.min(max, this.q("SELECT n FROM cofresz WHERE quien = ? AND dia = ?", id, diaDe(seg()))[0]?.n || 0)}; }
@@ -36,5 +36,8 @@ export const conBotin = B => class extends B {
     return {k: "cof", o, rep, polvo: rep ? POLVO[r] : 0, quedan: c.max - c.van - 1};
   }
   marca(id, dif, piso, t) { const x = this.q("SELECT piso, t FROM mazr WHERE quien = ? AND dif = ?", id, dif)[0]; if (!x || piso > x.piso || piso === x.piso && t < x.t) this.q("INSERT OR REPLACE INTO mazr VALUES (?, ?, ?, ?, ?)", id, dif, piso, t, seg()); }
+  // Partidas contra otros. modo 1: todos contra todos, 2: grupo contra grupo. g ganadas, j jugadas, b bajas.
+  duelo(id, modo, g, b) { this.q("INSERT INTO duelos VALUES (?, ?, ?, 1, ?) ON CONFLICT(quien, modo) DO UPDATE SET g = g + excluded.g, j = j + 1, b = b + excluded.b", id, modo, g ? 1 : 0, b | 0); }
+  duelistas(modo) { return this.q("SELECT quien, g, j, b FROM duelos WHERE modo = ? AND g > 0 ORDER BY g DESC, b DESC, j LIMIT 10", modo).map(x => [this.apodo(x.quien), x.g, x.j, x.b]); }
   mejores() { return this.q("SELECT quien, dif, piso, t FROM mazr ORDER BY dif DESC, piso DESC, t LIMIT 60").filter((x, i, l) => l.findIndex(y => y.quien === x.quien) === i).slice(0, 10).map(x => [this.apodo(x.quien), x.dif, x.piso, x.t]); }
 };
