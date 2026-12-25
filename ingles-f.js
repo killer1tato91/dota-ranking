@@ -167,6 +167,9 @@ Misiones|Missions
 Rol y grupo|Role and group
 Puestos y misiones|Ranks and missions
 Ya elegiste tus contratos de hoy.|You already picked today's contracts.
+Los contratos difíciles son para suscriptores.|Hard contracts are for subscribers.
+~ También eliges 3 contratos al día en Misiones, incluidos los difíciles; sin ella, uno.|~ You also pick 3 contracts a day in Missions, hard ones included; without it, one.
+También eliges 3 contratos al día en Misiones, incluidos los difíciles; sin ella, uno.|You also pick 3 contracts a day in Missions, hard ones included; without it, one.
 Ese contrato ya cambió.|That contract has changed.
 Mira los de hoy.|Look at today's.
 Pedir premios en Recompensas, comprar objetos y pases en la Tienda, enviarlos a otros jugadores o usarlos en el Mercado.|Request prizes in Rewards, buy items and passes in the Shop, send them to other players or use them in the Market.
