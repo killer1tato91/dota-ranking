@@ -53,7 +53,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const sano = d => {
     if (d?.version !== 1 || !B.test(d.mint) || typeof d.jugadores !== "object") return null;
     const id = x => /^\d{1,10}$/.test(x);
-    return {mint: d.mint, total: ['tope', 'reserva', 'juego'].every(k => num(d.total?.[k])) ? d.total : null, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500, auto: d.auto === 1, pase: num(d.pase) ? d.pase : 0,
+    return {mint: d.mint, caja: B.test(d.caja) ? d.caja : "", total: ['tope', 'reserva', 'juego'].every(k => num(d.total?.[k])) ? d.total : null, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500, auto: d.auto === 1, pase: num(d.pase) ? d.pase : 0,
       jug: Object.fromEntries(Object.entries(d.jugadores).filter(([k, j]) => id(k) && B.test(j?.w) && num(j.saldo) && num(j.ganado))),
       lista: (Array.isArray(d.lista) ? d.lista : []).filter(id),
       ef: (Array.isArray(d.efectos) ? d.efectos : []).filter(e => TD[e?.item] && id(e.a) && id(e.de) && num(e.t) && num(e.hasta) && Number.isInteger(e.op)),
@@ -168,6 +168,11 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const g = await con.sendRawTransaction(f.serialize()); firmada?.(g);
     return confirma(g);
   }
+  // Lo que gastas vuelve a la caja del servidor. Si el servidor todavía es de los de antes y no publica su caja, se quema.
+  const cobro = (S, n) => {
+    const K = (k, s, e) => ({pubkey: new S.PublicKey(k), isSigner: s, isWritable: e}), d = new Uint8Array(10); d[0] = E.caja ? 12 : 15; new DataView(d.buffer).setBigUint64(1, BigInt(n), true);
+    return new S.TransactionInstruction({programId: new S.PublicKey(P22), data: d, keys: E.caja ? [K(cuenta(S, W), false, true), K(E.mint, false, false), K(E.caja, false, true), K(W, true, false)] : [K(cuenta(S, W), false, true), K(E.mint, false, true), K(W, true, false)]});
+  };
   const memo = (S, t) => new S.TransactionInstruction({programId: new S.PublicKey(MEM), keys: [], data: new TextEncoder().encode(t)});
   const dice = t => { if ($("pfmsg")) $("pfmsg").textContent = t; };
   async function haz(f, espera) {
@@ -180,10 +185,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const conecta = () => haz(async () => { W = (await phantom().connect()).publicKey.toString(); await mira(); }, "Abre Phantom y acepta la conexión…");
   const compra = (k, a, op) => haz(async () => {
     const n = k === "aegis" ? E.aegis : TD[k][1];
-    const bien = await manda((S, w) => {
-      const d = new Uint8Array(10); d[0] = 15; new DataView(d.buffer).setBigUint64(1, BigInt(n), true);
-      return [new S.TransactionInstruction({programId: new S.PublicKey(P22), data: d, keys: [{pubkey: cuenta(S, W), isSigner: false, isWritable: true}, {pubkey: new S.PublicKey(E.mint), isSigner: false, isWritable: true}, {pubkey: w, isSigner: true, isWritable: false}]}), memo(S, `escuadra:compra:${k}:${a}:${op}`)];
-    }, `¿Comprar ${TD[k][0]} por ${n} ESCUDO?`);
+    const bien = await manda(S => [cobro(S, n), memo(S, `escuadra:compra:${k}:${a}:${op}`)], `¿Comprar ${TD[k][0]} por ${n} ESCUDO?`);
     return bien ? `Compraste ${TD[k][0]}. Se ve en la página en unos 15 minutos.` : "La red está lenta. Mira tus monedas en un minuto antes de volver a comprar.";
   }, `Confirma en Phantom: ${TD[k][0]}…`);
 
@@ -215,7 +217,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const f = mia ? tx : await phantom().signTransaction(tx);
     return {w, m: b64(f.serializeMessage()), f: b64(f.signature)};
   };
-  window.monedas = {firma, pinta: () => pinta(), get propia() { return !!copiaDe(); }, haz, manda, memo, cuenta, dib, dice, saldo, TD, P22, ATA, get W() { return W; }, get E() { return E; }, get ocupa() { return ocupa; }};
+  window.monedas = {firma, pinta: () => pinta(), get propia() { return !!copiaDe(); }, haz, manda, memo, cobro, efectos: efs, cuenta, dib, dice, saldo, TD, P22, ATA, get W() { return W; }, get E() { return E; }, get ocupa() { return ocupa; }};
   const contador = () => !E || E.jug[yo.id] ? "" : '<p><span class="mon num">0</span> ESCUDO. Para empezar a ganar, termina los pasos de aquí abajo.</p>';
   document.querySelector(".top h1").insertAdjacentHTML("afterend", '<button type="button" id="monedero" data-v="perfil" title="Ver mis monedas" style="border-radius:22px;border-color:var(--gold);display:inline-flex;align-items:center;gap:8px;flex:none"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#f3b83f"/><path d="M24 10L36 15Q36 31 24 38Q12 31 12 15Z" fill="#331a3c"/></svg><span></span></button>');
   const resta = s => { const h = Math.max(1, Math.round((s - ya()) / 3600)); return h < 48 ? `${h} h` : `${Math.round(h / 24)} días`; };
@@ -253,7 +255,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   function tiendaHtml() {
     const j = window.perfil?.mio() && E?.jug[yo.id], puede = j && j.w === W && !ocupa, hay = tengo ?? j?.saldo ?? 0, rivales = all().filter(p => p[0] !== yo?.id);
     const por = !E ? falta || "Cargando…" : !window.perfil?.mio() ? "Para comprar, entra primero en Mi perfil." : !W || !j || j.w !== W ? "Para comprar, crea tu wallet en Mi perfil." : `Tienes ${hay.toLocaleString("es")} ESCUDO.`;
-    return `<h2>Tienda</h2>${PRUEBA}${E?.total ? `<p>En juego hay ${E.total.juego.toLocaleString("es")} ESCUDO. El tope es de ${E.total.tope.toLocaleString("es")}, y ${E.total.reserva.toLocaleString("es")} están apartados como reserva de La Escuadra.</p>` : ""}<p>${por}</p>${puede ? window.reparto?.(hay) || "" : ""}<ul class="tien">${Object.entries(TD).filter(([k]) => k !== "pase" || E?.pase).map(([k, [t, n, d, s, riv, ops]]) => {
+    return `<h2>Tienda</h2>${PRUEBA}${E?.total ? `<p>En juego hay ${E.total.juego.toLocaleString("es")} ESCUDO. El tope es de ${E.total.tope.toLocaleString("es")}, y ${E.total.reserva.toLocaleString("es")} están apartados como reserva de La Escuadra.</p>${num(E.total.caja) ? `<p data-es="1">${window.idioma?.en ? `What you spend is not destroyed: it goes back to the server and pays new rewards. It holds ${E.total.caja.toLocaleString("en")} now.` : `Lo que gastas no se destruye: vuelve al servidor y con eso se pagan nuevos premios. Ahora guarda ${E.total.caja.toLocaleString("es")}.`}</p>` : ""}` : ""}<p>${por}</p>${puede ? window.reparto?.(hay) || "" : ""}<ul class="tien">${Object.entries(TD).filter(([k]) => k !== "pase" || E?.pase).map(([k, [t, n, d, s, riv, ops]]) => {
       const pr = k === "aegis" ? E?.aegis || n : n, quienes = riv === 2 && yo ? [[yo.id, "Para mí"], ...rivales] : rivales, falt = puede && hay < pr;
       return `<li><h3>${dib(s)}${t}</h3><p>${d}</p>${riv ? `<select data-riv="${k}" aria-label="${riv === 2 ? "Para quién" : `Rival para ${t}`}">${quienes.map(p => `<option value="${p[0]}">${esc(p[1])}</option>`).join("")}</select>` : ""}${ops ? `<select data-ops="${k}" aria-label="Texto para ${t}">${ops.map((x, i) => `<option value="${i}">${x}</option>`).join("")}</select>` : ""}<div class="pre"><b>${pr.toLocaleString("es")} ESCUDO</b><button data-ecom="${k}" ${puede && !falt ? "" : "disabled"}>${falt ? `Faltan ${(pr - hay).toLocaleString("es")}` : "Comprar"}</button></div></li>`;
     }).join("")}</ul>

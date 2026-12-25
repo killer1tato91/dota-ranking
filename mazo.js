@@ -106,7 +106,7 @@ function detail(p) {
   return `${p.n ? `<div class="stats"><div><span class="num">${p.kda.toFixed(2)}</span><span class="dim">KDA</span></div><div><span class="num">${p.gpm || "–"}</span><span class="dim">Oro por minuto</span></div><div><span class="num">${p.streak} ${won(p.m[0]) ? "ganadas" : "perdidas"}</span><span class="dim">Racha actual</span></div></div>
 <span class="dim">Últimas partidas, la más reciente primero</span><div class="form">${p.m.slice(0, 20).map(x => won(x) ? "<span>G</span>" : '<span class="l">P</span>').join("")}</div>
 <table><tr><th>Héroe</th><th>Partidas</th><th>Victorias</th></tr>${p.heroes.map(([h, o]) => `<tr><td>${esc(heroName(h))}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>` : `<p>En Steam: ${esc(p.nick || "sin nombre")}</p>`}
-<p style="margin-top:12px"><a style="color:var(--gold)" href="https://www.opendota.com/players/${p.id}" target="_blank" rel="noopener">Ver perfil en OpenDota</a></p>`;
+<p style="margin-top:12px"><button data-avz="${p.id}" data-es="1">${window.idioma?.en ? "Advanced statistics" : "Estadísticas avanzadas"}</button></p>`;
 }
 const row = (p, open) => `<details class="p ${p.badge === "corona" ? "first" : ""}" data-id="${p.id}" ${open ? "open" : ""}><summary><span class="pos num">${p.pos || "–"}</span>${icon(p.badge, "ico")}<span><span class="name">${esc(p.name)}</span>, ${BADGE[p.badge][0].toLowerCase()}<br><span class="dim">${POS[roleOf(p.id)]}. ${medal(p.tier)}. ${line(p)}</span></span><span class="big num">${p.n ? pct(p.wr) : ""}</span></summary>
 <div class="more">${contractRow(p.id, 1)}${online(p.id)}<p style="margin-top:10px"><button data-card="${p.id}">Rol y grupo</button></p>${detail(p)}</div></details>`;

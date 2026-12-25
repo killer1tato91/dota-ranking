@@ -71,7 +71,7 @@
       });
     }
     if (pip) {
-      const w = pip.innerWidth, al = pip.innerHeight, z = Math.max(11, Math.min(34, w / 17)), compra = e.vc ? window.arma?.linea(al < z * 9) || "" : "", mis = e.vm ? window.retos?.linea(al < z * 14 ? 1 : 2) || "" : "", b = pip.document.body;
+      const w = pip.innerWidth, al = pip.innerHeight, z = al < 90 ? Math.max(11, Math.min(15, w / 22)) : Math.max(11, Math.min(20, w / 22)), compra = e.vc ? window.arma?.linea(al < z * 9) || "" : "", mis = e.vm ? window.retos?.linea(al < z * 14 ? 1 : 2) || "" : "", b = pip.document.body;
       // Caben más o menos avisos según el tamaño que le des a la ventana.
       const n = !e.vr ? 0 : Math.max(e.vh || compra || mis ? 0 : 1, Math.min(8, Math.floor((al - z * 1.1 - (e.vh ? z * 2.6 : 0) - (compra ? z * (al < z * 9 ? 2.2 : 5.6) : 0) - (mis ? z * (al < z * 14 ? 3.4 : 6.8) : 0)) / (z * 1.75)))), l = orden.filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x).slice(0, n);
       b.style.fontSize = z + "px"; b.className = al < z * 6.5 ? "mini" : ""; const h = (e.vh ? `<h1>${mmss(t)}</h1>` : "") + l.map(p => `<p class="${e.t0 && p.x - t <= e.antes ? "ya" : ""}"><span>${p.r[0]}</span><b>${e.t0 ? mmss(Math.ceil(p.x - t)) : mmss(p.x)}</b></p>`).join("") + compra + mis; if (b.innerHTML !== h && b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
@@ -91,8 +91,10 @@
   }
   async function flota() {
     if (pip) { pip.close(); return; }
+    // Una vez se fuerza el tamaño chico; después el navegador recuerda cómo la dejaste.
+    let chica = 0; try { chica = localStorage.getItem("dota-pipch"); localStorage.setItem("dota-pipch", 1); } catch (x) {}
     try {
-      const w = await documentPictureInPicture.requestWindow({width: 280, height: 350, preferInitialWindowPlacement: false});
+      const w = await documentPictureInPicture.requestWindow({width: 300, height: 56, preferInitialWindowPlacement: !chica});
       w.document.head.insertAdjacentHTML("beforeend", "<title>Relojes</title><style>html,body{height:100%;overflow:hidden}body{margin:0;padding:.55em .8em;box-sizing:border-box;background:#1a1024;color:#f3eaf6;font:600 16px system-ui}h1{font-size:2em;line-height:1.1;margin:0 0 .2em;color:#f3b83f}p{display:flex;justify-content:space-between;gap:.6em;margin:0;padding:.22em 0;border-top:1px solid #4a3a58;white-space:nowrap}p span{overflow:hidden;text-overflow:ellipsis}b{font-variant-numeric:tabular-nums}.ya{color:#f3b83f}.re{background:#22372f;border-left:3px solid #8fd6b4;padding:.35em .6em;margin-top:.4em;line-height:1.25;white-space:normal}.re.ojo{background:#44241f;border-color:#ff9d80}.re.oro{background:#3a2c12;border-color:#f3b83f}.mini .re{margin:0;flex:1;min-width:0;font-size:.85em}.co{background:#33203f;border-left:3px solid #f3b83f;padding:.4em .6em;margin-top:.4em}.co.una{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.mini{display:flex;align-items:center;gap:.7em;padding:.2em .7em}.mini h1{font-size:1.35em;margin:0}.mini p{border:0;padding:0;flex:1;min-width:0}.mini .co{margin:0;flex:1;min-width:0;padding:.2em .5em}.mini p+.co,.mini p+p{display:none}.co button{font:600 .9em system-ui;margin-top:.4em;padding:.3em .8em;border:0;border-radius:.4em;background:#f3b83f;color:#1a1024;cursor:pointer}</style>");
       pip = w; w.document.addEventListener("pointerdown", x => { if (x.target.closest("[data-arma]")) window.arma?.compro(); }); w.addEventListener("resize", pone); window.idioma?.mira(w.document); w.addEventListener("pagehide", () => { pip = null; if (view === "relojes") pinta(); }); pone(); if (view === "relojes") pinta();
     } catch (x) { pip = null; }
@@ -128,7 +130,9 @@
     if (nueva || pausa || e.pausa || Math.abs(e.t0 - t0) > 1500) { e.t0 = t0; const p = pausa ? Date.now() : null, cambia = !!e.pausa !== !!p; e.pausa = p; guarda(); if (view === "relojes" && (nueva || cambia || !antes)) pinta(); }
   }
   const fin = () => { if (!e.t0) return; Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0}); guarda(); if (view === "relojes") pinta(); };
-  window.relojes = {pon, fin, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, habla, flotando: () => !!pip, puede: () => !!window.documentPictureInPicture};
+  window.relojes = {pon, fin, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, habla, flotando: () => !!pip, puede: () => !!window.documentPictureInPicture,
+    // Una línea para las tarjetas de la app: el tiempo y lo próximo que sale.
+    linea() { if (!e.t0 || e.pausa) return ""; const t = ahora(), p = proximos(t).filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x)[0], n = p && (window.idioma?.di(p.r[0]) ?? p.r[0]); return mmss(t) + (p ? `   ${n} ${mmss(Math.ceil(p.x - t))}` : ""); }};
   const dibuja0 = draw;
   draw = function () {
     dibuja0();

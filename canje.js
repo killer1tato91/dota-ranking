@@ -39,15 +39,12 @@
     if (M.saldo() < x.p) return dice("No te alcanza. Revisa tus monedas en Mi perfil.");
     document.activeElement?.blur();
     M.haz(async () => {
-      await M.manda((S, w) => {
-        const d = new Uint8Array(10); d[0] = 15; new DataView(d.buffer).setBigUint64(1, BigInt(x.p), true);
-        return [new S.TransactionInstruction({programId: new S.PublicKey(M.P22), data: d, keys: [{pubkey: M.cuenta(S, M.W), isSigner: false, isWritable: true}, {pubkey: new S.PublicKey(M.E.mint), isSigner: false, isWritable: true}, {pubkey: w, isSigner: true, isWritable: false}]}), M.memo(S, "escuadra:canje:" + c)];
-      }, `¿Pagar ${num(x.p)} ESCUDO por ${x.n}?`, sig => { guardada = {c, sig}; keep("dota-canje", guardada); });
+      await M.manda(S => [M.cobro(S, x.p), M.memo(S, "escuadra:canje:" + c)], `¿Pagar ${num(x.p)} ESCUDO por ${x.n}?`, sig => { guardada = {c, sig}; keep("dota-canje", guardada); });
       vez = 0; avisaPago(); return "Comprobando tu pago…";
     }, `Confirma en Phantom: ${x.n}…`);
   };
   Object.assign(L.LLEGA, {
-    prs(d) { const antes = D?.yo; D = d; if (!antes && ["perfil", "tienda", "mercado"].includes(view) && !document.activeElement?.matches("input,select,textarea")) draw(); falla = false; const x = guardada && d.m.find(y => y.id === guardada.c); if (x && !["aprobado", "vencido"].includes(x.est)) suelta(); pinta(); },
+    prs(d) { const antes = D?.yo; D = d; if (!antes && ["perfil", "tienda", "mercado"].includes(view) && !document.activeElement?.matches("input,select,textarea")) draw(); window.bajar?.pinta(); falla = false; const x = guardada && d.m.find(y => y.id === guardada.c); if (x && !["aprobado", "vencido"].includes(x.est)) suelta(); pinta(); },
     prf(d) {
       if (d.r === "si") { suelta(); dice("Pago recibido. Te avisamos cuando salga tu premio."); }
       if (d.r === "red") { suelta(); dice("La red no contesta. Un administrador va a revisar tu pago; no pagues otra vez."); }
@@ -68,6 +65,8 @@
 
   // Cuántos de tus ESCUDO sirven para premios de verdad y cuántos solo dentro de la página. Al gastar en la tienda o el mercado se van primero estos últimos.
   const premiables = hay => Math.min(hay, D.yo.sus ? D.yo.puedeS : D.yo.puede);
+  window.canjes = {app: () => !!(miId() && D?.yo?.app)};
+  window.suscrito = () => !!(miId() && D?.yo?.sus);
   window.reparto = hay => { if (!miId() || !D?.yo || !hay) return ""; const p = premiables(hay); return `<div class="rep" data-es="1"><div><b>${num(p)}</b><span>${T("Para premios", "For prizes")}</span><small>${D.yo.sus ? T("Ganados jugando con la suscripción", "Earned by playing while subscribed") : T("Ganados jugando", "Earned by playing")}</small></div><div><b>${num(hay - p)}</b><span>${T("Para la página", "For the page")}</span><small>${T("Tienda, Mercado y enviar. Se gastan primero.", "Shop, Market and sending. Spent first.")}</small></div></div>`; };
   // Si la sala saludó antes de que cargara este archivo, se pide después.
   [2500, 7000].forEach(t => setTimeout(() => { if (miId() && sala && !D?.yo) trae(); }, t));
@@ -125,7 +124,7 @@ ${B.adm(D)}${D.adm ? admin() : ""}`;
     if (d.cadm) {
       const x = D.adm.find(y => y.id === d.c); if (!x) return; let t = "";
       if (d.cadm === "no" || d.cadm === "devuelve") { t = prompt(d.cadm === "no" ? "¿Por qué no se aprueba? Lo va a leer el jugador." : `¿Qué pasó? Lo va a leer el jugador. Después envíale sus ${num(x.p)} ESCUDO desde Mi perfil.`); if (t === null) return; }
-      if (d.cadm === "ya" && !confirm("¿Ya se lo enviaste?") || d.cadm === "mano" && !confirm("¿Viste en Solana que quemó las monedas de este premio?")) return;
+      if (d.cadm === "ya" && !confirm("¿Ya se lo enviaste?") || d.cadm === "mano" && !confirm("¿Viste en Solana que pagó las monedas de este premio?")) return;
       L.manda({k: "pa", q: d.cadm, c: d.c, t});
     }
   });

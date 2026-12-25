@@ -72,5 +72,5 @@
   for (const k of ["confirm", "alert", "prompt"]) { const f = window[k].bind(window); window[k] = (t, ...r) => f(di(String(t ?? "")), ...r); }
   for (const [P, l] of [[Date.prototype, ["toLocaleString", "toLocaleDateString", "toLocaleTimeString"]], [Number.prototype, ["toLocaleString"]]])
     for (const k of l) { const f = P[k]; P[k] = function (loc, o) { return f.call(this, loc === "es" ? "en" : loc, o); }; }
-  document.write('<script src="ingles-a.js?v=1"><\/script><script src="ingles-b.js?v=1"><\/script><script src="ingles-c.js?v=1"><\/script><script src="ingles-e.js?v=4"><\/script><script src="ingles-f.js?v=5"><\/script><script src="ingles-d.js?v=3"><\/script><script>idioma.empieza()<\/script>');
+  document.write('<script src="ingles-a.js?v=1"><\/script><script src="ingles-b.js?v=1"><\/script><script src="ingles-c.js?v=1"><\/script><script src="ingles-e.js?v=4"><\/script><script src="ingles-f.js?v=6"><\/script><script src="ingles-d.js?v=3"><\/script><script>idioma.empieza()<\/script>');
 })();

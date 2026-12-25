@@ -1,0 +1,70 @@
+// Estadísticas avanzadas de un jugador y el detalle de cada partida, dentro de la página. Los datos son de OpenDota.
+// Se guardan en este navegador y se actualizan solos cada 6 horas; así no se pregunta lo mismo dos veces.
+(() => {
+  "use strict";
+  const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, K = "dota-avz", VIEJO = 6 * 36e5, D = [0, 90, 30], num = (n, d = 0) => Number(n || 0).toLocaleString(EN ? "en" : "es", {maximumFractionDigits: d, minimumFractionDigits: d});
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#avz{width:min(920px,calc(100vw - 20px));max-height:92vh;border:0;border-radius:18px;background:#22162c;color:var(--text);padding:18px}#avz::backdrop{background:rgba(20,8,26,.82)}
+#avz .hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}#avz .hd h2{flex:1;margin:0;overflow-wrap:anywhere}#avz h3{margin:22px 0 8px;font:700 23px/1.15 Grenze,Georgia,serif}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.nums div{background:var(--panel);border-radius:10px;padding:10px 12px}.nums b{display:block;font:700 27px/1.1 Grenze,Georgia,serif;color:var(--gold)}.nums span{font-size:15px;color:var(--dim)}
+#avz .tb{overflow-x:auto}#avz table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#avz th{text-align:left;font-weight:600;color:var(--dim);font-size:15px;padding:4px 10px 4px 0;white-space:nowrap}#avz td{padding:6px 10px 6px 0;border-top:1px solid var(--line)}#avz td.n,#avz th.n{text-align:right}#avz tr.yo td{color:var(--gold);font-weight:600}
+#avz .hr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 28px}#avz .bw{height:7px;border-radius:9px;background:#0004;overflow:hidden;min-width:70px}#avz .bw i{display:block;height:100%;background:#5fbf8f}#avz .bw i.m{background:#d9694f}
+#avz .gana{color:#8fd6b4}#avz .pierde{color:#f0a08c}
+</style>`);
+  const d = document.createElement("dialog"); d.id = "avz"; d.dataset.es = "1"; d.setAttribute("aria-label", T("Estadísticas", "Statistics")); document.body.append(d);
+  let quien = 0, dias = 0, turno = 0;
+  const lee = () => { const x = readJson(K, {}); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; };
+  const deja = (k, v) => { const c = lee(); c[k] = v; const l = Object.entries(c).sort((a, b) => b[1].at - a[1].at).slice(0, 16); keep(K, Object.fromEntries(l)); };
+  async function pide(p) { const r = await fetch(API + p, {signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error(r.status); return r.json(); }
+  const H = async () => { if (Object.keys(data?.heroes || {}).length) return; const l = await pide("heroes"); if (data) l.forEach(h => { data.heroes[h.id] = [h.localized_name, h.roles || []]; }); };
+  // Solo se guarda lo que se enseña, para que ocupe poco.
+  async function baja(id, dd) {
+    const q = dd ? "?date=" + dd : "", [wl, tot, cu, he, pe] = await Promise.all([pide(`players/${id}/wl${q}`), pide(`players/${id}/totals${q}`), pide(`players/${id}/counts${q}`), pide(`players/${id}/heroes${q}`), pide(`players/${id}/peers${q}`).catch(() => [])]);
+    const m = {}; (Array.isArray(tot) ? tot : []).forEach(x => { if (x.n > 0) m[x.field] = x.sum / x.n; });
+    const l = (Array.isArray(he) ? he : []).map(x => ({h: +x.hero_id, g: +x.games || 0, w: +x.win || 0, ag: +x.against_games || 0, aw: +x.against_win || 0})), par = o => Object.fromEntries(Object.entries(o || {}).map(([k, x]) => [k, [+x.games || 0, +x.win || 0]]));
+    const v = {at: Date.now(), wl: [+wl.win || 0, +wl.lose || 0], m, rol: par(cu.lane_role), lado: par(cu.is_radiant), modo: par(cu.game_mode), sala: par(cu.lobby_type), he: l.filter(x => x.g).sort((a, b) => b.g - a.g).slice(0, 12), ri: l.filter(x => x.ag >= 5).map(x => [x.h, x.ag, x.aw]).sort((a, b) => a[2] / a[1] - b[2] / b[1]),
+      am: (Array.isArray(pe) ? pe : []).filter(x => x.with_games >= 3).slice(0, 8).map(x => [String(x.personaname || x.account_id).slice(0, 30), +x.with_games, +x.with_win || 0, +x.account_id])};
+    v.ri = v.ri.length > 10 ? [...v.ri.slice(0, 5), ...v.ri.slice(-5)] : v.ri; deja(id + ":" + dd, v); return v;
+  }
+  const hero = h => esc(heroName(h)), barra = p => `<div class="bw"><i class="${p < .5 ? "m" : ""}" style="width:${Math.round(p * 100)}%"></i></div>`, fila = (n, g, w) => `<tr><td>${n}</td><td class="n">${num(g)}</td><td class="n">${pct(w / g)}</td><td>${barra(w / g)}</td></tr>`;
+  const tabla = (t, l) => !l.length ? "" : `<div><h3>${t}</h3><div class="tb"><table><tr><th></th><th class="n">${T("Partidas", "Matches")}</th><th class="n">${T("Ganadas", "Won")}</th><th></th></tr>${l.join("")}</table></div></div>`;
+  const cabeza = (t, b = "") => `<div class="hd"><h2>${t}</h2>${b}<button data-avx="1">${T("Cerrar", "Close")}</button></div>`;
+  function cuerpo(v) {
+    const n = v.wl[0] + v.wl[1], m = v.m, kda = (m.kills + m.assists) / Math.max(1, m.deaths); if (!n) return `<p>${T("No hay partidas públicas en este periodo.", "No public matches in this period.")}</p>`;
+    const N = [[num(n), T("partidas", "matches")], [pct(v.wl[0] / n), T("ganadas", "won")], [num(kda, 2), "KDA"], [`${num(m.kills, 1)} / ${num(m.deaths, 1)} / ${num(m.assists, 1)}`, T("asesinatos, muertes, asistencias", "kills, deaths, assists")], [num(m.gold_per_min), T("oro por minuto", "gold per minute")], [num(m.xp_per_min), T("experiencia por minuto", "XP per minute")], [num(m.last_hits), T("últimos golpes", "last hits")], [num(m.denies, 1), T("denegados", "denies")], [num(m.hero_damage), T("daño a héroes", "hero damage")], [num(m.tower_damage), T("daño a torres", "tower damage")], [num(m.hero_healing), T("curación", "healing")], [num(m.duration / 60) + " min", T("duración media", "average length")], ...m.lane_efficiency_pct ? [[num(m.lane_efficiency_pct) + "%", T("eficiencia en línea", "lane efficiency")]] : []];
+    const LI = {1: T("Línea segura", "Safe lane"), 2: T("Medio", "Mid"), 3: T("Línea difícil", "Off lane"), 4: T("Jungla", "Jungle")}, S = {0: T("Normal", "Normal"), 7: "Ranked"}, par = (o, L) => Object.entries(L).filter(([k]) => o[k]?.[0]).map(([k, t]) => fila(t, ...o[k]));
+    const peor = v.ri.slice(0, 5).filter(x => x[2] / x[1] < .5), mejor = v.ri.slice(-5).reverse().filter(x => x[2] / x[1] >= .5);
+    return `<div class="nums">${N.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div><div class="hr2">${tabla(T("Héroes que más juega", "Most played heroes"), v.he.map(x => fila(hero(x.h), x.g, x.w)))}<div>${tabla(T("Por línea", "By lane"), par(v.rol, LI))}${tabla(T("Por lado", "By side"), par(v.lado, {1: "Radiant", 0: "Dire"}))}${tabla(T("Por tipo de partida", "By match type"), [...par(v.sala, S), ...par(v.modo, {23: "Turbo"})])}</div>${tabla(T("Rivales que más le cuestan", "Hardest opponents"), peor.map(x => fila(hero(x[0]), x[1], x[2])))}${tabla(T("Rivales que mejor domina", "Favorite opponents"), mejor.map(x => fila(hero(x[0]), x[1], x[2])))}${tabla(T("Con quién juega más", "Plays most with"), v.am.map(x => fila(esc(censor(all().find(p => p[0] === x[3])?.[1] || x[0])), x[1], x[2])))}</div>`;
+  }
+  function pinta(v, pie) {
+    const n = all().find(p => p[0] === quien)?.[1] || "Jugador " + quien, y = d.scrollTop;
+    d.innerHTML = cabeza(esc(n)) + `<div class="bar" style="margin:0 0 14px">${D.map(x => `<button data-avd="${x}" aria-pressed="${x === dias}">${x ? T(`Últimos ${x} días`, `Last ${x} days`) : T("Siempre", "All time")}</button>`).join("")}</div>${v ? cuerpo(v) : ""}<p class="dim" role="status">${pie}</p>`; d.scrollTop = y;
+  }
+  const hace = v => T(`Actualizado ${ago(v.at / 1000)}. Se actualiza solo cada 6 horas. Datos de OpenDota.`, `Updated ${ago(v.at / 1000)}. Refreshes every 6 hours. Data from OpenDota.`);
+  async function abre(id, dd = 0) {
+    quien = id; dias = dd; const yo_ = ++turno, v = lee()[id + ":" + dd]; pinta(v, v ? hace(v) : T("Cargando…", "Loading…")); if (!d.open) d.showModal(); d.scrollTop = 0;
+    if (v && Date.now() - v.at < VIEJO) return H().then(() => yo_ === turno && pinta(v, hace(v))).catch(() => {});
+    try { await H(); const x = await baja(id, dd); if (yo_ === turno) pinta(x, hace(x)); }
+    catch (e) { if (yo_ === turno) pinta(v, String(e.message) === "429" ? T("OpenDota pide ir más despacio. Prueba en un minuto.", "OpenDota asks to slow down. Try in a minute.") : T("No se pudieron traer los datos ahora. Prueba en un minuto.", "Could not load the data right now. Try in a minute.")); }
+  }
+  async function partida(id) {
+    const yo_ = ++turno, t = T("Partida", "Match"); d.innerHTML = cabeza(t) + `<p>${T("Cargando…", "Loading…")}</p>`; if (!d.open) d.showModal(); d.scrollTop = 0;
+    try {
+      const [m] = await Promise.all([pide("matches/" + id), H()]); if (yo_ !== turno) return; const gente = Array.isArray(m.players) ? m.players : [];
+      const eq = r => `<h3>${r ? "Radiant" : "Dire"} <span class="${m.radiant_win === r ? "gana" : "pierde"}">${m.radiant_win === r ? T("ganó", "won") : T("perdió", "lost")}</span></h3><div class="tb"><table><tr><th>${T("Jugador", "Player")}</th><th>${T("Héroe", "Hero")}</th><th class="n">K / M / A</th><th class="n">${T("Oro/min", "GPM")}</th><th class="n">${T("Exp/min", "XPM")}</th><th class="n">${T("Golpes", "LH")}</th><th class="n">${T("Valor", "Net worth")}</th><th class="n">${T("Daño", "Damage")}</th><th class="n">${T("Torres", "Towers")}</th><th class="n">${T("Curación", "Healing")}</th></tr>${gente.filter(p => (p.player_slot < 128) === r).map(p => { const mio = p.account_id && all().find(x => x[0] === p.account_id); return `<tr class="${mio ? "yo" : ""}"><td>${esc(mio?.[1] || (p.personaname ? censor(String(p.personaname).slice(0, 24)) : T("Anónimo", "Anonymous")))}</td><td>${hero(p.hero_id)}</td><td class="n">${+p.kills || 0} / ${+p.deaths || 0} / ${+p.assists || 0}</td><td class="n">${num(p.gold_per_min)}</td><td class="n">${num(p.xp_per_min)}</td><td class="n">${num(p.last_hits)}</td><td class="n">${num(p.net_worth ?? p.total_gold)}</td><td class="n">${num(p.hero_damage)}</td><td class="n">${num(p.tower_damage)}</td><td class="n">${num(p.hero_healing)}</td></tr>`; }).join("")}</table></div>`;
+      d.innerHTML = cabeza(`${t} ${+m.match_id || id}`) + `<p>${T("Tipo:", "Type:")} ${esc(kindOf(m))}. ${Math.round((m.duration || 0) / 60)} min, ${ago(m.start_time)}. Radiant ${+m.radiant_score || 0}, Dire ${+m.dire_score || 0}.</p>${eq(true)}${eq(false)}<p class="dim">${T("Datos de OpenDota.", "Data from OpenDota.")}</p>`;
+    } catch (e) { if (yo_ === turno) d.innerHTML = cabeza(t) + `<p>${T("No se pudo traer esta partida ahora. Prueba en un minuto.", "Could not load this match right now. Try in a minute.")}</p>`; }
+  }
+  // Los enlaces a OpenDota de toda la página se abren aquí dentro.
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.("[data-avz]"), a = e.target.closest?.('a[href^="https://www.opendota.com/"]'), m = a && /\/(matches|players)\/(\d+)/.exec(a.href);
+    if (b) return abre(+b.dataset.avz);
+    if (m && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); m[1] === "matches" ? partida(m[2]) : abre(+m[2]); }
+  });
+  d.addEventListener("click", e => { const x = e.target.closest("button")?.dataset; if (e.target === d || x?.avx) return d.close(); if (x?.avd) abre(quien, +x.avd); });
+  d.addEventListener("close", () => { turno++; });
+  // Las tuyas se actualizan solas aunque no las abras.
+  const mias = () => { const id = window.perfil?.mio?.() ? yo.id : 0, v = id && lee()[id + ":0"]; if (id && !document.hidden && (!v || Date.now() - v.at > VIEJO)) baja(id, 0).catch(() => {}); };
+  setTimeout(mias, 25e3); setInterval(mias, 36e5);
+  window.avanzado = {abre, partida};
+})();

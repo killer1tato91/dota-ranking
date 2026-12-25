@@ -141,7 +141,7 @@ Agregar premio|Add prize
 Quitar|Remove
 ¿Quitar este premio de la lista?|Remove this prize from the list?
 ¿Ya se lo enviaste?|Have you sent it?
-¿Viste en Solana que quemó las monedas de este premio?|Did you see on Solana that they burned the coins for this prize?
+¿Viste en Solana que pagó las monedas de este premio?|Did you see on Solana that they paid the coins for this prize?
 Recibir|Receive
 Enviar|Send
 Primero crea tu wallet, aquí abajo.|Create your wallet first, just below.

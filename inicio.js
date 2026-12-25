@@ -1,11 +1,12 @@
 // La entrada: un menú corto con lo principal y «Más» para lo demás, y la bienvenida para quien llega por un enlace.
 (() => {
   "use strict";
-  const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, SK = "dota-bienvenida", PRIN = ["rank", "retos", "todos", "liga", "premios", "equipo", "news", "cup", "perfil"], lee = k => { try { return localStorage[k]; } catch (e) {} };
+  const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, SK = "dota-bienvenida", PRIN = ["rank", "retos", "todos", "liga", "premios", "cartas", "equipo", "news", "cup", "perfil"], lee = k => { try { return localStorage[k]; } catch (e) {} };
   document.head.insertAdjacentHTML("beforeend", `<style>
 #tabs #bmas[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 #masl{position:fixed;inset:auto;margin:0;border:1px solid var(--line);border-radius:12px;background:#22162c;color:var(--text);padding:8px;width:min(360px,calc(100vw - 24px));grid-template-columns:1fr 1fr;gap:2px;box-shadow:0 12px 40px #000b}#masl:popover-open{display:grid}
-#tabs #masl button{text-align:left;font-size:17px;padding:9px 12px;border-radius:8px;border-color:transparent}#tabs #masl button:hover{background:var(--panel)}#tabs #masl button[aria-pressed=true]{background:var(--gold)}
+#tabs #masl button{text-align:left;font-size:17px;padding:9px 12px;border-radius:8px;border-color:transparent}#tabs button:hover:not([aria-pressed=true]),#tabs button:focus-visible:not([aria-pressed=true]){background:#f2b63c2e;color:#ffd873;box-shadow:inset 0 0 0 1px #f2b63c88}
+#tabs #masl:has(button:hover) button:not(:hover){opacity:.55}#tabs #masl button:hover,#tabs #masl button:focus-visible{background:linear-gradient(90deg,#f2b63c66,#f2b63c1f);color:#fff;border-color:#f2b63c;box-shadow:0 0 18px #f2b63c55;outline:0}#tabs #masl button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 #bien{max-width:1000px;background:linear-gradient(100deg,#4a2458,#22162c 75%);border-radius:4px 16px 16px 4px;border-left:6px solid var(--gold);padding:20px 22px;margin:0 0 20px}#bien h2{margin:0 0 6px;font-size:clamp(28px,4.4vw,42px);text-wrap:balance}#bien p{max-width:62ch}#bien .bot{display:flex;flex-wrap:wrap;gap:10px;margin:0}
 main:has(#bien:not([hidden])) #nuevo{display:none}
 </style>`);
