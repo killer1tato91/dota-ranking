@@ -5,7 +5,9 @@
   const marco = c => `<path d="M6 6H42V42H6Z" fill="none" stroke="${c}" stroke-width="6"/><path d="M24 12L31 24L24 36L17 24Z" fill="${c}"/>`;
   const nomO = t => MAR[t]?.[0] || M.TD[t]?.[0], dibO = t => M.dib(MAR[t] ? marco(MAR[t][1]) : M.TD[t][3]);
   const desc = t => MAR[t] ? "Para siempre. Lo ven todos en tu carta. Solo sale en cofres." : M.TD[t][2];
-  const f = n => (+n).toLocaleString("es");
+  const f = n => (+n).toLocaleString("es"), T2 = (es, en) => window.idioma?.en ? en : es;
+  // Cada objeto tiene su precio máximo, y lo comprado no se revende hasta pasados unos días.
+  const tope = (D, t) => num(D.m.maximo?.[t]) ? D.m.maximo[t] : D.m.max, libre = (D, o) => o.mk ? (o.mk + (num(D.m.espera) ? D.m.espera : 0)) * 1000 : 0;
   window.objetos = {nomO, dibO, desc, raro: t => MAR[t] ? ["", "Raro", "Muy raro", "El más raro"][["", "hielo", "fuego", "arcana"].indexOf(t)] : ["courier", "rapier", "titulo"].includes(t) ? "Poco común" : "Común"};
   VIEWS.mercado = "Mercado";
   document.head.insertAdjacentHTML("beforeend", `<style>
@@ -23,7 +25,7 @@ details.marcana,.c.marcana{outline:4px double #c58bff;outline-offset:-4px;box-sh
     const vale = m && num(m.comision?.gratis) && num(m.comision?.sus) && num(m.min) && num(m.max) && num(m.victorias) && num(m.semana) && m.cofre && typeof m.cofre === "object";
     if (!vale) return null;
     return {m, jug: d.jugadores || {}, sus: d.sus || {},
-      inv: (Array.isArray(d.inv) ? d.inv : []).filter(o => Array.isArray(o) && Number.isInteger(o[0]) && nomO(o[1]) && id10(o[2]) && num(o[3])).map(([n, t, de, v, p, c, por]) => ({n, t, de: +de, v, p: !!p, c: +c || 0, por})),
+      inv: (Array.isArray(d.inv) ? d.inv : []).filter(o => Array.isArray(o) && Number.isInteger(o[0]) && nomO(o[1]) && id10(o[2]) && num(o[3])).map(([n, t, de, v, p, c, por, mk]) => ({n, t, de: +de, v, p: !!p, c: +c || 0, por, mk: +mk || 0})),
       ventas: (Array.isArray(d.historial) ? d.historial : []).filter(h => h?.item === "venta" && h.r === "hecho" && nomO(h.o) && id10(h.de) && id10(h.a) && num(h.n) && num(h.t)).slice(0, 10)};
   };
   const nom = id => all().find(p => p[0] === +id)?.[1] || "Jugador " + id;
@@ -72,13 +74,13 @@ details.marcana,.c.marcana{outline:4px double #c58bff;outline-offset:-4px;box-sh
       return `<li><h3>${dibO(o.t)}${nomO(o.t)}</h3><p>${desc(o.t)}</p>${cam ? "<p><b>En camino.</b> Falta que el servidor lo lea.</p>" : o.v ? `<div class="pre"><b>En venta por ${f(o.v)}</b><button data-mret="${o.n}" ${dis}>Retirar</button></div>` : `
 ${T?.[4] ? `<select data-mriv="${o.n}" aria-label="Rival para ${nomO(o.t)}">${rivales}</select>` : ""}${T?.[5] ? `<select data-mop="${o.n}" aria-label="Texto para ${nomO(o.t)}">${T[5].map((x, i) => `<option value="${i}">${x}</option>`).join("")}</select>` : ""}
 <button class="go2" data-musa="${o.n}" ${dis}>${MAR[o.t] ? o.p ? "Quitar el marco" : "Ponerme el marco" : "Usar"}</button>
-<form data-mven="${o.n}"><input inputmode="numeric" maxlength="9" placeholder="Precio" aria-label="Precio de ${nomO(o.t)}" required ${dis}><button ${dis}>Vender</button></form>`}</li>`;
+${libre(D, o) > Date.now() ? `<p class="dim" data-es="1">${T2("Lo compraste. Puedes revenderlo desde el", "You bought it. You can resell it from")} ${new Date(libre(D, o)).toLocaleDateString(window.idioma?.en ? "en" : "es", {day: "numeric", month: "long"})}.</p>` : `<form data-mven="${o.n}"><input inputmode="numeric" maxlength="9" placeholder="Precio" aria-label="Precio de ${nomO(o.t)}" required ${dis}><button ${dis}>Vender</button></form><p class="dim" data-es="1">${T2("Precio máximo:", "Highest price:")} ${f(tope(D, o.t))}</p>`}`}</li>`;
     };
     const total = Object.values(D.m.cofre).reduce((a, x) => a + (num(x) ? x : 0), 0) || 1, v = j ? (j.vic || 0) % D.m.victorias : 0, s = j ? Math.min(D.m.semana, j.sem || 0) : 0;
-    return `<h2>Mercado</h2>${A}<p>${falta || `Tienes ${f(hay)} ESCUDO.`}</p>
+    return `<h2>Mercado</h2>${A}<p>${falta || `Tienes ${f(hay)} ESCUDO.`}</p>${falta ? "" : window.reparto?.(hay) || ""}
 <h2>En venta</h2>${tipos.length > 1 ? `<label style="display:inline-grid;gap:6px;margin-bottom:12px">Ver<select id="mfil"><option value="">Todo</option>${tipos.map(t => `<option value="${t}" ${t === filtro ? "selected" : ""}>${nomO(t)}</option>`).join("")}</select></label>` : ""}
 ${venta.length ? `<ul class="tien">${venta.map(o => `<li><h3>${dibO(o.t)}${nomO(o.t)}</h3><p>${desc(o.t)}</p><p class="dim">Lo vende ${esc(nom(o.de))}</p><div class="pre"><b>${f(o.v)} ESCUDO</b>${o.de === yo ? "<span class=\"dim\">Es tuyo</span>" : enCamino(o) ? "<span class=\"dim\">En camino</span>" : `<button data-mcom="${o.n}" ${puede && hay >= o.v ? "" : "disabled"}>${puede && hay < o.v ? `Faltan ${f(o.v - hay)}` : "Comprar"}</button>`}</div></li>`).join("")}</ul>` : "<p>Todavía nadie vende nada. Los objetos salen en los cofres.</p>"}
-<h2>Mis objetos</h2>${mios.length ? `<p>Los objetos se venden solo aquí. La comisión es de ${com}%: si vendes en 500, recibes ${f(500 - Math.ceil(500 * com / 100))}.${sus ? "" : ` Con la suscripción es de ${D.m.comision.sus}%.`} El precio va de ${f(D.m.min)} a ${f(D.m.max)}.</p><ul class="tien">${mios.map(mio).join("")}</ul>` : "<p>No tienes ninguno todavía.</p>"}
+<h2>Mis objetos</h2>${mios.length ? `<p>Los objetos se venden solo aquí. La comisión es de ${com}%: si vendes en 500, recibes ${f(500 - Math.ceil(500 * com / 100))}.${sus ? "" : ` Con la suscripción es de ${D.m.comision.sus}%.`}</p><p data-es="1">${D.m.maximo ? T2("Cada objeto tiene un precio máximo, y lo que compras no se puede revender hasta pasados 7 días. Lo que ganas vendiendo no cuenta para los premios de Recompensas: solo cuenta lo que ganas jugando.", "Every item has a highest price, and what you buy cannot be resold for 7 days. What you make by selling does not count for Rewards prizes: only what you earn by playing does.") : ""}</p><ul class="tien">${mios.map(mio).join("")}</ul>` : "<p>No tienes ninguno todavía.</p>"}
 <h2>Cofres gratis</h2><p>Cuando te toca uno, sale en grande para que lo abras, y el objeto queda en Mis objetos. Nunca se pagan.</p>${window.premio ? '<p><button data-prm="1">Ver cómo se abre un cofre</button></p>' : ""}
 <div class="cuad"><div><p><b>Cada ${D.m.victorias} victorias</b>${j ? `. Llevas ${v}` : ""}</p>${j ? `<div class="barra"><i style="width:${v / D.m.victorias * 100}%"></i></div>` : ""}</div><div><p><b>Cada semana, al jugar ${D.m.semana} partidas</b>, ganes o pierdas${j ? `. Llevas ${s}` : ""}</p>${j ? `<div class="barra"><i style="width:${s / D.m.semana * 100}%"></i></div>` : ""}</div></div>
 <p class="dim">Con la suscripción, el cofre de la semana es doble.</p>
@@ -111,7 +113,7 @@ ${venta.length ? `<ul class="tien">${venta.map(o => `<li><h3>${dibO(o.t)}${nomO(
     e.preventDefault();
     const D = lee(), o = D?.inv.find(x => x.n === n), v = Number(e.target.querySelector("input").value.replace(/[.,\s]/g, ""));
     if (!o) return;
-    if (!Number.isInteger(v) || v < D.m.min || v > D.m.max) return M.dice(`El precio va de ${f(D.m.min)} a ${f(D.m.max)}.`), scrollTo(0, 0);
+    if (!Number.isInteger(v) || v < D.m.min || v > tope(D, o.t)) return M.dice(`El precio va de ${f(D.m.min)} a ${f(tope(D, o.t))}.`), scrollTo(0, 0);
     document.activeElement?.blur(); scrollTo(0, 0);
     orden(n, `vender:${n}:${v}`, `¿Poner ${nomO(o.t)} en venta por ${f(v)} ESCUDO?`, `${nomO(o.t)} está en venta por ${f(v)}.`);
   });
