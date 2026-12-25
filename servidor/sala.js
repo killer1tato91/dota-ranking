@@ -3,7 +3,7 @@
 // en una sala cuya clave solo reciben los que están dentro.
 import {Internacional} from "./internacional.js";
 
-const DUENO = 1103884583, NIVEL = {dueno: 3, admin: 2, mod: 1}, HISTORIA = 60, CUPO = {user: 12, torneo: 30}, CANALES = 300, SEMANA = 6048e5;
+const DUENO = 1103884583, NIVEL = {dueno: 3, admin: 2, mod: 1}, HISTORIA = 60, CUPO = {user: 12, torneo: 30, clan: 40}, CANALES = 300, SEMANA = 6048e5;
 const limpia = (t, n) => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim().slice(0, n) : "";
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("");
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
@@ -42,9 +42,10 @@ export class Sala extends Internacional {
     w.serializeAttachment({u, id, n, c: "lobby", f: 0, tv: null, at: Date.now()});
     this.da(w, {k: "hola", u, rol: this.rol(id), callado: this.callado(id), est: Object.fromEntries(this.q("SELECT k, v, at FROM estado ORDER BY at DESC LIMIT 500").map(x => [x.k, {v: JSON.parse(x.v), at: x.at}]))});
     if (this.nivel(id)) this.da(w, this.admin());
-    this.cambia();
+    this.llega(w); this.cambia();
     return new Response(null, {status: 101, webSocket: c});
   }
+  llega() {}   // ver clan.js
   callado(id) { const h = this.q("SELECT hasta FROM callados WHERE id = ?", id)[0]?.hasta || 0; return h > Date.now() ? h : 0; }
   admin() {
     return {k: "admin", roles: [[DUENO, this.apodo(DUENO), "dueno"], ...this.q("SELECT id, rol FROM roles ORDER BY rol, id").map(x => [x.id, this.apodo(x.id), x.rol])],
@@ -62,9 +63,11 @@ export class Sala extends Internacional {
     const viejos = this.q("SELECT id FROM canales WHERE tipo = 'user' AND visto < ?", Date.now() - SEMANA).filter(x => !n[x.id]);
     viejos.forEach(x => this.quita(x.id));
     const gente = [...t.filter(x => x.s.c !== "lobby").slice(0, 1000), ...t.filter(x => x.s.c === "lobby").slice(0, 200)].map(({s}) => [s.u, s.id, s.n, s.c, s.f, s.tv]);
-    const o = {k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno]), busca: this.buscan(n)}, m = JSON.stringify(o);
+    const o = {k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales WHERE tipo <> 'clan' ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno]), busca: this.buscan(n)}, m = JSON.stringify(o);
     // Cada pestaña de quien tiene varias se ve a sí misma, no a la otra.
-    for (const {w, s} of todo) this.da(w, dos.has(s.id) && mejor.get(s.id).s.u !== s.u ? {...o, gente: [[s.u, s.id, s.n, s.c, s.f, s.tv], ...gente.filter(g => g[1] !== s.id)]} : m);
+    // El canal de cada clan solo lo ven los suyos.
+    const cc = new Map(this.q("SELECT id, nombre, tipo, dueno FROM canales WHERE tipo = 'clan'").map(x => [x.id, [x.id, x.nombre, x.tipo, x.dueno]])), cm = new Map(), de = new Map(cc.size ? this.q("SELECT id, clan FROM clanm").map(x => [x.id, "c-" + x.clan]) : []);
+    for (const {w, s} of todo) { const k = cc.get(de.get(s.id)), p = k ? {...o, canales: [k, ...o.canales]} : o; if (dos.has(s.id) && mejor.get(s.id).s.u !== s.u) { this.da(w, {...p, gente: [[s.u, s.id, s.n, s.c, s.f, s.tv], ...gente.filter(g => g[1] !== s.id)]}); continue; } if (!k) { this.da(w, m); continue; } if (!cm.has(k[0])) cm.set(k[0], JSON.stringify(p)); this.da(w, cm.get(k[0])); }
   }
   buscan() { return []; }   // ver equipo.js
   quita(c) { this.q("DELETE FROM canales WHERE id = ?", c); this.q("DELETE FROM textos WHERE canal = ?", c); }
@@ -97,6 +100,7 @@ export const ACCIONES = {
     if (d.c === s.c) return;
     if (d.c === "lobby") return this.mueve(w, s, "lobby");
     const c = typeof d.c === "string" && this.q("SELECT tipo FROM canales WHERE id = ?", d.c)[0]; if (!c) return this.da(w, {k: "err", t: "no-canal"});
+    if (c.tipo === "clan" && "c-" + this.clanDe(s.id) !== d.c) return this.da(w, {k: "err", t: "clan-no"});
     if (this.todas().filter(x => x.s.c === d.c).length >= CUPO[c.tipo] && !this.nivel(s.id)) return this.da(w, {k: "err", t: "lleno"});
     this.mueve(w, s, d.c);
   },
@@ -105,10 +109,10 @@ export const ACCIONES = {
     if (this.callado(s.id)) return this.da(w, {k: "err", t: "callado"});
     if (tipo === "torneo" && !this.nivel(s.id)) return this.da(w, {k: "err", t: "permiso"});
     if (tipo === "user" && this.q("SELECT 1 FROM canales WHERE dueno = ? AND tipo = 'user'", s.id).length) return this.da(w, {k: "err", t: "ya-tienes"});
-    if (this.q("SELECT COUNT(*) AS n FROM canales")[0].n >= CANALES) return this.da(w, {k: "err", t: "muchos"});
+    if (this.q("SELECT COUNT(*) AS n FROM canales WHERE tipo <> 'clan'")[0].n >= CANALES) return this.da(w, {k: "err", t: "muchos"});
     const c = azar(5); this.crea(c, n, tipo, s.id); this.mueve(w, s, c);
   },
-  borra(w, s, d) { if (d.c === "soporte") return; const c = this.q("SELECT id, dueno, tipo FROM canales WHERE id = ?", String(d.c))[0]; if (c && (this.nivel(s.id) || c.tipo === "user" && c.dueno === s.id)) this.cierra(c.id, "cerrado"); },
+  borra(w, s, d) { if (d.c === "soporte" || /^c-/.test(d.c)) return; const c = this.q("SELECT id, dueno, tipo FROM canales WHERE id = ?", String(d.c))[0]; if (c && (this.nivel(s.id) || c.tipo === "user" && c.dueno === s.id)) this.cierra(c.id, "cerrado"); },
   saca(w, s, d) {
     const x = this.todas().find(y => y.s.u === d.u); if (!x || x.s.c === "lobby") return;
     const c = this.q("SELECT dueno FROM canales WHERE id = ?", x.s.c)[0], m = this.nivel(s.id), o = this.nivel(x.s.id);

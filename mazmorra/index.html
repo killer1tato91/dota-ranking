@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>La Mazmorra</title>
+<meta name="description" content="Hasta 5 héroes, tres pisos y un jefe. La mazmorra de La Escuadra, sola o con tu clan.">
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="letras.css">
+<style>
+:root{color-scheme:dark;--pan:#2b1735f2;--ink:#f3eaf6;--dim:#cdb9d6;--gold:#f3b83f;--k:#331a3c;--lin:#7d5c8a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#120918;color:var(--ink);font:500 17px/1.35 Grenze,Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+h1,h2,.g{font-family:"Grenze Gotisch",Grenze,Georgia,serif;font-weight:900;line-height:1;margin:0}h1{font-size:clamp(40px,9vmin,68px);color:var(--gold);text-shadow:0 3px 0 #1a0a20}h2{font-size:32px;color:var(--gold)}p{margin:0}
+button{font:700 17px/1.2 Grenze,Georgia,serif;color:var(--ink);background:#4a2a55;border:1px solid var(--lin);border-radius:12px;min-height:46px;padding:9px 16px;cursor:pointer;touch-action:manipulation}
+button.o{background:var(--gold);color:var(--k);border-color:var(--gold)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#g{touch-action:none}#o{pointer-events:none}
+.pan{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:#120918b8;overflow:auto}
+.caj{width:min(560px,100%);background:var(--pan);border:1px solid var(--lin);border-radius:18px;padding:18px;display:grid;gap:14px;max-height:100%;overflow:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2}#hud button{pointer-events:auto}
+#vida{position:absolute;left:12px;top:12px;width:min(270px,48vw);display:grid;gap:4px}.b{height:20px;border-radius:7px;background:#1a0a20cc;border:1px solid #1a0a20;overflow:hidden;position:relative}.b i{position:absolute;inset:0;transform-origin:0 0;background:linear-gradient(#ef5a45,#b52a22)}.b b{position:absolute;inset:0;text-align:center;font-size:14px;line-height:18px;text-shadow:0 1px 2px #000}.b.e{height:9px}.b.e i{background:var(--gold)}#niv{font-size:15px;text-shadow:0 1px 3px #000}
+#obj{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;font-size:16px;text-shadow:0 1px 4px #000;max-width:40vw}
+#jefe{position:absolute;left:50%;top:74px;transform:translateX(-50%);width:min(520px,74vw);text-align:center;font-size:20px;text-shadow:0 1px 4px #000}
+#der{position:absolute;right:12px;top:142px;display:grid;gap:8px;justify-items:end}#der button{min-height:42px;padding:6px 12px;background:#2b1735cc}
+#msg{position:absolute;left:50%;top:27%;transform:translateX(-50%);text-align:center;font-size:21px;font-weight:700;text-shadow:0 2px 5px #000;width:90vw;transition:opacity .4s}
+.hab{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:216px;height:206px}.hab button{position:absolute;border-radius:50%;padding:0;width:66px;height:66px;min-height:0;background:#4a2a55e0;border:2px solid var(--gold);overflow:hidden;touch-action:none;font-size:13px;line-height:1.05}
+.hab button svg{width:34px;height:34px;display:block;margin:auto}.hab button u{position:absolute;inset:0;background:#120918c9;transform-origin:0 100%;transform:scaleY(0)}.hab button s{position:absolute;right:0;left:0;bottom:1px;text-decoration:none;font-size:12px;text-shadow:0 0 4px #000,0 0 4px #000}
+#ba{right:0;bottom:0;width:98px!important;height:98px!important}#ba svg{width:52px;height:52px}#bq{right:108px;bottom:0}#br{right:92px;bottom:78px}#be{right:4px;bottom:108px}#bf{right:78px;bottom:148px;width:54px!important;height:54px!important}
+@media(min-width:900px) and (pointer:fine){#ba{display:none}.hab{width:320px;height:80px;right:auto;left:50%;transform:translateX(-50%)}.hab button{position:static;width:68px!important;height:68px!important;position:relative!important;inset:auto!important}.hab{display:flex;gap:12px;justify-content:center}}
+#men{background:linear-gradient(#12091800 38%,#120918e6 74%);place-items:end center;align-content:space-between;grid-template-rows:auto auto;gap:10px;padding:max(18px,3vh) 14px max(18px,3vh)}
+#men .t{text-align:center;justify-self:center;align-self:start}#men .t p{color:var(--ink);text-shadow:0 1px 5px #000}
+#cl{display:grid;gap:10px;width:min(720px,100%);justify-self:center}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tres button{padding:9px 6px}.tres button[aria-pressed=true]{background:var(--gold);color:var(--k)}#de{min-height:48px;text-align:center}
+.ops{display:grid;gap:9px}.ops button{text-align:left;display:grid;gap:2px;padding:11px 14px}.ops small,.it small{font-weight:500;color:var(--dim);font-size:15px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #7d5c8a66}.it b{display:block}.it button{min-height:42px;padding:6px 12px}
+.fil{display:flex;flex-wrap:wrap;gap:8px}.num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}.num b{display:block;font:900 28px/1 "Grenze Gotisch",Grenze,serif;color:var(--gold)}
+#tec{font-size:15px;color:var(--dim);text-align:center}
+@media(max-width:560px){#obj{left:12px;top:94px;transform:none;text-align:left;max-width:50vw}#jefe{top:200px}}
+#cl{width:min(980px,100%)!important}.tres{grid-template-columns:repeat(5,minmax(0,1fr))!important}.tres button{line-height:1.05}.tres button:disabled{opacity:.35}
+#arr{position:fixed;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}#arr>*{pointer-events:auto;font:700 15px/1.2 Grenze,Georgia,serif;color:var(--ink);background:#2b1735cc;border:1px solid var(--lin);border-radius:10px;padding:9px 13px;min-height:0;text-decoration:none}
+#sala{display:grid;gap:8px}#sala .cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}#sala .cab b{font:900 24px/1 "Grenze Gotisch",Grenze,serif;color:var(--gold)}#sala .cab div{display:flex;flex-wrap:wrap;gap:8px}#sala button,#sala a{min-height:38px;padding:7px 12px;font-size:15px}#sala a{font-weight:700;color:var(--k);background:var(--gold);border-radius:12px;text-decoration:none;display:inline-block}
+.pue{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pue div{background:#2b1735e6;border:1px solid #7d5c8a88;border-top:4px solid #7d5c8a88;border-radius:4px 4px 10px 10px;padding:7px 8px;font-size:15px;line-height:1.2;min-height:52px;overflow:hidden}.pue div b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pue div small{color:var(--dim);font-size:14px}.pue .no{opacity:.55;border-style:dashed}
+.lis{display:grid;gap:6px;max-height:30vh;overflow:auto}.lis div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#2b1735e6;border-radius:10px;padding:7px 12px}
+#gru{position:fixed;left:12px;top:104px;width:min(170px,34vw);display:grid;gap:7px;z-index:2;pointer-events:none;font-size:14px;line-height:1.1;text-shadow:0 1px 3px #000}#gru span{display:flex;gap:6px;align-items:center;margin-bottom:2px}#gru span i{width:9px;height:9px;border-radius:50%;flex:none}#gru span b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gru .b{height:12px}#gru .b b{font-size:11px;line-height:11px}#gru .ko .b i{background:linear-gradient(#8fffb0,#3f9a72)}#gru .ko{opacity:.85}
+#sub{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:4;text-align:center;width:min(620px,96vw);text-shadow:0 1px 4px #000}#sub b{color:var(--gold)}#sub>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}#sub button{background:#3a1f49ee;border-color:var(--gold);padding:7px 8px;min-height:44px}#sub small{display:block;font-weight:500;font-size:13px;color:var(--dim)}#sub i{font-style:normal;color:var(--gold)}
+@media(max-width:560px){#gru{top:140px}#sub{bottom:230px}#sub small{display:none}.pue div{padding:5px;font-size:13px;min-height:44px}.pue div small{font-size:12px}.tres button{font-size:13px;padding:8px 2px!important}#men .t p{display:none}#men .t{margin-top:44px}}
+</style></head><body>
+<canvas id="g"></canvas><canvas id="o"></canvas>
+<div id="hud" hidden><div id="vida"><span id="niv"></span><div class="b"><i id="hp"></i><b id="hpt"></b></div><div class="b e"><i id="xp"></i></div><span id="oro" style="text-shadow:0 1px 3px #000"></span></div>
+<div id="obj"></div><div id="jefe" class="g" hidden><span>El Guardián de la Forja</span><div class="b" style="margin-top:4px"><i id="jh"></i></div></div>
+<div id="der"><button id="bb">Bolsa</button><button id="bp">Pausa</button></div><div id="msg" role="status"></div>
+<div class="hab"><button id="bf" aria-label="Poción"></button><button id="be" aria-label="Esquivar"></button><button id="bq" aria-label="Habilidad"></button><button id="br" aria-label="Definitiva"></button><button id="ba" aria-label="Atacar"></button></div></div>
+<div id="gru"></div><div id="sub" hidden></div>
+<div id="men" class="pan"><div class="t"><h1>La Mazmorra</h1><p>Hasta 5 héroes. Tres pisos, botín y un jefe.</p></div>
+<div id="arr"><a href="/">Volver a La Escuadra</a><button id="gra" type="button">Pantalla completa</button></div>
+<div id="cl"><div id="sala"></div><div class="tres" role="group" aria-label="Escoge tu héroe"><button data-c="0" aria-pressed="true">Guerrero</button><button data-c="1" aria-pressed="false">Cazadora</button><button data-c="2" aria-pressed="false">Maga</button><button data-c="3" aria-pressed="false">Paladín</button><button data-c="4" aria-pressed="false">Pícaro</button></div><p id="de"></p><button class="o" id="va" disabled>Cargando…</button><p id="tec"></p></div></div>
+<div id="cap" class="pan" hidden><div class="caj" id="caj"></div></div>
+<script src="motor.js?v=1"></script><script src="modelos-a.js?v=1"></script><script src="modelos-b.js?v=1"></script><script src="arte.js?v=1"></script>
+<script src="juego.js?v=1"></script><script src="red.js?v=1"></script>
+</body></html>

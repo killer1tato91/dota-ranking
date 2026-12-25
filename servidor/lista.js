@@ -9,7 +9,7 @@ import {personas, fijos, sesion} from "./personas.js";
 import {recoge} from "./recoge.js";
 import {gsi} from "./juego.js";
 import {app} from "./app.js";
-import {Adorno} from "./adorno.js";
+import {Mazmorra} from "./mazmorra.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -17,7 +17,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Adorno {
+export class Lista extends Mazmorra {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -65,10 +65,10 @@ export default {
     const lista = env.LISTA.get(env.LISTA.idFromName("escuadra"));
     const afuera = async () => [...await fuera(env), ...await lista.ocultos()];
     try {
-      if (u.pathname === "/api/sala") {
+      if (u.pathname === "/api/sala" || u.pathname === "/api/mazmorra") {
         const yo = de === ORIGENES[0] && req.headers.get("Upgrade") === "websocket" ? await sesion(req, lista) : 0, p = yo && await lista.persona(yo);
         if (!p) return da({error: "sesion"}, 401);
-        return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre)}});
+        return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Maz": u.pathname === "/api/mazmorra" ? "1" : "0"}});
       }
       if (u.pathname === "/api/torneos" && req.method === "GET") return da(await lista.torneos());
       if (u.pathname === "/api/monedero" && req.method === "GET") return da(await lista.monedero());   // wallets unidas y premios, ver pases.js
@@ -78,6 +78,7 @@ export default {
       }
       if (u.pathname === "/api/premios" && req.method === "GET") return da(await lista.premios());   // recompensas, ver canje.js
       if (u.pathname === "/api/adornos" && req.method === "GET") return da(await lista.adornos([...new Set((u.searchParams.get("ids") || "").split(",").map(Number).filter(idBien))].slice(0, 20)));   // ver adorno.js
+      if (u.pathname === "/api/clanes" && req.method === "GET") return da(await lista.clanes());   // ver clan.js
       if (u.pathname === "/api/liga" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0; return da(await lista.liga(idBien(id) ? id : 0, await afuera(), [...await fijos(env)])); }   // ver liga.js
       if (u.pathname === "/api/tarea") {
         const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);

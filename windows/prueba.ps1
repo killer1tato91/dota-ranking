@@ -21,3 +21,7 @@ $b = Medida; "Antes $a despues $b"; if ($a -ne $b) { throw 'Cambia de medida al 
 [void][U]::ShowWindow($h, 9); Start-Sleep 2; if ((Medida) -ne $a) { throw "No vuelve a su medida: $(Medida)" }
 [void][U]::SetForegroundWindow($h); $f = New-Object Drawing.Font 'Georgia', 12.5, ([Drawing.FontStyle]::Bold); $g = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $x = 60 + 40 + [int]$g.MeasureString('La Escuadra', $f).Width + 10 + 72 + 17
 [void][U]::SetCursorPos($x - 3, 58); Start-Sleep 1; [void][U]::SetCursorPos($x, 59); Start-Sleep 1; [U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 3; Foto 'captura3'
+# Pantalla completa: se abre la mazmorra y se pulsa su boton.
+$p.Kill(); Start-Sleep 2; $env:ESCUADRA_WEB = 'https://miescuadra.com/mazmorra'; $q = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 45; $q.Refresh(); $h = $q.MainWindowHandle
+[void][U]::MoveWindow($h, 40, 30, 900, 640, $true); Start-Sleep 6; Foto 'captura4'; [void][U]::SetForegroundWindow($h); [void][U]::SetCursorPos(850, 105); Start-Sleep 1; [U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 5
+"Completa: $(Medida)"; Foto 'captura5'; $q.Kill()

@@ -1,7 +1,7 @@
 // La entrada: un menú corto con lo principal y «Más» para lo demás, y la bienvenida para quien llega por un enlace.
 (() => {
   "use strict";
-  const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, SK = "dota-bienvenida", PRIN = ["rank", "retos", "todos", "liga", "premios", "cartas", "equipo", "news", "cup", "perfil"], lee = k => { try { return localStorage[k]; } catch (e) {} };
+  const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, SK = "dota-bienvenida", PRIN = ["rank", "retos", "todos", "liga", "premios", "cartas", "clanes", "mazm", "equipo", "news", "cup", "perfil"], lee = k => { try { return localStorage[k]; } catch (e) {} };
   document.head.insertAdjacentHTML("beforeend", `<style>
 #tabs #bmas[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 #masl{position:fixed;inset:auto;margin:0;border:1px solid var(--line);border-radius:12px;background:#22162c;color:var(--text);padding:8px;width:min(360px,calc(100vw - 24px));grid-template-columns:1fr 1fr;gap:2px;box-shadow:0 12px 40px #000b}#masl:popover-open{display:grid}

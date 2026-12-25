@@ -21,10 +21,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("4.0.0.0")]
 
 static class App {
-  public const int VERSION = 3;
+  public const int VERSION = 4;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -138,7 +138,12 @@ class Marco : Form {
   protected readonly List<Bot> izq = new List<Bot>(); protected bool fija; int sobre = -1, baja = -1; readonly ToolTip pista = new ToolTip(); readonly Font fb = new Font("Georgia", 12.5f, FontStyle.Bold); string dicho = "";
   protected Marco() { BackColor = Barra; ForeColor = App.Letra; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { Icon = SystemIcons.Application; } }
   bool Llena { get { try { return IsHandleCreated && IsZoomed(Handle); } catch { return WindowState == FormWindowState.Maximized; } } }
-  void Borde() { int b = Llena ? 0 : App.E(fija ? 1 : 5); Padding = new Padding(b, Alto, b, b); }
+  void Borde() { int b = Llena ? 0 : App.E(fija ? 1 : 5); Padding = entera ? new Padding(0) : new Padding(b, Alto, b, b); }
+  // Pantalla completa de verdad, para la mazmorra: sin barra ni borde, encima de la barra de Windows.
+  bool entera, estabaMax; Rectangle previa;
+  protected void Entera(bool si) {
+    if (si == entera) return; if (si) { estabaMax = Llena; previa = estabaMax ? RestoreBounds : Bounds; if (estabaMax) WindowState = FormWindowState.Normal; entera = true; Borde(); Bounds = Screen.FromControl(this).Bounds; } else { entera = false; Bounds = previa; Borde(); if (estabaMax) WindowState = FormWindowState.Maximized; } Invalidate();
+  }
   protected override void OnHandleCreated(EventArgs e) {
     base.OnHandleCreated(e); try { int v = 1; DwmSetWindowAttribute(Handle, 20, ref v, 4); v = 2; DwmSetWindowAttribute(Handle, 33, ref v, 4); v = Raya.R | Raya.G << 8 | Raya.B << 16; DwmSetWindowAttribute(Handle, 34, ref v, 4); var m = new R4 { d = 1 }; DwmExtendFrameIntoClientArea(Handle, ref m); SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x37); } catch { } Borde();
   }
@@ -148,6 +153,7 @@ class Marco : Form {
       if (Llena) { var i = new Mon(); i.tam = Marshal.SizeOf(typeof(Mon)); if (GetMonitorInfo(MonitorFromWindow(Handle, 2), ref i)) { if (i.util.a == i.todo.a && i.util.b == i.todo.b && i.util.c == i.todo.c && i.util.d == i.todo.d) i.util.d -= 1; Marshal.StructureToPtr(i.util, m.LParam, false); } }
       m.Result = IntPtr.Zero; return;
     }
+    if (m.Msg == 0x84 && entera) { m.Result = new IntPtr(1); return; }
     if (m.Msg == 0x84) {
       long l = m.LParam.ToInt64(); Point p = PointToClient(new Point((short)(l & 0xffff), (short)(l >> 16 & 0xffff))); int b = App.E(6), z = 1; Size c = ClientSize;
       if (!fija && !Llena) { bool x0 = p.X < b, x1 = p.X >= c.Width - b, y0 = p.Y < b, y1 = p.Y >= c.Height - b; z = y0 ? x0 ? 13 : x1 ? 14 : 12 : y1 ? x0 ? 16 : x1 ? 17 : 15 : x0 ? 10 : x1 ? 11 : 1; }
@@ -215,6 +221,7 @@ class Pagina : Marco {
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
       c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };
       c.NavigationStarting += (o, x) => { if (!Dentro(x.Uri)) { x.Cancel = true; Fuera(x.Uri); } };
+      c.ContainsFullScreenElementChanged += delegate { Entera(c.ContainsFullScreenElement); };
       c.ProcessFailed += (o, x) => { if (x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) try { c.Reload(); } catch { } };
       lista = true; c.Navigate(ir);
     } catch (Exception x) { try { File.WriteAllText(Path.Combine(App.Dir, "error.txt"), x.ToString()); } catch { } Falla(); }
