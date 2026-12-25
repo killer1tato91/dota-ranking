@@ -41,7 +41,7 @@ jobs:
           $p = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 40; $p.Refresh()
           if ($p.HasExited -or $p.MainWindowTitle -ne 'La Escuadra') { throw "No abre: $($p.MainWindowTitle)" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
-          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $er = "$env:LOCALAPPDATA\LaEscuadra\error.txt"; if (Test-Path $er) { Get-Content $er; throw "La página no abrió" }; $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; if (Test-Path windows\prueba.ps1) { .\windows\prueba.ps1 $p } else { $p.Kill() }
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $er = "$env:LOCALAPPDATA\LaEscuadra\error.txt"; if (Test-Path $er) { Get-Content $er; throw "La página no abrió" }; $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; foreach ($i in "$([Environment]::GetFolderPath('DesktopDirectory'))\La Escuadra.lnk", "$([Environment]::GetFolderPath('Programs'))\La Escuadra.lnk") { if (!(Test-Path $i)) { Get-Content "$env:LOCALAPPDATA\LaEscuadra\iconos-error.txt" -ErrorAction SilentlyContinue; throw "Falta el icono: $i" }; "Icono: $i -> $((New-Object -ComObject WScript.Shell).CreateShortcut($i).TargetPath)" }; if (Test-Path windows\prueba.ps1) { .\windows\prueba.ps1 $p } else { $p.Kill() }
       - name: Comprobar que se actualiza sola
         shell: powershell
         run: |

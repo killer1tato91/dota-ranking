@@ -21,10 +21,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("5.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("6.0.0.0")]
 
 static class App {
-  public const int VERSION = 5;
+  public const int VERSION = 6;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -81,6 +81,19 @@ static class App {
   // Las piezas de WebView2 van dentro del .exe, para que sea un solo archivo.
   static byte[] Pieza(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) { if (s == null) return null; var b = new byte[s.Length]; int i = 0, k; while (i < b.Length && (k = s.Read(b, i, b.Length - i)) > 0) i += k; return b; } }
   public static void Cargador() { string f = Path.Combine(Dir, "WebView2Loader.dll"); byte[] b = Pieza("WebView2Loader.dll"); if (b == null) return; try { if (!File.Exists(f) || new FileInfo(f).Length != b.Length) { Directory.CreateDirectory(Dir); File.WriteAllBytes(f, b); } } catch { } }
+  // El icono en el escritorio y en el menú Inicio, una sola vez: si lo borras, no vuelve a salir.
+  static void Iconos() {
+    try {
+      string marca = Path.Combine(Dir, "iconos.txt"), exe = Path.Combine(Dir, "LaEscuadra.exe"); if (File.Exists(marca) || !File.Exists(exe)) return;
+      var t = Type.GetTypeFromProgID("WScript.Shell"); object w = Activator.CreateInstance(t); const System.Reflection.BindingFlags PON = System.Reflection.BindingFlags.SetProperty, HAZ = System.Reflection.BindingFlags.InvokeMethod;
+      foreach (var c in new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.Programs }) {
+        string dir = Environment.GetFolderPath(c); if (dir == "") continue; Directory.CreateDirectory(dir);
+        object l = t.InvokeMember("CreateShortcut", HAZ, null, w, new object[] { Path.Combine(dir, "La Escuadra.lnk") }); var q = l.GetType();
+        q.InvokeMember("TargetPath", PON, null, l, new object[] { exe }); q.InvokeMember("WorkingDirectory", PON, null, l, new object[] { Dir }); q.InvokeMember("IconLocation", PON, null, l, new object[] { exe + ",0" }); q.InvokeMember("Description", PON, null, l, new object[] { "La Escuadra" }); q.InvokeMember("Save", HAZ, null, l, null);
+      }
+      File.WriteAllText(marca, "1");
+    } catch (Exception x) { try { File.WriteAllText(Path.Combine(Dir, "iconos-error.txt"), x.ToString()); } catch { } }
+  }
   [STAThread] static void Main(string[] a) {
     AppDomain.CurrentDomain.AssemblyResolve += (o, e) => { byte[] b = Pieza(new AssemblyName(e.Name).Name + ".dll"); return b == null ? null : Assembly.Load(b); };
     Corre(a);
@@ -94,7 +107,7 @@ static class App {
       var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "LaEscuadra-abre"); if (!nueva) { ev.Set(); return; }   // ya está abierta: se muestra la que hay
       try { foreach (string l in File.ReadAllLines(Archivo)) { int i = l.IndexOf('='); if (i > 0) cfg[l.Substring(0, i)] = l.Substring(i + 1); } } catch { }
       // Se copia a su carpeta para que borrar la descarga no la rompa.
-      try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { }
+      try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { } Iconos();
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
       try { SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
