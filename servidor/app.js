@@ -4,7 +4,7 @@
 import {Evento} from "./evento.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 8, NUEVO = ["Botón Contratos arriba, siempre a la vista. Las próximas actualizaciones se descargan aquí mismo, con su barra, y las terminas con Reiniciar.", "A Contracts button at the top, always in view. From now on updates download right here, with a progress bar, and you finish them with Restart."];
+export const VERSION = 9, NUEVO = ["Entra con un clic usando la misma cuenta que ya tienes abierta en la página.", "Sign in with one click using the same account you already have open on the page."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
