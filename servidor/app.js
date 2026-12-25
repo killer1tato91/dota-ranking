@@ -62,6 +62,11 @@ function falta(q, [k, d, a, u, o], T) {
 }
 
 // GET /api/app con X-Codigo → la llave, si el dueño ya pulsó Conectar. GET con X-Llave → sus avisos. POST {h} con sesión → conecta esa app.
+// GET /api/app/exe → el programa, bajado de Releases. Así la descarga sale de esta misma página y no abre GitHub.
+export async function exe() {
+  const r = await fetch("https://github.com/killer1tato91/dota-ranking/releases/latest/download/LaEscuadra.exe", {headers: {"User-Agent": "miescuadra.com"}, cf: {cacheTtl: 120}}); if (!r.ok) return new Response("", {status: 502});
+  const h = {"Content-Type": "application/octet-stream", "Content-Disposition": 'attachment; filename="LaEscuadra.exe"', "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}, n = r.headers.get("Content-Length"); if (n) h["Content-Length"] = n; return new Response(r.body, {headers: h});
+}
 export async function app(req, u, lista, da, propio, fuera) {
   if (req.method === "POST") {
     const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401); const d = propio && +(req.headers.get("Content-Length") || 1e9) < 200 ? await req.json().catch(() => null) : null;

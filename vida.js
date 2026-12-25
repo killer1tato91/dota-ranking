@@ -6,7 +6,7 @@
   document.head.insertAdjacentHTML("beforeend", `<style>
 .vv{overflow:hidden}.vv>img[data-arte]{animation:respira 7s ease-in-out infinite alternate;animation-delay:var(--d,0s);will-change:transform}@keyframes respira{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-1.2%)}}
 .vv>canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;z-index:0}.vv>canvas.r3{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .35s;z-index:0}.vv>canvas.r3.on{opacity:1}
-#mis .con>.vv{position:absolute;inset:0;z-index:-2}#mis .con>.vv>.cim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}#mis .con.ido>.vv{filter:grayscale(.7)}
+:is(#mis,#cond) .con>.vv{position:absolute;inset:0;z-index:-2}:is(#mis,#cond) .con>.vv>.cim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}:is(#mis,#cond) .con.ido>.vv{filter:grayscale(.7)}
 .tcg{transition:transform .25s}.alb button:hover .tcg,.vit button:hover .tcg{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03)}.alb li,.vit{perspective:900px}
 #kdg[open] .tcg{animation:entra .7s cubic-bezier(.2,.9,.25,1.15) backwards}@keyframes entra{from{transform:rotateY(-160deg) scale(.55);filter:brightness(3)}60%{filter:brightness(1.5)}to{transform:none;filter:none}}
 html.quieto .vv>img[data-arte],html.quieto #kdg[open] .tcg{animation:none}</style>`);
