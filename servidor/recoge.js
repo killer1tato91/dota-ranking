@@ -50,7 +50,7 @@ export class Recoge extends Equipo {
     const d = cuenta(l), a = Date.now(); p.d = d; p.hecho = a; p.toca = Math.round(a + this.cada(p));
     this.q("UPDATE marcas SET toca = ?, hecho = ?, datos = ? WHERE id = ?", p.toca, a, JSON.stringify(d), id); this.q("DELETE FROM votos WHERE id = ?", id); this.listas = {};
     if (Number.isInteger(med) && med >= 0 && med <= 85) this.medalla(id, med);
-    await this.termino(id, l);
+    this.anotaFicha?.(id, l); await this.termino(id, l);
     return 1;
   }
   // La última partida, para los avisos al teléfono de quienes lo siguen. También la llama ranking.js.

@@ -33,7 +33,7 @@ export class Bolsa extends Juego {
   activos() { return this.q("SELECT COUNT(*) AS n FROM suscr WHERE hasta > ?", Date.now())[0].n; }
   // Lo ganado con la suscripción activa. Lo de antes, o lo de una pausa, no cuenta para premios de suscriptor.
   minado(id, ganado) { const x = this.q("SELECT base, ult, hasta FROM suscr WHERE id = ?", id)[0]; return x ? Math.max(0, (x.hasta > Date.now() ? ganado : x.ult) - x.base) : 0; }
-  mira(j) { for (const x of this.q("SELECT id, ult FROM suscr WHERE hasta > ?", Date.now())) { const g = +j[x.id]?.ganado || 0; if (g > x.ult) this.q("UPDATE suscr SET ult = ? WHERE id = ?", g, x.id); } }
+  miraSus(j) { for (const x of this.q("SELECT id, ult FROM suscr WHERE hasta > ?", Date.now())) { const g = +j[x.id]?.ganado || 0; if (g > x.ult) this.q("UPDATE suscr SET ult = ? WHERE id = ?", g, x.id); } }
   // k: el plan, cuando el dueño activa a mano. Con Stripe viene lo cobrado, hasta cuándo cubre y los meses.
   async activa(id, k, st) {
     const pl = PLANES.find(p => p[0] === k) || PLANES[1], meses = st ? st.m : pl[2], g = +(await this.moneda()).j[id]?.ganado || 0, a = Date.now(), x = this.q("SELECT * FROM suscr WHERE id = ?", id)[0], d = new Date(Math.max(a, x?.hasta || 0)), dia = d.getUTCDate(); d.setUTCMonth(d.getUTCMonth() + meses); if (d.getUTCDate() !== dia) d.setUTCDate(0); if (st) d.setTime(Math.max(x?.hasta || 0, st.fin + 3 * DIA));   // tres días de margen por si la tarjeta falla y Stripe reintenta

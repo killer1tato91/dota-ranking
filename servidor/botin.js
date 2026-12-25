@@ -1,6 +1,7 @@
 // El botín de La Mazmorra: objetos que solo sirven dentro del juego y en tu perfil. No se venden, no se cambian y no valen ESCUDO.
 // Cada jefe vencido da un cofre a cada héroe del grupo: 1 al día gratis, 3 con la suscripción, y con mejores posibilidades. Lo que toca lo decide el servidor.
 import {diaDe} from "./misiones.js";
+import {GOBJ} from "./gemas.js";
 export const RAREZA = ["Común", "Raro", "Épico", "Legendario"], POLVO = [5, 15, 40, 100], PRECIO = [25, 75, 200, 500];
 // Posibilidades de cada rareza, en %. Los jefes más hondos y las dificultades suben lo épico y lo legendario (ver suerte).
 export const GRATIS = [62, 28, 8.5, 1.5], SUSC = [45, 35, 16, 4];
@@ -24,7 +25,7 @@ export const conBotin = B => class extends B {
   }
   mazg(id) { const x = this.q("SELECT polvo, eq FROM mazg WHERE quien = ?", id)[0]; return {polvo: x?.polvo || 0, eq: x ? JSON.parse(x.eq) : {}}; }
   cofresDe(id) { const max = this.susc(id) ? 3 : 1; return {max, van: Math.min(max, this.q("SELECT n FROM cofresz WHERE quien = ? AND dia = ?", id, diaDe(seg()))[0]?.n || 0)}; }
-  mio(id) { const g = this.mazg(id), c = this.cofresDe(id); return {k: "bot", l: this.q("SELECT o FROM botin WHERE quien = ?", id).map(x => x.o).filter(o => OBJ[o]), ...g, ...c, sus: this.susc(id) ? 1 : 0}; }
+  mio(id) { const g = this.mazg(id), c = this.cofresDe(id); return {k: "bot", l: [...this.q("SELECT o FROM botin WHERE quien = ?", id).map(x => x.o).filter(o => OBJ[o]), ...Object.keys(GOBJ).filter(o => this.tieneG(id, o))], gv: this.veGemas(id) ? 1 : 0, ...g, ...c, sus: this.susc(id) ? 1 : 0}; }
   // El título que se ve en el perfil.
   tituloMaz(id) { const z = OBJ[this.mazg(id).eq.z]; return z?.v || null; }
   cofre(id, fase, dif) {

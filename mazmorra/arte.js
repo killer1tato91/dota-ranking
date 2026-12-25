@@ -17,10 +17,36 @@ const ARTE = (() => {
   const pieza = (n, m, e = .5) => { const o = new THREE.Mesh(PZ[n].geo, m || matP()); o.scale.setScalar(e); o.castShadow = o.receiveShadow = true; return o; };
   // Un filo de luz en el contorno: separa a los personajes del fondo oscuro.
   const borde = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <output_fragment>", "float filo=pow(1.-saturate(dot(normalize(vNormal),normalize(vViewPosition))),2.6);outgoingLight+=diffuseColor.rgb*filo*vec3(.75,.85,1.25);\n#include <output_fragment>"); }; return m; };
+  // Pieles de la tienda de Gemas: el dibujo se pinta encima de la piel, en el sitio, y se mueve con el tiempo.
+  const reloj = {value: 0}, RU = "uniform float rT;varying vec3 vOb;float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n";
+  const FX = {
+    magma: "{vec3 q=vOb*5.2;float w=n3(q*.6+vec3(0.,-rT*.25,0.)),a=n3(q*.8+w*2.),b=n3(q*2.3+w*3.+9.);float g=pow(1.-abs(2.*a-1.),9.)+.6*pow(1.-abs(2.*b-1.),11.);float la=.65+.35*sin(rT*2.2+w*9.);outgoingLight=outgoingLight*vec3(.34,.27,.27)+mix(vec3(1.5,.14,.01),vec3(2.6,.95,.16),clamp(g*g*.8,0.,1.))*g*g*la*1.15+vec3(.42,.05,.0)*pow(1.-abs(2.*a-1.),5.)*la;}",
+    galaxia: "{vec3 q=vOb*2.6+vec3(0.,-rT*.12,rT*.05);float a=n3(q),b=n3(q*2.3+a*2.),c=n3(q*4.7+b*2.);vec3 neb=mix(vec3(.10,.22,1.1),vec3(1.15,.12,.95),smoothstep(.3,.7,b))*pow(c,1.6)*1.5+vec3(.1,.8,.95)*pow(a*b,2.)*1.6;vec3 s=vOb*26.,i=floor(s);float r=h3(i),d=length(fract(s)-.5);float st=step(.93,r)*smoothstep(.42,.0,d)*(.5+.5*sin(rT*(2.+r*4.)+r*80.));outgoingLight=outgoingLight*.42+neb*.75+vec3(1.9,2.,2.6)*st;}"
+  };
+  const FILO = {magma: "vec3(1.6,.32,.06)", galaxia: "vec3(.7,.9,2.6)"};
+  function viste(m, k) {
+    m.onBeforeCompile = s => { s.uniforms.rT = reloj; s.vertexShader = "varying vec3 vOb;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvOb=position;"); s.fragmentShader = RU + s.fragmentShader.replace("#include <output_fragment>", FX[k] + "float filo=pow(1.-saturate(dot(normalize(vNormal),normalize(vViewPosition))),2.4);outgoingLight+=filo*" + FILO[k] + "*.55;\n#include <output_fragment>"); };
+    m.customProgramCacheKey = () => "piel-" + k; return m;
+  }
+  // Alas: plumas en abanico, dos capas por lado, que baten en la tarjeta gráfica.
+  const AL = {};
+  function geoAlas(k) {
+    if (AL[k]) return AL[k]; const P = [], U = [], F = [], I = [], pl = (lado, t, ang, lar, an, z, id) => { const n = 7, ox = .07 + .5 * t, oy = .02 + .42 * Math.sin(t * 2), b = P.length / 3; for (let i = 0; i <= n; i++) { const v = i / n, cur = ang - v * v * (k === "vacio" ? .16 : .34), x = ox + Math.cos(cur) * lar * v, y = oy + Math.sin(cur) * lar * v, nx = -Math.sin(cur) * an, ny = Math.cos(cur) * an; for (const s of [-1, 1]) { P.push((x + nx * s) * lado, y + ny * s, z); U.push(s, v); F.push(id, lado, t); } if (i < n) { const q = b + i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } };
+    for (const l of [-1, 1]) { const N = k === "vacio" ? 6 : 10; for (let i = 0; i < N; i++) { const t = i / (N - 1); pl(l, t, -1.35 + t * 2.15, (k === "vacio" ? .72 : .62) + .62 * Math.sin(.35 + t * 1.45), k === "vacio" ? .15 : .1, -.02 - i * .004, i); } for (let i = 0; i < N - 2; i++) { const t = i / (N - 3); pl(l, t * .92, -1.05 + t * 1.9, .34 + .36 * Math.sin(.4 + t * 1.3), k === "vacio" ? .11 : .085, .02 + i * .004, i + 20); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setAttribute("dato", new THREE.Float32BufferAttribute(F, 3)); g.setIndex(I); return AL[k] = g;
+  }
+  const VA = "attribute vec3 dato;uniform float rT;uniform float ab;varying vec2 u;varying vec3 da;void main(){u=uv;da=dato;vec3 p=position;float x=abs(p.x),a=.42+ab*sin(rT*3.4-x*1.5)+.05*sin(rT*7.+dato.x);p.x=sign(p.x)*x*cos(a);p.z-=x*sin(a);p.y+=.05*sin(rT*3.4-1.2)*x;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}";
+  const RUI = "varying vec2 u;varying vec3 da;uniform float rT;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}";
+  const FA = {
+    fenix: RUI + "void main(){float v=u.y,x=u.x,c=da.x;float an=mix(.55,1.,smoothstep(0.,.35,v))*sqrt(max(0.,1.-pow(v,3.5)));float fl=n(vec2(x*3.+c*7.,v*5.-rT*2.6)),f2=n(vec2(x*7.+c*3.,v*11.-rT*4.4));float b=an-abs(x)-(fl*.55+f2*.3)*smoothstep(.15,1.,v);float a=smoothstep(0.,.22,b);if(a<.02)discard;float ra=smoothstep(.12,.0,abs(x)),ba=.5+.5*sin((v*26.-abs(x)*9.)+c);vec3 q=mix(vec3(1.15,.62,.16),vec3(1.7,.46,.05),smoothstep(0.,.45,v));q=mix(q,vec3(1.25,.09,.03),smoothstep(.45,1.,v+fl*.25));q*=.55+.45*ba;q+=vec3(1.1,.75,.3)*ra*(1.-v)*smoothstep(0.,.3,v);q+=vec3(1.4,.4,.05)*smoothstep(.3,.0,b);gl_FragColor=vec4(q*(da.x>19.?.42:.6)*mix(.45,1.,smoothstep(0.,.3,v)),a);}",
+    vacio: RUI + "void main(){float v=u.y,x=u.x,c=da.x;float an=v<.22?mix(.35,1.,v/.22):1.-(v-.22)/.78;float b=an-abs(x);if(b<0.)discard;float bo=smoothstep(.2,.0,b),ner=smoothstep(.09,.0,abs(x));float ne=n(vec2(x*2.+c*5.,v*4.-rT*.7)),n2=n(vec2(x*5.+c,v*9.+rT*.5)+ne*2.);vec3 q=mix(vec3(.05,.015,.14),vec3(.2,.04,.45),x>0.?.75:.2);q+=vec3(.75,.12,1.7)*pow(n2,2.4)*1.3;q+=vec3(1.5,.55,3.)*bo*(.7+.3*sin(rT*3.-v*9.))+vec3(1.4,.5,2.2)*ner*.7;float s=h(floor(vec2(x*7.,v*18.)+c*3.));q+=vec3(2.4,2.,3.)*step(.95,s)*(.5+.5*sin(rT*4.+s*300.));gl_FragColor=vec4(q,.93);}"
+  };
+  const alas = (k, ab = .2) => { const m = new THREE.Mesh(geoAlas(k), new THREE.ShaderMaterial({vertexShader: VA, fragmentShader: FA[k], uniforms: {rT: reloj, ab: {value: ab}}, transparent: true, side: 2, depthWrite: k === "vacio", blending: k === "vacio" ? THREE.NormalBlending : THREE.AdditiveBlending, toneMapped: false})); m.frustumCulled = false; m.renderOrder = 3; return m; };
   const ESC = .74;
   function muneco(n, o = {}) {
-    const g = new THREE.Group(), s = THREE.SkeletonUtils.clone(MOL[n].s), prin = new THREE.MeshLambertMaterial({map: MOL[n].map, color: o.c || 0xffffff}), m = {g, prin: borde(prin), ac: {}, base: null, ges: null}; s.scale.setScalar(ESC * (o.e || 1)); g.add(s);
+    const g = new THREE.Group(), s = THREE.SkeletonUtils.clone(MOL[n].s), prin = new THREE.MeshLambertMaterial({map: MOL[n].map, color: o.c || 0xffffff}), m = {g, prin: FX[o.fx] ? viste(prin, o.fx) : borde(prin), ac: {}, base: null, ges: null}; s.scale.setScalar(ESC * (o.e || 1)); g.add(s);
     s.traverse(q => { if (!q.isMesh) return; q.frustumCulled = false; if (q.name === "ojos") { q.material = new THREE.MeshBasicMaterial({color: o.oj || 0xff5a30}); return; } q.castShadow = true; q.material = prin; });
+    if (FA[o.alas]) { const p = s.getObjectByName("chest") || s, a = m.alas = alas(o.alas); p.add(a); a.position.set(0, .12, -.2); a.scale.setScalar(1.25); }
     for (const [h, w, e = 1] of o.armas || []) s.getObjectByName("handslot" + h).add(pieza(w, new THREE.MeshLambertMaterial({map: PZ[w].map}), e));
     const mx = m.mx = new THREE.AnimationMixer(s), act = (n, sup) => m.ac[n + (sup || "")] ||= mx.clipAction((sup ? SUP : CLIP)[n]);
     m.pon = (n, v = 1, f = .16) => { const a = act(n); a.timeScale = v; if (m.base === a) return; a.reset().setEffectiveWeight(1).fadeIn(m.base ? f : 0).play(); m.base?.fadeOut(f); m.base = a; };
@@ -43,5 +69,5 @@ const ARTE = (() => {
     const pasa = (m, a, r) => { m.uniforms.a.value = a; q.material = m; ren.setRenderTarget(r); ren.render(es, cam); };
     return {mide(w, h) { A.setSize(w, h); B[0].setSize(w >> 2, h >> 2); B[1].setSize(w >> 2, h >> 2); B[2].setSize(w >> 4, h >> 4); B[3].setSize(w >> 4, h >> 4); }, pinta(s, c) { const t = ren.toneMapping; ren.toneMapping = THREE.NoToneMapping; ren.setRenderTarget(A); ren.render(s, c); const au = ren.shadowMap.autoUpdate; ren.shadowMap.autoUpdate = false; pasa(f1, A.texture, B[0]); for (let i = 0; i < 2; i++) { f2.uniforms.d.value.set((1 + i) / B[0].width, 0); pasa(f2, B[0].texture, B[1]); f2.uniforms.d.value.set(0, (1 + i) / B[0].height); pasa(f2, B[1].texture, B[0]); } f2.uniforms.d.value.set(1 / B[2].width, 0); pasa(f2, B[0].texture, B[3]); f2.uniforms.d.value.set(0, 1 / B[2].height); pasa(f2, B[3].texture, B[2]); f3.uniforms.b.value = B[0].texture; f3.uniforms.c.value = B[2].texture; pasa(f3, A.texture, null); ren.toneMapping = t; ren.shadowMap.autoUpdate = au; }};
   }
-  return {carga, muneco, pieza, siembra, brillo, PZ, matP, CLIP};
+  return {reloj, carga, muneco, pieza, siembra, brillo, PZ, matP, CLIP};
 })();

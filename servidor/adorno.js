@@ -18,7 +18,8 @@ Object.assign(ACCIONES, {
   ad(w, s, d) {
     if (this.callado(s.id)) return this.da(w, {k: "err", t: "callado"});
     if (PAGO.includes(d.f) && !this.susc(s.id)) return this.da(w, {k: "err", t: "ad-sus"});
-    const v = {f: [...GRATIS, ...PAGO].includes(d.f) ? d.f : "noche", h: Number.isInteger(d.h) && d.h > 0 && d.h < 1000 ? d.h : 0, t: limpia(d.t), m: MARCOS.includes(d.m) ? d.m : "", v: (Array.isArray(d.v) ? d.v : []).filter(n => Number.isInteger(n) && n > 0 && n < 1e9).slice(0, 3)};
+    const antes = JSON.parse(this.q("SELECT v FROM adornos WHERE id = ?", s.id)[0]?.v || "{}"), mia = (t, x) => typeof x === "string" && this.tieneG?.(s.id, t + "-" + x);   // las piezas de Gemas, en gemas.js
+    const v = {x: antes.x || "", y: antes.y || "", f: [...GRATIS, ...PAGO].includes(d.f) || mia("f", d.f) ? d.f : "noche", h: Number.isInteger(d.h) && d.h > 0 && d.h < 1000 ? d.h : 0, t: limpia(d.t), m: MARCOS.includes(d.m) || mia("m", d.m) ? d.m : "", v: (Array.isArray(d.v) ? d.v : []).filter(n => Number.isInteger(n) && n > 0 && n < 1e9).slice(0, 3)};
     this.q("INSERT INTO adornos VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v, at = excluded.at", s.id, JSON.stringify(v), Date.now());
     this.da(w, {k: "adr", id: s.id, v: this.adorno(s.id)});
   },

@@ -9,7 +9,7 @@ import {personas, fijos, sesion} from "./personas.js";
 import {recoge} from "./recoge.js";
 import {gsi} from "./juego.js";
 import {app, exe} from "./app.js";
-import {Privado} from "./privado.js";
+import {Buscar} from "./buscar.js";
 import {stripe} from "./stripe.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
@@ -18,7 +18,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Privado {
+export class Lista extends Buscar {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -71,6 +71,7 @@ export default {
         if (!p) return da({error: "sesion"}, 401);
         return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Maz": u.pathname === "/api/mazmorra" ? "1" : "0"}});
       }
+      if (u.pathname === "/api/buscar" && req.method === "GET") { const s = u.searchParams, g = k => (s.get(k) || "").slice(0, 60); return da(await lista.busca2({q: g("q"), rol: g("rol"), med: g("med"), min: g("min"), orden: g("orden"), linea: g("linea"), sinclan: g("sinclan"), desde: g("desde")}, 0, await afuera())); }   // ver buscar.js
       if (u.pathname === "/api/torneos" && req.method === "GET") return da(await lista.torneos());
       if (u.pathname === "/api/monedero" && req.method === "GET") return da(await lista.monedero());   // wallets unidas y premios, ver pases.js
       if (u.pathname === "/api/ranking" && req.method === "GET") {

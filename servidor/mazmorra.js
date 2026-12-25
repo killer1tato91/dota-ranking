@@ -1,6 +1,7 @@
 // La Mazmorra en grupo: arma las salas de hasta 5 héroes y presenta a los jugadores entre sí. La partida va de navegador a navegador; si dos no logran conectarse, sus mensajes pasan por aquí.
 // Quien es de un clan entra solo a la sala de su clan. Si está llena, abre otra del mismo clan. Puede irse a jugar con otros cuando quiera.
 import {Clan} from "./clan.js";
+import {GOBJ} from "./gemas.js";
 import {conBotin, OBJ, FASES, PRECIO, RAREZA, GRATIS, SUSC} from "./botin.js";
 
 // Además hay dos modos contra otros: todos contra todos (hasta 10; lo que falte lo llenan bots) y grupo contra grupo (dos salas bajan a la vez y gana la que venza primero al jefe del piso 3).
@@ -20,7 +21,7 @@ export class Mazmorra extends conBotin(Clan) {
     // Una sola partida por persona.
     for (const x of this.mz()) if (x.s.id === id) { this.deja(x.w, x.s); try { x.w.close(4001, "otra ventana"); } catch (e) {} }
     const [c, w] = Object.values(new WebSocketPair()), u = azar(6), cl = this.clanDe(id), k = cl && this.clan(cl); this.ctx.acceptWebSocket(w, ["mz"]); const s = {mz: 1, u, id, n, r: "", h: -1, at: Date.now(), cl, ct: k?.tag || "", eq: this.mazg(id).eq}; w.serializeAttachment(s);
-    this.da(w, {k: "hola", u, id, n, clan: k ? [cl, k.nombre, k.tag] : null, salas: this.salasLibres(), cat: OBJ, rar: RAREZA, precio: PRECIO, pos: [GRATIS, SUSC], mio: this.mio(id), top: this.mejores(), dar: this.duelistas(1), dgr: this.duelistas(2), cu: this.cuantos()});
+    this.da(w, {k: "hola", u, id, n, clan: k ? [cl, k.nombre, k.tag] : null, salas: this.salasLibres(), cat: {...OBJ, ...GOBJ}, rar: RAREZA, precio: PRECIO, pos: [GRATIS, SUSC], mio: this.mio(id), top: this.mejores(), dar: this.duelistas(1), dgr: this.duelistas(2), cu: this.cuantos()});
     if (cl) this.alClan(w, s); return new Response(null, {status: 101, webSocket: c});
   }
   salasLibres() { return this.salas().filter(x => x.n < CUPO && x.abierta && !x.m).slice(0, 40).map(x => [x.id, x.de, x.n, x.est, x.clan ? this.clan(x.clan)?.tag || "" : ""]); }
@@ -91,8 +92,8 @@ const HACE = {
   dif(w, s, d) { const l = s.r && this.en(s.r); if (l?.[0].s.u === s.u && !s.re && [0, 1, 2].includes(d.d)) this.todaSala(s.r, x => { x.rd = d.d; }); },
   // Ponerse o quitarse un objeto, o comprar con polvo uno que falta.
   pon(w, s, d) {
-    const x = OBJ[d.o], tengo = x && this.q("SELECT 1 FROM botin WHERE quien = ? AND o = ?", s.id, d.o).length, g = this.mazg(s.id); if (!x) return;
-    if (d.c) { if (tengo || g.polvo < PRECIO[x.r]) return; this.q("UPDATE mazg SET polvo = polvo - ? WHERE quien = ?", PRECIO[x.r], s.id); this.q("INSERT INTO botin VALUES (?, ?, ?)", s.id, d.o, Math.floor(Date.now() / 1000)); return this.da(w, this.mio(s.id)); }
+    const x = OBJ[d.o] || GOBJ[d.o], tengo = x && (x.g ? this.tieneG(s.id, d.o) : this.q("SELECT 1 FROM botin WHERE quien = ? AND o = ?", s.id, d.o).length), g = this.mazg(s.id); if (!x) return;
+    if (d.c) { if (x.g || tengo || g.polvo < PRECIO[x.r]) return; this.q("UPDATE mazg SET polvo = polvo - ? WHERE quien = ?", PRECIO[x.r], s.id); this.q("INSERT INTO botin VALUES (?, ?, ?)", s.id, d.o, Math.floor(Date.now() / 1000)); return this.da(w, this.mio(s.id)); }
     if (!tengo) return; if (g.eq[x.t] === d.o) delete g.eq[x.t]; else g.eq[x.t] = d.o; this.q("INSERT INTO mazg (quien, eq) VALUES (?, ?) ON CONFLICT(quien) DO UPDATE SET eq = excluded.eq", s.id, JSON.stringify(g.eq)); s.eq = g.eq; w.serializeAttachment(s); this.da(w, this.mio(s.id)); if (s.r) this.dicesala(s.r);
   },
   // Abrir la sala para que entre cualquiera.

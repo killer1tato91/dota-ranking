@@ -47,7 +47,7 @@ export class Canje extends Bolsa {
   async moneda() {
     if (!this.mon || Date.now() - this.mon.at > this.minimo) try {
       const r = await fetch(this.fuente + "?t=" + Math.floor(Date.now() / 6e4), {signal: AbortSignal.timeout(10000)}), d = r.ok && await r.json();
-      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), caja: typeof d.caja === "string" ? d.caja : "", j: d.jugadores || {}}; this.pone("sus", d.sus || {}); this.mira(this.mon.j); }
+      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), caja: typeof d.caja === "string" ? d.caja : "", j: d.jugadores || {}}; this.pone("sus", d.sus || {}); this.miraSus(this.mon.j); }
     } catch (e) { console.error(e); }
     return this.mon || {at: 0, mint: "", caja: "", j: {}};
   }

@@ -106,7 +106,7 @@ export class Ranking extends Personas {
         return this.ctx.storage.setAlarm(this.espera);
       }
       this.fallos = 0; this.espera = 0;
-      if (d) { p.d = d; p.hecho = Date.now(); try { await this.termino?.(id, m); } catch (e) { console.error(e); } }
+      if (d) { p.d = d; p.hecho = Date.now(); this.anotaFicha?.(id, m); try { await this.termino?.(id, m); } catch (e) { console.error(e); } }
       p.toca = Math.round(Date.now() + (d ? this.cada(p) : 7 * DIA));
       q.exec("UPDATE marcas SET toca = ?, hecho = ?, datos = ? WHERE id = ?", p.toca, p.hecho, JSON.stringify(p.d), id);
       this.listas = {};

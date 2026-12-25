@@ -1,6 +1,6 @@
 // Clanes: se crean, se entra (abierto o con permiso del jefe), se sale cuando se quiera. Al abrir la página cada uno cae en el canal de su clan.
 // Los contratos de equipo y el ranking salen solos de las partidas de Dota de los miembros. Un clan sin nadie activo en 30 días se borra.
-import {Adorno} from "./adorno.js";
+import {Gemas} from "./gemas.js";
 import {ACCIONES} from "./sala.js";
 import {semanaDe, empieza} from "./ranking.js";
 import {diaDe, mezcla, nivelDe} from "./misiones.js";
@@ -25,7 +25,7 @@ const DD = [
 const delDia = (c, d) => DD.map((l, i) => l[mezcla(`${c}.${d}.${i}`) % l.length]);
 const deSemana = s => C.map((l, i) => l[(s + i) % l.length]);
 
-export class Clan extends Adorno {
+export class Clan extends Gemas {
   constructor(ctx, env) {
     super(ctx, env); const q = ctx.storage.sql;
     for (const t of ["clanes (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, tag TEXT NOT NULL, jefe INTEGER NOT NULL, abierto INTEGER NOT NULL, at INTEGER NOT NULL, visto INTEGER NOT NULL, aviso INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0)",
