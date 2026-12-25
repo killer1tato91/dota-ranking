@@ -39,7 +39,7 @@ const gano = m => (m.player_slot < 128) === m.radiant_win, suma = k => l => l.re
 const S = [
   [{c: "w7", n: 50, x: 7, t: ["Gana 7 partidas", "Win 7 matches"], f: l => l.filter(gano).length}, {c: "wr4", n: 50, x: 4, t: ["Gana 4 rankeds", "Win 4 ranked matches"], f: l => l.filter(m => m.lobby_type === 7 && gano(m)).length}],
   [{c: "a120", n: 40, x: 120, t: ["Suma 120 asistencias", "Get 120 assists in total"], f: suma("assists")}, {c: "k70", n: 40, x: 70, t: ["Suma 70 asesinatos", "Get 70 kills in total"], f: suma("kills")}, {c: "h5", n: 40, x: 5, t: ["Juega con 5 héroes distintos", "Play 5 different heroes"], f: l => new Set(l.map(m => m.hero_id).filter(Boolean)).size}],
-  [{c: "c5", n: 60, x: 5, t: ["Cumple 5 contratos", "Complete 5 contracts"], f: null}]
+  [{c: "c5", n: 60, x: 5, cof: 1, t: ["Cumple 5 contratos", "Complete 5 contracts"], f: null}]
 ];
 const mezcla = s => { let a = 2166136261; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0; a ^= a >>> 13; a = Math.imul(a, 0x5bd1e995) >>> 0; return (a ^ a >>> 15) >>> 0; };
 const seg = () => Math.floor(Date.now() / 1000);
@@ -49,8 +49,8 @@ export function oferta(id, dia) {
   return [0, 1, 2].flatMap(n => { const l = Object.keys(C).filter(k => C[k].n === n).sort((a, b) => mezcla(`${id}.${dia}.${a}`) - mezcla(`${id}.${dia}.${b}`)), a = l[0]; return [a, l.find(k => k !== a && C[k].g !== C[a].g)]; });
 }
 export const semanales = s => S.map((l, i) => l[(s + i) % l.length]);
-// Partidas que cuentan: ranked o normales, de 15 minutos o más, sin bots ni eventos.
-const sirve = m => typeof m.radiant_win === "boolean" && m.duration >= 900 && [0, 7].includes(m.lobby_type) && m.game_mode !== 19;
+// Partidas que cuentan: ranked o normales, de 15 minutos o más, sin Turbo, bots ni eventos.
+const sirve = m => typeof m.radiant_win === "boolean" && m.duration >= 900 && [0, 7].includes(m.lobby_type) && ![19, 23].includes(m.game_mode);
 export function pasa(q, m) {
   const mas = (k, v) => q[k] === undefined || Number.isFinite(v) && v >= q[k];
   return (!q.w || gano(m)) && (!q.m || m.lobby_type === 7) && mas("k", m.kills) && mas("a", m.assists) && mas("o", m.gold_per_min) && mas("u", m.last_hits) && mas("h", m.hero_damage) && mas("t", m.tower_damage) && mas("s", m.hero_healing) &&
@@ -84,7 +84,7 @@ export class Misiones extends Canje {
     for (const x of semanales(s)) {
       const n = x.f ? x.f(w) : this.q("SELECT COUNT(*) AS n FROM contratos WHERE quien = ? AND est = 'cumplido' AND at >= ?", id, d)[0].n; if (!n) continue;
       this.q("INSERT INTO semana VALUES (?, ?, ?, ?) ON CONFLICT(quien, s, c) DO UPDATE SET va = MAX(va, excluded.va)", id, s, x.c, Math.min(n, x.x));
-      if (n >= x.x) this.paga(`s-${s}-${id}-${x.c}`, id, x.n, ["Misión de la semana cumplida", x.t[0]], ["Weekly mission completed", x.t[1]]);
+      if (n >= x.x) this.paga(`s-${s}-${id}-${x.c}`, id, x.n, ["Misión de la semana cumplida", x.t[0] + (x.cof ? ". También te toca un cofre" : "")], ["Weekly mission completed", x.t[1] + (x.cof ? ". You also get a chest" : "")]);
     }
   }
   async termino(id, l) { try { this.evalua(id, l); } catch (e) { console.error(e); } await super.termino(id, l); }
@@ -94,7 +94,7 @@ export class Misiones extends Canje {
     this.q("UPDATE contratos SET est = 'vencido', fin = ? WHERE quien = ? AND est = 'activo' AND at < ?", a, id, a - DURA - ESPERA);
     const f = c => ({c, n: PAGO[C[c].n], v: C[c].n, g: C[c].g, q: C[c].q, t: C[c].t});
     return {k: "mis", max: sus ? TOMA : GRATIS, sus: sus ? 1 : 0, sin: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: oferta(id, d).map(f), mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
-      sem: semanales(s).map(x => ({c: x.c, n: x.n, x: x.x, t: x.t, va: va.get(x.c) || 0})), semfin: empieza(s + 1), tot: this.q("SELECT COALESCE(SUM(n), 0) AS n FROM pagosm WHERE quien = ?", id)[0].n};
+      sem: semanales(s).map(x => ({c: x.c, n: x.n, x: x.x, t: x.t, cof: x.cof || 0, va: va.get(x.c) || 0})), semfin: empieza(s + 1), tot: this.q("SELECT COALESCE(SUM(n), 0) AS n FROM pagosm WHERE quien = ?", id)[0].n};
   }
   monedero() { return {...super.monedero(), misiones: this.q("SELECT k, quien, n FROM pagosm WHERE at > ? ORDER BY at LIMIT 5000", seg() - 45 * DIA).map(x => [x.k, x.quien, x.n]), suscriptores: this.q("SELECT id, hasta FROM suscr WHERE hasta > ?", Date.now()).map(x => [x.id, Math.floor(x.hasta / 1000)])}; }
   // Quien acaba de jugar va primero en la próxima vuelta, y se intenta preguntar ya mismo.
