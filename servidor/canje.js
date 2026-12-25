@@ -36,7 +36,7 @@ export class Canje extends Juego {
   async moneda() {
     if (!this.mon || Date.now() - this.mon.at > this.minimo) try {
       const r = await fetch(this.fuente + "?t=" + Math.floor(Date.now() / 6e4), {signal: AbortSignal.timeout(10000)}), d = r.ok && await r.json();
-      if (d?.version === 1) this.mon = {at: Date.now(), mint: String(d.mint), j: d.jugadores || {}};
+      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), j: d.jugadores || {}}; this.pone("sus", d.sus || {}); }
     } catch (e) { console.error(e); }
     return this.mon || {at: 0, mint: "", j: {}};
   }
