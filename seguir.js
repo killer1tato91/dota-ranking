@@ -8,7 +8,7 @@
   Object.assign(L.AVISO, {aparato: "Este navegador no deja activar los avisos."});
   document.head.insertAdjacentHTML("beforeend", `<style>.sgb{min-height:32px;padding:3px 10px;font-size:14px}.sgb[aria-pressed=true]{background:none;color:var(--gold);border-color:var(--gold)}#rk .sgb{margin-left:10px}.sgl{list-style:none;margin:8px 0 0;padding:0;max-width:420px}.sgl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}@media(max-width:600px){#sheet .hd{flex-wrap:wrap}#sheet .hd h2{flex:1 1 65%}}</style>`);
   const boton = id => !miId() || id === miId() || !idOk(id) ? "" : `<button class="sgb" data-sg="${id}" aria-pressed="${sigo.has(id)}">${sigo.has(id) ? "Siguiendo" : "Seguir"}</button>`;
-  window.siguiendo = id => sigo.has(id);
+  window.siguiendo = id => sigo.has(id); window.siguiendo.mias = () => miId() && sigo.size && !solo ? mias : 0;
   const vale = id => !miId() || id === miId() || sigo.has(id);
   const idDe = n => data?.players.find(p => p.name === n)?.id;
 
@@ -37,7 +37,7 @@
   draw = function () {
     const m = $("sgmsg")?.textContent; draw0();
     if (view === "news") {
-      if (aparta() && !solo) { news(); const l = [...$("view").querySelectorAll(":scope > .n")], b = l[mias], h = [...$("view").querySelectorAll(":scope > h2")]; if (mias && b && h[1] && b.compareDocumentPosition(h[1]) & 4) b.insertAdjacentHTML("beforebegin", "<h2>De los demás</h2>"); }
+      if (aparta() && !solo) { news(); const b = $("view").querySelectorAll(".npe > .n")[mias]; if (mias && b) b.insertAdjacentHTML("beforebegin", "<h2>De los demás</h2>"); }
       $("view").insertAdjacentHTML("afterbegin", `<div id="sgc">${cabeza()}</div>`); if (abierta) document.querySelector("#sgc details")?.setAttribute("open", ""); if (m && $("sgmsg")) $("sgmsg").textContent = m; }
   };
   document.addEventListener("toggle", e => { if (e.target.closest?.("#sgc")) abierta = e.target.open; }, true);

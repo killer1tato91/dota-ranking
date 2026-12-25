@@ -36,7 +36,7 @@ html.quieto .vv>img[data-arte],html.quieto #kdg[open] .tcg{animation:none}</styl
   };
   const vivas = new Map(), ojo = new IntersectionObserver(l => l.forEach(x => { const m = vivas.get(x.target); if (m) m.ve = x.isIntersecting; }), {rootMargin: "40px"});
   function pon(img) {
-    let c = img.parentNode; const k = img.dataset.arte, f = FX[k]; if (!f || !c || c.classList.contains("vv")) return; if (img.classList.contains("mina") || img.closest(".falta")) return;
+    let c = img.parentNode; const k = img.dataset.arte, f = FX[k]; if (!f || !c || c.classList.contains("vv")) return; if (img.classList.contains("mina")) return;
     // En los contratos el dibujo va suelto: se le pone su propia caja.
     if (img.classList.contains("cim")) { const s = document.createElement("div"); img.replaceWith(s); s.append(img); c = s; }
     const cv = document.createElement("canvas"); cv.className = "fx"; cv.width = W; cv.height = H; c.classList.add("vv"); c.style.setProperty("--d", -R() * 7 + "s"); img.after(cv);

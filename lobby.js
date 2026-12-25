@@ -102,7 +102,7 @@ body #col #sala.esq:not(.min){width:min(350px,100vw)!important}#sala.esq:not(.mi
 
   // Dibujo
   const puedoSacar = g => g[0] !== salaUser && g[1] !== miId() && (nivel() || este()?.[3] === miId());
-  const persona = (g, dentro) => `<li><button class="quien" data-uid="${g[1]}" data-un="${esc(g[2])}">${esc(g[2])}</button><span>${g[4] & 1 ? g[4] & 2 ? " 🔇" : " 🎙️" : ""}${g[4] & 4 ? " 🎮" : ""}</span>${dentro && puedoSacar(g) ? `<button data-saca="${esc(g[0])}" aria-label="Sacar a ${esc(g[2])}">Sacar</button>` : ""}</li>`;
+  const persona = (g, dentro) => `<li><button class="qnom" data-uid="${g[1]}" data-un="${esc(g[2])}">${esc(g[2])}</button><span>${g[4] & 1 ? g[4] & 2 ? " 🔇" : " 🎙️" : ""}${g[4] & 4 ? " 🎮" : ""}</span>${dentro && puedoSacar(g) ? `<button data-saca="${esc(g[0])}" aria-label="Sacar a ${esc(g[2])}">Sacar</button>` : ""}</li>`;
   const fila = c => { const l = gente.filter(g => g[3] === c[0]), n = cuantos[c[0]] || 0, tope = CUPO[c[2]], mio = c[0] === canal; return `<li class="ca ${mio ? "yo" : ""}"><div class="li"><b>${esc(censor(c[1]))}</b><span>${n} de ${tope}</span>${mio ? "" : `<button data-ir="${esc(c[0])}" ${n >= tope && !nivel() ? "disabled" : ""}>Entrar</button>`}${nivel() && !/^(t-|c-|soporte$)/.test(c[0]) || c[2] === "user" && c[3] === miId() ? `<button data-cierra="${esc(c[0])}">Borrar</button>` : ""}</div>${l.length ? `<ul class="ge">${l.map(g => persona(g, mio)).join("")}</ul>` : ""}</li>`; };
   function arbol() {
     if (!window.perfil?.mio?.()) return "";
