@@ -50,4 +50,4 @@ jobs:
         run: |
           V=$(grep -o 'VERSION = [0-9]*' windows/LaEscuadra.cs | grep -o '[0-9]*')
           gh release view "app-v$V" >/dev/null 2>&1 || gh release create "app-v$V" --latest --title "La Escuadra para Windows, versión $V" --notes "Descarga LaEscuadra.exe y ábrela. Es miescuadra.com completa en su propia ventana, y enseña tarjetas encima de Dota 2."
-          gh release upload "app-v$V" LaEscuadra.exe --clobber
+          gh release upload "app-v$V" LaEscuadra.exe captura.png --clobber
