@@ -32,7 +32,45 @@ const C = {
   xo6: {n: 2, g: "c", q: {w: 1, o: 650}, t: ["Gana con 650 de oro por minuto", "Win with 650 gold per minute"]},
   xh4: {n: 2, g: "x", q: {w: 1, h: 38000}, t: ["Gana con 38,000 de daño a héroes", "Win with 38,000 hero damage"]},
   xt9: {n: 2, g: "c", q: {w: 1, t: 9000}, t: ["Gana con 9,000 de daño a torres", "Win with 9,000 tower damage"]},
-  xv28: {n: 2, g: "x", q: {w: 1, v: 28, m: 1}, t: ["Gana una ranked en menos de 28 minutos", "Win a ranked match in under 28 minutes"]}
+  xv28: {n: 2, g: "x", q: {w: 1, v: 28, m: 1}, t: ["Gana una ranked en menos de 28 minutos", "Win a ranked match in under 28 minutes"]},
+  a13: {n: 0, g: "s", q: {a: 13}, t: ["Da 13 asistencias", "Get 13 assists"]},
+  a17: {n: 0, g: "s", q: {a: 17}, t: ["Da 17 asistencias", "Get 17 assists"]},
+  k7: {n: 0, g: "c", q: {k: 7}, t: ["Consigue 7 asesinatos", "Get 7 kills"]},
+  k9: {n: 0, g: "c", q: {k: 9}, t: ["Consigue 9 asesinatos", "Get 9 kills"]},
+  d4: {n: 0, g: "x", q: {d: 4}, t: ["Muere 4 veces o menos", "Die 4 times or fewer"]},
+  d6: {n: 0, g: "s", q: {d: 6, a: 8}, t: ["Da 8 asistencias y muere 6 veces o menos", "Get 8 assists with 6 deaths or fewer"]},
+  r35: {n: 0, g: "x", q: {r: 3.5}, t: ["Termina con KDA de 3.5 o mejor", "Finish with a KDA of 3.5 or better"]},
+  t25: {n: 0, g: "c", q: {t: 2500}, t: ["Haz 2,500 de daño a torres", "Deal 2,500 tower damage"]},
+  t3: {n: 0, g: "c", q: {t: 3000}, t: ["Haz 3,000 de daño a torres", "Deal 3,000 tower damage"]},
+  s25: {n: 0, g: "s", q: {s: 2000}, t: ["Cura 2,000 a tu equipo", "Heal your team for 2,000"]},
+  u15: {n: 0, g: "c", q: {u: 150}, t: ["Consigue 150 últimos golpes", "Get 150 last hits"]},
+  u18: {n: 0, g: "c", q: {u: 180}, t: ["Consigue 180 últimos golpes", "Get 180 last hits"]},
+  h15: {n: 0, g: "x", q: {h: 15000}, t: ["Haz 15,000 de daño a héroes", "Deal 15,000 hero damage"]},
+  h18: {n: 0, g: "x", q: {h: 18000}, t: ["Haz 18,000 de daño a héroes", "Deal 18,000 hero damage"]},
+  o45: {n: 0, g: "c", q: {o: 450}, t: ["Llega a 450 de oro por minuto", "Reach 450 gold per minute"]},
+  ka: {n: 0, g: "x", q: {k: 5, a: 10}, t: ["Consigue 5 asesinatos y 10 asistencias", "Get 5 kills and 10 assists"]},
+  wa16: {n: 1, g: "s", q: {w: 1, a: 16, d: 7}, t: ["Gana con 16 asistencias y 7 muertes o menos", "Win with 16 assists and 7 deaths or fewer"]},
+  wa20: {n: 1, g: "s", q: {w: 1, a: 20}, t: ["Gana con 20 asistencias", "Win with 20 assists"]},
+  wk10: {n: 1, g: "c", q: {w: 1, k: 10}, t: ["Gana con 10 asesinatos", "Win with 10 kills"]},
+  wk12: {n: 1, g: "c", q: {w: 1, k: 12}, t: ["Gana con 12 asesinatos", "Win with 12 kills"]},
+  wd3: {n: 1, g: "x", q: {w: 1, d: 3}, t: ["Gana muriendo 3 veces o menos", "Win with 3 deaths or fewer"]},
+  wr5: {n: 1, g: "x", q: {w: 1, r: 5}, t: ["Gana con KDA de 5 o mejor", "Win with a KDA of 5 or better"]},
+  wo55: {n: 1, g: "c", q: {w: 1, o: 550}, t: ["Gana con 550 de oro por minuto", "Win with 550 gold per minute"]},
+  wu25: {n: 1, g: "c", q: {w: 1, u: 250}, t: ["Gana con 250 últimos golpes", "Win with 250 last hits"]},
+  wh25: {n: 1, g: "x", q: {w: 1, h: 25000}, t: ["Gana con 25,000 de daño a héroes", "Win with 25,000 hero damage"]},
+  ws5: {n: 1, g: "s", q: {w: 1, s: 5000}, t: ["Gana curando 5,000 a tu equipo", "Win healing your team for 5,000"]},
+  wt4: {n: 1, g: "c", q: {w: 1, t: 4000}, t: ["Gana con 4,000 de daño a torres", "Win with 4,000 tower damage"]},
+  wt6: {n: 1, g: "c", q: {w: 1, t: 6000}, t: ["Gana con 6,000 de daño a torres", "Win with 6,000 tower damage"]},
+  wv35: {n: 1, g: "x", q: {w: 1, v: 35, m: 1}, t: ["Gana una ranked en menos de 35 minutos", "Win a ranked match in under 35 minutes"]},
+  wka: {n: 1, g: "x", q: {w: 1, k: 8, a: 12}, t: ["Gana con 8 asesinatos y 12 asistencias", "Win with 8 kills and 12 assists"]},
+  xd1: {n: 2, g: "x", q: {w: 1, d: 1}, t: ["Gana muriendo 1 vez o menos", "Win with 1 death or fewer"]},
+  xa32: {n: 2, g: "s", q: {w: 1, a: 32}, t: ["Gana con 32 asistencias", "Win with 32 assists"]},
+  xk20: {n: 2, g: "c", q: {w: 1, k: 20}, t: ["Gana con 20 asesinatos", "Win with 20 kills"]},
+  xr10: {n: 2, g: "x", q: {w: 1, r: 10}, t: ["Gana con KDA de 10 o mejor", "Win with a KDA of 10 or better"]},
+  xo7: {n: 2, g: "c", q: {w: 1, o: 700}, t: ["Gana con 700 de oro por minuto", "Win with 700 gold per minute"]},
+  xh45: {n: 2, g: "x", q: {w: 1, h: 45000}, t: ["Gana con 45,000 de daño a héroes", "Win with 45,000 hero damage"]},
+  xt11: {n: 2, g: "c", q: {w: 1, t: 11000}, t: ["Gana con 11,000 de daño a torres", "Win with 11,000 tower damage"]},
+  xs8: {n: 2, g: "s", q: {w: 1, s: 8000}, t: ["Gana curando 8,000 a tu equipo", "Win healing your team for 8,000"]}
 };
 // Misiones de la semana: una de cada fila. f cuenta lo que llevas con las partidas de la semana.
 export const gano = m => (m.player_slot < 128) === m.radiant_win;
@@ -47,8 +85,14 @@ const seg = () => Math.floor(Date.now() / 1000);
 // El día cambia a las 5:00 UTC, medianoche en Nueva York en invierno, igual que la liga.
 export const diaDe = t => Math.floor((t - 18000) / DIA);
 export function oferta(id, dia) {
-  return [0, 1, 2].flatMap(n => { const l = Object.keys(C).filter(k => C[k].n === n).sort((a, b) => mezcla(`${id}.${dia}.${a}`) - mezcla(`${id}.${dia}.${b}`)), a = l[0]; return [a, l.find(k => k !== a && C[k].g !== C[a].g)]; });
+  return [0, 1, 2].flatMap(n => { const l = Object.keys(C).filter(k => C[k].n === n).sort((a, b) => mezcla(`${id}.${dia}.${a}`) - mezcla(`${id}.${dia}.${b}`)), a = l[0]; return [a, l.find(k => k !== a && C[k].g !== C[a].g) || l[1]]; });
 }
+// El tablero de un clan: el mismo para todos sus miembros. Los tomados se quedan, y se van sumando otros para que siempre haya libres de cada nivel.
+const LIBRES = [3, 3, 2];
+export function tablero(clan, dia, tomados) {
+  return LIBRES.flatMap((q, n) => { const o = []; let l = 0; for (const c of Object.keys(C).filter(k => C[k].n === n).sort((a, b) => mezcla(`${clan}.${dia}.${a}`) - mezcla(`${clan}.${dia}.${b}`))) { o.push(c); if (!tomados.has(c) && ++l >= q) break; } return o; });
+}
+export const nivelDe = c => C[c] ? C[c].n : 0;
 export const semanales = s => S.map((l, i) => l[(s + i) % l.length]);
 // Partidas que cuentan: ranked o normales, de 15 minutos o más, sin Turbo, bots ni eventos.
 export const sirve = m => typeof m.radiant_win === "boolean" && m.duration >= 900 && [0, 7].includes(m.lobby_type) && ![19, 23].includes(m.game_mode);
@@ -89,12 +133,19 @@ export class Misiones extends Canje {
     }
   }
   async termino(id, l) { try { this.evalua(id, l); } catch (e) { console.error(e); } await super.termino(id, l); }
+  // Lo que eligieron hoy los demás de su clan. Un contrato es de uno solo dentro del clan, como en los gremios de Dota.
+  delClan(id, dia) { const c = this.clanDe?.(id); return c ? this.q("SELECT t.quien, t.c, t.est FROM contratos t JOIN clanm m ON m.id = t.quien WHERE m.clan = ? AND t.dia = ? AND t.quien <> ? ORDER BY t.at", c, dia, id).filter(x => C[x.c]) : []; }
+  ofertaDe(id, dia) {
+    const m = this.q("SELECT c FROM contratos WHERE quien = ? AND dia = ?", id, dia).map(x => x.c).filter(c => C[c]), cl = this.clanDe?.(id), o = cl ? tablero(cl, dia, new Set([...m, ...this.delClan(id, dia).map(x => x.c)])) : oferta(id, dia);
+    for (const c of m) if (!o.includes(c)) { const i = cl ? -1 : o.findIndex(k => C[k].n === C[c].n && !m.includes(k)); if (i < 0) o.unshift(c); else o[i] = c; }   // los que ya elegiste siempre se ven
+    return o;
+  }
   mision(id) {
     const sus = this.susc(id);
     const a = seg(), d = diaDe(a), s = semanaDe(a), va = new Map(this.q("SELECT c, va FROM semana WHERE quien = ? AND s = ?", id, s).map(x => [x.c, x.va]));
     this.q("UPDATE contratos SET est = 'vencido', fin = ? WHERE quien = ? AND est = 'activo' AND at < ?", a, id, a - DURA - ESPERA);
     const f = c => ({c, n: PAGO[C[c].n], v: C[c].n, g: C[c].g, q: C[c].q, t: C[c].t});
-    return {k: "mis", max: sus ? TOMA : GRATIS, sus: sus ? 1 : 0, sin: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: oferta(id, d).map(f), mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
+    return {k: "mis", max: sus ? TOMA : GRATIS, sus: sus ? 1 : 0, sin: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: this.ofertaDe(id, d).map(f), clan: this.clanDe?.(id) ? this.delClan(id, d).map(x => [x.c, this.apodo(x.quien), x.est]) : 0, mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
       sem: semanales(s).map(x => ({c: x.c, n: x.n, x: x.x, t: x.t, cof: x.cof || 0, va: va.get(x.c) || 0})), semfin: empieza(s + 1), tot: this.q("SELECT COALESCE(SUM(n), 0) AS n FROM pagosm WHERE quien = ?", id)[0].n};
   }
   monedero() { return {...super.monedero(), misiones: this.q("SELECT k, quien, n FROM pagosm WHERE at > ? ORDER BY at LIMIT 5000", seg() - 45 * DIA).map(x => [x.k, x.quien, x.n]), suscriptores: this.q("SELECT id, hasta FROM suscr WHERE hasta > ?", Date.now()).map(x => [x.id, Math.floor(x.hasta / 1000)])}; }
@@ -117,10 +168,12 @@ Object.assign(ACCIONES, {
   async mis(w, s) { await this.moneda(); this.da(w, this.mision(s.id)); },
   async mist(w, s, d) {
     await this.moneda(); const sus = this.susc(s.id), a = seg(), dia = diaDe(a), c = String(d.c); if (this.callado(s.id)) return this.da(w, {k: "err", t: "callado"});
-    if (!oferta(s.id, dia).includes(c)) return this.da(w, {k: "err", t: "mis-otro"});
+    if (this.delClan(s.id, dia).some(x => x.c === c)) { this.da(w, {k: "err", t: "mis-clan"}); return this.da(w, this.mision(s.id)); }
+    if (!this.ofertaDe(s.id, dia).includes(c)) return this.da(w, {k: "err", t: "mis-otro"});
     if (!sus && C[c].n === 2) return this.da(w, {k: "err", t: "mis-sus"});
     if (this.q("SELECT COUNT(*) AS n FROM contratos WHERE quien = ? AND dia = ?", s.id, dia)[0].n >= (sus ? TOMA : GRATIS)) return this.da(w, {k: "err", t: "mis-tope"});
     this.q("INSERT INTO contratos (quien, dia, c, at, est) VALUES (?, ?, ?, ?, 'activo') ON CONFLICT DO NOTHING", s.id, dia, c, a); this.da(w, this.mision(s.id));
+    const cl = this.clanDe?.(s.id); if (cl) { const g = new Set(this.genteDe(cl).map(x => x.id)); g.delete(s.id); for (const x of this.todas()) if (g.has(x.s.id)) this.da(x.w, this.mision(x.s.id)); }   // a los demás del clan les cambia al momento
   },
   async misr(w, s) { await this.apura(s.id); this.da(w, this.mision(s.id)); }
 });

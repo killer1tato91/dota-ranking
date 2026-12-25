@@ -40,7 +40,7 @@ export class Canje extends Bolsa {
   premio(id) { const x = this.q("SELECT v FROM premios WHERE id = ?", String(id))[0]; if (!x) return null; const v = JSON.parse(x.v); return {id, ...v, q: Math.max(0, v.u - this.q(`SELECT COUNT(*) AS n FROM canjes WHERE premio = ? AND est IN ${VIVOS}`, id)[0].n)}; }
   premios() {
     this.vence(); const l = this.libre(), mes = this.delMes();
-    return {bol: this.bolsa(0), fondo: this.lee("fondo", 0), libre: Math.max(0, l), min: PARTIDAS, mes: Math.min(mes, Math.max(0, l)), l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : c ? Math.min(x.q, Math.floor(mes / c)) : x.q})),
+    return {bol: this.bolsa(0), min: PARTIDAS, l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : c ? Math.min(x.q, Math.floor(mes / c)) : x.q})),
       dados: this.q("SELECT quien, n, cambio, ver FROM canjes WHERE est = 'entregado' ORDER BY cambio DESC LIMIT 20").map(x => [x.ver ? this.apodo(x.quien) : "", x.n, x.cambio])};
   }
   // La moneda: quién tiene cuánto. Se guarda un minuto; si no se puede leer, vale lo último.
@@ -67,7 +67,7 @@ export class Canje extends Bolsa {
   async misPremios(w, id) {
     const m = await this.moneda(), x = this.cuentas(id, m), adm = this.nivel(id) > 1, C = "id, premio, n, p, f, est, at, cambio, sig, falla, nota";
     this.da(w, {k: "prs", ...this.premios(), bol: this.bolsa(id), yo: {saldo: x.saldo, puede: x.puede, sus: this.susc(id) ? 1 : 0, partidas: x.partidas, w: x.w, app: this.lee("app-" + id, 0) ? 1 : 0}, m: this.q(`SELECT ${C} FROM canjes WHERE quien = ? ORDER BY at DESC LIMIT 20`, id),
-      ...adm ? {adm: this.q(`SELECT ${C}, quien, c, dato FROM canjes WHERE est IN ('pedido', 'aprobado', 'pagado') ORDER BY at LIMIT 100`).map(y => ({...y, quien: [y.quien, this.apodo(y.quien)]})), costos: Object.fromEntries(this.q("SELECT id FROM premios").map(y => [y.id, this.premio(y.id).c])), ...this.nivel(id) > 2 ? {badm: this.bolsaAdm()} : {}} : {}});
+      ...adm ? {fondo: this.lee("fondo", 0), libre: Math.max(0, this.libre()), mes: Math.min(this.delMes(), Math.max(0, this.libre())), adm: this.q(`SELECT ${C}, quien, c, dato FROM canjes WHERE est IN ('pedido', 'aprobado', 'pagado') ORDER BY at LIMIT 100`).map(y => ({...y, quien: [y.quien, this.apodo(y.quien)]})), costos: Object.fromEntries(this.q("SELECT id FROM premios").map(y => [y.id, this.premio(y.id).c])), ...this.nivel(id) > 2 ? {badm: this.bolsaAdm()} : {}} : {}});
   }
   refresca(...ids) { for (const x of this.todas()) if (ids.includes(x.s.id) || this.nivel(x.s.id) > 1) this.misPremios(x.w, x.s.id); }
   jefes() { return [...new Set([1103884583, ...this.q("SELECT id FROM roles WHERE rol = 'admin'").map(x => x.id)])]; }

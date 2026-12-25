@@ -38,7 +38,7 @@
   }
   function pinta(v, pie) {
     const n = all().find(p => p[0] === quien)?.[1] || "Jugador " + quien, y = d.scrollTop;
-    d.innerHTML = cabeza(esc(n)) + `<div class="bar" style="margin:0 0 14px">${D.map(x => `<button data-avd="${x}" aria-pressed="${x === dias}">${x ? T(`Últimos ${x} días`, `Last ${x} days`) : T("Siempre", "All time")}</button>`).join("")}</div>${v ? cuerpo(v) : ""}<p class="dim" role="status">${pie}</p>`; d.scrollTop = y;
+    d.innerHTML = cabeza(esc(n)) + `<div class="bar" style="margin:0 0 14px">${D.map(x => `<button data-avd="${x}" aria-pressed="${x === dias}">${x ? T(`Últimos ${x} días`, `Last ${x} days`) : T("Siempre", "All time")}</button>`).join("")}</div>${v ? cuerpo(v) : ""}<div id="hon"></div><p class="dim" role="status">${pie}</p>`; window.hondo?.($("hon"), quien, dias); d.scrollTop = y;
   }
   const hace = v => T(`Actualizado ${ago(v.at / 1000)}. Se actualiza solo cada 6 horas. Datos de OpenDota.`, `Updated ${ago(v.at / 1000)}. Refreshes every 6 hours. Data from OpenDota.`);
   async function abre(id, dd = 0) {
@@ -66,5 +66,5 @@
   // Las tuyas se actualizan solas aunque no las abras.
   const mias = () => { const id = window.perfil?.mio?.() ? yo.id : 0, v = id && lee()[id + ":0"]; if (id && !document.hidden && (!v || Date.now() - v.at > VIEJO)) baja(id, 0).catch(() => {}); };
   setTimeout(mias, 25e3); setInterval(mias, 36e5);
-  window.avanzado = {abre, partida};
+  window.avanzado = {abre, partida, pide};
 })();

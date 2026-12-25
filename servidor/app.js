@@ -4,7 +4,7 @@
 import {Evento} from "./evento.js";
 import {sesion} from "./personas.js";
 
-export const VERSION = 7, NUEVO = ["Los mensajes de otros jugadores salen al momento en una ventanita, con sonido y su foto. Además, la app deja su icono en el escritorio.", "Messages from other players pop up right away in a small window, with sound and their picture. The app also adds its icon to the desktop."];
+export const VERSION = 8, NUEVO = ["Botón Contratos arriba, siempre a la vista. Las próximas actualizaciones se descargan aquí mismo, con su barra, y las terminas con Reiniciar.", "A Contracts button at the top, always in view. From now on updates download right here, with a progress bar, and you finish them with Restart."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
