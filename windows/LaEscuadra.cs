@@ -1,4 +1,4 @@
-// App de Windows de La Escuadra (miescuadra.com). Arranca con Windows, avisa y enseña tarjetas encima de Dota 2.
+// App de Windows de La Escuadra: es miescuadra.com entera en su propia ventana (con WebView2, que ya trae Windows). Además arranca con Windows, avisa y enseña tarjetas encima de Dota 2.
 // Es una ventana aparte: no entra en el juego ni lee su memoria. Los datos llegan de miescuadra.com y del aviso oficial de Dota (Game State Integration).
 // La compila GitHub con el compilador que trae Windows (ver .github/workflows/app.yml). No necesita instalar nada más.
 using System;
@@ -10,6 +10,7 @@ using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -17,11 +18,13 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("2.0.0.0")]
 
 static class App {
-  public const int VERSION = 1;
+  public const int VERSION = 2;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -62,7 +65,17 @@ static class App {
       if (!File.Exists(f) || File.ReadAllText(f) != t) File.WriteAllText(f, t); return true;
     } catch { return false; }
   }
+  // Las piezas de WebView2 van dentro del .exe, para que sea un solo archivo.
+  static byte[] Pieza(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) { if (s == null) return null; var b = new byte[s.Length]; int i = 0, k; while (i < b.Length && (k = s.Read(b, i, b.Length - i)) > 0) i += k; return b; } }
+  public static void Cargador() { string f = Path.Combine(Dir, "WebView2Loader.dll"); byte[] b = Pieza("WebView2Loader.dll"); if (b == null) return; try { if (!File.Exists(f) || new FileInfo(f).Length != b.Length) { Directory.CreateDirectory(Dir); File.WriteAllBytes(f, b); } } catch { } }
   [STAThread] static void Main(string[] a) {
+    AppDomain.CurrentDomain.AssemblyResolve += (o, e) => { byte[] b = Pieza(new AssemblyName(e.Name).Name + ".dll"); return b == null ? null : Assembly.Load(b); };
+    Corre(a);
+  }
+  [MethodImpl(MethodImplOptions.NoInlining)] static void Corre(string[] a) {
+    // Si se abre una descarga nueva, cierra la versión que esté abierta y ocupa su sitio.
+    bool descarga = !string.Equals(Application.ExecutablePath, Path.Combine(Dir, "LaEscuadra.exe"), StringComparison.OrdinalIgnoreCase);
+    if (descarga) try { int yo = Process.GetCurrentProcess().Id; foreach (var x in Process.GetProcessesByName("LaEscuadra")) if (x.Id != yo) { x.Kill(); x.WaitForExit(4000); } } catch { }
     ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; bool nueva; string prueba = Environment.GetEnvironmentVariable("ESCUADRA_WEB"); if (!string.IsNullOrEmpty(prueba)) Web = prueba;
     using (var m = new Mutex(true, "LaEscuadra-app", out nueva)) {
       var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "LaEscuadra-abre"); if (!nueva) { ev.Set(); return; }   // ya está abierta: se muestra la que hay
@@ -71,7 +84,7 @@ static class App {
       try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { }
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-      var v = new Ventana(Array.IndexOf(a, "--oculta") >= 0 && Llave != ""); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
+      var v = new Ventana(); if (Array.IndexOf(a, "--oculta") < 0) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
       Application.Run(v);
     }
   }
@@ -82,73 +95,132 @@ class Capa : Form {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr d, int x, int y, int w, int a, uint f);
-  public List<string[]> L = new List<string[]>(); readonly Font f = new Font("Segoe UI", 11.5f, FontStyle.Bold); IntPtr juego;
-  public Capa() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = App.Fondo; Opacity = .9; DoubleBuffered = true; Size = new Size(330, 60); }
+  public List<string[]> L = new List<string[]>(); Font f; int tam = -1; IntPtr juego;
+  public Capa() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = App.Fondo; DoubleBuffered = true; Ajusta(); }
+  // Tamaño y transparencia, a gusto de cada uno. De fábrica: chicas y al 65 %.
+  public static int Num(string k, int d, int a, int b) { int n; return int.TryParse(App.Lee(k, ""), out n) ? Math.Max(a, Math.Min(b, n)) : d; }
+  public void Ajusta() { Opacity = Num("ver", 65, 20, 100) / 100.0; int t = Num("tam", 0, 0, 2); if (t == tam) return; tam = t; if (f != null) f.Dispose(); f = new Font("Segoe UI", t == 0 ? 8.5f : t == 1 ? 10f : 11.5f, FontStyle.Bold); Width = t == 0 ? 215 : t == 1 ? 270 : 330; }
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x20 | 0x80 | 0x8 | 0x80000 | 0x8000000; return c; } }
   public static bool HayDota() { var l = Process.GetProcessesByName("dota2"); foreach (var x in l) x.Dispose(); return l.Length > 0; }
   public bool DotaDelante() { try { juego = GetForegroundWindow(); uint p; GetWindowThreadProcessId(juego, out p); using (var x = Process.GetProcessById((int)p)) return x.ProcessName.Equals("dota2", StringComparison.OrdinalIgnoreCase); } catch { return false; } }
   public void Pon(List<string[]> l, bool ver) {
     if (!ver || l.Count == 0) { if (Visible) Hide(); return; }
-    L = l; int h = 0; using (var g = CreateGraphics()) foreach (var x in L) h += Alto(g, x[1]) + 6; Rectangle s = (juego != IntPtr.Zero ? Screen.FromHandle(juego) : Screen.PrimaryScreen).Bounds;
+    Ajusta(); L = l; int h = 0; using (var g = CreateGraphics()) foreach (var x in L) h += Alto(g, x[1]) + 4; Rectangle s = (juego != IntPtr.Zero ? Screen.FromHandle(juego) : Screen.PrimaryScreen).Bounds;
     string e = App.Lee("esquina", "1"); int y = e == "2" || e == "3" ? s.Bottom - h - (int)(s.Height * .3) : s.Top + (int)(s.Height * .08), xx = e == "0" || e == "3" ? s.Left + 14 : s.Right - Width - 14;
-    Bounds = new Rectangle(xx, y, Width, Math.Max(20, h - 6)); if (!Visible) Show(); try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } Invalidate();
+    Bounds = new Rectangle(xx, y, Width, Math.Max(16, h - 4)); if (!Visible) Show(); try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } Invalidate();
   }
-  int Alto(Graphics g, string t) { return (int)Math.Ceiling(g.MeasureString(t, f, Width - 28).Height) + 14; }
+  int Alto(Graphics g, string t) { return (int)Math.Ceiling(g.MeasureString(t, f, Width - 20).Height) + (tam == 0 ? 7 : 12); }
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics; int y = 0; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-    foreach (var x in L) { int h = Alto(g, x[1]); using (var b = new SolidBrush(App.Panel)) g.FillRectangle(b, 0, y, Width, h); using (var b = new SolidBrush(x[0] == "2" ? App.Oro : x[0] == "1" ? App.Rojo : App.Verde)) g.FillRectangle(b, 0, y, 4, h); using (var b = new SolidBrush(App.Letra)) g.DrawString(x[1], f, b, new RectangleF(14, y + 7, Width - 28, h)); y += h + 6; }
+    foreach (var x in L) { int h = Alto(g, x[1]); using (var b = new SolidBrush(App.Panel)) g.FillRectangle(b, 0, y, Width, h); using (var b = new SolidBrush(x[0] == "2" ? App.Oro : x[0] == "1" ? App.Rojo : App.Verde)) g.FillRectangle(b, 0, y, 3, h); using (var b = new SolidBrush(App.Letra)) g.DrawString(x[1], f, b, new RectangleF(11, y + (tam == 0 ? 3 : 6), Width - 18, h)); y += h + 4; }
   }
+}
+
+// La página completa. Lo que se ve es miescuadra.com, así que siempre está al día.
+class Pagina : Form {
+  readonly WebView2 w = new WebView2(); readonly Action<string> dice; string ir; bool lista; static bool cargado; public bool Salir; public DateTime Reloj;
+  static string T(string a, string b) { return App.T(a, b); }
+  public Pagina(string u, Action<string> f) {
+    ir = u; dice = f; Text = "La Escuadra"; BackColor = App.Fondo; ForeColor = App.Letra; Font = new Font("Segoe UI", 11f); try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+    Rectangle s = Screen.PrimaryScreen.WorkingArea; MinimumSize = new Size(420, 520); StartPosition = FormStartPosition.CenterScreen; Size = new Size(Math.Min(s.Width, Capa.Num("ancho", 1280, 420, 9000)), Math.Min(s.Height, Capa.Num("alto", 860, 520, 9000))); if (App.Lee("max", "") == "1") WindowState = FormWindowState.Maximized;
+    w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Arranca(); };
+  }
+  async void Arranca() {
+    try {
+      if (!cargado) { cargado = true; App.Cargador(); CoreWebView2Environment.SetLoaderDllFolderPath(App.Dir); }
+      var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, "web"), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2;
+      c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION;
+      c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
+      c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };
+      c.NavigationStarting += (o, x) => { if (!Dentro(x.Uri)) { x.Cancel = true; Fuera(x.Uri); } };
+      c.ProcessFailed += (o, x) => { if (x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) try { c.Reload(); } catch { } };
+      lista = true; c.Navigate(ir);
+    } catch (Exception x) { try { File.WriteAllText(Path.Combine(App.Dir, "error.txt"), x.ToString()); } catch { } Falla(); }
+  }
+  // Dentro quedan la página, el inicio de sesión de Steam y el pago con Stripe. Lo demás se abre en el navegador.
+  static bool Dentro(string u) { Uri x; if (!Uri.TryCreate(u, UriKind.Absolute, out x)) return false; if (u == "about:blank" || u.StartsWith(App.Web + "/", StringComparison.Ordinal) || u.StartsWith("blob:" + App.Web, StringComparison.Ordinal)) return true; if (x.Scheme != "https") return false; foreach (string h in new[] { "steamcommunity.com", "steampowered.com", "stripe.com" }) if (x.Host == h || x.Host.EndsWith("." + h, StringComparison.Ordinal)) return true; return false; }
+  static void Fuera(string u) { if (Regex.IsMatch(u, "^(https?|steam|dota2|mailto):", RegexOptions.IgnoreCase)) App.Abre(u); }
+  void Falla() {
+    Controls.Clear(); Controls.Add(new Label { Text = T("Falta una pieza de Windows para mostrar la página aquí (Microsoft WebView2). Es gratis y se instala en un minuto. Después abre la app otra vez.", "A Windows part is missing to show the page here (Microsoft WebView2). It is free and installs in a minute. Then open the app again."), Location = new Point(24, 24), Size = new Size(560, 80) });
+    var a = new Button { Text = T("Instalarla", "Install it"), Location = new Point(24, 112), Size = new Size(170, 40), BackColor = App.Oro, ForeColor = App.Fondo, FlatStyle = FlatStyle.Flat }; a.Click += delegate { App.Abre("https://go.microsoft.com/fwlink/p/?LinkId=2124703"); }; Controls.Add(a);
+    var b = new Button { Text = T("Abrir en el navegador", "Open in the browser"), Location = new Point(204, 112), Size = new Size(230, 40), FlatStyle = FlatStyle.Flat }; b.Click += delegate { App.Abre(App.Web); }; Controls.Add(b);
+  }
+  public void Ve(string u) { ir = u; if (lista) try { w.CoreWebView2.Navigate(u); } catch { } }
+  public void Di(string m) { if (lista) try { w.CoreWebView2.PostWebMessageAsString(m); } catch { } }
+  public void Muestra() { if (!Visible) Show(); if (WindowState == FormWindowState.Minimized) WindowState = App.Lee("max", "") == "1" ? FormWindowState.Maximized : FormWindowState.Normal; Activate(); }
+  protected override void OnFormClosing(FormClosingEventArgs e) {
+    if (WindowState != FormWindowState.Minimized) { App.Pon("max", WindowState == FormWindowState.Maximized ? "1" : "0"); if (WindowState == FormWindowState.Normal) { App.Pon("ancho", Width.ToString()); App.Pon("alto", Height.ToString()); } }
+    // Al cerrar queda junto al reloj. La página se duerme para no gastar, salvo que estés hablando por voz o con los relojes puestos.
+    if (!Salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); dice("cierra"); Duerme(); } base.OnFormClosing(e);
+  }
+  async void Duerme() { try { if (lista && !w.CoreWebView2.IsDocumentPlayingAudio && DateTime.Now > Reloj) await w.CoreWebView2.TrySuspendAsync(); } catch { } }
 }
 
 class Ventana : Form {
   readonly NotifyIcon icono = new NotifyIcon(); readonly Capa capa = new Capa(); readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 1000 };
   readonly Label estado, lineas; readonly Button conecta, web, dota; readonly CheckBox inicio; readonly ComboBox esquina;
-  bool oculta, salir, pidiendo; int seg, proxima, ult = -1, fallos; string codigo = "", destino = "", version = ""; DateTime finCodigo; List<string[]> datos = new List<string[]>(), sueltos = new List<string[]>(); DateTime finSueltos; bool dotaDelante;
+  bool oculta = true, salir, pidiendo; Pagina pag; string reloj1 = ""; DateTime finReloj; int seg, proxima, ult = -1, fallos; string codigo = "", cuenta = "", destino = "", version = ""; DateTime finCodigo; List<string[]> datos = new List<string[]>(), sueltos = new List<string[]>(); DateTime finSueltos, finNuevo, finPrueba; string firma = ""; bool dotaDelante;
   static string T(string a, string b) { return App.T(a, b); }
-  public Ventana(bool oc) {
-    oculta = oc; Text = "La Escuadra"; AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(460, 590); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; BackColor = App.Fondo; ForeColor = App.Letra; Font = new Font("Segoe UI", 10.5f);
+  public Ventana() {
+    Text = T("Ajustes de La Escuadra", "La Escuadra settings"); AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(460, 694); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; BackColor = App.Fondo; ForeColor = App.Letra; Font = new Font("Segoe UI", 10.5f);
     try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { Icon = SystemIcons.Application; }
     Pon(new Label { Font = new Font("Georgia", 20, FontStyle.Bold), ForeColor = App.Oro, Text = "La Escuadra" }, 20, 14, 420, 40); estado = Pon(new Label(), 20, 56, 420, 46);
-    conecta = Boton(T("Conectar con mi cuenta", "Connect my account"), 20, 106, 420, true); conecta.Click += delegate { Conecta(); };
+    conecta = Boton(T("Entrar con Steam", "Sign in with Steam"), 20, 106, 420, true); conecta.Click += delegate { Muestra(); };
     lineas = Pon(new Label { BackColor = App.Panel, Padding = new Padding(12) }, 20, 106, 420, 200);
-    web = Boton(T("Elegir contratos", "Choose contracts"), 20, 316, 205, true); web.Click += delegate { App.Abre(App.Web + "/#retos"); };
+    web = Boton(T("Elegir contratos", "Choose contracts"), 20, 316, 205, true); web.Click += delegate { Ve("#retos"); };
     dota = Boton(T("Conectar Dota 2", "Connect Dota 2"), 235, 316, 205, false); dota.Click += delegate { Dota(); };
-    Caja(T("Mostrar tarjetas encima de Dota 2", "Show cards over Dota 2"), 366, "sobre"); Caja(T("Avisarme de noticias, misiones y torneos", "Notify me about news, missions and tournaments"), 396, "avisa"); inicio = Caja(T("Iniciar con Windows", "Start with Windows"), 426, null);
+    Caja(T("Mostrar tarjetas encima de Dota 2", "Show cards over Dota 2"), 366, "sobre"); Caja(T("Avisarme de noticias, misiones y torneos", "Notify me about news, missions and tournaments"), 396, "avisa"); inicio = Caja(T("Iniciar con Windows", "Start with Windows"), 426, null); Caja(T("Mostrarlas solo unos segundos, cuando hay algo nuevo", "Show them only for a few seconds, when something is new"), 456, "nuevo", "0");
     inicio.Checked = Seguro(() => App.Arranque); inicio.CheckedChanged += delegate { try { App.Arranque = inicio.Checked; } catch { } };
-    Pon(new Label { Text = T("Esquina de las tarjetas", "Card corner") }, 20, 462, 190, 26); esquina = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 459, 225, 28);
-    esquina.Items.AddRange(new object[] { T("Arriba a la izquierda", "Top left"), T("Arriba a la derecha", "Top right"), T("Abajo a la derecha", "Bottom right"), T("Abajo a la izquierda", "Bottom left") }); int n; esquina.SelectedIndex = int.TryParse(App.Lee("esquina", "1"), out n) && n >= 0 && n < 4 ? n : 1; esquina.SelectedIndexChanged += delegate { App.Pon("esquina", esquina.SelectedIndex.ToString()); };
-    Pon(new Label { ForeColor = App.Suave, Font = new Font("Segoe UI", 9.5f), Text = T("En Dota usa el modo «Ventana sin bordes» para ver las tarjetas. Al cerrar esta ventana la app sigue junto al reloj de Windows.", "Use borderless window mode in Dota to see the cards. Closing this window keeps the app next to the Windows clock.") }, 20, 500, 420, 80);
-    var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ir a miescuadra.com", "Go to miescuadra.com"), null, delegate { App.Abre(App.Web); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; Close(); });
-    icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { App.Abre(destino == "" ? App.Web : destino); };
+    Pon(new Label { Text = T("Esquina de las tarjetas", "Card corner") }, 20, 495, 190, 26); esquina = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 492, 225, 28);
+    esquina.Items.AddRange(new object[] { T("Arriba a la izquierda", "Top left"), T("Arriba a la derecha", "Top right"), T("Abajo a la derecha", "Bottom right"), T("Abajo a la izquierda", "Bottom left") }); int n; esquina.SelectedIndex = int.TryParse(App.Lee("esquina", "1"), out n) && n >= 0 && n < 4 ? n : 1; esquina.SelectedIndexChanged += delegate { App.Pon("esquina", esquina.SelectedIndex.ToString()); Prueba(); };
+    Pon(new Label { Text = T("Tamaño de las tarjetas", "Card size") }, 20, 529, 190, 26); var tam = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 526, 225, 28); tam.Items.AddRange(new object[] { T("Chicas", "Small"), T("Medianas", "Medium"), T("Grandes", "Large") }); tam.SelectedIndex = Capa.Num("tam", 0, 0, 2); tam.SelectedIndexChanged += delegate { App.Pon("tam", tam.SelectedIndex.ToString()); Prueba(); };
+    var lo = Pon(new Label(), 20, 564, 190, 26); var op = Pon(new TrackBar { Minimum = 20, Maximum = 100, TickStyle = TickStyle.None, SmallChange = 5, LargeChange = 10, Value = Capa.Num("ver", 65, 20, 100), BackColor = App.Fondo }, 208, 560, 238, 34); Action po = delegate { lo.Text = T("Se ven al ", "Visible at ") + op.Value + " %"; }; po(); op.ValueChanged += delegate { App.Pon("ver", op.Value.ToString()); po(); Prueba(); };
+    Pon(new Label { ForeColor = App.Suave, Font = new Font("Segoe UI", 9.5f), Text = T("En Dota usa el modo «Ventana sin bordes» para ver las tarjetas. La app sigue junto al reloj de Windows aunque la cierres.", "Use borderless window mode in Dota to see the cards. The app stays next to the Windows clock even if you close it.") }, 20, 604, 420, 80);
+    var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
+    icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
     var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; reloj.Start(); if (App.Llave != "") App.PonDota();
   }
   static bool Seguro(Func<bool> f) { try { return f(); } catch { return false; } }
   X Pon<X>(X c, int x, int y, int w, int h) where X : Control { c.SetBounds(x, y, w, h); Controls.Add(c); return c; }
   Button Boton(string t, int x, int y, int w, bool oro) { var b = Pon(new Button { Text = t, FlatStyle = FlatStyle.Flat, BackColor = oro ? App.Oro : App.Panel, ForeColor = oro ? App.Fondo : App.Letra, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), Cursor = Cursors.Hand }, x, y, w, 38); b.FlatAppearance.BorderSize = 0; return b; }
-  CheckBox Caja(string t, int y, string k) { var c = Pon(new CheckBox { Text = t }, 20, y, 420, 28); if (k != null) { c.Checked = App.Lee(k, "1") == "1"; c.CheckedChanged += delegate { App.Pon(k, c.Checked ? "1" : "0"); }; } return c; }
+  // Enseña una tarjeta de muestra unos segundos mientras cambias los ajustes.
+  void Prueba() { finPrueba = DateTime.Now.AddSeconds(6); Capas(); }
+  CheckBox Caja(string t, int y, string k, string def = "1") { var c = Pon(new CheckBox { Text = t }, 20, y, 420, 28); if (k != null) { c.Checked = App.Lee(k, def) == "1"; c.CheckedChanged += delegate { App.Pon(k, c.Checked ? "1" : "0"); }; } return c; }
   protected override void SetVisibleCore(bool v) { if (oculta) { v = false; oculta = false; } base.SetVisibleCore(v); }
-  public void Muestra() { oculta = false; Show(); WindowState = FormWindowState.Normal; Activate(); proxima = seg; }
-  protected override void OnFormClosing(FormClosingEventArgs e) { if (!salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); if (App.Lee("dicho", "") == "") { App.Pon("dicho", "1"); Globo(T("Sigo aquí", "Still here"), T("La Escuadra queda junto al reloj para avisarte.", "La Escuadra stays next to the clock to notify you."), ""); } } else icono.Visible = false; base.OnFormClosing(e); }
+  public void Muestra() { Ve(null); }
+  void Ve(string ruta) { string u = App.Web + "/" + (ruta ?? ""); if (pag == null || pag.IsDisposed) pag = new Pagina(u, Dice); else if (ruta != null) pag.Ve(u); pag.Muestra(); proxima = seg; }
+  void Ajustes() { oculta = false; Show(); WindowState = FormWindowState.Normal; Activate(); proxima = seg; }
+  // Lo que pide la página: abrir los ajustes, conectar tu cuenta o enseñar los relojes sobre el juego.
+  void Dice(string m) {
+    if (m == "ajustes") Ajustes();
+    else if (m == "cierra") { if (App.Lee("dicho", "") == "") { App.Pon("dicho", "1"); Globo(T("Sigo aquí", "Still here"), T("La Escuadra queda junto al reloj para avisarte.", "La Escuadra stays next to the clock to notify you."), ""); } }
+    else if (Regex.IsMatch(m, "^enlaza:\\d{1,12}$")) { string id = m.Substring(7); if ((App.Llave == "" || App.Lee("cuenta", "") != id) && codigo == "") { var b = new byte[20]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); codigo = Hex(b); cuenta = id; finCodigo = DateTime.Now.AddMinutes(2); proxima = seg + 3; string h; using (var s = SHA256.Create()) h = Hex(s.ComputeHash(Encoding.UTF8.GetBytes(codigo))).Substring(0, 40); pag.Di("h:" + h); } }
+    else if (m.StartsWith("reloj:", StringComparison.Ordinal)) { reloj1 = m.Substring(6); finReloj = DateTime.Now.AddSeconds(5); if (pag != null) pag.Reloj = DateTime.Now.AddMinutes(2); }
+  }
+  protected override void OnFormClosing(FormClosingEventArgs e) { if (!salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); } else icono.Visible = false; base.OnFormClosing(e); }
   void Globo(string t, string b, string u) { destino = u; icono.ShowBalloonTip(8000, t, string.IsNullOrEmpty(b) ? " " : b, ToolTipIcon.None); }
 
-  void Conecta() {
-    var b = new byte[20]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); codigo = Hex(b); finCodigo = DateTime.Now.AddMinutes(10); string h; using (var s = SHA256.Create()) h = Hex(s.ComputeHash(Encoding.UTF8.GetBytes(codigo))).Substring(0, 40);
-    estado.Text = T("Se abrió miescuadra.com. Comprueba que el código sea ", "miescuadra.com opened. Check that the code is ") + h.Substring(0, 6).ToUpperInvariant() + T(" y pulsa Conectar.", " and press Connect."); proxima = seg + 3; App.Abre(App.Web + "/#app=" + h);
-  }
   static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant(); }
   void Dota() {
     if (App.PonDota()) { try { Clipboard.SetText("-gamestateintegration"); } catch { }
       MessageBox.Show(T("Listo, el archivo ya está en la carpeta de Dota.\n\nFalta un paso, una sola vez: en Steam, clic derecho en Dota 2, Propiedades. En Opciones de lanzamiento pega esto (ya está copiado):\n\n-gamestateintegration\n\nDespués cierra Dota y ábrelo de nuevo.", "Done, the file is in the Dota folder.\n\nOne step left, only once: in Steam, right-click Dota 2, Properties. In Launch options paste this (already copied):\n\n-gamestateintegration\n\nThen close Dota and open it again."), "La Escuadra"); }
-    else MessageBox.Show(App.Llave == "" ? T("Primero conecta tu cuenta.", "Connect your account first.") : T("No encontré Dota 2 en esta PC. Instálalo o abre Steam una vez y prueba de nuevo.", "Dota 2 was not found on this PC. Install it or open Steam once and try again."), "La Escuadra");
+    else MessageBox.Show(App.Llave == "" ? T("Primero entra con Steam en la app.", "Sign in with Steam in the app first.") : T("No encontré Dota 2 en esta PC. Instálalo o abre Steam una vez y prueba de nuevo.", "Dota 2 was not found on this PC. Install it or open Steam once and try again."), "La Escuadra");
   }
 
   void Tic() {
     seg++; if (codigo != "" && DateTime.Now > finCodigo) { codigo = ""; Pinta(null); }
     bool d = Seguro(() => capa.DotaDelante()); if (d && !dotaDelante && proxima > seg + 12) proxima = seg; dotaDelante = d;
-    var l = new List<string[]>(); if (DateTime.Now < finSueltos) l.AddRange(sueltos); if (l.Count < 2 && datos.Count > 0) { int k = seg / 8, c = Math.Min(2 - l.Count, datos.Count); for (int i = 0; i < c; i++) l.Add(datos[(k + i) % datos.Count]); }
-    capa.Pon(l, (d || Environment.GetEnvironmentVariable("ESCUADRA_CAPA") == "1") && App.Lee("sobre", "1") == "1" && App.Llave != "");
+    Capas();
     if (seg >= proxima && !pidiendo && (codigo != "" || App.Llave != "")) { pidiendo = true; string co = codigo, ll = App.Llave; int n = ult; ThreadPool.QueueUserWorkItem(delegate { string r = null; int mal = 0; try { r = co != "" ? App.Pide("/api/app", "X-Codigo", co) : App.Pide("/api/app?n=" + n + (App.En ? "&en=1" : ""), "X-Llave", ll); } catch (WebException e) { var h = e.Response as HttpWebResponse; mal = h == null ? 1 : (int)h.StatusCode; } catch { mal = 1; } try { BeginInvoke((Action)(() => Llega(co != "", r, mal))); } catch { } }); }
+  }
+  void Capas() {
+    bool muestra = DateTime.Now < finPrueba, ver = dotaDelante || Environment.GetEnvironmentVariable("ESCUADRA_CAPA") == "1"; var l = new List<string[]>(); int n = Capa.Num("tam", 0, 0, 2) == 0 ? 1 : 2;
+    if (DateTime.Now < finReloj && reloj1 != "") { l.Add(new[] { "2", reloj1 }); n++; }
+    if (DateTime.Now < finSueltos) l.AddRange(sueltos);
+    if (App.Lee("nuevo", "0") != "1" || DateTime.Now < finNuevo) { int k = seg / 8, c = Math.Min(n - l.Count, datos.Count); for (int i = 0; i < c; i++) l.Add(datos[(k + i) % datos.Count]); }
+    if (muestra && l.Count == 0) l.Add(new[] { "0", T("Así se verán encima de Dota 2", "This is how they look over Dota 2") });
+    capa.Pon(l, muestra || ver && App.Lee("sobre", "1") == "1" && App.Llave != "");
   }
   static string S(Dictionary<string, object> d, string k) { object v; return d.TryGetValue(k, out v) && v != null ? Convert.ToString(v, CultureInfo.InvariantCulture) : ""; }
   static int N(Dictionary<string, object> d, string k) { int n; return int.TryParse(S(d, k), out n) ? n : 0; }
@@ -156,18 +228,19 @@ class Ventana : Form {
     pidiendo = false; Dictionary<string, object> d = null; try { if (r != null) d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(r); } catch { }
     if (d == null) { if (mal == 403 && !par) { App.Llave = ""; datos.Clear(); Pinta(null); return; } fallos = Math.Min(fallos + 1, 6); proxima = seg + 15 * fallos * fallos; if (!par && fallos > 1) estado.Text = T("Sin conexión con miescuadra.com. Sigo intentando.", "No connection to miescuadra.com. Still trying."); return; }
     fallos = 0;
-    if (par) { string t = S(d, "token"); if (t == "") { proxima = seg + 3; return; } codigo = ""; App.Llave = t; ult = -1; proxima = seg; bool ok = App.PonDota(); Muestra(); if (ok) Dota(); return; }
+    if (par) { string t = S(d, "token"); if (t == "") { proxima = seg + 3; return; } codigo = ""; App.Llave = t; App.Pon("cuenta", cuenta); ult = -1; proxima = seg; if (App.PonDota() && App.Lee("dichoDota", "") == "") { App.Pon("dichoDota", "1"); Dota(); } return; }
     // Con Dota cerrado basta con mirar cada pocos minutos.
     proxima = seg + Math.Max(10, dotaDelante ? Math.Min(30, N(d, "cada")) : N(d, "cada")); datos.Clear(); object o;
     if (d.TryGetValue("l", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; datos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]) }); }
+    var fi = new StringBuilder(); foreach (var x in datos) fi.Append(x[1]).Append('\n'); if (fi.ToString() != firma) { firma = fi.ToString(); finNuevo = DateTime.Now.AddSeconds(16); }
     var nuevos = new List<string[]>(); if (d.TryGetValue("av", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; nuevos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]), Convert.ToString(y[2]) }); }
     ult = N(d, "ult"); Pinta(d);
     if (nuevos.Count > 0 && App.Lee("avisa", "1") == "1") { var u = nuevos[nuevos.Count - 1]; if (dotaDelante) { sueltos.Clear(); foreach (var x in nuevos) sueltos.Add(new[] { "2", x[0] + "\n" + x[1] }); finSueltos = DateTime.Now.AddSeconds(14); } else Globo(nuevos.Count > 1 ? T(nuevos.Count + " avisos. ", nuevos.Count + " notices. ") + u[0] : u[0], u[1], App.Web + "/#" + (Regex.IsMatch(u[2], "^\\w{1,20}$") ? u[2] : "")); }
-    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); Globo(T("Hay una versión nueva", "New version available"), T("Pulsa para descargarla.", "Click to download it."), "https://github.com/killer1tato91/dota-ranking/releases/latest"); }
+    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); Globo(T("Hay una versión nueva", "New version available"), T("Pulsa para descargarla y ábrela. Cambia la vieja sola.", "Click to download it, then open it. It replaces the old one."), "https://github.com/killer1tato91/dota-ranking/releases/latest/download/LaEscuadra.exe"); }
   }
   void Pinta(Dictionary<string, object> d) {
     bool si = App.Llave != ""; conecta.Visible = !si; lineas.Visible = web.Visible = dota.Visible = si;
-    if (!si) { estado.Text = T("Conecta tu cuenta para recibir avisos y ver tus puestos mientras juegas.", "Connect your account to get notices and see your rank while you play."); return; } if (d == null) { estado.Text = T("Conectando…", "Connecting…"); return; }
+    if (!si) { estado.Text = T("Entra con Steam en la app para recibir avisos y ver tus puestos mientras juegas.", "Sign in with Steam in the app to get notices and see your rank while you play."); return; } if (d == null) { estado.Text = T("Conectando…", "Connecting…"); return; }
     int p = N(d, "puesto"), li = N(d, "libres"); estado.Text = S(d, "nombre") + (p > 0 ? T(". Puesto ", ". Place ") + p + T(" de ", " of ") + N(d, "de") : T(". Aún sin puesto", ". Not ranked yet")) + ". " + (N(d, "juega") == 1 ? T("En partida.", "In a match.") : N(d, "dota") == 1 ? T("Dota conectado.", "Dota connected.") : T("Dota sin conectar.", "Dota not connected."));
     var s = new StringBuilder(); if (li > 0) s.AppendLine(T("Te quedan " + li + " contratos por elegir hoy.", "You have " + li + " contracts to pick today.")).AppendLine(); int c = 0; foreach (var x in datos) if (c++ < 5) s.AppendLine("• " + x[1]); lineas.Text = s.ToString();
   }
