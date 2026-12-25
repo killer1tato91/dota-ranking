@@ -4,14 +4,16 @@
 import {Misiones} from "./misiones.js";
 import {sesion} from "./personas.js";
 
-export const VERSION = 1;
-const PAGO = [15, 20, 35, 45, 55, 65, 80, 100], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
+export const VERSION = 2;
+const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
 export class App extends Misiones {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS appav (i INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL)"); this.pares = new Map(); this.viva = new Map(); }
   une(h, id) { const a = Date.now(); for (const [k, x] of this.pares) if (a - x.at > dif) this.pares.delete(k); if (this.pares.size > 2000) return 0; this.pares.set(h, {id, at: a}); return 1; }
-  recoge1(h) { const x = this.pares.get(h); if (!x || Date.now() - x.at > dif) return null; this.pares.delete(h); this.pone("app-" + x.id, Date.now()); return this.gsi(x.id); }
+  recoge1(h) { const x = this.pares.get(h); if (!x || Date.now() - x.at > dif) return null; this.pares.delete(h); this.pone("app-" + x.id, Date.now()); this.regala(x.id); return this.gsi(x.id); }
+  // 10 ESCUDO por instalar la app, una sola vez por cuenta. No suma puntos para la Arcana.
+  regala(id) { const k = `s-0-${id}-app`; if (this.q("SELECT 1 FROM pagosm WHERE k = ?", k).length) return; this.paga(k, id, 10, ["App instalada", "Conectaste la app de Windows"], ["App installed", "You connected the Windows app"]); this.q("UPDATE pagosm SET s = 0 WHERE k = ?", k); }
   // Todo aviso que va al teléfono va también a la app de quien la tiene.
   manda(ids, es, en, donde) {
     super.manda(ids, es, en, donde); const a = Date.now();

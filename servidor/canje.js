@@ -1,5 +1,5 @@
 // Recompensas: premios de verdad que se piden con ESCUDO ganado jugando. Los paga un fondo en dólares y la bolsa de las suscripciones (ver bolsa.js). Las tarjetas y lo demás son para suscriptores; los premios con g: 1 los pide cualquiera.
-// Pasos: el jugador pide → un administrador aprueba → el jugador paga (quema las monedas con la nota «escuadra:canje:ID») → se entrega.
+// Pasos: el jugador pide → un administrador aprueba → el jugador paga (las monedas vuelven a la caja del servidor, con la nota «escuadra:canje:ID») → se entrega.
 // Así nadie gasta monedas en algo que no se va a entregar. ESCUDO no se compra ni se cambia por dinero.
 import {Bolsa} from "./bolsa.js";
 import {ACCIONES} from "./sala.js";
@@ -47,9 +47,9 @@ export class Canje extends Bolsa {
   async moneda() {
     if (!this.mon || Date.now() - this.mon.at > this.minimo) try {
       const r = await fetch(this.fuente + "?t=" + Math.floor(Date.now() / 6e4), {signal: AbortSignal.timeout(10000)}), d = r.ok && await r.json();
-      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), j: d.jugadores || {}}; this.pone("sus", d.sus || {}); this.mira(this.mon.j); }
+      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), caja: typeof d.caja === "string" ? d.caja : "", j: d.jugadores || {}}; this.pone("sus", d.sus || {}); this.mira(this.mon.j); }
     } catch (e) { console.error(e); }
-    return this.mon || {at: 0, mint: "", j: {}};
+    return this.mon || {at: 0, mint: "", caja: "", j: {}};
   }
   // Solo cuentan las monedas ganadas jugando, no las que te enviaron: así no sirve juntar varias cuentas.
   cuentas(id, m) {
@@ -58,21 +58,21 @@ export class Canje extends Bolsa {
   }
   async misPremios(w, id) {
     const m = await this.moneda(), x = this.cuentas(id, m), adm = this.nivel(id) > 1, C = "id, premio, n, p, f, est, at, cambio, sig, falla, nota";
-    this.da(w, {k: "prs", ...this.premios(), bol: this.bolsa(id), yo: {saldo: x.saldo, puede: x.puede, puedeS: x.puedeS, sus: this.susc(id) ? 1 : 0, partidas: x.partidas, w: x.w}, m: this.q(`SELECT ${C} FROM canjes WHERE quien = ? ORDER BY at DESC LIMIT 20`, id),
+    this.da(w, {k: "prs", ...this.premios(), bol: this.bolsa(id), yo: {saldo: x.saldo, puede: x.puede, puedeS: x.puedeS, sus: this.susc(id) ? 1 : 0, partidas: x.partidas, w: x.w, app: this.lee("app-" + id, 0) ? 1 : 0}, m: this.q(`SELECT ${C} FROM canjes WHERE quien = ? ORDER BY at DESC LIMIT 20`, id),
       ...adm ? {adm: this.q(`SELECT ${C}, quien, c, dato FROM canjes WHERE est IN ('pedido', 'aprobado', 'pagado') ORDER BY at LIMIT 100`).map(y => ({...y, quien: [y.quien, this.apodo(y.quien)]})), costos: Object.fromEntries(this.q("SELECT id FROM premios").map(y => [y.id, this.premio(y.id).c])), ...this.nivel(id) > 2 ? {badm: this.bolsaAdm()} : {}} : {}});
   }
   refresca(...ids) { for (const x of this.todas()) if (ids.includes(x.s.id) || this.nivel(x.s.id) > 1) this.misPremios(x.w, x.s.id); }
   jefes() { return [...new Set([1103884583, ...this.q("SELECT id FROM roles WHERE rol = 'admin'").map(x => x.id)])]; }
-  // Mira en la red si esa operación quemó las monedas justas, desde la wallet del jugador y con la nota de este canje.
+  // Mira en la red si esa operación mandó las monedas justas a la caja del servidor (o las quemó, si el servidor es de los de antes), desde la wallet del jugador y con la nota de este canje.
   // Devuelve "si", "no", "espera" (la red todavía no la muestra) o "red" (no se pudo preguntar).
-  async quemo(sig, c, w, mint) {
+  async quemo(sig, c, w, mint, caja) {
     if (!w || !mint) return "red"; let t;
     try {
       const r = await fetch(this.env.SOLANA || RED, {method: "POST", headers: {"Content-Type": "application/json"}, signal: AbortSignal.timeout(10000), body: JSON.stringify({jsonrpc: "2.0", id: 1, method: "getTransaction", params: [sig, {encoding: "jsonParsed", commitment: "confirmed", maxSupportedTransactionVersion: 0}]})});
       const d = await r.json(); if (!r.ok || d.error) return "red"; t = d.result;
     } catch (e) { return "red"; }
     if (!t) return "espera"; if (t.meta?.err) return "no";
-    const l = t.transaction?.message?.instructions || [], notas = l.filter(i => i.program === "spl-memo").map(i => i.parsed), q = l.filter(i => i.programId === "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" && /^burn/.test(i.parsed?.type)).map(i => i.parsed.info);
+    const l = t.transaction?.message?.instructions || [], notas = l.filter(i => i.program === "spl-memo").map(i => i.parsed), q = l.filter(i => i.programId === "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" && (caja ? i.parsed?.type === "transferChecked" && i.parsed.info?.destination === caja : /^burn/.test(i.parsed?.type))).map(i => i.parsed.info);
     return notas.length === 1 && notas[0] === "escuadra:canje:" + c.id && q.length === 1 && q[0].mint === mint && q[0].authority === w && (q[0].tokenAmount?.amount ?? q[0].amount) === String(c.p) ? "si" : "no";
   }
 }
@@ -99,7 +99,7 @@ Object.assign(ACCIONES, {
     if (d.q === "firma") {
       if (!["aprobado", "vencido"].includes(c.est) || typeof d.sig !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{60,90}$/.test(d.sig)) return;
       if (this.q("SELECT 1 FROM canjes WHERE sig = ? AND id <> ?", d.sig, c.id).length) return err("pr-pago");
-      const m = await this.moneda(), wal = this.q("SELECT w FROM wallets WHERE id = ?", s.id)[0]?.w || this.cuentas(s.id, m).w, r = await this.quemo(d.sig, c, wal, m.mint);
+      const m = await this.moneda(), wal = this.q("SELECT w FROM wallets WHERE id = ?", s.id)[0]?.w || this.cuentas(s.id, m).w, r = await this.quemo(d.sig, c, wal, m.mint, m.caja);
       if (r === "no") return err("pr-pago");
       if (r === "si") {
         const antes = this.q("SELECT est FROM canjes WHERE id = ?", c.id)[0]?.est; if (!["aprobado", "vencido"].includes(antes)) return;
