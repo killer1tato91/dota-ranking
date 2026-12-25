@@ -60,6 +60,8 @@ export class Bolsa extends Juego {
   anterior() { const t = temporada(temporada(Date.now()).de - DIA); return temporada(Date.now()).k === t.k ? null : t; }
   bolsa(id) {
     const t = temporada(Date.now()), l = this.puntos(t), v = this.anterior(), i = l.findIndex(x => x.id === id);
+    // Al público solo le llega lo que necesita: planes, enlaces y su propia suscripción. Las cuentas quedan en Administrar.
+    if (!PREMIOS_SUS) return {arcana: 0, meta: 1, arc: 0, top: [], gano: [], yo: 0, pagos: this.pagos(), planes: PLANES, hasta: id ? this.hasta(id) : 0, dijo: id && this.lee("dijo", {})[id] ? 1 : 0};
     return {arcana: PREMIOS_SUS ? 1 : 0, arc: Math.max(0, this.enArcana(t) - (v ? ARCANA * this.ganan(v).filter(x => !this.q("SELECT 1 FROM arcanas WHERE t = ? AND quien = ?", v.k, x.id).length).length : 0)), meta: ARCANA, t: {k: t.k, a: t.a}, top: l.slice(0, 10).map(x => [this.apodo(x.id), x.n]), yo: i < 0 ? 0 : [i + 1, l[i].n], gano: v ? this.ganan(v).map(x => this.apodo(x.id)) : [], subs: this.activos(),
       viene: this.q("SELECT COALESCE(SUM(b), 0) AS n FROM pagossus WHERE at >= ?", Date.now() - ESPERA)[0].n, mes: this.delMes(), pagos: this.pagos(), planes: PLANES, hasta: id ? this.hasta(id) : 0, dijo: id && this.lee("dijo", {})[id] ? 1 : 0};
   }
