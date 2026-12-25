@@ -120,6 +120,7 @@ void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.x;float g=0.;
   const hechas = new Map(); let fila = Promise.resolve(), viva = 0;
   // La dirección de la imagen de una carta. Se dibuja solo la primera vez en cada aparato.
   function imagen(k) {
+    if (E[k] && !window.ARTE_DIBUJA) return Promise.resolve(`/arte/${k}.jpg?v=1`);   // ya vienen dibujadas; lo de abajo solo sirve para rehacerlas
     if (!E[k]) return Promise.resolve(""); if (hechas.has(k)) return hechas.get(k);
     const p = (async () => { try { const r = await (await caches.open(CAJA)).match("/arte/" + k); if (r) return URL.createObjectURL(await r.blob()); } catch (e) {}
       return fila = fila.then(async () => { while (viva) await new Promise(r => setTimeout(r, 400)); return fija(k); }).catch(e => { console.warn(e); return ""; }); })();
