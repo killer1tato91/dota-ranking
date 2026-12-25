@@ -33,11 +33,11 @@ export class App extends Misiones {
     const M = this.mision(id), v = this.jugando(id)?.n, a = Date.now() / 1000;
     for (const x of M.mios) if (x.est === "activo" && x.vence > a) pon(1, 2, `${x.t[en ? 1 : 0]}: +${x.n} ESCUDO${v ? falta(x.q, v, T) : ""}`);
     for (const s of M.sem) if (s.va < s.x && s.va / s.x >= .7) pon(3, 2, T(`Misión de la semana: ${s.t[0]}. Llevas ${s.va}. +${s.n} ESCUDO`, `Weekly mission: ${s.t[1]}. You have ${s.va}. +${s.n} ESCUDO`));
-    return {puesto: p ? y + 1 : 0, de: r.length, libres: M.max - M.mios.filter(x => x.dia === M.dia).length, l: o.sort((x, z) => x[0] - z[0]).map(x => x.slice(1))};
+    return {puesto: p ? y + 1 : 0, de: r.length, libres: Math.max(0, M.max - M.mios.filter(x => x.dia === M.dia).length), l: o.sort((x, z) => x[0] - z[0]).map(x => x.slice(1))};
   }
   // desde: el último aviso que la app ya enseñó. La primera vez (-1) no se repite nada viejo.
-  app(id, t, desde, en, fuera) {
-    if (this.lee("gsi-" + id, null)?.t !== t) return null; const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
+  async app(id, t, desde, en, fuera) {
+    if (this.lee("gsi-" + id, null)?.t !== t) return null; await this.moneda(); const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
     this.q("DELETE FROM appav WHERE at < ?", a - 6048e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
     const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 12 : 240, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera)};
   }
