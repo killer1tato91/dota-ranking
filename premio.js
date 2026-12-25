@@ -98,7 +98,7 @@
     let x0 = 0; const inv = (Array.isArray(E.inv) ? E.inv : []).filter(o => Array.isArray(o) && Number.isInteger(o[0]) && +o[2] === id && o[0] > v.c && objetos.nomO(o[1]) && num(o[5])).sort((p, q) => p[0] - q[0]), hist = Array.isArray(E.historial) ? E.historial : [];
     // Lo comprado en el Mercado no es un cofre.
     const cof = inv.filter(o => o[5] > a - 12096e2 && !hist.some(h => h?.item === "venta" && h.o === o[1] && +h.de === id && h.t > o[5]));
-    if (inv.length) v.c = inv.at(-1)[0]; cof.slice(-3).forEach(o => l.push({k: "cofre", t: o[1], por: ({semana: "Por jugar tus partidas de la semana.", suscripcion: "Por tu suscripción."})[o[6]] || "Por tus victorias."}));
+    if (inv.length) v.c = inv.at(-1)[0]; cof.slice(-3).forEach(o => l.push({k: "cofre", t: o[1], por: ({semana: "Por jugar tus partidas de la semana.", suscripcion: "Por tu suscripción.", mision: "Por cumplir 5 contratos en la semana."})[o[6]] || "Por tus victorias."}));
     for (const h of hist) if (h?.item === "copa" && +h.a === id && num(h.t) && h.t > (v.h || a - 6048e2) && h.n > 0) { l.unshift({k: "monedas", copa: 1, g: 1, n: h.n, txt: ""}); x0 = Math.max(x0, h.t); } if (x0) v.h = x0;
     if (l.length || v.m !== g.m || v.c !== g.c || g.id !== id) keep(V, v); return l;
   }
