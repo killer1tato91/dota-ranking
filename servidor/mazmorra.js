@@ -39,9 +39,9 @@ export class Mazmorra extends conBotin(Clan) {
   empareja(r) {
     const l = this.salas().filter(x => x.q && !x.est && !x.m && x.id !== r), yo = this.salas().find(x => x.id === r); if (!yo || !l.length) return; const o = l.sort((a, b) => Math.abs(a.n - yo.n) - Math.abs(b.n - yo.n) || a.q - b.q)[0], a = Date.now(), sem = Math.floor(Math.random() * 1e9);
     const nom = x => x.clan ? this.clan(x.clan)?.nombre || x.de : x.n > 1 ? `El grupo de ${x.de}` : x.de;
-    for (const [x, y] of [[yo, o], [o, yo]]) { const g = this.en(x.id); this.reparte(g); for (const p of g) { Object.assign(p.s, {re: a, rt: a, rj: 0, rd: 0, rq: 0, ra: 0, rv: y.id, rs: sem, rn: g.length}); p.w.serializeAttachment(p.s); } this.dicesala(x.id); for (const p of g) this.da(p.w, {k: "va", sem, riv: nom(y)}); }
+    for (const [x, y] of [[yo, o], [o, yo]]) { const g = this.en(x.id); this.reparteH(g); for (const p of g) { Object.assign(p.s, {re: a, rt: a, rj: 0, rd: 0, rq: 0, ra: 0, rv: y.id, rs: sem, rn: g.length}); p.w.serializeAttachment(p.s); } this.dicesala(x.id); for (const p of g) this.da(p.w, {k: "va", sem, riv: nom(y)}); }
   }
-  reparte(l) { const m = l[0]?.s.rm, no = [0, 1, 2, 3, 4].filter(h => !l.some(x => x.s.h === h)); for (const x of l) if (x.s.h < 0) x.s.h = m ? Math.floor(Math.random() * 5) : no.shift(); }
+  reparteH(l) { const m = l[0]?.s.rm, no = [0, 1, 2, 3, 4].filter(h => !l.some(x => x.s.h === h)); for (const x of l) if (x.s.h < 0) x.s.h = m ? Math.floor(Math.random() * 5) : no.shift(); }
   // Si una sala que competía se queda vacía, la otra sigue por su cuenta.
   seFue(r) { if (this.en(r).length) return; for (const x of this.mz()) if (x.s.rv === r) { x.s.rv = ""; x.w.serializeAttachment(x.s); this.da(x.w, {k: "ven", g: 2}); } }
   abre(w, s, clan, m) { if (this.salas().length >= SALAS) return this.da(w, {k: "err", t: "muchos"}); this.deja(w, s); Object.assign(s, {r: azar(5), rc: clan || "", re: 0, rt: 0, rj: 0, rd: 0, ra: 0, rm: m ? 1 : 0, rz: m ? Date.now() + ESPERA : 0, rn: 0, rq: 0, rv: "", rs: 0, h: -1, at: Date.now()}); w.serializeAttachment(s); this.dicesala(s.r); }
@@ -66,7 +66,7 @@ const HACE = {
   ab(w, s, d) { if (!s.r || !Array.isArray(d.l)) return; const m = new Map(this.en(s.r).map(x => [x.s.u, x.w])); for (const x of d.l.slice(0, 9)) if (Array.isArray(x) && x[0] !== s.u && m.has(x[0]) && Array.isArray(x[1])) this.da(m.get(x[0]), {k: "de", u: s.u, d: {gg: x[1]}}); },
   // Cada héroe, una sola vez por grupo.
   h(w, s, d) { if (!s.r || !Number.isInteger(d.h) || d.h < -1 || d.h > 4) return; if (d.h >= 0 && !s.rm && this.en(s.r).some(x => x.s.u !== s.u && x.s.h === d.h)) return this.da(w, {k: "err", t: "heroe"}); s.h = d.h; w.serializeAttachment(s); this.dicesala(s.r); },
-  va(w, s) { const l = s.r && this.en(s.r); if (!l || l[0].s.u !== s.u || s.rm && s.re) return; this.reparte(l); for (const x of l) { x.s.re = x.s.rt = Date.now(); x.s.rj = 0; x.s.rq = 0; x.s.rn = l.length; x.w.serializeAttachment(x.s); } this.dicesala(s.r); for (const x of l) this.da(x.w, {k: "va"}); },
+  va(w, s) { const l = s.r && this.en(s.r); if (!l || l[0].s.u !== s.u || s.rm && s.re) return; this.reparteH(l); for (const x of l) { x.s.re = x.s.rt = Date.now(); x.s.rj = 0; x.s.rq = 0; x.s.rn = l.length; x.w.serializeAttachment(x.s); } this.dicesala(s.r); for (const x of l) this.da(x.w, {k: "va"}); },
   fin(w, s, d) {
     const l = s.r && this.en(s.r); if (!l || !s.re) return; for (const x of l) { x.s.re = 0; x.s.rv = ""; x.w.serializeAttachment(x.s); } this.dicesala(s.r); },
   arena(w, s) { this.arena(w, s); },
