@@ -97,7 +97,7 @@ export default {
       if (u.pathname === "/api/gsi") return await gsi(req, u, lista, da, de === ORIGENES[0]);   // Dota 2 en vivo, ver juego.js
       if (u.pathname === "/api/aviso") return req.headers.get("Upgrade") === "websocket" && req.headers.get("X-Llave") ? lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Aviso": req.headers.get("X-Llave").slice(0, 60)}}) : da({error: "llave"}, 403);   // la app espera avisos, ver app.js
       if (u.pathname === "/api/app/exe" && req.method === "GET") return await exe();
-      if (u.pathname === "/api/app") return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
+      if (["/api/app", "/api/app/pase", "/api/app/entra"].includes(u.pathname)) return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
       if (u.pathname === "/api/recoge") return await recoge(req, env, lista, da, afuera, fijos);   // ver recoge.js
       if (u.pathname === "/api/international" && req.method === "GET") return da(await lista.international());
       if (u.pathname !== "/api/jugadores") return await personas(req, env, u, lista, da) || da({error: "no existe"}, 404);

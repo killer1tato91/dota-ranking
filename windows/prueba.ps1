@@ -25,3 +25,7 @@ $b = Medida; "Antes $a despues $b"; if ($a -ne $b) { throw 'Cambia de medida al 
 $p.Kill(); Start-Sleep 2; $env:ESCUADRA_WEB = 'https://miescuadra.com/mazmorra'; $q = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 45; $q.Refresh(); $h = $q.MainWindowHandle
 [void][U]::MoveWindow($h, 40, 30, 900, 640, $true); Start-Sleep 6; Foto 'captura4'; [void][U]::SetForegroundWindow($h); [void][U]::SetCursorPos(850, 105); Start-Sleep 1; [U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 5
 "Completa: $(Medida)"; Foto 'captura5'; $q.Kill()
+# Entrar con la cuenta del navegador: el pase llega por 127.0.0.1 y lo demas se rechaza.
+$env:ESCUADRA_WEB = ''; $env:ESCUADRA_ENTRA = '8124'; $q = Start-Process .\LaEscuadra.exe -PassThru; $env:ESCUADRA_ENTRA = ''; Start-Sleep 15
+$m = (& curl.exe -s -i "http://127.0.0.1:8124/?t=malo") -join ' '; $r = (& curl.exe -s -i "http://127.0.0.1:8124/?t=$('ab' * 24)") -join ' '; "Mal: $m"; "Bien: $r"; Start-Sleep 1; & curl.exe -s -m 3 "http://127.0.0.1:8124/?t=$('ab' * 24)"; $otra = $LASTEXITCODE; $q.Refresh(); $cerro = $q.HasExited; if (!$cerro) { $q.Kill() }
+if ($m -notmatch '404' -or $r -notmatch '302' -or $r -notmatch 'Location: https://miescuadra.com/#app-lista' -or $otra -eq 0 -or $cerro) { throw 'No funciona entrar desde el navegador' }; $global:LASTEXITCODE = 0

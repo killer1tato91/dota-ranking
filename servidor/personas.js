@@ -48,7 +48,7 @@ export class Personas extends DurableObject {
 
 const galleta = (req, n) => (req.headers.get("Cookie") || "").split(/;\s*/).find(x => x.startsWith(n + "="))?.slice(n.length + 1) || "";
 const clave = async lista => crypto.subtle.importKey("raw", des(await lista.secreto()), {name: "HMAC", hash: "SHA-256"}, false, ["sign", "verify"]);
-async function abre(lista, id) {
+export async function abre(lista, id) {
   const t = `${id}.${Math.floor(Date.now() / 1000) + ANO}`;
   return `${t}.${b64(await crypto.subtle.sign("HMAC", await clave(lista), enc.encode("sesion:" + t)))}`;
 }
@@ -57,7 +57,7 @@ export async function sesion(req, lista) {
   if (!m || +m[2] < Date.now() / 1000) return 0;
   return await crypto.subtle.verify("HMAC", await clave(lista), des(m[3]), enc.encode(`sesion:${m[1]}.${m[2]}`)) ? +m[1] : 0;
 }
-const pone = (n, v, s) => `${n}=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${s}`;
+export const ANO1 = ANO, pone = (n, v, s) => `${n}=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${s}`;
 export async function fijos(env) {
   const r = await env.ASSETS.fetch(CASA + "/jugadores.txt");
   return new Map(r.ok ? (await r.text()).split("\n").map(l => /^\s*(\d{1,10})\s+(\S.{0,19}?)\s*$/.exec(l)).filter(Boolean).map(m => [+m[1], m[2]]) : []);

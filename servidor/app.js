@@ -2,7 +2,7 @@
 // La app abre miescuadra.com/#app=<huella>; el dueño de la sesión pulsa Conectar y la app recoge su llave una sola vez con el secreto de esa huella.
 // La llave es la misma que usa Dota (ver juego.js): solo sirve para leer sus avisos y mandar el estado de su partida.
 import {Evento} from "./evento.js";
-import {sesion} from "./personas.js";
+import {sesion, abre, pone, ANO1} from "./personas.js";
 
 export const VERSION = 8, NUEVO = ["Botón Contratos arriba, siempre a la vista. Las próximas actualizaciones se descargan aquí mismo, con su barra, y las terminas con Reiniciar.", "A Contracts button at the top, always in view. From now on updates download right here, with a progress bar, and you finish them with Restart."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
@@ -11,6 +11,9 @@ const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m 
 export class App extends Evento {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS appav (i INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL)"); this.pares = new Map(); this.viva = new Map(); }
   une(h, id) { const a = Date.now(); for (const [k, x] of this.pares) if (a - x.at > dif) this.pares.delete(k); if (this.pares.size > 2000) return 0; this.pares.set(h, {id, at: a}); return 1; }
+  // Pase de un solo uso para entrar en la app con la cuenta que ya está abierta en el navegador. Dura un minuto y solo sirve con el secreto de esa app.
+  pase(h, id) { this.pases1 ||= new Map(); const a = Date.now(); for (const [k, x] of this.pases1) if (a - x.at > 6e4) this.pases1.delete(k); if (this.pases1.size > 2000) return ""; const t = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); this.pases1.set(t, {h, id, at: a}); return t; }
+  usaPase(t, h) { const x = this.pases1?.get(t); if (!x) return 0; this.pases1.delete(t); return x.h === h && Date.now() - x.at < 6e4 ? x.id : 0; }
   recoge1(h) { const x = this.pares.get(h); if (!x || Date.now() - x.at > dif) return null; this.pares.delete(h); this.pone("app-" + x.id, Date.now()); this.regala(x.id); return this.gsi(x.id); }
   // 10 ESCUDO por instalar la app, una sola vez por cuenta. No suma puntos para la Arcana.
   regala(id) { const k = `s-0-${id}-app`; if (this.q("SELECT 1 FROM pagosm WHERE k = ?", k).length) return; this.paga(k, id, 10, ["App instalada", "Conectaste la app de Windows"], ["App installed", "You connected the Windows app"]); this.q("UPDATE pagosm SET s = 0 WHERE k = ?", k); }
@@ -68,6 +71,12 @@ export async function exe() {
   const h = {"Content-Type": "application/octet-stream", "Content-Disposition": 'attachment; filename="LaEscuadra.exe"', "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}, n = r.headers.get("Content-Length"); if (n) h["Content-Length"] = n; return new Response(r.body, {headers: h});
 }
 export async function app(req, u, lista, da, propio, fuera) {
+  if (req.method === "POST" && u.pathname !== "/api/app") {
+    if (!propio || +(req.headers.get("Content-Length") || 1e9) > 300) return da({error: "origen"}, 403); const d = await req.json().catch(() => null);
+    if (u.pathname === "/api/app/pase") { const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401); if (!/^[0-9a-f]{40}$/.test(d?.h || "")) return da({error: "datos"}, 400); const t = await lista.pase(d.h, yo); return t ? da({t}) : da({error: "muchos"}, 429); }
+    if (u.pathname !== "/api/app/entra" || !/^[0-9a-f]{48}$/.test(d?.t || "") || !/^[0-9a-f]{40}$/.test(d?.s || "")) return da({error: "datos"}, 400);
+    const id = await lista.usaPase(d.t, await huella(d.s)); if (!id) return da({error: "pase"}, 403); const r = da({id}); r.headers.append("Set-Cookie", pone("__Host-escuadra", await abre(lista, id), ANO1)); return r;
+  }
   if (req.method === "POST") {
     const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401); const d = propio && +(req.headers.get("Content-Length") || 1e9) < 200 ? await req.json().catch(() => null) : null;
     return /^[0-9a-f]{40}$/.test(d?.h || "") ? da({vale: await lista.une(d.h, yo)}) : da({error: "datos"}, 400);

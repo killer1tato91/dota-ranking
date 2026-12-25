@@ -8,7 +8,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
-using System.Net;
+using System.Net; using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("8.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("9.0.0.0")]
 
 static class App {
-  public const int VERSION = 8;
+  public const int VERSION = 9;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -300,6 +300,8 @@ class Pagina : Marco {
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
       c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };
       c.NavigationStarting += (o, x) => { if (!Dentro(x.Uri)) { x.Cancel = true; Fuera(x.Uri); } };
+      // Las descargas no abren el cuadro del navegador: sale un aviso de la app al terminar.
+      c.DownloadStarting += (o, x) => { x.Handled = true; var q = x.DownloadOperation; q.StateChanged += delegate { if (q.State == CoreWebView2DownloadState.Completed) dice("bajado:" + q.ResultFilePath); }; };
       c.ContainsFullScreenElementChanged += delegate { Entera(c.ContainsFullScreenElement); };
       c.ProcessFailed += (o, x) => { if (x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) try { c.Reload(); } catch { } };
       lista = true; c.Navigate(ir);
@@ -346,6 +348,7 @@ class Ventana : Marco {
     var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
     icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
     var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
+    if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ESCUADRA_ENTRA"))) BeginInvoke((Action)Entra);
     if (Environment.GetEnvironmentVariable("ESCUADRA_AVISO") == "1") BeginInvoke((Action)(() => { new Tostada("Killer", T("te escribió un mensaje", "sent you a message"), T("Entra, que nos falta uno para la ranked. Ya estamos en el canal de voz.", "Come in, we need one more for ranked. We are already in the voice channel."), "1103884583", null, 90).Show(); }));
   }
   // Una conexión abierta con la página: cuando hay algo nuevo para ti, avisa y se pide en ese momento.
@@ -378,10 +381,30 @@ class Ventana : Marco {
   void Ajustes() { oculta = false; Show(); WindowState = FormWindowState.Normal; Activate(); proxima = seg; }
   // Lo que pide la página: abrir los ajustes, conectar tu cuenta o enseñar los relojes sobre el juego.
   void Dice(string m) {
-    if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza(false); else if (m == "reinicia") Reinicia(); else if (Regex.IsMatch(m, "^quedan:\\d{1,2}$")) { libres = int.Parse(m.Substring(7)); pag.Quedan(libres); }
+    if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza(false); else if (m == "reinicia") Reinicia(); else if (m == "entrar") Entra(); else if (m.StartsWith("bajado:", StringComparison.Ordinal)) { string f = m.Substring(7); if (File.Exists(f)) new Tostada(T("Descarga lista", "Download ready"), "La Escuadra", Path.GetFileName(f), "", delegate { try { Process.Start("explorer.exe", "/select,\"" + f + "\""); } catch { } }).Show(); } else if (Regex.IsMatch(m, "^quedan:\\d{1,2}$")) { libres = int.Parse(m.Substring(7)); pag.Quedan(libres); }
     else if (m == "cierra") { if (App.Lee("dicho", "") == "") { App.Pon("dicho", "1"); Globo(T("Sigo aquí", "Still here"), T("La Escuadra queda junto al reloj para avisarte.", "La Escuadra stays next to the clock to notify you."), ""); } }
     else if (Regex.IsMatch(m, "^enlaza:\\d{1,12}$")) { string id = m.Substring(7); if ((App.Llave == "" || App.Lee("cuenta", "") != id) && codigo == "") { var b = new byte[20]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); codigo = Hex(b); cuenta = id; finCodigo = DateTime.Now.AddMinutes(2); proxima = seg + 3; string h; using (var s = SHA256.Create()) h = Hex(s.ComputeHash(Encoding.UTF8.GetBytes(codigo))).Substring(0, 40); pag.Di("h:" + h); } }
     else if (m.StartsWith("reloj:", StringComparison.Ordinal)) { reloj1 = m.Substring(6); finReloj = DateTime.Now.AddSeconds(5); if (pag != null) pag.Reloj = DateTime.Now.AddMinutes(2); }
+  }
+  // Entrar con la cuenta que ya está abierta en el navegador: se abre la página, tú aceptas y el pase vuelve por esta misma PC (127.0.0.1). Sin el secreto de esta app no sirve.
+  TcpListener puerta;
+  void Entra() {
+    try { if (puerta != null) puerta.Stop(); } catch { }
+    var b = new byte[20]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); string s = Hex(b), h; using (var x = SHA256.Create()) h = Hex(x.ComputeHash(Encoding.UTF8.GetBytes(s))).Substring(0, 40);
+    int puertoP; int.TryParse(Environment.GetEnvironmentVariable("ESCUADRA_ENTRA"), out puertoP);   // solo para la prueba automática
+    var p = new TcpListener(IPAddress.Loopback, puertoP); try { p.Start(); } catch { return; } puerta = p; int n = ((IPEndPoint)p.LocalEndpoint).Port;
+    var hilo = new Thread(() => { string t = ""; DateTime fin = DateTime.Now.AddMinutes(10);
+      try {
+        while (t == "" && DateTime.Now < fin) {
+          if (!p.Pending()) { Thread.Sleep(150); continue; }
+          using (var c = p.AcceptTcpClient()) { c.ReceiveTimeout = 4000; c.SendTimeout = 4000; try {
+            var g = c.GetStream(); var q = new byte[2048]; int k = g.Read(q, 0, q.Length); var m = Regex.Match(Encoding.ASCII.GetString(q, 0, Math.Max(0, k)), "^GET /\\?t=([0-9a-f]{48}) HTTP"); if (m.Success) t = m.Groups[1].Value;
+            var z = Encoding.ASCII.GetBytes("HTTP/1.1 " + (m.Success ? "302 Found\r\nLocation: " + App.Web + "/#app-lista" : "404 Not Found") + "\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); g.Write(z, 0, z.Length); g.Flush();
+          } catch { } }
+        }
+      } catch { } try { p.Stop(); } catch { }
+      if (t != "") try { BeginInvoke((Action)(() => { if (pag != null && !pag.IsDisposed) { pag.Di("entra:" + t + ":" + s); pag.Muestra(); } })); } catch { }
+    }); hilo.IsBackground = true; hilo.Start(); App.Abre(App.Web + "/#entra=" + n + "." + h);
   }
   bool renovando; int libres; string nueva = "";
   // Con tu permiso baja la versión nueva y va diciendo cuánto lleva. No se cambia hasta que pulsas Reiniciar.
