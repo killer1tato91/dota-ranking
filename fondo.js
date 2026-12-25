@@ -52,7 +52,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   }
   requestAnimationFrame(frame);
   $("when").insertAdjacentHTML("afterend", '<p><button id="mueve"></button></p>');
-  const set = () => { box.classList.toggle("quieto", still); $("mueve").textContent = still ? "Animar el fondo" : "Dejar quieto el fondo"; };
+  const set = () => { box.classList.toggle("quieto", still); document.documentElement.classList.toggle("quieto", still); dispatchEvent(new Event("calma")); $("mueve").textContent = still ? "Animar la página" : "Dejar quieta la página"; };
   $("mueve").addEventListener("click", () => { still = !still; try { localStorage.setItem("dota-fondo", still ? "quieto" : "mueve"); } catch (e) {} set(); });
   set();
 }

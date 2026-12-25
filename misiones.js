@@ -16,7 +16,7 @@
 #mis .aho{background:var(--panel);border-radius:14px;padding:14px;margin:0 0 20px;max-width:760px}#mis .aho ul{list-style:none;margin:0 0 12px;padding:0}#mis .aho li{padding:7px 0 7px 14px;border-left:4px solid #8fd6b4;margin:0 0 8px}#mis .aho li.ojo{border-color:#ff9d80}#mis .aho li.oro{border-color:var(--gold)}#mis .aho p:last-child{margin:0}
 #avi{position:fixed;left:16px;bottom:16px;z-index:29;width:min(340px,calc(100vw - 32px));display:grid;gap:8px;pointer-events:none}#avi>div{pointer-events:auto;background:#22162c;border-left:5px solid #8fd6b4;border-radius:10px;box-shadow:0 6px 26px #0009;padding:11px 44px 11px 14px;position:relative;font-size:18px;line-height:1.25;animation:avin .3s ease-out}
 #avi .ojo{border-color:#ff9d80}#avi .oro{border-color:var(--gold)}#avi small{display:block;color:var(--dim);font-size:15px;margin-bottom:2px}#avi button{position:absolute;right:4px;top:4px;width:36px;min-height:36px;padding:0;background:none;border:0;font-size:20px;color:var(--dim)}
-@keyframes avin{from{transform:translateX(-24px);opacity:0}}@media(prefers-reduced-motion:reduce){#avi>div{animation:none}}@media(max-width:700px){#avi{bottom:76px}}
+@keyframes avin{from{transform:translateX(-24px);opacity:0}}html.quieto #avi>div{animation:none}@media(max-width:700px){#avi{bottom:76px}}
 body:has(#nueva) #avi{bottom:84px}@media(max-width:700px){body:has(#nueva) #avi{bottom:140px}}
 </style>`);
   contractRow = () => "";   // los contratos viejos, que se marcaban a mano en la carta

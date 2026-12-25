@@ -1,7 +1,7 @@
 // Da vida a las cartas: cada dibujo respira y suelta lo suyo (brasas, rayos, burbujas, humo, estrellas). La que tocas se mueve de verdad, en 3D (arte.js).
 (() => {
   "use strict";
-  if (!window.arte || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  if (!window.arte) return; const quieta = () => document.documentElement.classList.contains("quieto");
   const R = Math.random, TAU = Math.PI * 2, W = 150, H = 200, T0 = performance.now();
   document.head.insertAdjacentHTML("beforeend", `<style>
 .vv{overflow:hidden}.vv>img[data-arte]{animation:respira 7s ease-in-out infinite alternate;animation-delay:var(--d,0s);will-change:transform}@keyframes respira{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-1.2%)}}
@@ -9,7 +9,7 @@
 #mis .con>.vv{position:absolute;inset:0;z-index:-2}#mis .con>.vv>.cim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}#mis .con.ido>.vv{filter:grayscale(.7)}
 .tcg{transition:transform .25s}.alb button:hover .tcg,.vit button:hover .tcg{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03)}.alb li,.vit{perspective:900px}
 #kdg[open] .tcg{animation:entra .7s cubic-bezier(.2,.9,.25,1.15) backwards}@keyframes entra{from{transform:rotateY(-160deg) scale(.55);filter:brightness(3)}60%{filter:brightness(1.5)}to{transform:none;filter:none}}
-</style>`);
+html.quieto .vv>img[data-arte],html.quieto #kdg[open] .tcg{animation:none}</style>`);
   // Cada efecto: cuántas partículas, cómo nacen y cómo se pintan. x e y van de 0 a 1.
   const sube = (c, v = .16, r = 1.6) => ({n: 20, nace: () => ({x: R(), y: 1.05, v: v * (.5 + R()), w: (R() - .5) * .05, r: r * (.5 + R()), f: R() * TAU, c: c[R() * c.length | 0]}), paso(p, d, t) { p.y -= p.v * d; p.x += (p.w + Math.sin(t * 2 + p.f) * .03) * d; return p.y > -.05; }, pinta(g, p, t) { luz(g, p.x * W, p.y * H, p.r * 3, p.c, Math.min(1, p.y * 2.4) * (.55 + .45 * Math.sin(t * 9 + p.f))); }});
   const cache = {}; function luz(g, x, y, r, c, a) { let k = cache[c]; if (!k) { k = cache[c] = document.createElement("canvas"); k.width = k.height = 32; const q = k.getContext("2d"), z = q.createRadialGradient(16, 16, 0, 16, 16, 16); z.addColorStop(0, "#fff"); z.addColorStop(.25, c); z.addColorStop(1, "transparent"); q.fillStyle = z; q.fillRect(0, 0, 32, 32); } g.globalAlpha = Math.max(0, Math.min(1, a)); g.drawImage(k, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
@@ -46,7 +46,7 @@
   let pide = 0; new MutationObserver(l => { if (l.some(m => m.addedNodes.length)) { clearTimeout(pide); pide = setTimeout(mira, 60); } }).observe(document.documentElement, {childList: true, subtree: true}); mira();
   let antes = 0, lento = 0, cada = 40;
   function ciclo(a) {
-    requestAnimationFrame(ciclo); if (document.hidden || a - antes < cada) return; const d = Math.min(.1, (a - antes) / 1000); antes = a; const t = (a - T0) / 1000, ini = performance.now(); let n = 0;
+    requestAnimationFrame(ciclo); if (document.hidden || quieta() || a - antes < cada) return; const d = Math.min(.1, (a - antes) / 1000); antes = a; const t = (a - T0) / 1000, ini = performance.now(); let n = 0;
     for (const [c, m] of vivas) {
       if (!c.isConnected) { ojo.unobserve(c); vivas.delete(c); continue; } if (!m.ve || !m.img.src || ++n > 14) continue; const g = m.g, f = m.f; g.clearRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
       f.mas?.(g, t + m.d, m); while (m.p.length < f.n) { const p = f.nace(); if (!m.ini && p.y > .9) p.y = R(); m.p.push(p); } m.ini = 1; m.p = m.p.filter(p => f.paso(p, d, t)); for (const p of m.p) f.pinta(g, p, t); if (f.tapa) { g.globalCompositeOperation = "source-over"; f.tapa(g, t + m.d); }
@@ -60,7 +60,7 @@
   let act = null, para = null, punto = [0, 0], cv = null;
   function suelta() { if (!act) return; para?.(); para = null; const x = cv; x?.classList.remove("on"); setTimeout(() => x?.remove(), 400); act.style.removeProperty("--rx"); act.style.removeProperty("--ry"); act = cv = null; }
   function toma(c) {
-    if (c === act) return; suelta(); if (!c || document.querySelector("#kdg[open]")) return; const m = vivas.get(c.querySelector(".den.vv") || c); if (!m?.img.src) return; act = c; punto = [0, 0]; cv = document.createElement("canvas"); cv.className = "r3"; m.img.after(cv); const x = cv; para = window.arte.anima(m.k, x, () => punto); setTimeout(() => { if (x.width !== 300) x.classList.add("on"); }, 450);
+    if (c === act) return; suelta(); if (!c || quieta() || document.querySelector("#kdg[open]")) return; const m = vivas.get(c.querySelector(".den.vv") || c); if (!m?.img.src) return; act = c; punto = [0, 0]; cv = document.createElement("canvas"); cv.className = "r3"; m.img.after(cv); const x = cv; para = window.arte.anima(m.k, x, () => punto); setTimeout(() => { if (x.width !== 300) x.classList.add("on"); }, 450);
   }
   const caja = e => e?.closest?.(".tcg:not(.falta):not(.mano),.pic.nue .ma,#mis .con");
   if (matchMedia("(hover:hover)").matches) {

@@ -130,7 +130,7 @@ void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.x;float g=0.;
   new MutationObserver(l => { if (l.some(m => m.addedNodes.length)) llena(); }).observe(document.documentElement, {childList: true, subtree: true});
   // La que está abierta se mueve. Devuelve cómo pararla.
   function anima(k, lienzo, punto) {
-    if (matchMedia("(prefers-reduced-motion:reduce)").matches || !monta()) return () => {}; viva++; let sigue = true, w = 360, h = 480, lento = 0; const x = lienzo.getContext("2d"), t0 = performance.now(), m = [0, 0];
+    if (document.documentElement.classList.contains("quieto") || !monta()) return () => {}; viva++; let sigue = true, w = 360, h = 480, lento = 0; const x = lienzo.getContext("2d"), t0 = performance.now(), m = [0, 0];
     (async () => { let antes = 0; while (sigue) { await cuadro(); if (document.hidden || !lienzo.isConnected) { if (!lienzo.isConnected) break; continue; } const a = performance.now(); if (a - antes < 30) continue;
       try { if (!monta()) break; const p = punto(); m[0] += (p[0] - m[0]) * .12; m[1] += (p[1] - m[1]) * .12; prepara(k, w, h, 3.2 + (a - t0) / 1000, m[0], m[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); if (lienzo.width !== w) { lienzo.width = w; lienzo.height = h; } x.drawImage(cv, 0, 0); } catch (e) { break; }
       const d = performance.now() - a; antes = a; lento = d > 70 ? lento + 1 : 0; if (lento > 2) { if (w <= 180) break; w = Math.round(w * .7); h = Math.round(w * 4 / 3); lento = 0; } } if (sigue) { sigue = false; viva--; } })();

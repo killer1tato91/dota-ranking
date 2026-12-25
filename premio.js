@@ -1,7 +1,7 @@
 // Los premios salen en una ventana con efectos: las monedas de una victoria y los cofres. Aquí solo se muestran; quien los da es el servidor.
 (() => {
   "use strict";
-  const calma = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const calma = () => document.documentElement.classList.contains("quieto");
   document.head.insertAdjacentHTML("beforeend", `<style>
 #prm{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#08050cfa;color:var(--text);overflow:hidden;--c:#e0b050}
 #prm::backdrop{background:#08050c99}#prm[open]{animation:prma .35s ease-out}@keyframes prma{from{opacity:0}}
@@ -27,7 +27,7 @@
 #prm .ab{padding-top:26vh}
 #prm .fl{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 60px 14px var(--c);opacity:0;pointer-events:none;z-index:6}
 @media(max-width:700px){#prm .ba{flex-direction:column;gap:18px}#prm .re{width:min(260px,70vw)}#prm .tx{justify-items:center;text-align:center}}@media(max-height:640px){#prm .ob{transform-origin:50% 100%;scale:.72}#prm .ab{padding-top:30vh}}
-@media(prefers-reduced-motion:reduce){#prm,#prm *,#prm *::before,#prm *::after{animation:none!important;transition:none!important}}
+html.quieto :is(#prm,#prm *,#prm *::before,#prm *::after){animation:none!important;transition:none!important}
 </style>`);
   const d = document.createElement("dialog"); d.id = "prm"; d.setAttribute("aria-label", "Premio"); d.innerHTML = '<div class="fo"></div><canvas aria-hidden="true"></canvas><button class="so" data-prs="1"></button><div class="cu"></div><div class="fl"></div>'; document.body.append(d);
   const cu = d.querySelector(".cu"), cv = d.querySelector("canvas"), x = cv.getContext("2d"), so = d.querySelector(".so"), azar = Math.random;

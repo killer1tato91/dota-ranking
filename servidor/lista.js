@@ -9,7 +9,7 @@ import {personas, fijos, sesion} from "./personas.js";
 import {recoge} from "./recoge.js";
 import {gsi} from "./juego.js";
 import {app} from "./app.js";
-import {Mazmorra} from "./mazmorra.js";
+import {Privado} from "./privado.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -17,7 +17,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Mazmorra {
+export class Lista extends Privado {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;

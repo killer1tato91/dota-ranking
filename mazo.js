@@ -22,7 +22,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .go2{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;padding:10px 20px;border-radius:22px;text-decoration:none}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:16px}
 .ctl span{min-width:60px;text-align:center}
-@media(prefers-reduced-motion:no-preference){.slide.on .pic{animation:deal .45s ease-out}@keyframes deal{from{transform:translateX(-40px) rotate(-12deg);opacity:0}}}
+@media all{.slide.on .pic{animation:deal .45s ease-out}@keyframes deal{from{transform:translateX(-40px) rotate(-12deg);opacity:0}}}
 @media(max-width:700px){.slide{grid-template-columns:1fr;gap:12px;align-items:start;align-content:start}.pic{max-width:230px;margin:10px auto}.slide h2{margin-bottom:8px}.slide p{font-size:20px}}
 .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:14px;list-style:none;margin:0;padding:0}
 .c{background:var(--paper);color:var(--ink);border-radius:14px;padding:8px;display:flex;flex-direction:column;min-width:0}

@@ -23,7 +23,7 @@ details.aeg,.c.aeg{outline:3px double #f3b83f;outline-offset:-3px;box-shadow:0 0
 details.p summary{position:relative}.hexed .cou{display:none}
 body:has(#fondo.quieto) .cou{animation-play-state:paused}
 @keyframes paseo{0%{left:0;transform:none}48%{left:calc(100% - 34px);transform:none}50%{left:calc(100% - 34px);transform:scaleX(-1)}98%{left:0;transform:scaleX(-1)}100%{left:0;transform:none}}
-@media(prefers-reduced-motion:reduce){.cou{animation:none}}
+
 @media(max-width:700px){.pf{grid-template-columns:1fr}.pf .deck{max-width:200px}}
 </style>`);
 const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_RED = "https://api.devnet.solana.com";

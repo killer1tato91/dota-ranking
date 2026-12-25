@@ -8,6 +8,7 @@
   Object.assign(L.AVISO, {aparato: "Este navegador no deja activar los avisos."});
   document.head.insertAdjacentHTML("beforeend", `<style>.sgb{min-height:32px;padding:3px 10px;font-size:14px}.sgb[aria-pressed=true]{background:none;color:var(--gold);border-color:var(--gold)}#rk .sgb{margin-left:10px}.sgl{list-style:none;margin:8px 0 0;padding:0;max-width:420px}.sgl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}@media(max-width:600px){#sheet .hd{flex-wrap:wrap}#sheet .hd h2{flex:1 1 65%}}</style>`);
   const boton = id => !miId() || id === miId() || !idOk(id) ? "" : `<button class="sgb" data-sg="${id}" aria-pressed="${sigo.has(id)}">${sigo.has(id) ? "Siguiendo" : "Seguir"}</button>`;
+  window.siguiendo = id => sigo.has(id);
   const vale = id => !miId() || id === miId() || sigo.has(id);
   const idDe = n => data?.players.find(p => p.name === n)?.id;
 

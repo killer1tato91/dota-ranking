@@ -102,7 +102,7 @@ function drawLog() {
   l.innerHTML = chat.map(m => {
     const d = new Date(m.at), k = d.toDateString(), me = m.n === cfg.name;
     const sep = k === day ? "" : `<span class="day">${k === new Date().toDateString() ? "Hoy" : d.toLocaleDateString("es", {day: "numeric", month: "long"})}</span>`;
-    const who = !me && (sep || last !== m.n) ? `<b style="color:${hue(m.n)}">${esc(m.n)}</b>` : "";
+    const who = !me && (sep || last !== m.n) ? `<b style="color:${hue(m.n)}"${m.p ? ` data-uid="${m.p}" data-un="${esc(m.n)}"` : ""}>${esc(m.n)}</b>` : "";
     day = k; last = m.n;
     return `${sep}<div class="b ${me ? "me" : ""}">${who}${onlyEmoji(m.t) ? `<span class="huge">${esc(m.t)}</span>` : linked(m.t)}${thumb(m.t)}<time>${d.toLocaleTimeString("es", {hour: "2-digit", minute: "2-digit"})}</time></div>`;
   }).join("") || '<span class="day">Todavía no hay mensajes. Escribe el primero.</span>';
