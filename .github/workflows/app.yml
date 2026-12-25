@@ -41,7 +41,7 @@ jobs:
           $p = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 40; $p.Refresh()
           if ($p.HasExited -or $p.MainWindowTitle -ne 'La Escuadra') { throw "No abre: $($p.MainWindowTitle)" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
-          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $er = "$env:LOCALAPPDATA\LaEscuadra\error.txt"; if (Test-Path $er) { Get-Content $er; throw "La página no abrió" }; $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; $p.Kill()
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $er = "$env:LOCALAPPDATA\LaEscuadra\error.txt"; if (Test-Path $er) { Get-Content $er; throw "La página no abrió" }; $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; if (Test-Path windows\prueba.ps1) { .\windows\prueba.ps1 $p }; $p.Kill()
       - uses: actions/upload-artifact@v4
         with: {name: captura, path: captura.png}
       - name: Publicar
@@ -50,4 +50,4 @@ jobs:
         run: |
           V=$(grep -o 'VERSION = [0-9]*' windows/LaEscuadra.cs | grep -o '[0-9]*')
           gh release view "app-v$V" >/dev/null 2>&1 || gh release create "app-v$V" --latest --title "La Escuadra para Windows, versión $V" --notes "Descarga LaEscuadra.exe y ábrela. Es miescuadra.com completa en su propia ventana, y enseña tarjetas encima de Dota 2."
-          gh release upload "app-v$V" LaEscuadra.exe captura.png --clobber
+          gh release upload "app-v$V" LaEscuadra.exe captura*.png --clobber
