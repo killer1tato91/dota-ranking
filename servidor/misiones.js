@@ -1,11 +1,11 @@
-// Contratos y misiones. Cada día salen 6 contratos distintos para cada jugador y elige hasta 3; cada semana hay 3 misiones iguales para todos.
+// Contratos y misiones. Cada día salen 6 contratos distintos para cada jugador: quien tiene la suscripción elige 3, y los demás 1 que no sea difícil; cada semana hay 3 misiones iguales para todos.
 // Se cumplen con partidas de verdad: las trae el servidor desde OpenDota (ver recoge.js y ranking.js), nunca lo que diga el navegador.
 // El pago lo hace el servidor de la moneda, que lee la lista en /api/monedero.
 import {Canje} from "./canje.js";
 import {ACCIONES} from "./sala.js";
 import {semanaDe, empieza} from "./ranking.js";
 
-const DIA = 86400, TOMA = 3, DURA = 86400, ESPERA = 6 * 3600, PAGO = [10, 20, 30], ESC = "https://api.opendota.com/api/";
+const DIA = 86400, TOMA = 3, GRATIS = 1, DURA = 86400, ESPERA = 6 * 3600, PAGO = [10, 20, 30], ESC = "https://api.opendota.com/api/";
 export const CAMPOS = ["hero_id", "gold_per_min", "last_hits", "hero_damage", "tower_damage", "hero_healing"];
 // n: nivel (0 fácil, 1 media, 2 difícil). g: a qué rol le va mejor (c carry, s soporte, x cualquiera). q: lo que pide.
 // En q: w ganar, k asesinatos, a asistencias, d muertes como máximo, r KDA, o oro por minuto, u últimos golpes, h daño a héroes, t daño a torres, s curación, v minutos como máximo, m hay que jugar ranked.
@@ -39,7 +39,7 @@ const gano = m => (m.player_slot < 128) === m.radiant_win, suma = k => l => l.re
 const S = [
   [{c: "w7", n: 50, x: 7, t: ["Gana 7 partidas", "Win 7 matches"], f: l => l.filter(gano).length}, {c: "wr4", n: 50, x: 4, t: ["Gana 4 rankeds", "Win 4 ranked matches"], f: l => l.filter(m => m.lobby_type === 7 && gano(m)).length}],
   [{c: "a120", n: 40, x: 120, t: ["Suma 120 asistencias", "Get 120 assists in total"], f: suma("assists")}, {c: "k70", n: 40, x: 70, t: ["Suma 70 asesinatos", "Get 70 kills in total"], f: suma("kills")}, {c: "h5", n: 40, x: 5, t: ["Juega con 5 héroes distintos", "Play 5 different heroes"], f: l => new Set(l.map(m => m.hero_id).filter(Boolean)).size}],
-  [{c: "c5", n: 60, x: 5, t: ["Cumple 5 contratos", "Complete 5 contracts"], f: null}, {c: "c7", n: 80, x: 7, t: ["Cumple 7 contratos", "Complete 7 contracts"], f: null}]
+  [{c: "c5", n: 60, x: 5, t: ["Cumple 5 contratos", "Complete 5 contracts"], f: null}]
 ];
 const mezcla = s => { let a = 2166136261; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0; a ^= a >>> 13; a = Math.imul(a, 0x5bd1e995) >>> 0; return (a ^ a >>> 15) >>> 0; };
 const seg = () => Math.floor(Date.now() / 1000);
@@ -88,11 +88,14 @@ export class Misiones extends Canje {
     }
   }
   async termino(id, l) { try { this.evalua(id, l); } catch (e) { console.error(e); } await super.termino(id, l); }
+  // La lista de suscriptores viene con la moneda (ver canje.js).
+  susc(id) { return +this.lee("sus", {})[id] * 1000 > Date.now(); }
   mision(id) {
+    const sus = this.susc(id);
     const a = seg(), d = diaDe(a), s = semanaDe(a), va = new Map(this.q("SELECT c, va FROM semana WHERE quien = ? AND s = ?", id, s).map(x => [x.c, x.va]));
     this.q("UPDATE contratos SET est = 'vencido', fin = ? WHERE quien = ? AND est = 'activo' AND at < ?", a, id, a - DURA - ESPERA);
     const f = c => ({c, n: PAGO[C[c].n], v: C[c].n, g: C[c].g, q: C[c].q, t: C[c].t});
-    return {k: "mis", max: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: oferta(id, d).map(f), mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
+    return {k: "mis", max: sus ? TOMA : GRATIS, sus: sus ? 1 : 0, sin: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: oferta(id, d).map(f), mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
       sem: semanales(s).map(x => ({c: x.c, n: x.n, x: x.x, t: x.t, va: va.get(x.c) || 0})), semfin: empieza(s + 1), tot: this.q("SELECT COALESCE(SUM(n), 0) AS n FROM pagosm WHERE quien = ?", id)[0].n};
   }
   monedero() { return {...super.monedero(), misiones: this.q("SELECT k, quien, n FROM pagosm WHERE at > ? ORDER BY at LIMIT 5000", seg() - 45 * DIA).map(x => [x.k, x.quien, x.n])}; }
@@ -112,11 +115,12 @@ export class Misiones extends Canje {
 }
 
 Object.assign(ACCIONES, {
-  mis(w, s) { this.da(w, this.mision(s.id)); },
-  mist(w, s, d) {
-    const a = seg(), dia = diaDe(a), c = String(d.c); if (this.callado(s.id)) return this.da(w, {k: "err", t: "callado"});
+  async mis(w, s) { await this.moneda(); this.da(w, this.mision(s.id)); },
+  async mist(w, s, d) {
+    await this.moneda(); const sus = this.susc(s.id), a = seg(), dia = diaDe(a), c = String(d.c); if (this.callado(s.id)) return this.da(w, {k: "err", t: "callado"});
     if (!oferta(s.id, dia).includes(c)) return this.da(w, {k: "err", t: "mis-otro"});
-    if (this.q("SELECT COUNT(*) AS n FROM contratos WHERE quien = ? AND dia = ?", s.id, dia)[0].n >= TOMA) return this.da(w, {k: "err", t: "mis-tope"});
+    if (!sus && C[c].n === 2) return this.da(w, {k: "err", t: "mis-sus"});
+    if (this.q("SELECT COUNT(*) AS n FROM contratos WHERE quien = ? AND dia = ?", s.id, dia)[0].n >= (sus ? TOMA : GRATIS)) return this.da(w, {k: "err", t: "mis-tope"});
     this.q("INSERT INTO contratos (quien, dia, c, at, est) VALUES (?, ?, ?, ?, 'activo') ON CONFLICT DO NOTHING", s.id, dia, c, a); this.da(w, this.mision(s.id));
   },
   async misr(w, s) { await this.apura(s.id); this.da(w, this.mision(s.id)); }
