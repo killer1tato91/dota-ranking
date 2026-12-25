@@ -21,10 +21,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("4.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("5.0.0.0")]
 
 static class App {
-  public const int VERSION = 4;
+  public const int VERSION = 5;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -44,6 +44,16 @@ static class App {
   public static string Pide(string ruta, string cab, string v) {
     var r = (HttpWebRequest)WebRequest.Create(Web + ruta); r.Headers[cab] = v; r.UserAgent = "LaEscuadra-Windows/" + VERSION; r.Timeout = 15000; r.ReadWriteTimeout = 15000;
     using (var a = r.GetResponse()) using (var s = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd();
+  }
+  // Baja la versión nueva a una carpeta temporal y la abre. Ella cierra esta y ocupa su sitio. Solo se acepta un programa de La Escuadra más nuevo que este.
+  public const string BAJA = "https://github.com/killer1tato91/dota-ranking/releases/latest/download/LaEscuadra.exe";
+  public static bool Renueva(Action<int> va) {
+    string de = Environment.GetEnvironmentVariable("ESCUADRA_BAJA"); if (string.IsNullOrEmpty(de) || !de.StartsWith("http://127.0.0.1:", StringComparison.Ordinal)) de = BAJA;
+    string c = Path.Combine(Path.GetTempPath(), "LaEscuadra-" + Guid.NewGuid().ToString("N")), f = Path.Combine(c, "LaEscuadra.exe"); Directory.CreateDirectory(c);
+    var r = (HttpWebRequest)WebRequest.Create(de); r.UserAgent = "LaEscuadra-Windows/" + VERSION; r.Timeout = 30000; r.ReadWriteTimeout = 30000;
+    using (var a = (HttpWebResponse)r.GetResponse()) { if (de == BAJA && a.ResponseUri.Scheme != "https") return false; long t = a.ContentLength, n = 0; int u = -1; using (var s = a.GetResponseStream()) using (var o = File.Create(f)) { var b = new byte[65536]; int k; while ((k = s.Read(b, 0, b.Length)) > 0) { o.Write(b, 0, k); n += k; if (n > 60000000) return false; int p = t > 0 ? (int)(n * 100 / t) : 50; if (p != u) { u = p; va(p); } } } if (t > 0 && n != t) return false; }
+    var v = FileVersionInfo.GetVersionInfo(f); if (v.ProductName != "La Escuadra" || v.FileMajorPart <= VERSION) return false;
+    Process.Start(new ProcessStartInfo(f) { UseShellExecute = false }); return true;
   }
   public static void Abre(string u) { try { Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); } catch { } }
   const string RUN = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -88,7 +98,7 @@ static class App {
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
       try { SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-      var v = new Ventana(); if (Array.IndexOf(a, "--oculta") < 0) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
+      var v = new Ventana(); if (Array.IndexOf(a, "--actualiza") >= 0) v.BeginInvoke((Action)v.Actualiza); if (Array.IndexOf(a, "--oculta") < 0) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
       Application.Run(v);
     }
   }
@@ -280,10 +290,15 @@ class Ventana : Marco {
   void Ajustes() { oculta = false; Show(); WindowState = FormWindowState.Normal; Activate(); proxima = seg; }
   // Lo que pide la página: abrir los ajustes, conectar tu cuenta o enseñar los relojes sobre el juego.
   void Dice(string m) {
-    if (m == "ajustes") Ajustes();
+    if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza();
     else if (m == "cierra") { if (App.Lee("dicho", "") == "") { App.Pon("dicho", "1"); Globo(T("Sigo aquí", "Still here"), T("La Escuadra queda junto al reloj para avisarte.", "La Escuadra stays next to the clock to notify you."), ""); } }
     else if (Regex.IsMatch(m, "^enlaza:\\d{1,12}$")) { string id = m.Substring(7); if ((App.Llave == "" || App.Lee("cuenta", "") != id) && codigo == "") { var b = new byte[20]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); codigo = Hex(b); cuenta = id; finCodigo = DateTime.Now.AddMinutes(2); proxima = seg + 3; string h; using (var s = SHA256.Create()) h = Hex(s.ComputeHash(Encoding.UTF8.GetBytes(codigo))).Substring(0, 40); pag.Di("h:" + h); } }
     else if (m.StartsWith("reloj:", StringComparison.Ordinal)) { reloj1 = m.Substring(6); finReloj = DateTime.Now.AddSeconds(5); if (pag != null) pag.Reloj = DateTime.Now.AddMinutes(2); }
+  }
+  bool renovando;
+  public void Actualiza() {
+    if (renovando) return; renovando = true; ThreadPool.QueueUserWorkItem(delegate { bool si = false; string por = ""; try { si = App.Renueva(p => { try { BeginInvoke((Action)(() => { if (pag != null) pag.Di("act:" + p); })); } catch { } }); } catch (Exception x) { por = x.Message; }
+      if (!si) try { File.AppendAllText(Path.Combine(App.Dir, "actualiza.txt"), DateTime.Now + " " + por + "\r\n"); BeginInvoke((Action)(() => { renovando = false; if (pag != null) pag.Di("act:no"); })); } catch { } });
   }
   protected override void OnFormClosing(FormClosingEventArgs e) { if (!salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); } else icono.Visible = false; base.OnFormClosing(e); }
   void Globo(string t, string b, string u) { destino = u; icono.ShowBalloonTip(8000, t, string.IsNullOrEmpty(b) ? " " : b, ToolTipIcon.None); }
@@ -323,7 +338,7 @@ class Ventana : Marco {
     var nuevos = new List<string[]>(); if (d.TryGetValue("av", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; nuevos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]), Convert.ToString(y[2]) }); }
     ult = N(d, "ult"); Pinta(d);
     if (nuevos.Count > 0 && App.Lee("avisa", "1") == "1") { var u = nuevos[nuevos.Count - 1]; if (dotaDelante) { sueltos.Clear(); foreach (var x in nuevos) sueltos.Add(new[] { "2", x[0] + "\n" + x[1] }); finSueltos = DateTime.Now.AddSeconds(14); } else Globo(nuevos.Count > 1 ? T(nuevos.Count + " avisos. ", nuevos.Count + " notices. ") + u[0] : u[0], u[1], App.Web + "/#" + (Regex.IsMatch(u[2], "^\\w{1,20}$") ? u[2] : "")); }
-    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); Globo(T("Hay una versión nueva", "New version available"), T("Pulsa para descargarla y ábrela. Cambia la vieja sola.", "Click to download it, then open it. It replaces the old one."), "https://github.com/killer1tato91/dota-ranking/releases/latest/download/LaEscuadra.exe"); }
+    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); Globo(T("Hay una versión nueva", "New version available"), T("Abre La Escuadra y pulsa Actualizar.", "Open La Escuadra and press Update."), ""); }
   }
   void Pinta(Dictionary<string, object> d) {
     bool si = App.Llave != ""; conecta.Visible = !si; lineas.Visible = web.Visible = dota.Visible = si;

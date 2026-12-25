@@ -4,7 +4,7 @@
 import {Misiones} from "./misiones.js";
 import {sesion} from "./personas.js";
 
-export const VERSION = 4;
+export const VERSION = 4, NUEVO = ["Desde ahora la app se actualiza sola: pulsas un botón y listo.", "From now on the app updates itself: press one button and you are done."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
@@ -57,6 +57,7 @@ export async function app(req, u, lista, da, propio, fuera) {
     const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401); const d = propio && +(req.headers.get("Content-Length") || 1e9) < 200 ? await req.json().catch(() => null) : null;
     return /^[0-9a-f]{40}$/.test(d?.h || "") ? da({vale: await lista.une(d.h, yo)}) : da({error: "datos"}, 400);
   }
+  if (u.searchParams.has("v")) return da({ver: VERSION, nuevo: NUEVO});   // para avisar dentro de la app
   const c = req.headers.get("X-Codigo"), k = /^([1-9]\d{0,9})\.([0-9a-f]{40})$/.exec(req.headers.get("X-Llave") || "");
   if (/^[0-9a-f]{40}$/.test(c || "")) return da(await lista.recoge1(await huella(c)) || {espera: 1});
   if (!k) return da({error: "llave"}, 403); const n = Math.floor(+(u.searchParams.get("n") ?? -1));

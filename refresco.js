@@ -126,7 +126,8 @@ details.ensteam summary .ico,.ensteam .face img{border-radius:50%;box-shadow:0 0
       document.body.insertAdjacentHTML("beforeend", '<div id="nueva" role="status">Hay una versión nueva de la página. <button data-nueva="1">Actualizar</button></div>');
     } catch (e) { /* Sin internet: se mira después. */ }
   }
-  setInterval(version, 10 * 60e3);
+  let visto2 = Date.now(); const mirav = () => { visto2 = Date.now(); version(); };
+  setInterval(mirav, 10 * 60e3); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - visto2 > 6e4) mirav(); });
   document.addEventListener("click", e => { if (e.target.closest("[data-nueva]")) location.reload(); });
 }
 if (data) draw();

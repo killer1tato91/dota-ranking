@@ -42,6 +42,17 @@ jobs:
           if ($p.HasExited -or $p.MainWindowTitle -ne 'La Escuadra') { throw "No abre: $($p.MainWindowTitle)" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
           [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $r.Size); $b.Save("$pwd\captura.png"); $er = "$env:LOCALAPPDATA\LaEscuadra\error.txt"; if (Test-Path $er) { Get-Content $er; throw "La página no abrió" }; $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run; "Arranque: $($k.LaEscuadra)"; if (Test-Path windows\prueba.ps1) { .\windows\prueba.ps1 $p } else { $p.Kill() }
+      - name: Comprobar que se actualiza sola
+        shell: powershell
+        run: |
+          $c = (Get-ChildItem wv\lib -Recurse -Filter Microsoft.Web.WebView2.Core.dll | ? FullName -match 'net4').FullName | select -First 1; $f = (Get-ChildItem wv\lib -Recurse -Filter Microsoft.Web.WebView2.WinForms.dll | ? FullName -match 'net4').FullName | select -First 1; $n = 'wv\runtimes\win-x64\native\WebView2Loader.dll'
+          mkdir otra | Out-Null; $t = [IO.File]::ReadAllText("$pwd\windows\LaEscuadra.cs") -replace 'const int VERSION = \d+', 'const int VERSION = 999' -replace 'AssemblyVersion\("\d+', 'AssemblyVersion("999'; [IO.File]::WriteAllText("$pwd\otra\o.cs", $t, (New-Object Text.UTF8Encoding $false))
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /optimize /target:winexe /platform:x64 /win32icon:e.ico /out:otra\LaEscuadra.exe /r:System.Web.Extensions.dll /r:System.Security.dll /r:$c /r:$f "/resource:$c,Microsoft.Web.WebView2.Core.dll" "/resource:$f,Microsoft.Web.WebView2.WinForms.dll" "/resource:$n,WebView2Loader.dll" otra\o.cs
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Process LaEscuadra -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; $d = "$env:LOCALAPPDATA\LaEscuadra\LaEscuadra.exe"; "Antes: $((Get-Item $d).VersionInfo.FileMajorPart)"
+          $s = Start-Process python -ArgumentList '-m http.server 8123 --bind 127.0.0.1 --directory otra' -PassThru; Start-Sleep 4; $env:ESCUADRA_BAJA = 'http://127.0.0.1:8123/LaEscuadra.exe'; Start-Process $d -ArgumentList '--actualiza'; Start-Sleep 45
+          $v = (Get-Item $d).VersionInfo.FileMajorPart; $q = @(Get-Process LaEscuadra -ErrorAction SilentlyContinue); "Despues: $v, abiertas: $($q.Count), corre la $($q[0].MainModule.FileVersionInfo.FileMajorPart)"; Get-Content "$env:LOCALAPPDATA\LaEscuadra\actualiza.txt" -ErrorAction SilentlyContinue
+          if ($v -ne 999 -or $q.Count -ne 1 -or $q[0].MainModule.FileVersionInfo.FileMajorPart -ne 999) { throw 'No se actualizo' }; $q | Stop-Process -Force; Stop-Process -Id $s.Id -Force; exit 0
       - uses: actions/upload-artifact@v4
         with: {name: captura, path: captura.png}
       - name: Publicar
