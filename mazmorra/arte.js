@@ -15,9 +15,11 @@ const ARTE = (() => {
   }
   const matP = c => new THREE.MeshLambertMaterial({map: atlas, color: c || 0xffffff});
   const pieza = (n, m, e = .5) => { const o = new THREE.Mesh(PZ[n].geo, m || matP()); o.scale.setScalar(e); o.castShadow = o.receiveShadow = true; return o; };
+  // Un filo de luz en el contorno: separa a los personajes del fondo oscuro.
+  const borde = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <output_fragment>", "float filo=pow(1.-saturate(dot(normalize(vNormal),normalize(vViewPosition))),2.6);outgoingLight+=diffuseColor.rgb*filo*vec3(.75,.85,1.25);\n#include <output_fragment>"); }; return m; };
   const ESC = .74;
   function muneco(n, o = {}) {
-    const g = new THREE.Group(), s = THREE.SkeletonUtils.clone(MOL[n].s), prin = new THREE.MeshLambertMaterial({map: MOL[n].map, color: o.c || 0xffffff}), m = {g, prin, ac: {}, base: null, ges: null}; s.scale.setScalar(ESC * (o.e || 1)); g.add(s);
+    const g = new THREE.Group(), s = THREE.SkeletonUtils.clone(MOL[n].s), prin = new THREE.MeshLambertMaterial({map: MOL[n].map, color: o.c || 0xffffff}), m = {g, prin: borde(prin), ac: {}, base: null, ges: null}; s.scale.setScalar(ESC * (o.e || 1)); g.add(s);
     s.traverse(q => { if (!q.isMesh) return; q.frustumCulled = false; if (q.name === "ojos") { q.material = new THREE.MeshBasicMaterial({color: o.oj || 0xff5a30}); return; } q.castShadow = true; q.material = prin; });
     for (const [h, w, e = 1] of o.armas || []) s.getObjectByName("handslot" + h).add(pieza(w, new THREE.MeshLambertMaterial({map: PZ[w].map}), e));
     const mx = m.mx = new THREE.AnimationMixer(s), act = (n, sup) => m.ac[n + (sup || "")] ||= mx.clipAction((sup ? SUP : CLIP)[n]);

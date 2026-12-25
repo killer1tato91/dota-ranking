@@ -166,7 +166,7 @@ let yo = readJson(DKEY, null);
     drawSala(); if (data) draw(); say(aviso); presentate();
   }
   async function salir() {
-    if (!confirm("¿Salir de tu cuenta en este navegador? Tu nombre sigue siendo tuyo. Si tienes una wallet aquí, guarda antes su copia.")) return;
+    if (!await dialogo.si("¿Salir de tu cuenta en este navegador? Tu nombre sigue siendo tuyo. Si tienes una wallet aquí, guarda antes su copia.")) return;
     try { const r = await fetch(CASA + "/api/salir", {method: "POST"}); if (!r.ok) throw 0; } catch (e) { return say("No hay conexión. Inténtalo otra vez."); }
     fuera("Saliste.");
   }

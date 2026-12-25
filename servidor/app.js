@@ -1,14 +1,14 @@
 // La app de Windows de La Escuadra: arranca con Windows, avisa y enseña las tarjetas encima de Dota 2.
 // La app abre miescuadra.com/#app=<huella>; el dueño de la sesión pulsa Conectar y la app recoge su llave una sola vez con el secreto de esa huella.
 // La llave es la misma que usa Dota (ver juego.js): solo sirve para leer sus avisos y mandar el estado de su partida.
-import {Misiones} from "./misiones.js";
+import {Evento} from "./evento.js";
 import {sesion} from "./personas.js";
 
-export const VERSION = 5, NUEVO = ["Desde ahora la app se actualiza sola: pulsas un botón y listo.", "From now on the app updates itself: press one button and you are done."];
+export const VERSION = 7, NUEVO = ["Los mensajes de otros jugadores salen al momento en una ventanita, con sonido y su foto. Además, la app deja su icono en el escritorio.", "Messages from other players pop up right away in a small window, with sound and their picture. The app also adds its icon to the desktop."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
-export class App extends Misiones {
+export class App extends Evento {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS appav (i INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL)"); this.pares = new Map(); this.viva = new Map(); }
   une(h, id) { const a = Date.now(); for (const [k, x] of this.pares) if (a - x.at > dif) this.pares.delete(k); if (this.pares.size > 2000) return 0; this.pares.set(h, {id, at: a}); return 1; }
   recoge1(h) { const x = this.pares.get(h); if (!x || Date.now() - x.at > dif) return null; this.pares.delete(h); this.pone("app-" + x.id, Date.now()); this.regala(x.id); return this.gsi(x.id); }
@@ -16,8 +16,18 @@ export class App extends Misiones {
   regala(id) { const k = `s-0-${id}-app`; if (this.q("SELECT 1 FROM pagosm WHERE k = ?", k).length) return; this.paga(k, id, 10, ["App instalada", "Conectaste la app de Windows"], ["App installed", "You connected the Windows app"]); this.q("UPDATE pagosm SET s = 0 WHERE k = ?", k); }
   // Todo aviso que va al teléfono va también a la app de quien la tiene.
   manda(ids, es, en, donde) {
-    super.manda(ids, es, en, donde); const a = Date.now();
-    for (const id of ids.slice(0, 500)) if (a - this.lee("app-" + id, 0) < 12096e5) this.q("INSERT INTO appav (id, at, v) VALUES (?, ?, ?)", id, a, JSON.stringify([es, en, donde]));
+    super.manda(ids, es, en, donde); this.soloApp(ids, es, en, donde);
+  }
+  // Solo a la app. La app tiene una conexión abierta y se le toca para que lo pida en ese momento.
+  soloApp(ids, es, en, donde) {
+    const a = Date.now();
+    for (const id of ids.slice(0, 500)) if (a - this.lee("app-" + id, 0) < 12096e5) this.q("INSERT INTO appav (id, at, v) VALUES (?, ?, ?)", id, a, JSON.stringify([es, en, donde])), this.toca(id);
+  }
+  toca(id) { for (const w of this.ctx.getWebSockets("ap" + id)) try { w.send("1"); } catch (e) {} }
+  async fetch(req) {
+    const k = /^([1-9]\d{0,9})\.([0-9a-f]{40})$/.exec(req.headers.get("X-Aviso") || ""); if (!k) return super.fetch(req); const id = +k[1]; if (this.lee("gsi-" + id, null)?.t !== k[2] || req.headers.get("Upgrade") !== "websocket") return new Response(null, {status: 403});
+    const l = this.ctx.getWebSockets("ap" + id); for (const w of l.slice(0, Math.max(0, l.length - 2))) try { w.close(4000, "otra"); } catch (e) {}
+    const [c, w] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(w, ["ap" + id]); w.serializeAttachment({mz: 1, ap: id}); return new Response(null, {status: 101, webSocket: c});
   }
   juega(id, t, d) { const r = super.juega(id, t, d); if (r) { if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null}); else this.viva.delete(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }
   jugando(id) { const x = this.viva.get(id); return x && Date.now() - x.at < 9e4 ? x : null; }

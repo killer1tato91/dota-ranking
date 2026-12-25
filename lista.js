@@ -79,12 +79,11 @@
     p.hidden = !p.textContent;
   }
   // «Quitar» ya no borra a nadie para los demás.
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const b = e.target.closest?.("button[data-q]");
     if (!b) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    if (!confirm("Se quita solo de tu lista. Los demás lo siguen viendo. ¿Seguro?")) return;
-    const id = +b.dataset.q;
+    const id = +b.dataset.q; if (!await dialogo.si("¿Quitarlo de tu lista? Los demás lo siguen viendo.")) return;
     ocultos.add(id); keep(OCU, [...ocultos]); mios.delete(id); keep(MIOS, [...mios]);
     mezcla(); $("sheet").close(); load().then(pinta);
   }, true);

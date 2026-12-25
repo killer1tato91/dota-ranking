@@ -185,7 +185,7 @@ ${nivel() > 1 ? `<h2>Ocultar un jugador</h2><p class="dim">Deja de salir en la l
     const d = e.target.closest?.("button")?.dataset; if (!d) return;
     if (d.ir) manda({k: "ir", c: d.ir});
     if (d.crea) { abreCrear = d.crea === "1"; pinta(); $("arbol")?.querySelector("[name=n]")?.focus(); }
-    if (d.cierra && confirm("El canal se borra para todos. ¿Seguro?")) manda({k: "borra", c: d.cierra});
+    if (d.cierra) dialogo.si("El canal se borra para todos. ¿Seguro?").then(v => { if (v) manda({k: "borra", c: d.cierra}); });
     if (d.saca) manda({k: "saca", u: d.saca});
     if (d.callo && voice) { muted = !muted; voice.getAudioTracks().forEach(t => { t.enabled = !muted; }); mine.set(presence()); pinta(); }
     if (d.norol) manda({k: "rol", id: +d.norol, rol: ""});

@@ -41,7 +41,9 @@
     tarjeta(`<b>${nom(d.n)}</b><p>${esc(censor(d.m[2]).slice(0, 140))}</p><div class="bar"><button class="go2" data-dm="${otro}" data-un="${esc(d.n)}">${T("Responder", "Reply")}</button><button data-pmc="1">${T("Cerrar", "Close")}</button></div>`, 9);
   };
   L.LLEGA.invi = d => { suena(); tarjeta(`<b>${nom(d.n)}</b><p>${T("te invita a su canal", "invites you to the channel")} <b>${nom(d.cn)}</b></p><div class="bar"><button class="go2" data-pir="${esc(d.c)}">${T("Entrar", "Join")}</button><button data-pmc="1">${T("Ahora no", "Not now")}</button></div>`, 20); };
-  const hola0 = L.LLEGA.hola; L.LLEGA.hola = d => { hola0(d); L.manda({k: "pms"}); if (location.hash === "#mensajes" && $("sala").classList.contains("min")) $("abre")?.click(); };
+  // Un aviso de mensaje abre «#pm<ID>»: directo a esa conversación.
+  const porHash = () => { const m = /^#pm(\d{1,10})$/.exec(location.hash); if (!m || !miId()) return; history.replaceState(null, "", location.pathname); abre(+m[1]); }; addEventListener("hashchange", porHash);
+  const hola0 = L.LLEGA.hola; L.LLEGA.hola = d => { hola0(d); L.manda({k: "pms"}); setTimeout(porHash, 700); if (location.hash === "#mensajes" && $("sala").classList.contains("min")) $("abre")?.click(); };
   const err0 = L.LLEGA.err; L.LLEGA.err = d => { err0(d); if (con && /^(pm-|callado|rapido)/.test(d.t)) { aviso = L.AVISO[d.t] || ""; pinta(); } if (/^inv-/.test(d.t)) tarjeta(`<p style="margin:0">${esc(L.AVISO[d.t])}</p>`, 4); };
   // ---------- el menú de una persona ----------
   function muestra(id, n, x, y) {

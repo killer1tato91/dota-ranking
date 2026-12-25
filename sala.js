@@ -192,7 +192,7 @@ document.addEventListener("click", async e => {
   if (d.inv) {
     const url = location.origin + location.pathname + (cfg.key && cfg.key !== OPEN ? "#sala=" + encodeURIComponent(cfg.key) : "");
     try { await navigator.clipboard.writeText(url); say("Enlace copiado. Mándalo a tu grupo."); }
-    catch (x) { prompt("Copia este enlace:", url); }
+    catch (x) { dialogo.pide("Copia este enlace:", {valor: url, si: "Cerrar"}); }
   }
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { unread = 0; document.title = "La Escuadra"; } });

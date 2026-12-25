@@ -15,31 +15,40 @@
     const r = (m.kills + m.assists) / Math.max(1, m.deaths), k = won(m) ? r >= 5 ? "lucio" : "gano" : m.deaths >= 10 ? r < 1.5 ? "manco" : "peleo" : "perdio", l = FRASES[k];
     return l[mix("tarjeta" + m.match_id) % l.length];
   }
-  const imagen = s => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="800" ')); });
+  // El héroe se pide a este mismo sitio (ver /api/heroe en servidor/lista.js) y se guarda por si se hace otra tarjeta.
+  const fotos = new Map(), heroe = h => { const g = window.compras?.POR?.get(h)?.s || slugs[h]; if (!g) return Promise.resolve(null); if (!fotos.has(h)) fotos.set(h, new Promise(si => { const i = new Image(), t = setTimeout(() => si(null), 9000); i.onload = () => { clearTimeout(t); si(i); }; i.onerror = () => { clearTimeout(t); fotos.delete(h); si(null); }; i.src = "/api/heroe/" + encodeURIComponent(g); })); return fotos.get(h); };
   async function dibuja(p, m) {
     await Promise.all([`900 100px ${G}`, `700 40px ${F}`, `500 40px ${F}`].map(f => document.fonts.load(f, "Victoria á 0"))).catch(() => {});
     const c = document.createElement("canvas"), x = c.getContext("2d"), g = won(m); c.width = W; c.height = H;
     const cabe = (t, f, max, tam) => { do x.font = f.replace("#", tam); while (x.measureText(t).width > max && (tam -= 2) > 20); return tam; };
     const di = (t, X, Y, f, col, al = "left") => { x.font = f; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); };
-    const caja = (X, Y, w, h, r, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(X, Y, w, h, r); x.fill(); };
-    x.fillStyle = g ? "#f3b83f" : "#8fb7dd"; x.fillRect(0, 0, W, H); caja(22, 22, W - 44, H - 44, 34, "#4a2a55");
-    // Arriba: quién y cómo le fue.
-    const n = censor(p.name), r = T(g ? "Victoria" : "Derrota"); cabe(n, `900 #px ${G}`, 930, 130); x.fillStyle = "#f3eaf6"; x.textAlign = "left"; x.fillText(n, 74, 168);
-    const con = T("con") + " " + heroName(m.hero_id); cabe(con, `500 #px ${F}`, 930, 50); x.fillStyle = "#d6c3de"; x.fillText(con, 78, 236);
-    // El dibujo, como una carta torcida.
-    const arte = await imagen(ART[g ? (m.kills + m.assists) / Math.max(1, m.deaths) >= 5 ? "trofeo" : "espada" : m.deaths >= 10 ? "cabeza" : "escudo"][1]({who: "", m}));
-    x.save(); x.translate(296, 582); x.rotate(-.055); x.shadowColor = "#1a0a20aa"; x.shadowBlur = 34; x.shadowOffsetY = 12; caja(-222, -256, 444, 512, 22, "#f1e8f5"); x.shadowColor = "transparent"; x.beginPath(); x.roundRect(-204, -238, 408, 476, 10); x.clip(); x.drawImage(arte, -208, -238, 416, 476); x.restore();
-    // A la derecha, el resultado y los números.
-    cabe(r, `900 #px ${G}`, 440, 122); x.fillStyle = g ? "#f3b83f" : "#ff9d80"; x.textAlign = "left"; x.fillText(r, 566, 440);
-    [[m.kills, T("Asesinatos")], [m.deaths, T("Muertes")], [m.assists, T("Asistencias")]].forEach(([v, t], i) => { const Y = 556 + i * 116; di(String(v), 676, Y, `900 104px ${G}`, "#f3eaf6", "right"); di(t, 700, Y - 6, `500 42px ${F}`, "#d6c3de"); });
-    // Abajo, el tipo de partida, el premio y la frase.
-    const e = premio(p, m), l = [T(kindOf(m).replace(/^./, a => a.toUpperCase())), `${Math.round(m.duration / 60)} min`, m.gold_per_min ? `${m.gold_per_min} ${T("Oro por minuto").toLowerCase()}` : ""].filter(Boolean).join(",  ");
-    cabe(l, `700 #px ${F}`, 930, 42); x.fillStyle = "#f3eaf6"; x.textAlign = "left"; x.fillText(l, 74, 918);
-    if (e?.n > 0) di(`+${e.n} ESCUDO${e.q === 1 ? ", " + T("el mejor de su equipo") : ""}`, 74, 976, `700 42px ${F}`, "#f3b83f");
-    caja(56, 1010, W - 112, 168, 18, "#f1e8f5"); let tam = 54, fr; const f0 = T(frase(m));
-    for (;; tam -= 3) { x.font = `700 ${tam}px ${F}`; fr = [""]; for (const w of f0.split(" ")) { const y = (fr.at(-1) + " " + w).trim(); if (x.measureText(y).width > 880) fr.push(w); else fr[fr.length - 1] = y; } if (fr.length < 3 || tam < 30) break; }
-    fr.forEach((t, i) => di(t, W / 2, 1094 + tam * .34 + (i - (fr.length - 1) / 2) * tam * 1.12, `700 ${tam}px ${F}`, "#331a3c", "center"));
-    di("miescuadra.com", 74, 1280, `900 66px ${G}`, "#f3b83f"); di(T("Tu ranking de Dota 2"), W - 74, 1276, `500 38px ${F}`, "#d6c3de", "right");
+    // Colores según cómo le fue: oro si ganó, fuego si arrasó, sangre si perdió, veneno si murió demasiado.
+    const r = (m.kills + m.assists) / Math.max(1, m.deaths), [a, b, k] = g ? r >= 5 ? ["#ff9a3c", "#8f3410", "#170810"] : ["#ffc94d", "#7a4d0c", "#160d18"] : m.deaths >= 10 ? ["#a4e070", "#2c5c25", "#0a100f"] : ["#ff5f4a", "#7a1318", "#14060c"], az = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(m.match_id % 2147483646 + 1);
+    const lin = (x0, y0, x1, y1, ...p) => { const q = x.createLinearGradient(x0, y0, x1, y1); p.forEach(([t, col]) => q.addColorStop(t, col)); return q; }, rad = (X, Y, R, ...p) => { const q = x.createRadialGradient(X, Y, 0, X, Y, R); p.forEach(([t, col]) => q.addColorStop(t, col)); return q; };
+    x.fillStyle = lin(0, 0, W, H, [0, k], [.55, b], [1, k]); x.fillRect(0, 0, W, H);
+    // Rayos detrás del héroe y una luz grande.
+    x.save(); x.translate(690, 470); x.globalAlpha = .2; x.fillStyle = a; for (let i = 0; i < 22; i++) { const t = i / 22 * Math.PI * 2, w = .05 + az() * .07; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(t - w) * 1500, Math.sin(t - w) * 1500); x.lineTo(Math.cos(t + w) * 1500, Math.sin(t + w) * 1500); x.fill(); } x.restore();
+    x.fillStyle = rad(690, 470, 620, [0, a + "cc"], [.35, a + "55"], [1, a + "00"]); x.fillRect(0, 0, W, H);
+    // El héroe, tal como sale en Dota.
+    const foto = await heroe(m.hero_id); if (foto) { const e = Math.min(1010 / foto.height, 1150 / foto.width), w = foto.width * e, h = foto.height * e; x.save(); x.shadowColor = "#000c"; x.shadowBlur = 60; x.shadowOffsetX = -18; x.shadowOffsetY = 26; if (!g) x.filter = "saturate(.72) brightness(.9)"; x.drawImage(foto, Math.min(W - w * .93, 700 - w / 2), 850 - h + 90, w, h); x.restore(); }
+    // Sombras para que se lea y brasas que suben.
+    x.fillStyle = lin(0, 520, 0, H, [0, k + "00"], [.36, k + "e6"], [.6, k], [1, k]); x.fillRect(0, 500, W, H - 500); x.fillStyle = lin(0, 0, 760, 0, [0, k + "f2"], [1, k + "00"]); x.fillRect(0, 0, 760, H); x.fillStyle = lin(0, 0, 0, 300, [0, k + "cc"], [1, k + "00"]); x.fillRect(0, 0, W, 300);
+    x.save(); x.globalCompositeOperation = "lighter"; for (let i = 0; i < 130; i++) { const X = az() * W, Y = az() * H, bajo = Y > 860, R = 1.5 + az() ** 4 * (bajo ? 3 : 11); x.globalAlpha = (.25 + az() * .6) * (bajo ? .5 : 1); x.fillStyle = rad(X, Y, R * 2.6, [0, "#fff"], [.3, a], [1, a + "00"]); x.fillRect(X - R * 3, Y - R * 3, R * 6, R * 6); } x.restore();
+    // Un tajo de luz cruza la tarjeta.
+    x.save(); x.globalCompositeOperation = "lighter"; x.globalAlpha = .5; x.fillStyle = lin(0, 905, W, 800, [0, a + "00"], [.4, a], [.62, "#fff"], [1, a + "00"]); x.beginPath(); x.moveTo(0, 915); x.quadraticCurveTo(W * .6, 868, W, 792); x.quadraticCurveTo(W * .6, 874, 0, 919); x.fill(); x.restore();
+    const brillo = (t, X, Y, f, col, al, luz = a) => { x.save(); x.shadowColor = luz; x.shadowBlur = 38; di(t, X, Y, f, col, al); x.shadowColor = "#000"; x.shadowBlur = 8; x.shadowOffsetY = 4; di(t, X, Y, f, col, al); x.restore(); };
+    // Arriba: el resultado, quién y con qué héroe.
+    const n = censor(p.name), res = T(g ? "Victoria" : "Derrota"); let tm = cabe(res, `900 #px ${G}`, 760, 150); const oro = lin(0, 60, 0, 190, [0, "#fff"], [.45, a], [1, a]); brillo(res, 70, 182, `900 ${tm}px ${G}`, oro);
+    tm = cabe(n, `900 #px ${G}`, 640, 96); brillo(n, 74, 286, `900 ${tm}px ${G}`, "#fff", "left", "#000"); const con = T("con") + " " + heroName(m.hero_id); tm = cabe(con, `500 #px ${F}`, 560, 46); brillo(con, 76, 344, `500 ${tm}px ${F}`, "#eadff0", "left", "#000");
+    // Los números, grandes.
+    [[m.kills, T("Asesinatos")], [m.deaths, T("Muertes")], [m.assists, T("Asistencias")]].forEach(([v, t], i) => { const X = 76 + i * 318; brillo(String(v), X, 1000, `900 150px ${G}`, i === 1 && m.deaths >= 10 ? "#ff7a5a" : "#fff"); di(t, X + 4, 1046, `500 38px ${F}`, "#d9cbe2"); if (i) { x.fillStyle = a + "66"; x.fillRect(X - 34, 900, 2, 140); } });
+    const e = premio(p, m), l = [T(kindOf(m).replace(/^./, a => a.toUpperCase())), `${Math.round(m.duration / 60)} min`, m.gold_per_min ? `${m.gold_per_min} ${T("Oro por minuto").toLowerCase()}` : "", e?.n > 0 ? `+${e.n} ESCUDO` : ""].filter(Boolean).join(",  ");
+    tm = cabe(l, `700 #px ${F}`, 930, 38); di(l, 76, 1112, `700 ${tm}px ${F}`, a);
+    let tam = 56, fr; const f0 = T(frase(m)); for (;; tam -= 3) { x.font = `700 ${tam}px ${F}`; fr = [""]; for (const w of f0.split(" ")) { const y = (fr.at(-1) + " " + w).trim(); if (x.measureText(y).width > 920) fr.push(w); else fr[fr.length - 1] = y; } if (fr.length < 3 || tam < 30) break; }
+    fr.forEach((t, i) => di(t, 76, 1186 + i * tam * 1.1 - (fr.length - 1) * 12, `700 ${tam}px ${F}`, "#fff"));
+    di("miescuadra.com", 76, 1302, `900 48px ${G}`, "#ffc94d"); di(T("Tu ranking de Dota 2"), W - 76, 1300, `500 32px ${F}`, "#d9cbe2", "right");
+    // El marco: dos líneas de metal con las esquinas marcadas.
+    x.lineJoin = "miter"; x.strokeStyle = lin(0, 0, W, H, [0, "#fff3c4"], [.3, a], [.6, b], [1, "#fff3c4"]); x.lineWidth = 10; const mar = (o, q) => { x.beginPath(); x.moveTo(o + q, o); x.lineTo(W - o, o); x.lineTo(W - o, H - o - q); x.lineTo(W - o - q, H - o); x.lineTo(o, H - o); x.lineTo(o, o + q); x.closePath(); x.stroke(); }; mar(16, 60); x.lineWidth = 2; mar(34, 56);
     return new Promise(si => c.toBlob(si, "image/png"));
   }
   const botones = () => { const f = hecha && new File([hecha.b], "partida.png", {type: "image/png"}), si = f && navigator.canShare?.({files: [f]}); return `<div class="bar">${si ? '<button class="go2" data-tjs="1">Compartir</button>' : ""}<button ${si ? "" : 'class="go2"'} data-tjd="1">Descargar imagen</button>${!si && window.ClipboardItem ? '<button data-tjc="1">Copiar imagen</button>' : ""}<button data-tjx="1">Cerrar</button></div><p id="tjmsg" role="status"></p>`; };

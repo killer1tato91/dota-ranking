@@ -9,7 +9,8 @@ const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p
 export class Adorno extends App {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS adornos (id INTEGER PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)"); }
   // Un fondo de suscriptor vuelve al normal cuando la suscripción termina, y regresa si la renueva.
-  adorno(id) { const x = this.q("SELECT v FROM adornos WHERE id = ?", id)[0]; const s = this.susc(id); if (!x) return s ? {f: "noche", h: 0, t: "", v: [], m: "real", s: 1} : null; const v = JSON.parse(x.v); return s ? {...v, m: v.m || "real", s: 1} : {...v, m: "", f: PAGO.includes(v.f) ? "noche" : v.f}; }
+  adorno(id) { const v = this.adorno0(id), z = this.tituloMaz?.(id); return z ? {...v || {f: "noche", h: 0, t: "", v: []}, z} : v; }
+  adorno0(id) { const x = this.q("SELECT v FROM adornos WHERE id = ?", id)[0]; const s = this.susc(id); if (!x) return s ? {f: "noche", h: 0, t: "", v: [], m: "real", s: 1} : null; const v = JSON.parse(x.v); return s ? {...v, m: v.m || "real", s: 1} : {...v, m: "", f: PAGO.includes(v.f) ? "noche" : v.f}; }
   adornos(ids) { return Object.fromEntries(ids.map(id => [id, this.adorno(id)]).filter(x => x[1])); }
 }
 

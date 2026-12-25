@@ -217,17 +217,17 @@ draw = function () {
   dibujaTor();
   if (view === "cup" && formulario && $("nthueco")) { $("nthueco").replaceWith(formulario); if (formulario.contains(f)) f.focus(); }
 };
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const d = e.target.closest("button")?.dataset;
   if (!d) return;
   if (d.tnew) { d.tnew === "1" && !formulario ? abreForm() : formulario = null; draw(); formulario?.elements.n.focus(); if (formulario) cuenta(); }
   if (d.tver !== undefined) { abierto = d.tver; draw(); }
   if (d.tfec) {
     const t = listaTorneos().find(x => x.id === d.tfec), z = n => String(n).padStart(2, "0"), f = new Date(t.ini || Date.now() + 864e5);
-    const s = prompt("Fecha y hora del campeonato, así: 2026-12-31 20:00", `${f.getFullYear()}-${z(f.getMonth() + 1)}-${z(f.getDate())} ${z(f.getHours())}:${z(f.getMinutes())}`);
-    if (s !== null) { const n = Date.parse(s.trim().replace(" ", "T")); if (n) { const {id, ...v} = t; put("t:" + id, {...v, ini: n, cada: v.cada || 3}); draw(); } else alert("No entendí esa fecha."); }
+    const s = await dialogo.pide("Fecha y hora del campeonato", {campo: "datetime-local", valor: `${f.getFullYear()}-${z(f.getMonth() + 1)}-${z(f.getDate())}T${z(f.getHours())}:${z(f.getMinutes())}`});
+    if (s !== null) { const n = Date.parse(s.trim().replace(" ", "T")); if (n) { const {id, ...v} = t; put("t:" + id, {...v, ini: n, cada: v.cada || 3}); draw(); } else dialogo.di("No entendí esa fecha."); }
   }
-  if (d.tdel && confirm("El torneo se borra para todos. ¿Seguro?")) { put("t:" + d.tdel, null); abierto = ""; draw(); }
+  if (d.tdel) dialogo.si("El torneo se borra para todos. ¿Seguro?").then(v => { if (v) { put("t:" + d.tdel, null); abierto = ""; draw(); } });
 });
 document.addEventListener("change", e => {
   if (formulario && e.target === formulario.elements.u) { pintaQuien(); cuenta(); }

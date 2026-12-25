@@ -95,24 +95,24 @@ ${staff() ? `<div class="bar"><button data-sortear="${t.id}" ${ya < minimo(t) ? 
     if (e.target.id === "eqnuevo") { e.preventDefault(); const n = censor(e.target.elements.n.value.trim()); if (n.length > 1) { say(""); L.manda({k: "eq", t: abierto, q: "crea", n}); } }
     if (e.target.id === "fpase") { e.preventDefault(); const id = parseId(e.target.elements.id.value); if (!idOk(id)) return say("Ese ID no es válido. Copia el número de su perfil de Dota."); document.activeElement?.blur(); L.manda({k: "pg", id, n: +e.target.elements.n.value}); }
   }, true);
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const d = e.target.closest?.("button")?.dataset; if (!d) return;
     const eq = o => { say(""); L.manda({k: "eq", t: abierto, ...o}); };
     if (d.eqe) eq({q: "entra", e: d.eqe});
-    if (d.eqs && confirm("¿Salir de tu equipo? Si usaste tu pase, vuelve a ti.")) eq({q: "sale"});
+    if (d.eqs) dialogo.si("¿Salir de tu equipo? Si usaste tu pase, vuelve a ti.").then(v => { if (v) eq({q: "sale"}); });
     if (d.eqx) eq({q: "saca", id: +d.eqx});
-    if (d.eqb && confirm("¿Borrar este equipo? Sus jugadores recuperan los pases.")) eq({q: "borra", e: d.eqb});
+    if (d.eqb) dialogo.si("¿Borrar este equipo? Sus jugadores recuperan los pases.").then(v => { if (v) eq({q: "borra", e: d.eqb}); });
     if (d.eqp) eq({q: "pase"});
     if (d.sortear) {
       const t = listaTorneos().find(x => x.id === d.sortear), l = t ? listos(t.id) : [];
-      if (!t || l.length < minimo(t) || !confirm(`¿Cerrar la inscripción y sortear ${l.length} equipos? No se puede abrir otra vez.`)) return;
+      if (!t || l.length < minimo(t) || !await dialogo.si(`¿Cerrar la inscripción y sortear ${l.length} equipos? No se puede abrir otra vez.`)) return;
       const niv = new Map(rankAll().map(p => [p.id, p.power])), {id, ins, ...v} = t;
       const parts = l.map(x => ({n: x[1], p: Math.round(x[3].reduce((a, m) => a + (niv.get(m[0]) ?? 50), 0) / 5), m: x[3].map(m => m[0])}));
       say(""); L.manda({k: "tor", c: "t:" + id, v: {...v, pase: 1, parts: sortea(parts, v.f, true)}});
     }
     if (d.pagar) {
       const t = listaTorneos().find(x => x.id === d.pagar), p = t && calcula(t.id, t).podio; if (!p) return;
-      if (confirm(`¿Pagar los premios? ${p.map((i, n) => i === undefined || i === null ? "" : `${LUGAR[n]}: ${t.parts[i].n}. `).join("")}No se puede deshacer.`)) L.manda({k: "podio", t: t.id, v: p.map(i => i ?? null)});
+      dialogo.si(`¿Pagar los premios? ${p.map((i, n) => i === undefined || i === null ? "" : `${LUGAR[n]}: ${t.parts[i].n}. `).join("")}No se puede deshacer.`).then(v => { if (v) L.manda({k: "podio", t: t.id, v: p.map(i => i ?? null)}); });
     }
     if (d.irpase) setTimeout(() => document.querySelector('[data-ecom="pase"]')?.closest("li").scrollIntoView({block: "center"}), 60);
     if (d.eune) uneWallet();

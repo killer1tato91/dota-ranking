@@ -81,6 +81,10 @@ export default {
       if (u.pathname === "/api/adornos" && req.method === "GET") return da(await lista.adornos([...new Set((u.searchParams.get("ids") || "").split(",").map(Number).filter(idBien))].slice(0, 20)));   // ver adorno.js
       if (u.pathname === "/api/stripe") return await stripe(req, env, lista, da);   // cobros de la suscripción, ver stripe.js
       if (u.pathname === "/api/clanes" && req.method === "GET") return da(await lista.clanes());   // ver clan.js
+      // El dibujo de un héroe, para la tarjeta que se comparte: desde aquí, porque el navegador no deja guardar una imagen de otro sitio.
+      { const h = /^\/api\/heroe\/([a-z_]{2,40})$/.exec(u.pathname)?.[1]; if (h && req.method === "GET") {
+        for (const v of [`videos/dota_react/heroes/renders/${h}.png`, `images/dota_react/heroes/crops/${h}.png`, `images/dota_react/heroes/${h}.png`]) { const r = await fetch("https://cdn.cloudflare.steamstatic.com/apps/dota2/" + v, {cf: {cacheTtl: 604800, cacheEverything: true}, signal: AbortSignal.timeout(8000)}).catch(() => null); if (r?.ok && /^image\//.test(r.headers.get("Content-Type") || "")) return new Response(r.body, {headers: {"Content-Type": r.headers.get("Content-Type"), "Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff"}}); }
+        return da({error: "no existe"}, 404); } }
       if (u.pathname === "/api/liga" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0; return da(await lista.liga(idBien(id) ? id : 0, await afuera(), [...await fijos(env)])); }   // ver liga.js
       if (u.pathname === "/api/tarea") {
         const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
@@ -91,6 +95,7 @@ export default {
         return da({vale: await lista.recibe(yo, d.t, d.l.slice(0, 5), (await fijos(env)).has(yo))});
       }
       if (u.pathname === "/api/gsi") return await gsi(req, u, lista, da, de === ORIGENES[0]);   // Dota 2 en vivo, ver juego.js
+      if (u.pathname === "/api/aviso") return req.headers.get("Upgrade") === "websocket" && req.headers.get("X-Llave") ? lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Aviso": req.headers.get("X-Llave").slice(0, 60)}}) : da({error: "llave"}, 403);   // la app espera avisos, ver app.js
       if (u.pathname === "/api/app") return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
       if (u.pathname === "/api/recoge") return await recoge(req, env, lista, da, afuera, fijos);   // ver recoge.js
       if (u.pathname === "/api/international" && req.method === "GET") return da(await lista.international());

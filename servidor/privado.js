@@ -33,7 +33,7 @@ Object.assign(ACCIONES, {
     const p = par(s.id, d.a); this.q("INSERT INTO privados (par, de, a, t, at) VALUES (?, ?, ?, ?, ?)", p, s.id, d.a, t, a); const n = this.q("SELECT MAX(n) AS n FROM privados WHERE par = ?", p)[0].n;
     this.q("INSERT INTO charlas (quien, con, visto, ult, abrio) VALUES (?, ?, ?, ?, ?) ON CONFLICT(quien, con) DO UPDATE SET ult = excluded.ult, visto = excluded.visto", s.id, d.a, n, n, ya ? 0 : a); this.q("INSERT INTO charlas (quien, con, ult) VALUES (?, ?, ?) ON CONFLICT(quien, con) DO UPDATE SET ult = excluded.ult", d.a, s.id, n);
     this.q("DELETE FROM privados WHERE par = ? AND n NOT IN (SELECT n FROM privados WHERE par = ? ORDER BY n DESC LIMIT ?)", p, p, GUARDA);
-    const o = {k: "pm", de: s.id, a: d.a, m: [n, s.id, t, a]}; this.aUno(s.id, {...o, n: this.apodo(d.a)}); if (!this.aUno(d.a, {...o, n: s.n})) this.manda([d.a], [`Mensaje de ${s.n}`, t.slice(0, 140)], [`Message from ${s.n}`, t.slice(0, 140)], "mensajes");
+    const o = {k: "pm", de: s.id, a: d.a, m: [n, s.id, t, a]}; this.aUno(s.id, {...o, n: this.apodo(d.a)}); const on = this.aUno(d.a, {...o, n: s.n}), av = [[d.a], [`Mensaje de ${s.n}`, t.slice(0, 140)], [`Message from ${s.n}`, t.slice(0, 140)], "pm" + s.id]; if (on) this.soloApp(...av); else this.manda(...av);   // la app decide si lo enseña: no, si ya tienes la página delante
   },
   bloq(w, s, d) { if (!idBien(d.a) || d.a === s.id) return; if (d.si && this.q("SELECT COUNT(*) AS n FROM bloqueos WHERE quien = ?", s.id)[0].n < 500) this.q("INSERT INTO bloqueos VALUES (?, ?) ON CONFLICT DO NOTHING", s.id, d.a); else this.q("DELETE FROM bloqueos WHERE quien = ? AND a = ?", s.id, d.a); this.da(w, this.charlasDe(s.id)); },
   // Invitar a alguien al canal donde estoy.

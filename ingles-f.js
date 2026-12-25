@@ -182,4 +182,13 @@ Todavía no tienes ESCUDO.|You have no ESCUDO yet.
 Para premios cuentan solo los que ganaste jugando.|Only what you earned by playing counts for prizes.
 Por cumplir 5 contratos en la semana.|For completing 5 contracts in a week.
 Pedir premios en Recompensas, comprar objetos y pases en la Tienda, enviarlos a otros jugadores o usarlos en el Mercado.|Request prizes in Rewards, buy items and passes in the Shop, send them to other players or use them in the Market.
+Aviso|Notice
+Confirma|Confirm
+Sí|Yes
+Sí, seguro|Yes, I'm sure
+Entendido|Got it
+Aceptar|OK
+¿Quitarlo de tu lista? Los demás lo siguen viendo.|Remove them from your list? Others still see them.
+Fecha y hora del campeonato|Championship date and time
+Los paga un fondo aparte.|A separate fund pays for them.
 `);

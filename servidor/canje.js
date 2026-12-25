@@ -1,4 +1,4 @@
-// Recompensas: premios de verdad que se piden con ESCUDO ganado jugando. Los paga un fondo en dólares y la bolsa de las suscripciones (ver bolsa.js). Las tarjetas y lo demás son para suscriptores; los premios con g: 1 los pide cualquiera.
+// Recompensas: premios de verdad que se piden con ESCUDO ganado jugando. Los paga un fondo en dólares del dueño, con un tope al mes. Son iguales para todos, con o sin suscripción: lo que alguien gana de más por estar suscrito no cuenta para premios (ver cuentas).
 // Pasos: el jugador pide → un administrador aprueba → el jugador paga (las monedas vuelven a la caja del servidor, con la nota «escuadra:canje:ID») → se entrega.
 // Así nadie gasta monedas en algo que no se va a entregar. ESCUDO no se compra ni se cambia por dinero.
 import {Bolsa} from "./bolsa.js";
@@ -40,7 +40,7 @@ export class Canje extends Bolsa {
   premio(id) { const x = this.q("SELECT v FROM premios WHERE id = ?", String(id))[0]; if (!x) return null; const v = JSON.parse(x.v); return {id, ...v, q: Math.max(0, v.u - this.q(`SELECT COUNT(*) AS n FROM canjes WHERE premio = ? AND est IN ${VIVOS}`, id)[0].n)}; }
   premios() {
     this.vence(); const l = this.libre(), mes = this.delMes();
-    return {bol: this.bolsa(0), fondo: this.lee("fondo", 0), libre: Math.max(0, l), min: PARTIDAS, l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : x.g && c ? Math.min(x.q, Math.floor(mes / c)) : x.q})),
+    return {bol: this.bolsa(0), fondo: this.lee("fondo", 0), libre: Math.max(0, l), min: PARTIDAS, mes: Math.min(mes, Math.max(0, l)), l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : c ? Math.min(x.q, Math.floor(mes / c)) : x.q})),
       dados: this.q("SELECT quien, n, cambio, ver FROM canjes WHERE est = 'entregado' ORDER BY cambio DESC LIMIT 20").map(x => [x.ver ? this.apodo(x.quien) : "", x.n, x.cambio])};
   }
   // La moneda: quién tiene cuánto. Se guarda un minuto; si no se puede leer, vale lo último.
@@ -51,14 +51,22 @@ export class Canje extends Bolsa {
     } catch (e) { console.error(e); }
     return this.mon || {at: 0, mint: "", caja: "", j: {}};
   }
+  // De lo ganado con la suscripción, lo que habría ganado sin ella: las victorias valen el doble, así que cuenta la mitad; de los contratos de cada día, uno, y como mucho lo que paga uno medio.
+  base(id, ganado) {
+    // Lo ganado en eventos con entrada tampoco cuenta (ver evento.js).
+    const ev = this.q("SELECT COALESCE(SUM(n), 0) AS n, COALESCE(SUM(CASE WHEN s = 2 THEN n ELSE 0 END), 0) AS s FROM pagosm WHERE quien = ? AND k LIKE 's-%-ev%'", id)[0], S0 = Math.min(ganado, this.minado(id, ganado)); ganado = Math.max(0, ganado - ev.n);
+    const S = Math.min(ganado, Math.max(0, S0 - ev.s)); if (!S) return ganado; const dia = new Map(); let c = 0, s = 0;
+    for (const x of this.q("SELECT k, n FROM pagosm WHERE quien = ? AND s = 1", id)) { if (x.k[0] === "c") { const d = x.k.split("-")[1]; c += x.n; dia.set(d, Math.max(dia.get(d) || 0, Math.min(x.n, 20))); } else s += x.n; }
+    return ganado - S + Math.floor(Math.max(0, S - c - s) / 2) + Math.min(S, [...dia.values()].reduce((a, b) => a + b, 0) + s);
+  }
   // Solo cuentan las monedas ganadas jugando, no las que te enviaron: así no sirve juntar varias cuentas.
   cuentas(id, m) {
-    const j = m.j[id] || {}, uso = this.q("SELECT COALESCE(SUM(p), 0) AS n FROM canjes WHERE quien = ? AND est IN ('aprobado', 'pagado', 'entregado')", id)[0].n, usoS = this.q("SELECT COALESCE(SUM(p), 0) AS n FROM canjes WHERE quien = ? AND g = 0 AND at >= COALESCE((SELECT alta FROM suscr WHERE id = quien), 0) AND est IN ('aprobado', 'pagado', 'entregado')", id)[0].n, puede = Math.max(0, (+j.ganado || 0) - uso);
-    return {saldo: +j.saldo || 0, puede, puedeS: Math.min(puede, Math.max(0, this.minado(id, +j.ganado || 0) - usoS)), w: typeof j.w === "string" ? j.w : "", partidas: this.carga().get(id)?.d?.[90]?.[0] ?? 0};
+    const j = m.j[id] || {}, uso = this.q("SELECT COALESCE(SUM(p), 0) AS n FROM canjes WHERE quien = ? AND est IN ('aprobado', 'pagado', 'entregado')", id)[0].n, puede = Math.max(0, this.base(id, +j.ganado || 0) - uso);
+    return {saldo: +j.saldo || 0, puede, w: typeof j.w === "string" ? j.w : "", partidas: this.carga().get(id)?.d?.[90]?.[0] ?? 0};
   }
   async misPremios(w, id) {
     const m = await this.moneda(), x = this.cuentas(id, m), adm = this.nivel(id) > 1, C = "id, premio, n, p, f, est, at, cambio, sig, falla, nota";
-    this.da(w, {k: "prs", ...this.premios(), bol: this.bolsa(id), yo: {saldo: x.saldo, puede: x.puede, puedeS: x.puedeS, sus: this.susc(id) ? 1 : 0, partidas: x.partidas, w: x.w, app: this.lee("app-" + id, 0) ? 1 : 0}, m: this.q(`SELECT ${C} FROM canjes WHERE quien = ? ORDER BY at DESC LIMIT 20`, id),
+    this.da(w, {k: "prs", ...this.premios(), bol: this.bolsa(id), yo: {saldo: x.saldo, puede: x.puede, sus: this.susc(id) ? 1 : 0, partidas: x.partidas, w: x.w, app: this.lee("app-" + id, 0) ? 1 : 0}, m: this.q(`SELECT ${C} FROM canjes WHERE quien = ? ORDER BY at DESC LIMIT 20`, id),
       ...adm ? {adm: this.q(`SELECT ${C}, quien, c, dato FROM canjes WHERE est IN ('pedido', 'aprobado', 'pagado') ORDER BY at LIMIT 100`).map(y => ({...y, quien: [y.quien, this.apodo(y.quien)]})), costos: Object.fromEntries(this.q("SELECT id FROM premios").map(y => [y.id, this.premio(y.id).c])), ...this.nivel(id) > 2 ? {badm: this.bolsaAdm()} : {}} : {}});
   }
   refresca(...ids) { for (const x of this.todas()) if (ids.includes(x.s.id) || this.nivel(x.s.id) > 1) this.misPremios(x.w, x.s.id); }
@@ -85,10 +93,10 @@ Object.assign(ACCIONES, {
       if (this.callado(s.id)) return err("callado"); if (!d.mayor) return err("pr-edad");
       const m = await this.moneda(); this.vence();
       const x = this.premio(String(d.id)), y = this.cuentas(s.id, m); if (!x || !x.q || x.c > this.libre()) return err("pr-agotado");
-      if (x.g ? x.c > this.delMes() : !this.susc(s.id)) return err(x.g ? "pr-agotado" : "pr-sus");
+      if (x.c > this.delMes()) return err("pr-agotado");
       if (this.q("SELECT 1 FROM canjes WHERE quien = ? AND est IN ('pedido', 'aprobado', 'pagado')", s.id).length) return err("pr-ya");
       if (this.q("SELECT 1 FROM canjes WHERE quien = ? AND est = 'entregado' AND at > ?", s.id, Date.now() - CADA).length) return err("pr-mes");
-      if (y.partidas < PARTIDAS) return err("pr-partidas"); if (y.saldo < x.p || (x.g ? y.puede : y.puedeS) < x.p) return err("pr-monedas");
+      if (y.partidas < PARTIDAS) return err("pr-partidas"); if (y.saldo < x.p || y.puede < x.p) return err("pr-monedas");
       const a = Date.now(); this.q("INSERT INTO canjes (id, quien, premio, n, p, c, f, est, at, cambio, ver, g) VALUES (?, ?, ?, ?, ?, ?, ?, 'pedido', ?, ?, ?, ?)", azar(6), s.id, x.id, x.n, x.p, x.c, x.f, a, a, d.ver ? 1 : 0, x.g ? 1 : 0);
       this.manda(this.jefes(), ["Piden un premio", `${this.apodo(s.id)} pide: ${x.n}.`], ["Prize request", `${this.apodo(s.id)} asks for: ${x.n}.`], "premios");
       return this.refresca(s.id);

@@ -117,8 +117,8 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
     const k = (await libreria()).Keypair.generate();
     await ponla(k, "ESCUDO-" + a58(k.secretKey)); return "Tu wallet está lista. Guarda la copia antes de seguir.";
   }, "Creando tu wallet…");
-  const recupera = () => {
-    const c = (prompt("Pega la copia de tu wallet. Empieza por ESCUDO-") || "").trim();
+  const recupera = async () => {
+    const c = (await dialogo.pide("Pega la copia de tu wallet. Empieza por ESCUDO-") || "").trim();
     if (!c) return;
     haz(async () => {
       if (!/^ESCUDO-[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(c)) throw Error("Esa copia no es de aquí. Tiene que empezar por ESCUDO-. No pegues claves de otras wallets.");
@@ -160,7 +160,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   }
   async function manda(arma, pregunta, firmada) {
     const mia = copiaDe();
-    if (mia && !confirm(pregunta)) throw {code: 4001};
+    if (mia && !await dialogo.si(pregunta)) throw {code: 4001};
     const S = await libreria(), yoW = new S.PublicKey(W), tx = new S.Transaction().add(...arma(S, yoW));
     tx.feePayer = yoW; tx.recentBlockhash = (await con.getLatestBlockhash()).blockhash;
     if (mia) tx.sign(await abre(mia));

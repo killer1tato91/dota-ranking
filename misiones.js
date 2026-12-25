@@ -128,7 +128,7 @@ ${otros.length ? `<h2>${T("De días anteriores", "From previous days")}</h2><ul 
     if (d.avi) { if (d.avi === "p") cerrado = Date.now() + 36e5; else sueltos.splice(+d.avi, 1); esquina(); }
   });
   // «vivo» mantiene la página despierta detrás del juego.
-  window.retos = {linea, vivo: () => jugando() || !!window.relojes?.flotando()};
+  window.retos = {suelta, linea, vivo: () => jugando() || !!window.relojes?.flotando()};
   let n = 0; const tic = () => { if (++n % 5 === 0) mira(); else esquina(); if (view === "retos" && n % 7 === 0) pinta(); if (n % 300 === 0) pide(); };
   setInterval(tic, 1000); if (sala) pide(); if (data) draw();
 })();

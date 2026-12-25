@@ -14,7 +14,7 @@ const C = [
   [{c: "gana", x: n => 4 * n, t: x => [`Ganen ${x} partidas entre todos`, `Win ${x} matches between everyone`], f: l => l.filter(m => m.g).length}, {c: "rank", x: n => 3 * n, t: x => [`Ganen ${x} rankeds entre todos`, `Win ${x} ranked matches between everyone`], f: l => l.filter(m => m.g && m.r).length}],
   [{c: "dos", x: () => 3, t: x => [`Ganen ${x} partidas jugando juntos 2 o más`, `Win ${x} matches with 2 or more together`], f: (l, j) => [...j.values()].filter(v => v.n > 1 && v.g).length}, {c: "par", x: () => 6, t: x => [`Jueguen ${x} partidas juntos, 2 o más del clan`, `Play ${x} matches together, 2 or more clan members`], f: (l, j) => [...j.values()].filter(v => v.n > 1).length}],
   [{c: "asis", x: n => 100 * n, t: x => [`Sumen ${x} asistencias`, `Get ${x} assists in total`], f: l => l.reduce((a, m) => a + m.a, 0)}, {c: "kill", x: n => 50 * n, t: x => [`Sumen ${x} asesinatos`, `Get ${x} kills in total`], f: l => l.reduce((a, m) => a + m.k, 0)}],
-  [{c: "mazm", x: () => 1, m: 1, t: () => ["Terminen La Mazmorra con 2 o más del clan", "Clear The Dungeon with 2 or more clan members"]}]
+  [{c: "mazm", x: () => 1, m: 1, t: () => ["Venzan al primer jefe de La Mazmorra con 2 o más del clan", "Beat the first boss of The Dungeon with 2 or more clan members"]}]
 ];
 const deSemana = s => C.map((l, i) => l[(s + i) % l.length]);
 

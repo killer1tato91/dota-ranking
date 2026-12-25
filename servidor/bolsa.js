@@ -1,10 +1,12 @@
 // La suscripción (mensual, semestral o anual), la bolsa de premios que se llena con ella y las Arcanas de la temporada: tantas como pague la bolsa al cerrar, para los que tienen más puntos.
 // Se paga en Stripe con los enlaces del dueño y se renueva sola. Stripe avisa de cada cobro (servidor/stripe.js) y con eso se activa. Esta página nunca ve tarjetas.
-// Cada pago pone en la bolsa el 90% de lo que queda después de Stripe (el 70% desde 100 suscriptores), a los 30 días por si hay devolución. Mitad premios, mitad Arcana.
+// PREMIOS_SUS está apagado: la suscripción solo da cosas de la página y los premios salen del fondo del dueño, iguales para todos. Stripe no admite cobrar por entrar a concursos con premios de valor, así que no se enciende sin su permiso por escrito.
+// Encendido, cada pago pone en la bolsa el 90% de lo que queda después de Stripe (el 70% desde 100 suscriptores), a los 30 días por si hay devolución. Mitad premios, mitad Arcana.
 import {Juego} from "./juego.js";
 import {ACCIONES} from "./sala.js";
 
-const DIA = 864e5, MUCHOS = 100, ESPERA = 30 * DIA, MES = 500, H = 18e6;
+const DIA = 864e5, MUCHOS = 100, ESPERA = 30 * DIA, MES = 1000, H = 18e6;
+export const PREMIOS_SUS = false;
 export const ARCANA = 3500;
 // [clave, centavos, meses]. Los mismos precios están en Stripe.
 export const PLANES = [["m", 215, 1], ["s", 1099, 6], ["a", 1799, 12]], OFICINA = 1103884583;
@@ -35,7 +37,7 @@ export class Bolsa extends Juego {
   // k: el plan, cuando el dueño activa a mano. Con Stripe viene lo cobrado, hasta cuándo cubre y los meses.
   async activa(id, k, st) {
     const pl = PLANES.find(p => p[0] === k) || PLANES[1], meses = st ? st.m : pl[2], g = +(await this.moneda()).j[id]?.ganado || 0, a = Date.now(), x = this.q("SELECT * FROM suscr WHERE id = ?", id)[0], d = new Date(Math.max(a, x?.hasta || 0)), dia = d.getUTCDate(); d.setUTCMonth(d.getUTCMonth() + meses); if (d.getUTCDate() !== dia) d.setUTCDate(0); if (st) d.setTime(Math.max(x?.hasta || 0, st.fin + 3 * DIA));   // tres días de margen por si la tarjeta falla y Stripe reintenta
-    const b = Math.floor(neto(st ? st.c : pl[1]) * (this.activos() < MUCHOS ? .9 : .7));
+    const b = !PREMIOS_SUS ? 0 : Math.floor(neto(st ? st.c : pl[1]) * (this.activos() < MUCHOS ? .9 : .7));
     if (!x) this.q("INSERT INTO suscr VALUES (?, ?, ?, ?, ?)", id, +d, a, g, g); else this.q("UPDATE suscr SET hasta = ?, base = base + ?, ult = ? WHERE id = ?", +d, x.hasta > a ? 0 : Math.max(0, g - x.ult), g, id);
     this.q("INSERT INTO pagossus (quien, at, b, m) VALUES (?, ?, ?, ?)", id, a, b, meses); return +d;
   }
@@ -45,12 +47,12 @@ export class Bolsa extends Juego {
     this.q("DELETE FROM pagossus WHERE i = ?", p.i); const d = new Date(x.hasta); d.setUTCMonth(d.getUTCMonth() - p.m); this.q("UPDATE suscr SET hasta = ? WHERE id = ?", Math.min(+d, this.q("SELECT 1 FROM pagossus WHERE quien = ?", id).length ? +d : Date.now()), id);
   }
   entrado(t = Date.now()) { return this.q("SELECT COALESCE(SUM(b), 0) AS n FROM pagossus WHERE at < ?", t - ESPERA)[0].n; }
-  enPremios() { return Math.floor(this.entrado() / 2) - ARCANA; }   // la primera Arcana sale del fondo
+  enPremios() { if (!PREMIOS_SUS) return 0; return Math.floor(this.entrado() / 2) - ARCANA; }   // la primera Arcana sale del fondo
   // Lo que había para Arcanas al cerrar una temporada, sin lo repartido en las anteriores.
   enArcana(t) { return ARCANA + Math.ceil(this.entrado(Math.min(Date.now(), t.a)) / 2) - this.q("SELECT COALESCE(SUM(c), 0) AS n FROM arcanas WHERE t < ?", t.k)[0].n; }
-  ganan(t) { const n = Math.max(0, Math.floor(this.enArcana(t) / ARCANA)); return n ? this.puntos(t).slice(0, n) : []; }
-  // Lo que queda este mes para los objetos que puede pedir cualquiera.
-  delMes() { const d = new Date(Date.now() - H); return Math.max(0, MES - this.q("SELECT COALESCE(SUM(c), 0) AS n FROM canjes WHERE g = 1 AND at >= ? AND est IN ('pedido', 'aprobado', 'pagado', 'entregado')", Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 5))[0].n); }
+  ganan(t) { if (!PREMIOS_SUS) return []; const n = Math.max(0, Math.floor(this.enArcana(t) / ARCANA)); return n ? this.puntos(t).slice(0, n) : []; }
+  // Lo que queda este mes para premios, entre todos.
+  delMes() { const d = new Date(Date.now() - H); return Math.max(0, MES - this.q("SELECT COALESCE(SUM(c), 0) AS n FROM canjes WHERE at >= ? AND est IN ('pedido', 'aprobado', 'pagado', 'entregado')", Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 5))[0].n); }
   // Un punto por cada ESCUDO de contratos y misiones cumplidos con la suscripción activa. En empate, quien llegó antes. Los administradores no compiten.
   puntos(t) {
     return this.q("SELECT p.quien AS id, SUM(p.n) AS n, MAX(p.at) AS u FROM pagosm p JOIN suscr s ON s.id = p.quien WHERE p.s = 1 AND p.at >= ? AND p.at < ? AND s.hasta > ? GROUP BY p.quien ORDER BY n DESC, u", t.de / 1000, t.a / 1000, Math.min(Date.now(), t.a)).filter(x => this.nivel(x.id) < 2);
@@ -58,7 +60,7 @@ export class Bolsa extends Juego {
   anterior() { const t = temporada(temporada(Date.now()).de - DIA); return temporada(Date.now()).k === t.k ? null : t; }
   bolsa(id) {
     const t = temporada(Date.now()), l = this.puntos(t), v = this.anterior(), i = l.findIndex(x => x.id === id);
-    return {arc: Math.max(0, this.enArcana(t) - (v ? ARCANA * this.ganan(v).filter(x => !this.q("SELECT 1 FROM arcanas WHERE t = ? AND quien = ?", v.k, x.id).length).length : 0)), meta: ARCANA, t: {k: t.k, a: t.a}, top: l.slice(0, 10).map(x => [this.apodo(x.id), x.n]), yo: i < 0 ? 0 : [i + 1, l[i].n], gano: v ? this.ganan(v).map(x => this.apodo(x.id)) : [], subs: this.activos(),
+    return {arcana: PREMIOS_SUS ? 1 : 0, arc: Math.max(0, this.enArcana(t) - (v ? ARCANA * this.ganan(v).filter(x => !this.q("SELECT 1 FROM arcanas WHERE t = ? AND quien = ?", v.k, x.id).length).length : 0)), meta: ARCANA, t: {k: t.k, a: t.a}, top: l.slice(0, 10).map(x => [this.apodo(x.id), x.n]), yo: i < 0 ? 0 : [i + 1, l[i].n], gano: v ? this.ganan(v).map(x => this.apodo(x.id)) : [], subs: this.activos(),
       viene: this.q("SELECT COALESCE(SUM(b), 0) AS n FROM pagossus WHERE at >= ?", Date.now() - ESPERA)[0].n, mes: this.delMes(), pagos: this.pagos(), planes: PLANES, hasta: id ? this.hasta(id) : 0, dijo: id && this.lee("dijo", {})[id] ? 1 : 0};
   }
   pagos() { const p = this.lee("stripe", {}); return typeof p === "object" && p ? p : {}; }

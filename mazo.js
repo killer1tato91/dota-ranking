@@ -224,7 +224,7 @@ document.addEventListener("click", e => {
   if (d.con) { edit("c:" + sheetId, {w: week(), n: +d.con}); drawSheet(); document.querySelector(`[data-con="${d.con}"]`)?.focus(); }
   if (d.join) edit("m:" + myId(), d.join);
   if (d.leave) edit("m:" + myId(), null);
-  if (d.delg && confirm("El grupo se borra para todos. ¿Seguro?")) edit("g:" + d.delg, null);
+  if (d.delg) dialogo.si("El grupo se borra para todos. ¿Seguro?").then(v => { if (v) edit("g:" + d.delg, null); });
 });
 document.addEventListener("change", e => {
   const k = e.target.dataset.set;
