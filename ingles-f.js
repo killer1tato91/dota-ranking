@@ -30,7 +30,7 @@ Te llega por correo electrónico.|It is sent to your email.
 Objeto de Dota 2|Dota 2 item
 Un objeto sencillo del mercado de Steam, de unos 10 centavos.|A simple item from the Steam market, worth about 10 cents.
 Lo elegimos nosotros y se envían todos juntos una vez al mes.|We pick it and send them all together once a month.
-5 dólares por 6 meses.|5 dollars for 6 months.
+Desde $1.50 al mes.|From $1.50 a month.
 Ver la suscripción|See the subscription
 Se envía como regalo digital.|Sent as a digital gift.
 El escudo de La Escuadra con tu nombre, hecho en nuestra impresora.|The La Escuadra shield with your name, made on our printer.

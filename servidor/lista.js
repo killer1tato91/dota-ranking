@@ -10,6 +10,7 @@ import {recoge} from "./recoge.js";
 import {gsi} from "./juego.js";
 import {app} from "./app.js";
 import {Privado} from "./privado.js";
+import {stripe} from "./stripe.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -78,6 +79,7 @@ export default {
       }
       if (u.pathname === "/api/premios" && req.method === "GET") return da(await lista.premios());   // recompensas, ver canje.js
       if (u.pathname === "/api/adornos" && req.method === "GET") return da(await lista.adornos([...new Set((u.searchParams.get("ids") || "").split(",").map(Number).filter(idBien))].slice(0, 20)));   // ver adorno.js
+      if (u.pathname === "/api/stripe") return await stripe(req, env, lista, da);   // cobros de la suscripción, ver stripe.js
       if (u.pathname === "/api/clanes" && req.method === "GET") return da(await lista.clanes());   // ver clan.js
       if (u.pathname === "/api/liga" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0; return da(await lista.liga(idBien(id) ? id : 0, await afuera(), [...await fijos(env)])); }   // ver liga.js
       if (u.pathname === "/api/tarea") {
