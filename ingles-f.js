@@ -26,6 +26,12 @@ Tarjeta de Steam de $10|$10 Steam gift card
 Figura impresa en 3D|3D printed figure
 Camiseta de La Escuadra|La Escuadra T-shirt
 Saldo para tu cuenta de Steam.|Credit for your Steam account.
+Te llega por correo electrónico.|It is sent to your email.
+Objeto de Dota 2|Dota 2 item
+Un objeto sencillo del mercado de Steam, de unos 10 centavos.|A simple item from the Steam market, worth about 10 cents.
+Lo elegimos nosotros y se envían todos juntos una vez al mes.|We pick it and send them all together once a month.
+5 dólares por 6 meses.|5 dollars for 6 months.
+Ver la suscripción|See the subscription
 Se envía como regalo digital.|Sent as a digital gift.
 El escudo de La Escuadra con tu nombre, hecho en nuestra impresora.|The La Escuadra shield with your name, made on our printer.
 De algodón, en tu talla.|Cotton, in your size.
@@ -172,5 +178,8 @@ Los contratos difíciles son para suscriptores.|Hard contracts are for subscribe
 También eliges 3 contratos al día en Misiones, incluidos los difíciles; sin ella, uno.|You also pick 3 contracts a day in Missions, hard ones included; without it, one.
 Ese contrato ya cambió.|That contract has changed.
 Mira los de hoy.|Look at today's.
+Todavía no tienes ESCUDO.|You have no ESCUDO yet.
+Para premios cuentan solo los que ganaste jugando.|Only what you earned by playing counts for prizes.
+Por cumplir 5 contratos en la semana.|For completing 5 contracts in a week.
 Pedir premios en Recompensas, comprar objetos y pases en la Tienda, enviarlos a otros jugadores o usarlos en el Mercado.|Request prizes in Rewards, buy items and passes in the Shop, send them to other players or use them in the Market.
 `);
