@@ -153,8 +153,11 @@ class Marco : Form {
       if (!fija && !Llena) { bool x0 = p.X < b, x1 = p.X >= c.Width - b, y0 = p.Y < b, y1 = p.Y >= c.Height - b; z = y0 ? x0 ? 13 : x1 ? 14 : 12 : y1 ? x0 ? 16 : x1 ? 17 : 15 : x0 ? 10 : x1 ? 11 : 1; }
       if (z == 1 && p.Y < Alto && Cual(p) < 0) z = 2; m.Result = new IntPtr(z); return;
     }
-    base.WndProc(ref m);
+    // Al volver de minimizada, Windows Forms suma el marco que ya no hay y la agranda: ahí no se le deja cambiar la medida.
+    bool cambia = Visible && (m.Msg == 0x47 || m.Msg == 0x5); if (cambia) quieta++; try { base.WndProc(ref m); } finally { if (cambia) quieta--; }
   }
+  int quieta;
+  protected override void SetBoundsCore(int x, int y, int w, int h, BoundsSpecified s) { if (quieta == 0) base.SetBoundsCore(x, y, w, h, s); }
   Rectangle Der(int i) { int a = App.E(46); return new Rectangle(ClientSize.Width - a * (fija && i == 2 ? 2 : i + 1), 0, a, Alto); }
   int Cual(Point p) { for (int i = 0; i < 3; i++) if (!(fija && i == 1) && Der(i).Contains(p)) return i; for (int i = 0; i < izq.Count; i++) if (izq[i].r.Contains(p)) return 3 + i; return -1; }
   protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int n = Cual(e.Location); if (n != sobre) { sobre = n; Invalidate(new Rectangle(0, 0, Width, Alto)); string t = n == 0 ? App.T("Cerrar", "Close") : n == 1 ? Llena ? App.T("Restaurar", "Restore") : App.T("Maximizar", "Maximize") : n == 2 ? App.T("Minimizar", "Minimize") : n > 2 ? izq[n - 3].t : ""; if (t != dicho) { dicho = t; pista.SetToolTip(this, t); } } }
