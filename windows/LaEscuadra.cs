@@ -21,14 +21,17 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("3.0.0.0")]
 
 static class App {
-  public const int VERSION = 2;
+  public const int VERSION = 3;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
   public static readonly Color Fondo = Color.FromArgb(26, 16, 36), Panel = Color.FromArgb(42, 28, 54), Oro = Color.FromArgb(243, 184, 63), Verde = Color.FromArgb(143, 214, 180), Rojo = Color.FromArgb(255, 157, 128), Letra = Color.FromArgb(245, 236, 248), Suave = Color.FromArgb(185, 169, 196);
+  // Escala de la pantalla (1 = 100 %, 1.5 = 150 %). Sin esto Windows estira la ventana y se ve borrosa.
+  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+  public static float Esc = 1; public static int E(int n) { return (int)Math.Round(n * Esc); }
   static Dictionary<string, string> cfg = new Dictionary<string, string>();
   static string Archivo { get { return Path.Combine(Dir, "ajustes.txt"); } }
   public static string Lee(string k, string d) { string v; return cfg.TryGetValue(k, out v) ? v : d; }
@@ -83,6 +86,7 @@ static class App {
       // Se copia a su carpeta para que borrar la descarga no la rompa.
       try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { }
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
+      try { SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
       var v = new Ventana(); if (Array.IndexOf(a, "--oculta") < 0) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
       Application.Run(v);
@@ -99,7 +103,7 @@ class Capa : Form {
   public Capa() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = App.Fondo; DoubleBuffered = true; Ajusta(); }
   // Tamaño y transparencia, a gusto de cada uno. De fábrica: chicas y al 65 %.
   public static int Num(string k, int d, int a, int b) { int n; return int.TryParse(App.Lee(k, ""), out n) ? Math.Max(a, Math.Min(b, n)) : d; }
-  public void Ajusta() { Opacity = Num("ver", 65, 20, 100) / 100.0; int t = Num("tam", 0, 0, 2); if (t == tam) return; tam = t; if (f != null) f.Dispose(); f = new Font("Segoe UI", t == 0 ? 8.5f : t == 1 ? 10f : 11.5f, FontStyle.Bold); Width = t == 0 ? 215 : t == 1 ? 270 : 330; }
+  public void Ajusta() { Opacity = Num("ver", 65, 20, 100) / 100.0; int t = Num("tam", 0, 0, 2); if (t == tam) return; tam = t; if (f != null) f.Dispose(); f = new Font("Segoe UI", t == 0 ? 8.5f : t == 1 ? 10f : 11.5f, FontStyle.Bold); Width = App.E(t == 0 ? 215 : t == 1 ? 270 : 330); }
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x20 | 0x80 | 0x8 | 0x80000 | 0x8000000; return c; } }
   public static bool HayDota() { var l = Process.GetProcessesByName("dota2"); foreach (var x in l) x.Dispose(); return l.Length > 0; }
@@ -110,20 +114,94 @@ class Capa : Form {
     string e = App.Lee("esquina", "1"); int y = e == "2" || e == "3" ? s.Bottom - h - (int)(s.Height * .3) : s.Top + (int)(s.Height * .08), xx = e == "0" || e == "3" ? s.Left + 14 : s.Right - Width - 14;
     Bounds = new Rectangle(xx, y, Width, Math.Max(16, h - 4)); if (!Visible) Show(); try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } Invalidate();
   }
-  int Alto(Graphics g, string t) { return (int)Math.Ceiling(g.MeasureString(t, f, Width - 20).Height) + (tam == 0 ? 7 : 12); }
+  int Alto(Graphics g, string t) { return (int)Math.Ceiling(g.MeasureString(t, f, Width - App.E(20)).Height) + App.E(tam == 0 ? 7 : 12); }
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics; int y = 0; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-    foreach (var x in L) { int h = Alto(g, x[1]); using (var b = new SolidBrush(App.Panel)) g.FillRectangle(b, 0, y, Width, h); using (var b = new SolidBrush(x[0] == "2" ? App.Oro : x[0] == "1" ? App.Rojo : App.Verde)) g.FillRectangle(b, 0, y, 3, h); using (var b = new SolidBrush(App.Letra)) g.DrawString(x[1], f, b, new RectangleF(11, y + (tam == 0 ? 3 : 6), Width - 18, h)); y += h + 4; }
+    foreach (var x in L) { int h = Alto(g, x[1]); using (var b = new SolidBrush(App.Panel)) g.FillRectangle(b, 0, y, Width, h); using (var b = new SolidBrush(x[0] == "2" ? App.Oro : x[0] == "1" ? App.Rojo : App.Verde)) g.FillRectangle(b, 0, y, App.E(3), h); using (var b = new SolidBrush(App.Letra)) g.DrawString(x[1], f, b, new RectangleF(App.E(11), y + App.E(tam == 0 ? 3 : 6), Width - App.E(18), h)); y += h + 4; }
+  }
+}
+
+// Ventana sin el marco de Windows: barra propia del color de la página y borde fino. Se sigue pudiendo mover, estirar, maximizar y pegar a los lados.
+class Marco : Form {
+  [StructLayout(LayoutKind.Sequential)] struct R4 { public int a, b, c, d; }
+  [StructLayout(LayoutKind.Sequential)] struct Mon { public int tam; public R4 todo, util; public int f; }
+  [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, int f);
+  [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref Mon i);
+  [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr d, int x, int y, int w, int a, uint f);
+  [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int k, ref int v, int t);
+  [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr h, ref R4 m);
+  static readonly Color Barra = Color.FromArgb(18, 11, 26), Raya = Color.FromArgb(74, 50, 96), Encima = Color.FromArgb(48, 32, 64), Cierra = Color.FromArgb(196, 52, 44);
+  public static int Alto { get { return App.E(38); } }
+  // Botones: 0 cerrar, 1 maximizar, 2 minimizar; a la izquierda los propios de cada ventana.
+  protected struct Bot { public string g, t; public Action a; public Rectangle r; }
+  protected readonly List<Bot> izq = new List<Bot>(); protected bool fija; int sobre = -1, baja = -1; readonly ToolTip pista = new ToolTip(); readonly Font fb = new Font("Georgia", 12.5f, FontStyle.Bold); string dicho = "";
+  protected Marco() { BackColor = Barra; ForeColor = App.Letra; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { Icon = SystemIcons.Application; } }
+  bool Llena { get { try { return IsHandleCreated && IsZoomed(Handle); } catch { return WindowState == FormWindowState.Maximized; } } }
+  void Borde() { int b = Llena ? 0 : App.E(fija ? 1 : 5); Padding = new Padding(b, Alto, b, b); }
+  protected override void OnHandleCreated(EventArgs e) {
+    base.OnHandleCreated(e); try { int v = 1; DwmSetWindowAttribute(Handle, 20, ref v, 4); v = 2; DwmSetWindowAttribute(Handle, 33, ref v, 4); v = Raya.R | Raya.G << 8 | Raya.B << 16; DwmSetWindowAttribute(Handle, 34, ref v, 4); var m = new R4 { d = 1 }; DwmExtendFrameIntoClientArea(Handle, ref m); SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x37); } catch { } Borde();
+  }
+  protected override void OnResize(EventArgs e) { base.OnResize(e); Borde(); Invalidate(); }
+  protected override void WndProc(ref Message m) {
+    if (m.Msg == 0x83 && m.WParam != IntPtr.Zero) {   // el área útil ocupa toda la ventana
+      if (Llena) { var i = new Mon(); i.tam = Marshal.SizeOf(typeof(Mon)); if (GetMonitorInfo(MonitorFromWindow(Handle, 2), ref i)) { if (i.util.a == i.todo.a && i.util.b == i.todo.b && i.util.c == i.todo.c && i.util.d == i.todo.d) i.util.d -= 1; Marshal.StructureToPtr(i.util, m.LParam, false); } }
+      m.Result = IntPtr.Zero; return;
+    }
+    if (m.Msg == 0x84) {
+      long l = m.LParam.ToInt64(); Point p = PointToClient(new Point((short)(l & 0xffff), (short)(l >> 16 & 0xffff))); int b = App.E(6), z = 1; Size c = ClientSize;
+      if (!fija && !Llena) { bool x0 = p.X < b, x1 = p.X >= c.Width - b, y0 = p.Y < b, y1 = p.Y >= c.Height - b; z = y0 ? x0 ? 13 : x1 ? 14 : 12 : y1 ? x0 ? 16 : x1 ? 17 : 15 : x0 ? 10 : x1 ? 11 : 1; }
+      if (z == 1 && p.Y < Alto && Cual(p) < 0) z = 2; m.Result = new IntPtr(z); return;
+    }
+    base.WndProc(ref m);
+  }
+  Rectangle Der(int i) { int a = App.E(46); return new Rectangle(ClientSize.Width - a * (fija && i == 2 ? 2 : i + 1), 0, a, Alto); }
+  int Cual(Point p) { for (int i = 0; i < 3; i++) if (!(fija && i == 1) && Der(i).Contains(p)) return i; for (int i = 0; i < izq.Count; i++) if (izq[i].r.Contains(p)) return 3 + i; return -1; }
+  protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int n = Cual(e.Location); if (n != sobre) { sobre = n; Invalidate(new Rectangle(0, 0, Width, Alto)); string t = n == 0 ? App.T("Cerrar", "Close") : n == 1 ? Llena ? App.T("Restaurar", "Restore") : App.T("Maximizar", "Maximize") : n == 2 ? App.T("Minimizar", "Minimize") : n > 2 ? izq[n - 3].t : ""; if (t != dicho) { dicho = t; pista.SetToolTip(this, t); } } }
+  protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); sobre = baja = -1; Invalidate(new Rectangle(0, 0, Width, Alto)); }
+  protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); baja = e.Button == MouseButtons.Left ? Cual(e.Location) : -1; }
+  protected override void OnMouseUp(MouseEventArgs e) {
+    base.OnMouseUp(e); int n = Cual(e.Location), b = baja; baja = -1; if (n < 0 || n != b) return; sobre = -1; Invalidate(new Rectangle(0, 0, Width, Alto));
+    if (n == 0) Close(); else if (n == 1) WindowState = Llena ? FormWindowState.Normal : FormWindowState.Maximized; else if (n == 2) WindowState = FormWindowState.Minimized; else izq[n - 3].a();
+  }
+  protected override void OnActivated(EventArgs e) { base.OnActivated(e); Invalidate(); }
+  protected override void OnDeactivate(EventArgs e) { base.OnDeactivate(e); Invalidate(); }
+  protected override void OnPaint(PaintEventArgs e) {
+    var g = e.Graphics; int h = Alto, w = ClientSize.Width; float s = App.Esc; bool act = ActiveForm == this; g.Clear(Barra);
+    using (var b = new LinearGradientBrush(new Rectangle(0, 0, Math.Max(1, w), h), Color.FromArgb(52, 28, 66), Barra, 0f)) g.FillRectangle(b, 0, 0, w, h);
+    g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+    // El escudo de la página.
+    var st = g.Save(); g.TranslateTransform(8 * s, 5 * s); g.ScaleTransform(28f / 192 * s, 28f / 192 * s);
+    using (var b = new SolidBrush(App.Oro)) g.FillPolygon(b, Pts(96, 22, 160, 46, 154, 100, 134, 138, 96, 170, 58, 138, 38, 100, 32, 46)); using (var b = new SolidBrush(Color.FromArgb(51, 26, 60))) g.FillPolygon(b, Pts(96, 46, 141, 63, 136, 98, 121, 126, 96, 149, 71, 126, 56, 98, 51, 63)); g.Restore(st);
+    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit; float x = 40 * s; string tt = Text; SizeF q = g.MeasureString(tt, fb); using (var b = new SolidBrush(act ? App.Oro : App.Suave)) g.DrawString(tt, fb, b, x, (h - q.Height) / 2); x += q.Width + 10 * s;
+    int an = App.E(34); for (int i = 0; i < izq.Count; i++) { var o = izq[i]; o.r = new Rectangle((int)x, App.E(4), an, h - App.E(8)); izq[i] = o; x += an + 2 * s; if (sobre == 3 + i) using (var b = new SolidBrush(Encima)) g.FillRectangle(b, o.r); Dibuja(g, o.g, o.r, sobre == 3 + i ? App.Oro : App.Suave); }
+    for (int i = 0; i < 3; i++) if (!(fija && i == 1)) { var r = Der(i); if (sobre == i) using (var b = new SolidBrush(i == 0 ? Cierra : Encima)) g.FillRectangle(b, r); Dibuja(g, i == 0 ? "x" : i == 2 ? "-" : Llena ? "oo" : "o", r, sobre == i ? Color.White : App.Suave); }
+    using (var p = new Pen(Raya)) { g.SmoothingMode = SmoothingMode.None; g.DrawLine(p, 0, h - 1, w, h - 1); if (!Llena) g.DrawRectangle(p, 0, 0, w - 1, ClientSize.Height - 1); }
+  }
+  static PointF[] Pts(params int[] n) { var l = new PointF[n.Length / 2]; for (int i = 0; i < l.Length; i++) l[i] = new PointF(n[i * 2], n[i * 2 + 1]); return l; }
+  static void Dibuja(Graphics g, string k, Rectangle r, Color c) {
+    float s = App.Esc, x = r.X + r.Width / 2f, y = r.Y + r.Height / 2f, m = 5 * s;
+    using (var p = new Pen(c, 1.4f * s)) {
+      p.StartCap = p.EndCap = LineCap.Round; p.LineJoin = LineJoin.Round;
+      if (k == "x") { g.DrawLine(p, x - m, y - m, x + m, y + m); g.DrawLine(p, x + m, y - m, x - m, y + m); }
+      if (k == "-") g.DrawLine(p, x - m, y, x + m, y);
+      if (k == "o") g.DrawRectangle(p, x - m, y - m, m * 2, m * 2);
+      if (k == "oo") { g.DrawRectangle(p, x - m, y - m + 2 * s, m * 2 - 2 * s, m * 2 - 2 * s); g.DrawLines(p, new[] { new PointF(x - m + 2.5f * s, y - m), new PointF(x + m, y - m), new PointF(x + m, y + m - 2.5f * s) }); }
+      if (k == "atras") g.DrawLines(p, new[] { new PointF(x + 2.5f * s, y - m), new PointF(x - 3 * s, y), new PointF(x + 2.5f * s, y + m) });
+      if (k == "gira") { g.DrawArc(p, x - m, y - m, m * 2, m * 2, -30, 300); using (var b = new SolidBrush(c)) g.FillPolygon(b, new[] { new PointF(x + m + 2.6f * s, y - 1.5f * s - 3 * s), new PointF(x + m + 1.6f * s, y + 1.5f * s), new PointF(x + m - 3.6f * s, y - 1.5f * s) }); }
+      if (k == "ajuste") for (int i = -1; i < 2; i++) { float yy = y + i * 4.6f * s, d = (i == 0 ? -2.6f : 2.4f) * s; g.DrawLine(p, x - 6.5f * s, yy, x + 6.5f * s, yy); using (var b = new SolidBrush(c)) g.FillEllipse(b, x + d - 2.1f * s, yy - 2.1f * s, 4.2f * s, 4.2f * s); }
+    }
   }
 }
 
 // La página completa. Lo que se ve es miescuadra.com, así que siempre está al día.
-class Pagina : Form {
+class Pagina : Marco {
   readonly WebView2 w = new WebView2(); readonly Action<string> dice; string ir; bool lista; static bool cargado; public bool Salir; public DateTime Reloj;
   static string T(string a, string b) { return App.T(a, b); }
   public Pagina(string u, Action<string> f) {
-    ir = u; dice = f; Text = "La Escuadra"; BackColor = App.Fondo; ForeColor = App.Letra; Font = new Font("Segoe UI", 11f); try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-    Rectangle s = Screen.PrimaryScreen.WorkingArea; MinimumSize = new Size(420, 520); StartPosition = FormStartPosition.CenterScreen; Size = new Size(Math.Min(s.Width, Capa.Num("ancho", 1280, 420, 9000)), Math.Min(s.Height, Capa.Num("alto", 860, 520, 9000))); if (App.Lee("max", "") == "1") WindowState = FormWindowState.Maximized;
+    ir = u; dice = f; Text = "La Escuadra"; Font = new Font("Segoe UI", 11f);
+    izq.Add(new Bot { g = "atras", t = T("Atrás", "Back"), a = () => { if (lista) try { if (w.CoreWebView2.CanGoBack) w.CoreWebView2.GoBack(); } catch { } } }); izq.Add(new Bot { g = "gira", t = T("Actualizar", "Refresh"), a = () => { if (lista) try { w.CoreWebView2.Reload(); } catch { } } }); izq.Add(new Bot { g = "ajuste", t = T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), a = () => dice("ajustes") });
+    Rectangle s = Screen.PrimaryScreen.WorkingArea; MinimumSize = new Size(App.E(420), App.E(520)); StartPosition = FormStartPosition.CenterScreen; Size = new Size(Math.Min(s.Width, Capa.Num("ancho", App.E(1280), 420, 9000)), Math.Min(s.Height, Capa.Num("alto", App.E(860), 520, 9000))); if (App.Lee("max", "") == "1") WindowState = FormWindowState.Maximized;
     w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Arranca(); };
   }
   async void Arranca() {
@@ -142,9 +220,9 @@ class Pagina : Form {
   static bool Dentro(string u) { Uri x; if (!Uri.TryCreate(u, UriKind.Absolute, out x)) return false; if (u == "about:blank" || u.StartsWith(App.Web + "/", StringComparison.Ordinal) || u.StartsWith("blob:" + App.Web, StringComparison.Ordinal)) return true; if (x.Scheme != "https") return false; foreach (string h in new[] { "steamcommunity.com", "steampowered.com", "stripe.com" }) if (x.Host == h || x.Host.EndsWith("." + h, StringComparison.Ordinal)) return true; return false; }
   static void Fuera(string u) { if (Regex.IsMatch(u, "^(https?|steam|dota2|mailto):", RegexOptions.IgnoreCase)) App.Abre(u); }
   void Falla() {
-    Controls.Clear(); Controls.Add(new Label { Text = T("Falta una pieza de Windows para mostrar la página aquí (Microsoft WebView2). Es gratis y se instala en un minuto. Después abre la app otra vez.", "A Windows part is missing to show the page here (Microsoft WebView2). It is free and installs in a minute. Then open the app again."), Location = new Point(24, 24), Size = new Size(560, 80) });
-    var a = new Button { Text = T("Instalarla", "Install it"), Location = new Point(24, 112), Size = new Size(170, 40), BackColor = App.Oro, ForeColor = App.Fondo, FlatStyle = FlatStyle.Flat }; a.Click += delegate { App.Abre("https://go.microsoft.com/fwlink/p/?LinkId=2124703"); }; Controls.Add(a);
-    var b = new Button { Text = T("Abrir en el navegador", "Open in the browser"), Location = new Point(204, 112), Size = new Size(230, 40), FlatStyle = FlatStyle.Flat }; b.Click += delegate { App.Abre(App.Web); }; Controls.Add(b);
+    Controls.Clear(); var z = new Panel { Dock = DockStyle.Fill, BackColor = App.Fondo }; Controls.Add(z); z.Controls.Add(new Label { Text = T("Falta una pieza de Windows para mostrar la página aquí (Microsoft WebView2). Es gratis y se instala en un minuto. Después abre la app otra vez.", "A Windows part is missing to show the page here (Microsoft WebView2). It is free and installs in a minute. Then open the app again."), Location = new Point(24, 24), Size = new Size(560, 80) });
+    var a = new Button { Text = T("Instalarla", "Install it"), Location = new Point(24, 112), Size = new Size(170, 40), BackColor = App.Oro, ForeColor = App.Fondo, FlatStyle = FlatStyle.Flat }; z.Controls.Add(a); a.Click += delegate { App.Abre("https://go.microsoft.com/fwlink/p/?LinkId=2124703"); };
+    var b = new Button { Text = T("Abrir en el navegador", "Open in the browser"), Location = new Point(204, 112), Size = new Size(230, 40), FlatStyle = FlatStyle.Flat }; b.Click += delegate { App.Abre(App.Web); }; z.Controls.Add(b); z.Scale(new SizeF(App.Esc, App.Esc));
   }
   public void Ve(string u) { ir = u; if (lista) try { w.CoreWebView2.Navigate(u); } catch { } }
   public void Di(string m) { if (lista) try { w.CoreWebView2.PostWebMessageAsString(m); } catch { } }
@@ -157,32 +235,31 @@ class Pagina : Form {
   async void Duerme() { try { if (lista && !w.CoreWebView2.IsDocumentPlayingAudio && DateTime.Now > Reloj) await w.CoreWebView2.TrySuspendAsync(); } catch { } }
 }
 
-class Ventana : Form {
+class Ventana : Marco {
   readonly NotifyIcon icono = new NotifyIcon(); readonly Capa capa = new Capa(); readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 1000 };
   readonly Label estado, lineas; readonly Button conecta, web, dota; readonly CheckBox inicio; readonly ComboBox esquina;
   bool oculta = true, salir, pidiendo; Pagina pag; string reloj1 = ""; DateTime finReloj; int seg, proxima, ult = -1, fallos; string codigo = "", cuenta = "", destino = "", version = ""; DateTime finCodigo; List<string[]> datos = new List<string[]>(), sueltos = new List<string[]>(); DateTime finSueltos, finNuevo, finPrueba; string firma = ""; bool dotaDelante;
   static string T(string a, string b) { return App.T(a, b); }
   public Ventana() {
-    Text = T("Ajustes de La Escuadra", "La Escuadra settings"); AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(460, 694); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; BackColor = App.Fondo; ForeColor = App.Letra; Font = new Font("Segoe UI", 10.5f);
-    try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { Icon = SystemIcons.Application; }
-    Pon(new Label { Font = new Font("Georgia", 20, FontStyle.Bold), ForeColor = App.Oro, Text = "La Escuadra" }, 20, 14, 420, 40); estado = Pon(new Label(), 20, 56, 420, 46);
-    conecta = Boton(T("Entrar con Steam", "Sign in with Steam"), 20, 106, 420, true); conecta.Click += delegate { Muestra(); };
-    lineas = Pon(new Label { BackColor = App.Panel, Padding = new Padding(12) }, 20, 106, 420, 200);
-    web = Boton(T("Elegir contratos", "Choose contracts"), 20, 316, 205, true); web.Click += delegate { Ve("#retos"); };
-    dota = Boton(T("Conectar Dota 2", "Connect Dota 2"), 235, 316, 205, false); dota.Click += delegate { Dota(); };
-    Caja(T("Mostrar tarjetas encima de Dota 2", "Show cards over Dota 2"), 366, "sobre"); Caja(T("Avisarme de noticias, misiones y torneos", "Notify me about news, missions and tournaments"), 396, "avisa"); inicio = Caja(T("Iniciar con Windows", "Start with Windows"), 426, null); Caja(T("Mostrarlas solo unos segundos, cuando hay algo nuevo", "Show them only for a few seconds, when something is new"), 456, "nuevo", "0");
+    Text = T("Ajustes de La Escuadra", "La Escuadra settings"); AutoScaleMode = AutoScaleMode.None; fija = true; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; Size = new Size(App.E(460), App.E(664) + Alto); StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10.5f);
+    estado = Pon(new Label(), 20, 18, 420, 46);
+    conecta = Boton(T("Entrar con Steam", "Sign in with Steam"), 20, 72, 420, true); conecta.Click += delegate { Muestra(); };
+    lineas = Pon(new Label { BackColor = App.Panel, Padding = new Padding(12) }, 20, 72, 420, 200);
+    web = Boton(T("Elegir contratos", "Choose contracts"), 20, 282, 205, true); web.Click += delegate { Ve("#retos"); };
+    dota = Boton(T("Conectar Dota 2", "Connect Dota 2"), 235, 282, 205, false); dota.Click += delegate { Dota(); };
+    Caja(T("Mostrar tarjetas encima de Dota 2", "Show cards over Dota 2"), 332, "sobre"); Caja(T("Avisarme de noticias, misiones y torneos", "Notify me about news, missions and tournaments"), 362, "avisa"); inicio = Caja(T("Iniciar con Windows", "Start with Windows"), 392, null); Caja(T("Mostrarlas solo unos segundos, cuando hay algo nuevo", "Show them only for a few seconds, when something is new"), 422, "nuevo", "0");
     inicio.Checked = Seguro(() => App.Arranque); inicio.CheckedChanged += delegate { try { App.Arranque = inicio.Checked; } catch { } };
-    Pon(new Label { Text = T("Esquina de las tarjetas", "Card corner") }, 20, 495, 190, 26); esquina = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 492, 225, 28);
+    Pon(new Label { Text = T("Esquina de las tarjetas", "Card corner") }, 20, 461, 190, 26); esquina = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 458, 225, 28);
     esquina.Items.AddRange(new object[] { T("Arriba a la izquierda", "Top left"), T("Arriba a la derecha", "Top right"), T("Abajo a la derecha", "Bottom right"), T("Abajo a la izquierda", "Bottom left") }); int n; esquina.SelectedIndex = int.TryParse(App.Lee("esquina", "1"), out n) && n >= 0 && n < 4 ? n : 1; esquina.SelectedIndexChanged += delegate { App.Pon("esquina", esquina.SelectedIndex.ToString()); Prueba(); };
-    Pon(new Label { Text = T("Tamaño de las tarjetas", "Card size") }, 20, 529, 190, 26); var tam = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 526, 225, 28); tam.Items.AddRange(new object[] { T("Chicas", "Small"), T("Medianas", "Medium"), T("Grandes", "Large") }); tam.SelectedIndex = Capa.Num("tam", 0, 0, 2); tam.SelectedIndexChanged += delegate { App.Pon("tam", tam.SelectedIndex.ToString()); Prueba(); };
-    var lo = Pon(new Label(), 20, 564, 190, 26); var op = Pon(new TrackBar { Minimum = 20, Maximum = 100, TickStyle = TickStyle.None, SmallChange = 5, LargeChange = 10, Value = Capa.Num("ver", 65, 20, 100), BackColor = App.Fondo }, 208, 560, 238, 34); Action po = delegate { lo.Text = T("Se ven al ", "Visible at ") + op.Value + " %"; }; po(); op.ValueChanged += delegate { App.Pon("ver", op.Value.ToString()); po(); Prueba(); };
-    Pon(new Label { ForeColor = App.Suave, Font = new Font("Segoe UI", 9.5f), Text = T("En Dota usa el modo «Ventana sin bordes» para ver las tarjetas. La app sigue junto al reloj de Windows aunque la cierres.", "Use borderless window mode in Dota to see the cards. The app stays next to the Windows clock even if you close it.") }, 20, 604, 420, 80);
+    Pon(new Label { Text = T("Tamaño de las tarjetas", "Card size") }, 20, 495, 190, 26); var tam = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 492, 225, 28); tam.Items.AddRange(new object[] { T("Chicas", "Small"), T("Medianas", "Medium"), T("Grandes", "Large") }); tam.SelectedIndex = Capa.Num("tam", 0, 0, 2); tam.SelectedIndexChanged += delegate { App.Pon("tam", tam.SelectedIndex.ToString()); Prueba(); };
+    var lo = Pon(new Label(), 20, 530, 190, 26); var op = Pon(new TrackBar { Minimum = 20, Maximum = 100, TickStyle = TickStyle.None, SmallChange = 5, LargeChange = 10, Value = Capa.Num("ver", 65, 20, 100), BackColor = BackColor }, 208, 526, 238, 34); Action po = delegate { lo.Text = T("Se ven al ", "Visible at ") + op.Value + " %"; }; po(); op.ValueChanged += delegate { App.Pon("ver", op.Value.ToString()); po(); Prueba(); };
+    Pon(new Label { ForeColor = App.Suave, Font = new Font("Segoe UI", 9.5f), Text = T("En Dota usa el modo «Ventana sin bordes» para ver las tarjetas. La app sigue junto al reloj de Windows aunque la cierres.", "Use borderless window mode in Dota to see the cards. The app stays next to the Windows clock even if you close it.") }, 20, 570, 420, 80);
     var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
     icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
     var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; reloj.Start(); if (App.Llave != "") App.PonDota();
   }
   static bool Seguro(Func<bool> f) { try { return f(); } catch { return false; } }
-  X Pon<X>(X c, int x, int y, int w, int h) where X : Control { c.SetBounds(x, y, w, h); Controls.Add(c); return c; }
+  X Pon<X>(X c, int x, int y, int w, int h) where X : Control { c.SetBounds(App.E(x), App.E(y) + Alto, App.E(w), App.E(h)); if (c is Label && c.BackColor == BackColor) c.BackColor = Color.Transparent; Controls.Add(c); return c; }
   Button Boton(string t, int x, int y, int w, bool oro) { var b = Pon(new Button { Text = t, FlatStyle = FlatStyle.Flat, BackColor = oro ? App.Oro : App.Panel, ForeColor = oro ? App.Fondo : App.Letra, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), Cursor = Cursors.Hand }, x, y, w, 38); b.FlatAppearance.BorderSize = 0; return b; }
   // Enseña una tarjeta de muestra unos segundos mientras cambias los ajustes.
   void Prueba() { finPrueba = DateTime.Now.AddSeconds(6); Capas(); }

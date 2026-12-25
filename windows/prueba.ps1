@@ -1,0 +1,23 @@
+# Comprueba la ventana de la app: capturas maximizada y con los ajustes, y que minimizar y volver no cambie su medida.
+param($p)
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public class U { [StructLayout(LayoutKind.Sequential)] public struct R { public int a, b, c, d; }
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int a, bool r);
+[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l); }
+'@
+function Foto($n) { $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $s.Size); $b.Save("$pwd\$n.png") }
+function Medida { $r = New-Object U+R; [void][U]::GetWindowRect($h, [ref]$r); "$($r.a),$($r.b),$($r.c),$($r.d)" }
+function Zona($x, $y) { [int][U]::SendMessage($h, 0x84, [IntPtr]::Zero, [IntPtr](($y -shl 16) -bor $x)) }
+$h = $p.MainWindowHandle
+[void][U]::MoveWindow($h, 60, 40, 880, 600, $true); Start-Sleep 3; $a = Medida; Foto 'captura1'
+"Zonas: barra $(Zona 500 60) borde izquierdo $(Zona 62 300) esquina $(Zona 938 638) cerrar $(Zona 920 60)"
+if ((Zona 500 60) -ne 2 -or (Zona 62 300) -ne 10 -or (Zona 938 638) -ne 17 -or (Zona 920 60) -ne 1) { throw 'Las zonas de la ventana no responden' }
+foreach ($i in 1..3) { [void][U]::ShowWindow($h, 6); Start-Sleep 1; [void][U]::ShowWindow($h, 9); Start-Sleep 1 }
+$b = Medida; "Antes $a despues $b"; if ($a -ne $b) { throw 'Cambia de medida al minimizar' }
+[void][U]::ShowWindow($h, 3); Start-Sleep 3; "Maximizada $(Medida)"; Foto 'captura2'
+[void][U]::ShowWindow($h, 9); Start-Sleep 2; if ((Medida) -ne $a) { throw "No vuelve a su medida: $(Medida)" }
+[void][U]::SetForegroundWindow($h); $f = New-Object Drawing.Font 'Georgia', 12.5, ([Drawing.FontStyle]::Bold); $g = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $x = 60 + 40 + [int]$g.MeasureString('La Escuadra', $f).Width + 10 + 72 + 17
+[void][U]::SetCursorPos($x - 3, 58); Start-Sleep 1; [void][U]::SetCursorPos($x, 59); Start-Sleep 1; [U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 3; Foto 'captura3'
