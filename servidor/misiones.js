@@ -62,13 +62,13 @@ export class Misiones extends Canje {
     super(ctx, env); const q = ctx.storage.sql;
     q.exec("CREATE TABLE IF NOT EXISTS contratos (quien INTEGER NOT NULL, dia INTEGER NOT NULL, c TEXT NOT NULL, at INTEGER NOT NULL, est TEXT NOT NULL, m INTEGER NOT NULL DEFAULT 0, fin INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (quien, dia, c))");
     q.exec("CREATE TABLE IF NOT EXISTS semana (quien INTEGER NOT NULL, s INTEGER NOT NULL, c TEXT NOT NULL, va INTEGER NOT NULL, PRIMARY KEY (quien, s, c))");
-    q.exec("CREATE TABLE IF NOT EXISTS pagosm (k TEXT PRIMARY KEY, quien INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL)"); q.exec("CREATE INDEX IF NOT EXISTS pagosm_at ON pagosm (at)");
+    q.exec("CREATE TABLE IF NOT EXISTS pagosm (k TEXT PRIMARY KEY, quien INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL)"); q.exec("CREATE INDEX IF NOT EXISTS pagosm_at ON pagosm (at)"); try { q.exec("ALTER TABLE pagosm ADD COLUMN s INTEGER NOT NULL DEFAULT 0"); } catch (e) {}   // s: 1 si tenía la suscripción
     if (!this.lee("mis-desde", 0)) this.pone("mis-desde", seg());
     this.prisa = new Map();
   }
   paga(k, id, n, es, en) {
     if (this.q("SELECT 1 FROM pagosm WHERE k = ?", k).length) return;
-    this.q("INSERT INTO pagosm VALUES (?, ?, ?, ?)", k, id, n, seg());
+    this.q("INSERT INTO pagosm (k, quien, n, at, s) VALUES (?, ?, ?, ?, ?)", k, id, n, seg(), this.susc(id) ? 1 : 0);
     this.manda([id], [es[0], `${es[1]}. Ganaste ${n} ESCUDO.`], [en[0], `${en[1]}. You earned ${n} ESCUDO.`], "retos");
     for (const w of this.ctx.getWebSockets(String(id))) this.da(w, {k: "misok", t: [es[1], en[1]], n, s: k[0] === "s" ? 1 : 0});
   }
@@ -88,8 +88,6 @@ export class Misiones extends Canje {
     }
   }
   async termino(id, l) { try { this.evalua(id, l); } catch (e) { console.error(e); } await super.termino(id, l); }
-  // La lista de suscriptores viene con la moneda (ver canje.js).
-  susc(id) { return +this.lee("sus", {})[id] * 1000 > Date.now(); }
   mision(id) {
     const sus = this.susc(id);
     const a = seg(), d = diaDe(a), s = semanaDe(a), va = new Map(this.q("SELECT c, va FROM semana WHERE quien = ? AND s = ?", id, s).map(x => [x.c, x.va]));
@@ -98,7 +96,7 @@ export class Misiones extends Canje {
     return {k: "mis", max: sus ? TOMA : GRATIS, sus: sus ? 1 : 0, sin: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: oferta(id, d).map(f), mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
       sem: semanales(s).map(x => ({c: x.c, n: x.n, x: x.x, t: x.t, va: va.get(x.c) || 0})), semfin: empieza(s + 1), tot: this.q("SELECT COALESCE(SUM(n), 0) AS n FROM pagosm WHERE quien = ?", id)[0].n};
   }
-  monedero() { return {...super.monedero(), misiones: this.q("SELECT k, quien, n FROM pagosm WHERE at > ? ORDER BY at LIMIT 5000", seg() - 45 * DIA).map(x => [x.k, x.quien, x.n])}; }
+  monedero() { return {...super.monedero(), misiones: this.q("SELECT k, quien, n FROM pagosm WHERE at > ? ORDER BY at LIMIT 5000", seg() - 45 * DIA).map(x => [x.k, x.quien, x.n]), suscriptores: this.q("SELECT id, hasta FROM suscr WHERE hasta > ?", Date.now()).map(x => [x.id, Math.floor(x.hasta / 1000)])}; }
   // Quien acaba de jugar va primero en la próxima vuelta, y se intenta preguntar ya mismo.
   async apura(id) {
     const a = Date.now(), x = this.prisa.get(id); if (x && a - x.at < 12e4) return; if (this.prisa.size > 5000) this.prisa.clear(); this.prisa.set(id, {at: a, pide: 0});
