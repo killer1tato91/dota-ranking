@@ -22,15 +22,17 @@
 .prmt#prm .to{animation:prmt .09s linear infinite}@keyframes prmt{25%{transform:translateX(-1.6px)}75%{transform:translateX(1.6px)}}
 #prm .ta{transform-origin:160px 112px;transition:transform .7s cubic-bezier(.16,1,.3,1)}.prmb#prm .ta{transform:translateY(-20px) scaleY(.42)}
 #prm .ha{position:absolute;left:50%;bottom:52%;width:96%;height:110vh;margin-left:-48%;background:linear-gradient(0deg,var(--c),transparent 72%);clip-path:polygon(24% 100%,76% 100%,100% 0,0 0);filter:blur(10px);opacity:0;transform-origin:50% 100%;transform:scaleX(.2);transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .6s;pointer-events:none}.prmb#prm .ha{opacity:.3;transform:none}
-#prm .ob{position:absolute;left:50%;bottom:58%;width:206px;margin-left:-103px;opacity:0;pointer-events:none}.prmb#prm .ob{opacity:1;animation:prmo 1.1s .12s cubic-bezier(.16,1,.3,1) both}@keyframes prmo{from{opacity:0;transform:translateY(170px) scale(.72)}}
+#prm .ob{position:absolute;left:50%;bottom:58%;width:206px;margin-left:-103px;opacity:0;pointer-events:none}.prmb#prm .ob{opacity:1;perspective:1000px}.prmb#prm .fr{animation:prmo 1.35s .22s cubic-bezier(.16,1,.3,1) both}@keyframes prmo{from{opacity:0;transform:translateY(230px) rotateY(-540deg) scale(.4)}30%{opacity:1}}
+#prm canvas.c3{z-index:2}#prm:has(.d3){background:radial-gradient(60% 46% at 50% 62%,color-mix(in srgb,var(--c) 20%,#2a1440) 0,#160a22 55%,#08050c 100%)}#prm .es.d3 svg.co{visibility:hidden}#prm .es.d3~.fi,#prm .d3 .ob{position:relative}#prm .es.d3 .ob{position:absolute;bottom:66%}#prm .es.d3 .ha{display:none}
+#prm .fr{position:relative;border-radius:14px}#prm .fr::before{content:"";position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:linear-gradient(115deg,transparent 40%,#ffffff4d 50%,transparent 60%) 220% 0/260% 100% no-repeat;animation:prmg 3.6s 1.5s ease-in-out infinite;pointer-events:none;z-index:2}@keyframes prmg{to{background-position:-120% 0}}#prm .fr em{position:absolute;right:-12px;top:-12px;z-index:3;min-width:42px;height:42px;padding:0 10px;display:grid;place-items:center;border-radius:21px;background:var(--c);color:#150c1c;font:900 22px/1 Grenze,serif;box-shadow:0 4px 12px #000a}
 #prm .fr{background:linear-gradient(180deg,#1d1526,#0e0914);border:1px solid var(--c);box-shadow:0 0 0 4px #0e0914,0 0 0 5px color-mix(in srgb,var(--c) 45%,transparent),0 24px 60px #000,0 0 70px color-mix(in srgb,var(--c) 35%,transparent);display:grid;text-align:center;padding:10px 10px 14px}#prm .fr div{height:168px;display:grid;place-items:center;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 42%,transparent),transparent)}#prm .fr svg{width:112px;height:112px;filter:drop-shadow(0 8px 14px #000)}#prm .fr b{font:900 27px/1.1 "Grenze Gotisch",Grenze,serif;color:#fff1c4}#prm .fr span{font-size:16px;color:var(--c)}
 #prm .ab{padding-top:26vh}
 #prm .fl{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 60px 14px var(--c);opacity:0;pointer-events:none;z-index:6}
 @media(max-width:700px){#prm .ba{flex-direction:column;gap:18px}#prm .re{width:min(260px,70vw)}#prm .tx{justify-items:center;text-align:center}}@media(max-height:640px){#prm .ob{transform-origin:50% 100%;scale:.72}#prm .ab{padding-top:30vh}}
 html.quieto :is(#prm,#prm *,#prm *::before,#prm *::after){animation:none!important;transition:none!important}
 </style>`);
-  const d = document.createElement("dialog"); d.id = "prm"; d.setAttribute("aria-label", "Premio"); d.innerHTML = '<div class="fo"></div><canvas aria-hidden="true"></canvas><button class="so" data-prs="1"></button><div class="cu"></div><div class="fl"></div>'; document.body.append(d);
-  const cu = d.querySelector(".cu"), cv = d.querySelector("canvas"), x = cv.getContext("2d"), so = d.querySelector(".so"), azar = Math.random;
+  const d = document.createElement("dialog"); d.id = "prm"; d.setAttribute("aria-label", "Premio"); d.innerHTML = '<div class="fo"></div><canvas class="c3" aria-hidden="true"></canvas><canvas class="br" aria-hidden="true"></canvas><button class="so" data-prs="1"></button><div class="cu"></div><div class="fl"></div>'; document.body.append(d);
+  const cu = d.querySelector(".cu"), cv = d.querySelector("canvas.br"), c3 = d.querySelector("canvas.c3"), x = cv.getContext("2d"), so = d.querySelector(".so"), azar = Math.random;
 
   // ---------- brasas: pocas, pequeñas y lentas ----------
   let P = [], rueda = 0, W = 0, H = 0, antes = 0, col = "#e0b050";
@@ -60,19 +62,25 @@ html.quieto :is(#prm,#prm *,#prm *::before,#prm *::after){animation:none!importa
   const COFRE = '<svg class="co" viewBox="0 0 320 250" aria-hidden="true"><defs><linearGradient id="pm1" x2="0" y2="1"><stop stop-color="#4a3552"/><stop offset="1" stop-color="#1c1223"/></linearGradient><linearGradient id="pm2" x2="0" y2="1"><stop stop-color="#f6dc98"/><stop offset=".45" stop-color="#c08a36"/><stop offset="1" stop-color="#6b4416"/></linearGradient><linearGradient id="pm3" x2="0" y2="1"><stop stop-color="#6a4d74"/><stop offset="1" stop-color="#2a1b33"/></linearGradient><filter id="pmf" x="-40%" y="-200%" width="180%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs><ellipse cx="160" cy="236" rx="150" ry="10" fill="#000" opacity=".55"/><g class="to"><path d="M34 118H286L276 230H44Z" fill="url(#pm1)"/><path d="M38 160H282M41 196H279" stroke="#000" stroke-opacity=".35" stroke-width="2"/><path d="M64 118H90L93 230H71ZM230 118H256L249 230H227Z" fill="url(#pm2)"/><path d="M34 118H286L285 131H35Z" fill="url(#pm2)"/><path d="M42 219H278L276 230H44Z" fill="url(#pm2)"/><g class="lu"><path d="M40 108H280V120H40Z" fill="var(--c)" filter="url(#pmf)"/><path d="M46 111H274V117H46Z" fill="#fff8e0"/></g><g class="ta"><path d="M30 112Q32 34 96 26H224Q288 34 290 112Z" fill="url(#pm3)"/><path d="M52 74Q66 44 104 40H216Q240 42 254 54Q180 50 112 56Q70 60 52 74Z" fill="#fff" opacity=".09"/><path d="M64 112Q62 52 84 28H108Q90 54 91 112ZM229 112Q230 54 212 28H236Q258 52 256 112Z" fill="url(#pm2)"/><path d="M27 99H293V114H27Z" fill="url(#pm2)"/></g><path d="M136 96H184V130Q182 152 160 162Q138 152 136 130Z" fill="url(#pm2)"/><path d="M142 102H178V129Q176 146 160 154Q144 146 142 129Z" fill="#1c1223"/><circle cx="160" cy="122" r="6" fill="var(--c)"/><path d="M157 124H163L165 140H155Z" fill="var(--c)"/></g></svg>';
   const MONEDA = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#c08a36"/><circle cx="24" cy="24" r="18.500" fill="#1c1223"/><path d="M24 11L36 16Q35 31 24 38Q13 31 12 16Z" fill="#f0cf82"/><path d="M24 11V38Q13 31 12 16Z" fill="#c08a36"/></svg>';
   let cola = [], hoy = null, ocupa = 0;
+  // El cofre en 3D. Si no carga en 4 segundos, se queda el dibujado.
+  let tres = 0, carga3 = null, no3 = 0; const quita3 = () => { tres = 0; window.cofre3d?.para(); };
+  const trae3 = () => window.cofre3d ? Promise.resolve() : carga3 ||= new Promise((s, n) => { const j = document.createElement("script"); j.src = "cofre3d.js?v=1"; j.onload = s; j.onerror = n; document.head.append(j); });
+  async function pon3(p) { quita3(); if (calma() || no3) return; try { await trae3(); if (hoy !== p || ocupa) return; const es = cu.querySelector(".es"); await cofre3d.pon(c3, es, p.de, "#e0b050"); if (hoy !== p || ocupa || !d.open) return quita3(); es.classList.add("d3"); tres = 1; } catch (e) { no3 = 1; quita3(); } }
+  // Cuántos tienes ya de ese objeto. Un objeto de usar puede salir repetido y se suma.
+  const tengo = p => p.demo ? 0 : (readJson("dota-escudo", {}).inv || []).filter(o => Array.isArray(o) && o[1] === p.t && +o[2] === yo?.id).length;
   function abreV() { talla(); if (!d.open) d.showModal(); gira(); }
   function sigue() { hoy = null; ocupa = 0; if (cola.length) muestra(cola.shift()); else if (d.open) d.close(); }
-  function muestra(p) { hoy = p; ocupa = 0; P = []; abreV(); if (p.k === "cofre") cofre(p); else monedas(p); cu.querySelector(".go2")?.focus(); }
+  function muestra(p) { hoy = p; ocupa = 0; P = []; quita3(); abreV(); if (p.k === "cofre") cofre(p); else monedas(p); cu.querySelector(".go2")?.focus(); }
   function cofre(p) {
-    d.querySelector(".fo").style.backgroundImage = ""; pon("#e0b050", `<div style="display:grid;gap:8px;justify-items:center"><h2 class="tq">${p.demo ? "Así se abre un cofre" : "Te ganaste un cofre"}</h2><p>${p.demo ? "Es una muestra. No gastas ni ganas nada." : p.por}</p></div><button class="es" data-pra="1" aria-label="Abrir el cofre">${COFRE}</button><div class="bar"><button class="go2" data-pra="1">Abrir el cofre</button></div>`, "prmq");
+    d.querySelector(".fo").style.backgroundImage = ""; pon("#e0b050", `<div style="display:grid;gap:8px;justify-items:center"><h2 class="tq">${p.demo ? "Así se abre un cofre" : "Te ganaste un cofre"}</h2><p>${p.demo ? "Es una muestra. No gastas ni ganas nada." : p.por}</p></div><button class="es" data-pra="1" aria-label="Abrir el cofre">${COFRE}</button><div class="bar"><button class="go2" data-pra="1">Abrir el cofre</button></div>`, "prmq"); pon3(p);
     nota(98, 0, 1.2, .1, "sine");
   }
   async function destapa(p) {
-    if (ocupa) return; ocupa = 1; const O = objetos, ra = O.raro(p.t), n = NIV.indexOf(ra), c = COL[ra]; col = c; d.style.setProperty("--c", c); d.className = "prmt"; cu.querySelector(".bar").style.visibility = "hidden";
+    if (ocupa) return; ocupa = 1; const O = objetos, ra = O.raro(p.t), n = NIV.indexOf(ra), c = COL[ra]; col = c; d.style.setProperty("--c", c); d.className = "prmt"; if (tres) cofre3d.tiembla(c); cu.querySelector(".bar").style.visibility = "hidden";
     nota(55, 0, 1.1 + n * .2, .22, "sine"); nota(82, .25, .9 + n * .2, .1, "sine"); sube(8 + n * 5, .12, H * .5);
-    await espera(620 + n * 190); if (hoy !== p || !d.open) return;
-    cu.classList.add("ab"); cu.innerHTML = `<div class="es"><div class="ha"></div>${COFRE}<div class="ob"><div class="fr"><div>${O.dibO(p.t)}</div><b>${O.nomO(p.t)}</b><span>${ra}</span></div></div></div><p class="fi" role="status">${O.desc(p.t)}</p><div class="bar fi">${p.demo ? '<button class="go2" data-pra="2">Ver otro</button>' : `<button class="go2" data-prv="1">Ver mis objetos</button>`}<button data-prx="1">${cola.length ? "Siguiente premio" : "Cerrar"}</button></div>`;
-    d.className = "prmb"; destello(); sube(26 + n * 16, .2, H * .56);
+    await espera((tres ? 900 : 620) + n * 190); if (hoy !== p || !d.open) return;
+    cu.classList.add("ab"); const k = tengo(p); cu.innerHTML = `<div class="es${tres ? " d3" : ""}"><div class="ha"></div>${COFRE}<div class="ob"><div class="fr">${k > 1 ? `<em aria-label="Tienes ${k}">×${k}</em>` : ""}<div>${O.dibO(p.t)}</div><b>${O.nomO(p.t)}</b><span>${ra}</span></div></div></div><p class="fi" role="status">${O.desc(p.t)}${k > 1 ? ` <b>${window.idioma?.en ? `You now have ${k}.` : `Con este tienes ${k}.`}</b>` : ""}</p><div class="bar fi">${p.demo ? '<button class="go2" data-pra="2">Ver otro</button>' : `<button class="go2" data-prv="1">Ver mis objetos</button>`}<button data-prx="1">${cola.length ? "Siguiente premio" : "Cerrar"}</button></div>`;
+    if (tres) cofre3d.abre(cu.querySelector(".es"), n); d.className = "prmb"; destello(); sube(26 + n * 16, .2, H * .56);
     nota(65, 0, 1.6, .28, "sine"); [523, 784, 1047, 1568].slice(0, 2 + Math.min(2, n)).forEach((f, i) => nota(f, .08 + i * .14, 1.5, .045, "sine")); ocupa = 0; cu.querySelector(".go2")?.focus();
   }
   function monedas(p) {
@@ -98,12 +106,24 @@ html.quieto :is(#prm,#prm *,#prm *::before,#prm *::after){animation:none!importa
     let x0 = 0; const inv = (Array.isArray(E.inv) ? E.inv : []).filter(o => Array.isArray(o) && Number.isInteger(o[0]) && +o[2] === id && o[0] > v.c && objetos.nomO(o[1]) && num(o[5])).sort((p, q) => p[0] - q[0]), hist = Array.isArray(E.historial) ? E.historial : [];
     // Lo comprado en el Mercado no es un cofre.
     const cof = inv.filter(o => o[5] > a - 12096e2 && !hist.some(h => h?.item === "venta" && h.o === o[1] && +h.de === id && h.t > o[5]));
-    if (inv.length) v.c = inv.at(-1)[0]; cof.slice(-3).forEach(o => l.push({k: "cofre", t: o[1], por: ({semana: "Por jugar tus partidas de la semana.", suscripcion: "Por tu suscripción.", mision: "Por cumplir 5 contratos en la semana."})[o[6]] || "Por tus victorias."}));
-    for (const h of hist) if (h?.item === "copa" && +h.a === id && num(h.t) && h.t > (v.h || a - 6048e2) && h.n > 0) { l.unshift({k: "monedas", copa: 1, g: 1, n: h.n, txt: ""}); x0 = Math.max(x0, h.t); } if (x0) v.h = x0;
+    if (inv.length) v.c = inv.at(-1)[0]; cof.slice(-3).forEach(o => l.push({k: "cofre", t: o[1], i: o[0], de: o[6], por: ({semana: "Por jugar tus partidas de la semana.", suscripcion: "Por tu suscripción.", mision: "Por cumplir 5 contratos en la semana."})[o[6]] || "Por tus victorias."}));
+    for (const h of hist) if (h?.item === "copa" && +h.a === id && num(h.t) && h.t > (v.h || a - 6048e2) && h.n > 0) { l.unshift({k: "monedas", copa: 1, ht: h.t, g: 1, n: h.n, txt: ""}); x0 = Math.max(x0, h.t); } if (x0) v.h = x0;
     if (l.length || v.m !== g.m || v.c !== g.c || g.id !== id) keep(V, v); return l;
   }
   const libre = () => !document.hidden && !document.querySelector("dialog[open]") && !document.fullscreenElement && !document.activeElement?.matches?.("input,select,textarea,[contenteditable]");
-  function mira() { if (!libre()) return; const l = busca(); if (l.length) { cola.push(...l); muestra(cola.shift()); } }
+  // Lo ya visto se guarda en tu cuenta: si abriste el cofre en el navegador, no vuelve a salir en la app, ni al revés.
+  let listo = 0, desde = 0, pide = 0; const queda = () => { const g = readJson(V, {}); return g.id === yo?.id ? {m: g.m || 0, c: g.c || 0, h: g.h || 0} : {m: 0, c: 0, h: 0}; };
+  const ensena = l => { if (l.length) { cola.push(...l); if (!hoy && libre()) muestra(cola.shift()); } };
+  const llega = r => {
+    if (!window.perfil?.mio?.() || !r.v) return; const g = queda(), v = {id: yo.id, m: Math.max(g.m, r.v.m), c: Math.max(g.c, r.v.c), h: Math.max(g.h, r.v.h)}; keep(V, v); listo = yo.id;
+    if (pide) { const l = pide.l; clearTimeout(pide.t); pide = 0; ensena(l.filter(p => p.k === "cofre" ? p.i > r.a.c : p.copa ? p.ht > r.a.h : p.mid !== r.a.m)); }
+  };
+  function mira() {
+    if (window.lobby) lobby.LLEGA.vp ||= llega; if (!libre() || pide || hoy || !window.perfil?.mio?.() || !yo?.id) return;
+    if (listo !== yo.id) { desde ||= Date.now(); if (window.lobby?.listo?.()) return lobby.manda({k: "vp", ...queda()}); if (Date.now() - desde < 45e3) return; }
+    const l = busca(); if (!l.length) return; if (!window.lobby?.listo?.()) return ensena(l);
+    pide = {l, t: setTimeout(() => { pide = 0; ensena(l); }, 6000)}; lobby.manda({k: "vp", ...queda()});
+  }
   so.onclick = () => { mudo = mudo ? 0 : 1; keep("dota-premio-mudo", mudo); rotulo(); nota(784); };
   document.addEventListener("click", e => {
     const b = e.target.closest?.("button")?.dataset; if (!b) return;
@@ -115,7 +135,7 @@ html.quieto :is(#prm,#prm *,#prm *::before,#prm *::after){animation:none!importa
     if (b.prv) { cola = []; sigue(); document.querySelector('#tabs [data-v="mercado"]')?.click(); }
     if (b.prt) { const c = cola; cola = []; sigue(); cola = c; tarjeta.abre(p.id, p.mid); }
   });
-  d.addEventListener("close", () => { hoy = null; P = []; if (cola.length) setTimeout(() => { if (cola.length && libre()) muestra(cola.shift()); }, 600); });
+  d.addEventListener("close", () => { quita3(); hoy = null; P = []; if (cola.length) setTimeout(() => { if (cola.length && libre()) muestra(cola.shift()); }, 600); });
   document.getElementById("tj")?.addEventListener("close", () => setTimeout(() => { if (cola.length && libre()) muestra(cola.shift()); }, 400));
   addEventListener("resize", () => d.open && talla()); document.addEventListener("visibilitychange", () => { if (!document.hidden && d.open) gira(); });
   window.premio = {muestra, mira}; setInterval(mira, 4000);

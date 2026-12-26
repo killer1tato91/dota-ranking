@@ -205,6 +205,6 @@ ${nivel() > 1 ? `<h2>Ocultar un jugador</h2><p class="dim">Deja de salir en la l
   });
   const di0 = say;
   say = t => { di0(t); if (view === "admin" && $("admsg")) $("admsg").textContent = t; };
-  window.lobby = {conecta, manda, nivel, LLEGA, AVISO, trae: traeTor}; drawSala(); conecta();
+  window.lobby = {conecta, manda, listo: () => listo && ws?.readyState === 1, nivel, LLEGA, AVISO, trae: traeTor}; drawSala(); conecta();
   if (data) draw();
 })();

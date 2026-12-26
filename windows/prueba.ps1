@@ -33,3 +33,5 @@ if ($m -notmatch '404' -or $r -notmatch '302' -or $r -notmatch 'Location: https:
 Get-Process | ? { $_.ProcessName -like 'LaEscuadra*' } | Stop-Process -Force; Start-Sleep 2; Copy-Item .\LaEscuadra.exe '.\LaEscuadra (3).exe'; $v = Start-Process '.\LaEscuadra (3).exe' -PassThru; Start-Sleep 12
 if ($v.HasExited) { throw 'La copia con otro nombre no abre' }; $q = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 12; $v.Refresh(); $q.Refresh(); "Copia con otro nombre: vieja cerrada $($v.HasExited), nueva abierta $(!$q.HasExited)"
 if (!$v.HasExited -or $q.HasExited) { throw 'La version nueva no cierra a la que tiene otro nombre' }; $q.Kill(); Start-Sleep 2
+# Los carteles salen dentro de la pagina, no en una ventana de Windows.
+foreach ($c in 1, 2) { $env:ESCUADRA_CARTEL = "$c"; $q = Start-Process .\LaEscuadra.exe -PassThru; $env:ESCUADRA_CARTEL = ''; Start-Sleep 16; Foto "captura$(5 + $c)"; $q.Refresh(); if ($q.HasExited) { throw 'Se cerro al abrir el cartel' }; $q.Kill(); Start-Sleep 2 }

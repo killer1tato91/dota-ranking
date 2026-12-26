@@ -19,7 +19,7 @@ export function nota(p, m) {
 export class Normal extends Limpio {
   constructor(ctx, env) {
     super(ctx, env); const q = ctx.storage.sql;
-    q.exec("CREATE TABLE IF NOT EXISTS notas (id INTEGER NOT NULL, m INTEGER NOT NULL, at INTEGER NOT NULL, h INTEGER NOT NULL, g INTEGER NOT NULL, s INTEGER NOT NULL, n INTEGER NOT NULL, med INTEGER NOT NULL, k INTEGER NOT NULL, d INTEGER NOT NULL, a INTEGER NOT NULL, lh INTEGER, w INTEGER, ap INTEGER, du INTEGER NOT NULL, oro INTEGER NOT NULL, PRIMARY KEY (id, m))"); q.exec("CREATE INDEX IF NOT EXISTS notas_cuando ON notas (id, at)");
+    q.exec("CREATE TABLE IF NOT EXISTS vistos (id INTEGER PRIMARY KEY, v TEXT NOT NULL)"); q.exec("CREATE TABLE IF NOT EXISTS notas (id INTEGER NOT NULL, m INTEGER NOT NULL, at INTEGER NOT NULL, h INTEGER NOT NULL, g INTEGER NOT NULL, s INTEGER NOT NULL, n INTEGER NOT NULL, med INTEGER NOT NULL, k INTEGER NOT NULL, d INTEGER NOT NULL, a INTEGER NOT NULL, lh INTEGER, w INTEGER, ap INTEGER, du INTEGER NOT NULL, oro INTEGER NOT NULL, PRIMARY KEY (id, m))"); q.exec("CREATE INDEX IF NOT EXISTS notas_cuando ON notas (id, at)");
     q.exec("CREATE TABLE IF NOT EXISTS porver (m INTEGER PRIMARY KEY, at INTEGER NOT NULL, toca INTEGER NOT NULL, van INTEGER NOT NULL DEFAULT 0)");
   }
   anotaFicha(id, l) {
@@ -103,6 +103,12 @@ export class Normal extends Limpio {
 }
 
 Object.assign(ACCIONES, {
+  // Los premios que esta persona ya vio, en cualquier aparato. Contesta con lo que había (a) y lo que queda (v).
+  vp(w, s, d) {
+    const n = x => Number.isInteger(x) && x > 0 && x < 1e12 ? x : 0, x = this.q("SELECT v FROM vistos WHERE id = ?", s.id)[0], a = x ? JSON.parse(x.v) : {m: 0, c: 0, h: 0}, v = {m: Math.max(a.m, n(d.m)), c: Math.max(a.c, n(d.c)), h: Math.max(a.h, n(d.h))};
+    if (v.m !== a.m || v.c !== a.c || v.h !== a.h) this.q("INSERT INTO vistos VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v", s.id, JSON.stringify(v));
+    this.da(w, {k: "vp", a, v});
+  },
   // ¿Qué partidas mías faltan? r: las que ya tienen nota pero todavía sin leer la repetición.
   nt(w, s) {
     const M = this.mias30(s.id), ya = new Map(this.q("SELECT m, lh FROM notas WHERE id = ? AND at > ?", s.id, seg() - 31 * DIA).map(x => [x.m, x.lh])), l = [...M.values()].sort((a, b) => b.start_time - a.start_time);

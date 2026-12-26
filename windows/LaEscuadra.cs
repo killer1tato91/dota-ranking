@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("10.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("11.0.0.0")]
 
 static class App {
-  public const int VERSION = 10;
+  public const int VERSION = 11;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -328,6 +328,12 @@ class Pagina : Marco {
   async void Duerme() { try { if (lista && !w.CoreWebView2.IsDocumentPlayingAudio && DateTime.Now > Reloj) await w.CoreWebView2.TrySuspendAsync(); } catch { } }
 }
 
+// Los colores del menú del icono junto al reloj.
+class Tinta : ProfessionalColorTable {
+  public override Color ToolStripDropDownBackground { get { return App.Fondo; } } public override Color MenuBorder { get { return App.Oro; } } public override Color MenuItemBorder { get { return App.Oro; } }
+  public override Color MenuItemSelected { get { return App.Panel; } } public override Color MenuItemSelectedGradientBegin { get { return App.Panel; } } public override Color MenuItemSelectedGradientEnd { get { return App.Panel; } }
+}
+
 class Ventana : Marco {
   readonly NotifyIcon icono = new NotifyIcon(); readonly Capa capa = new Capa(); readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 1000 };
   readonly Label estado; readonly Button conecta, dota; readonly CheckBox inicio; readonly ComboBox esquina;
@@ -346,9 +352,11 @@ class Ventana : Marco {
     var lo = Pon(new Label(), 20, 324, 190, 26); var op = Pon(new TrackBar { Minimum = 20, Maximum = 100, TickStyle = TickStyle.None, SmallChange = 5, LargeChange = 10, Value = Capa.Num("ver", 65, 20, 100), BackColor = BackColor }, 208, 320, 238, 34); Action po = delegate { lo.Text = T("Se ven al ", "Visible at ") + op.Value + " %"; }; po(); op.ValueChanged += delegate { App.Pon("ver", op.Value.ToString()); po(); Prueba(); };
     Pon(new Label { ForeColor = App.Suave, Font = new Font("Segoe UI", 9.5f), Text = T("En Dota usa el modo «Ventana sin bordes» para ver las tarjetas. La app sigue junto al reloj de Windows aunque la cierres.", "Use borderless window mode in Dota to see the cards. The app stays next to the Windows clock even if you close it.") }, 20, 364, 420, 80);
     var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
+    m.Renderer = new ToolStripProfessionalRenderer(new Tinta()) { RoundedEdges = false }; m.ShowImageMargin = false; m.Font = new Font("Segoe UI", 10.5f); foreach (ToolStripItem x in m.Items) { x.ForeColor = App.Letra; x.Padding = new Padding(4, 5, 4, 5); }
     icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
-    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
+    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; modalReloj.Tick += delegate { Empuja(); }; reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
     if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ESCUADRA_ENTRA"))) BeginInvoke((Action)Entra);
+    if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "1") BeginInvoke((Action)Ajustes); if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "2") BeginInvoke((Action)Dota);
     if (Environment.GetEnvironmentVariable("ESCUADRA_AVISO") == "1") BeginInvoke((Action)(() => { new Tostada("Killer", T("te escribió un mensaje", "sent you a message"), T("Entra, que nos falta uno para la ranked. Ya estamos en el canal de voz.", "Come in, we need one more for ranked. We are already in the voice channel."), "1103884583", null, 90).Show(); }));
   }
   // Una conexión abierta con la página: cuando hay algo nuevo para ti, avisa y se pide en ese momento.
@@ -378,9 +386,11 @@ class Ventana : Marco {
   protected override void SetVisibleCore(bool v) { if (oculta) { v = false; oculta = false; } base.SetVisibleCore(v); }
   public void Muestra() { Ve(null); }
   void Ve(string ruta) { string u = App.Web + "/" + (ruta ?? ""); if (pag == null || pag.IsDisposed) { pag = new Pagina(u, Dice); pag.Quedan(libres); } else if (ruta != null) pag.Ve(u); pag.Muestra(); proxima = seg; }
-  void Ajustes() { oculta = false; Show(); WindowState = FormWindowState.Normal; Activate(); proxima = seg; }
+  void Ajustes() { proxima = seg; Modal("ajustes:" + Estado(), Respaldo); }
+  void Respaldo() { oculta = false; Show(); WindowState = FormWindowState.Normal; Activate(); }
   // Lo que pide la página: abrir los ajustes, conectar tu cuenta o enseñar los relojes sobre el juego.
   void Dice(string m) {
+    if (m == "modal:ok") { modal = ""; return; } if (m == "dota") { Dota(); return; } var aj = Regex.Match(m, "^pon:(sobre|avisa|nuevo|inicio|esquina|tam|ver)=(\\d{1,3})$"); if (aj.Success) { Cambia(aj.Groups[1].Value, int.Parse(aj.Groups[2].Value)); return; }
     if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza(false); else if (m == "reinicia") Reinicia(); else if (m == "entrar") Entra(); else if (m.StartsWith("bajado:", StringComparison.Ordinal)) { string f = m.Substring(7); if (File.Exists(f)) new Tostada(T("Descarga lista", "Download ready"), "La Escuadra", Path.GetFileName(f), "", delegate { try { Process.Start("explorer.exe", "/select,\"" + f + "\""); } catch { } }).Show(); } else if (Regex.IsMatch(m, "^quedan:\\d{1,2}$")) { libres = int.Parse(m.Substring(7)); pag.Quedan(libres); }
     else if (m == "cierra") { if (App.Lee("dicho", "") == "") { App.Pon("dicho", "1"); Globo(T("Sigo aquí", "Still here"), T("La Escuadra queda junto al reloj para avisarte.", "La Escuadra stays next to the clock to notify you."), ""); } }
     else if (Regex.IsMatch(m, "^enlaza:\\d{1,12}$")) { string id = m.Substring(7); if ((App.Llave == "" || App.Lee("cuenta", "") != id) && codigo == "") { var b = new byte[20]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); codigo = Hex(b); cuenta = id; finCodigo = DateTime.Now.AddMinutes(2); proxima = seg + 3; string h; using (var s = SHA256.Create()) h = Hex(s.ComputeHash(Encoding.UTF8.GetBytes(codigo))).Substring(0, 40); pag.Di("h:" + h); } }
@@ -421,10 +431,25 @@ class Ventana : Marco {
   void Globo(string t, string b, string u) { destino = u; icono.ShowBalloonTip(8000, t, string.IsNullOrEmpty(b) ? " " : b, ToolTipIcon.None); }
 
   static string Hex(byte[] b) { return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant(); }
+  // Los carteles salen dentro de la página, con el estilo de la app (carteles.js). Si la página no abre, queda la ventana de respaldo.
+  string modal = ""; int modalVan; Action modalPlan; readonly System.Windows.Forms.Timer modalReloj = new System.Windows.Forms.Timer { Interval = 400 };
+  void Modal(string m, Action plan) { Muestra(); modal = m; modalVan = 0; modalPlan = plan; modalReloj.Stop(); modalReloj.Start(); }
+  void Empuja() {
+    if (modal == "") { modalReloj.Stop(); return; } if (++modalVan > 40) { modal = ""; modalReloj.Stop(); modalPlan(); return; }
+    if (pag != null && !pag.IsDisposed) pag.Di(modal);
+  }
+  string Estado() {
+    var d = new Dictionary<string, object>(); foreach (string k in new[] { "sobre", "avisa" }) d[k] = App.Lee(k, "1") == "1" ? 1 : 0; d["nuevo"] = App.Lee("nuevo", "0") == "1" ? 1 : 0; d["inicio"] = Seguro(() => App.Arranque) ? 1 : 0;
+    d["esquina"] = Capa.Num("esquina", 1, 0, 3); d["tam"] = Capa.Num("tam", 0, 0, 2); d["ver"] = Capa.Num("ver", 65, 20, 100); d["cuenta"] = App.Llave != "" ? 1 : 0; d["estado"] = estado.Text; return new JavaScriptSerializer().Serialize(d);
+  }
+  // Un ajuste cambiado en el cartel. Solo se aceptan estos nombres y valores.
+  void Cambia(string k, int v) {
+    if (k == "inicio") { try { App.Arranque = v == 1; } catch { } return; }
+    if (k == "ver" ? v < 20 || v > 100 : v > (k == "esquina" ? 3 : k == "tam" ? 2 : 1)) return; App.Pon(k, v.ToString()); if (k != "avisa") Prueba();
+  }
   void Dota() {
-    if (App.PonDota()) { try { Clipboard.SetText("-gamestateintegration"); } catch { }
-      MessageBox.Show(T("Listo, el archivo ya está en la carpeta de Dota.\n\nFalta un paso, una sola vez: en Steam, clic derecho en Dota 2, Propiedades. En Opciones de lanzamiento pega esto (ya está copiado):\n\n-gamestateintegration\n\nDespués cierra Dota y ábrelo de nuevo.", "Done, the file is in the Dota folder.\n\nOne step left, only once: in Steam, right-click Dota 2, Properties. In Launch options paste this (already copied):\n\n-gamestateintegration\n\nThen close Dota and open it again."), "La Escuadra"); }
-    else MessageBox.Show(App.Llave == "" ? T("Primero entra con Steam en la app.", "Sign in with Steam in the app first.") : T("No encontré Dota 2 en esta PC. Instálalo o abre Steam una vez y prueba de nuevo.", "Dota 2 was not found on this PC. Install it or open Steam once and try again."), "La Escuadra");
+    bool si = App.PonDota(); if (si) try { Clipboard.SetText("-gamestateintegration"); } catch { }
+    string q = si ? "ok" : App.Llave == "" ? "sin" : "no"; Modal("dota:" + q, delegate { new Tostada("Dota 2", "La Escuadra", si ? T("En Steam, propiedades de Dota 2, opciones de lanzamiento: -gamestateintegration", "In Steam, Dota 2 properties, launch options: -gamestateintegration") : q == "sin" ? T("Primero entra con Steam en la app.", "Sign in with Steam in the app first.") : T("No encontré Dota 2 en esta PC.", "Dota 2 was not found on this PC."), "", delegate { Muestra(); }).Show(); });
   }
 
   void Tic() {
