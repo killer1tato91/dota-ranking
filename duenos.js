@@ -125,6 +125,7 @@ let yo = readJson(DKEY, null);
     if (!p || !idOk(p.id)) return yo || cfg.name ? fuera("Ahora se entra con Steam.") : undefined;
     if (!p.nombre) { falta = p.id; yo = null; if (await solo(p.id)) return; drawSala(); view = "perfil"; if (data) draw(); return; }
     if (![p.llave?.x, p.llave?.y, p.llave?.d].every(t => /^[\w-]{43}$/.test(t)) || !forma("k:" + p.id, p.entrada)) return;
+    if (window.cuentas?.cambia(p.id)) return new Promise(() => {});
     const nuevo = !mio() || yo.id !== p.id || cfg.name !== p.nombre;
     falta = 0; yo = {x: p.llave.x, y: p.llave.y, d: p.llave.d, id: p.id}; keep(DKEY, yo); shared["k:" + p.id] = p.entrada;
     if (!all().some(x => x[0] === p.id)) put("p:" + p.id, p.nombre);
