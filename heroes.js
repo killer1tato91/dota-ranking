@@ -21,7 +21,7 @@ html.quieto :is(.luzh,.bril){animation:none}</style>`);
     raf = 0; if (!andan.length || document.hidden) return; raf = requestAnimationFrame(cuadro); const d = a - ant; ant = a;
     // Si va a menos de 30 cuadros por segundo un buen rato, se quitan de tres en tres.
     if (d < 400) { lento = d > 34 ? lento + 1 : Math.max(0, lento - .5); if (lento > 50 && max > 4) { max = Math.max(4, max - 3); lento = 0; reparte(); } }
-    for (const m of andan) { const f = fuentes.get(m.i.dataset.hv); if (!f || f.v.readyState < 2 || m.t === f.v.currentTime) continue; m.t = f.v.currentTime; if (!m.c) { m.c = document.createElement("canvas"); const n = Math.min(900, Math.max(260, Math.round(Math.max(m.i.offsetWidth, m.i.offsetHeight) * Math.min(1.5, devicePixelRatio || 1)))); m.c.width = m.c.height = n; m.c.className = m.i.className.replace("tapa", "") + " hvv"; m.c.setAttribute("aria-hidden", "true"); m.i.after(m.c); const c = m.c; requestAnimationFrame(() => c.classList.add("ya")); setTimeout(() => { if (m.c === c) m.i.classList.add("tapa"); }, 450); }
+    for (const m of andan) { const f = fuentes.get(m.i.dataset.hv); if (!f || f.v.readyState < 2 || m.t === f.v.currentTime) continue; m.t = f.v.currentTime; if (!m.c) { m.c = document.createElement("canvas"); const n = Math.min(900, Math.max(260, Math.round(Math.max(m.i.offsetWidth, m.i.offsetHeight) * Math.min(1.5, devicePixelRatio || 1)))); m.c.width = m.c.height = n; m.c.className = m.i.className.replace("tapa", "") + " hvv"; m.c.setAttribute("aria-hidden", "true"); m.i.after(m.c); const c = m.c; if (f.ya) { c.style.transition = "none"; c.classList.add("ya"); m.i.classList.add("tapa"); } f.ya = 1; requestAnimationFrame(() => c.classList.add("ya")); setTimeout(() => { if (m.c === c) m.i.classList.add("tapa"); }, 450); }
       const g = m.g?.canvas === m.c ? m.g : m.g = m.c.getContext("2d"), n = m.c.width; g.clearRect(0, 0, n, n); g.drawImage(f.v, 0, 0, n, n); }
   }
   function reparte() {
@@ -39,7 +39,7 @@ html.quieto :is(.luzh,.bril){animation:none}</style>`);
     for (const i of document.querySelectorAll("img[data-hv]")) if (!vistos.has(i)) { const m = {i, ve: false, c: null, t: -1, raton: false}, c = i.closest("[data-hf]") || i.parentElement; vistos.set(i, m); c?.addEventListener("pointerenter", () => { m.raton = true; reparte(); }); c?.addEventListener("pointerleave", () => { m.raton = false; reparte(); }); ojo.observe(i); }
     for (const c of document.querySelectorAll("[data-hf]:not([data-hfy])")) { c.dataset.hfy = 1; window.chispas?.pon(c, c.dataset.hf, +c.dataset.hfn || .9); }
   }
-  let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; mira(); if ([...vistos.keys()].some(i => !i.isConnected)) reparte(); }, 120); }).observe(document.body, {childList: true, subtree: true}); mira();
+  let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; mira(); if ([...vistos.keys()].some(i => !i.isConnected)) reparte(); }, 16); }).observe(document.body, {childList: true, subtree: true}); mira();
   // Al abrir o cerrar un cuadro cambia lo que se ve.
   new MutationObserver(l => { if (l.some(x => x.target.tagName === "DIALOG")) reparte(); }).observe(document.body, {attributes: true, attributeFilter: ["open"], subtree: true});
   document.addEventListener("visibilitychange", reparte); new MutationObserver(reparte).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
