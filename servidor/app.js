@@ -4,7 +4,7 @@
 import {Evento} from "./evento.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 12, NUEVO = ["Graba tus mejores jugadas en video. Actívalo en Jugadas, Mis grabaciones.", "Record your best plays on video. Turn it on in Plays, My recordings."];
+export const VERSION = 13, NUEVO = ["Tus amigos pueden ver tus partidas desde la página, también en el teléfono. Actívalo en Ajustes.", "Your friends can watch your matches from the page, on their phone too. Turn it on in Settings."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 

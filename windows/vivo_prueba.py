@@ -1,0 +1,20 @@
+# Servidor de mentira para comprobar que la app pide el pase y manda la partida cuando alguien mira. Apunta en vivo.log lo que recibe.
+import base64, hashlib, http.server, struct
+L = open("vivo.log", "a", buffering=1)
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path == "/api/vivo/pase":
+            L.write("pase %s\n" % ("si" if self.headers.get("X-Llave") == "123." + "a" * 40 else "no")); b = b'{"t":"' + b"b" * 48 + b'"}'
+            self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); return self.wfile.write(b)
+        if self.path == "/api/vivo?t=" + "b" * 48 and self.headers.get("Sec-WebSocket-Key"):
+            k = base64.b64encode(hashlib.sha1((self.headers["Sec-WebSocket-Key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
+            self.send_response(101); self.send_header("Upgrade", "websocket"); self.send_header("Connection", "Upgrade"); self.send_header("Sec-WebSocket-Accept", k); self.end_headers(); m = b'{"k":"manda"}'; self.wfile.write(bytes([0x81, len(m)]) + m); L.write("conectada\n"); self.close_connection = True
+            while True:
+                c = self.rfile.read(2)
+                if len(c) < 2 or c[0] & 15 == 8: return
+                n = c[1] & 127; n = struct.unpack(">H", self.rfile.read(2))[0] if n == 126 else struct.unpack(">Q", self.rfile.read(8))[0] if n == 127 else n; q = self.rfile.read(4); d = self.rfile.read(n)
+                L.write("texto " + bytes(x ^ q[i % 4] for i, x in enumerate(d)).decode() + "\n" if c[0] & 15 == 1 else "video %d %d\n" % (d[0] ^ q[0], n))
+        self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
+http.server.ThreadingHTTPServer(("127.0.0.1", 9926), H).serve_forever()

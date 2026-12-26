@@ -46,3 +46,11 @@ function Avisa($b, $e = 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', $t = $k) { $c =
 Avisa 50 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS' 'malo'; Avisa 0; Start-Sleep 25; Avisa 1; Start-Sleep 4; Avisa 2; Start-Sleep 5; Avisa 3; Start-Sleep 10; Avisa 3; Foto 'captura8'; Start-Sleep 22; Avisa 3 'DOTA_GAMERULES_STATE_POST_GAME'; Start-Sleep 5
 Get-Content "$env:LOCALAPPDATA\LaEscuadra\graba.txt"; $v = @(Get-ChildItem "$env:LOCALAPPDATA\LaEscuadra\clips\*.mp4" -ErrorAction SilentlyContinue); $v | % { "Clip: $($_.Name) $($_.Length)" }; $q.Refresh(); if (!$q.HasExited) { $q.Kill() }; $j.Kill()
 if ($v.Count -ne 1 -or $v[0].Length -lt 20000) { "AVISO: no se grabo la jugada" } else { Copy-Item $v[0].FullName .\captura-clip.png }
+# Que te vean jugar: con el permiso puesto y sin grabar jugadas, la app pide su pase, se conecta y a los 80 segundos empieza a salir el video.
+Start-Sleep 2; Add-Type -AssemblyName System.Security; $aj = "$env:LOCALAPPDATA\LaEscuadra\ajustes.txt"; $ll = [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes('123.' + 'a' * 40), $null, 'CurrentUser'))
+$antes = @(Get-Content $aj); $l = @($antes | ? { $_ -notmatch '^(llave|ven|graba)=' }) + "llave=$ll", 'ven=1', 'graba=0'; [IO.File]::WriteAllLines($aj, [string[]]$l); Remove-Item "$env:LOCALAPPDATA\LaEscuadra\graba.txt" -ErrorAction SilentlyContinue
+$py = Start-Process python -ArgumentList 'windows\vivo_prueba.py' -PassThru -WindowStyle Hidden; $j = Start-Process .\dotafalso.exe -PassThru; Start-Sleep 3
+$env:ESCUADRA_DOTA = 'dotafalso'; $env:ESCUADRA_WEB = 'http://127.0.0.1:9926'; $q = Start-Process .\LaEscuadra.exe -ArgumentList '--oculta' -PassThru; $env:ESCUADRA_DOTA = ''; $env:ESCUADRA_WEB = ''; Start-Sleep 12; $k = ((Get-Content $aj) -match '^llaveClips=') -replace '^llaveClips=', ''
+foreach ($i in 1..11) { Avisa 0; Start-Sleep 10 }
+'--- ver partida'; Get-Content "$env:LOCALAPPDATA\LaEscuadra\graba.txt"; $r = @(Get-Content .\vivo.log -ErrorAction SilentlyContinue); $r | select -First 6; $r | select -Last 4; foreach ($x in $q, $j, $py) { $x.Refresh(); if (!$x.HasExited) { $x.Kill() } }; Start-Sleep 2; [IO.File]::WriteAllLines($aj, [string[]]$antes)
+if (!($r -match '^pase si')) { 'AVISO: la app no pidio el pase' }; if (!($r -match '^video 1 ')) { 'AVISO: no salio el video' }

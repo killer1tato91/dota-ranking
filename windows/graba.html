@@ -12,7 +12,7 @@
   function traga(b) {
     res = une([res, b]); for (;;) { const c = cajas(res, 0, res.length); if (!c.length) return; const k = c[0];
       if (!ini) { const m = c.find(x => x.t === 'moov'); if (!m) return; ini = res.slice(0, m.f); lee(ini); res = res.slice(m.f); continue; }
-      if (k.t === 'moof') { const q = c[1]; if (!q || q.t !== 'mdat') return; const z = res.slice(k.i, q.f); res = res.slice(q.f); const h = horas(z), v = h.find(x => x.id === vid) || h[0]; if (v) F.push({s: v.n / TS[v.id], b: z}); const ul = F[F.length - 1].s; while (F.length > 2 && F[1].s < ul - GUARDA) F.shift(); continue; }
+      if (k.t === 'moof') { const q = c[1]; if (!q || q.t !== 'mdat') return; const z = res.slice(k.i, q.f); res = res.slice(q.f); const h = horas(z), v = h.find(x => x.id === vid) || h[0]; if (v) { F.push({s: v.n / TS[v.id], b: z}); toca(); } const ul = F[F.length - 1].s; while (F.length > 2 && F[1].s < ul - GUARDA) F.shift(); continue; }
       res = res.slice(k.f); }
   }
   const espera = t => new Promise(f => setTimeout(f, t)), escribe = (b, o, x) => { const n = Math.max(0, Math.round(x)); if (o.v) { const a = Math.floor(n / 4294967296); b.set([a >>> 24, a >>> 16 & 255, a >>> 8 & 255, a & 255], o.p); } const p = o.p + (o.v ? 4 : 0), c = n % 4294967296; b.set([c >>> 24 & 255, c >>> 16 & 255, c >>> 8 & 255, c & 255], p); };
@@ -21,17 +21,34 @@
     const t0 = performance.now(); r.requestData(); await espera(400); await cola; if (!F.length) return null; const ya = (performance.now() - t0) / 1000, fin = F[F.length - 1].s + (F.dura || 2), A = fin - de - ya, Z = fin - a - ya; let i = 0; while (i < F.length - 1 && F[i + 1].s <= A) i++; const l = F.slice(i).filter((x, k) => !k || x.s < Z); const base = l[0].s;
     return new Blob([ini, ...l.map(x => { const b = x.b.slice(); for (const o of horas(b)) escribe(b, o, o.n - base * TS[o.id]); return b; })], {type: 'video/mp4'});
   }
-  function para() { try { if (r && r.state !== 'inactive') r.stop(); } catch (e) {} if (s) s.getTracks().forEach(t => t.stop()); s = r = ini = null; F = []; res = new Uint8Array(0); TS = {}; vid = 0; }
+  // ---- que te vean jugar ----
+  // Un solo video hacia el servidor, el mismo de las jugadas, y solo mientras alguien mira. Sale con 80 segundos de retraso para que nadie sepa dónde estás ahora.
+  const RETRASO = 80; let ws = null, quiere = false, ido = -1, dije = 0, M = '', reloj = 0;
+  const paq = (t, seg, b) => { const o = new Uint8Array(9 + b.length); o[0] = t; new DataView(o.buffer).setFloat64(1, seg); o.set(b, 9); return o; };
+  function empuja(l, hasta) {
+    if (!quiere || !ws || ws.readyState !== 1 || !ini || !l.length || ws.bufferedAmount > 9e6) return;
+    if (ido < 0) { if (l[0].s > hasta) { if (Date.now() - dije > 900) { dije = Date.now(); ws.send(JSON.stringify({k: 'falta', s: Math.ceil(l[0].s - hasta)})); } return; } ws.send(JSON.stringify({k: 'mime', m: M})); ws.send(paq(0, 0, ini)); ido = hasta - 7; }
+    for (const x of l) if (x.s > ido && x.s <= hasta) { ws.send(paq(1, x.s, x.b)); ido = x.s; }
+  }
+  const toca = () => { if (F.length) empuja(F, F[F.length - 1].s - RETRASO); };
+  function calla() { clearInterval(reloj); const w = ws; ws = null; quiere = false; ido = -1; if (w) try { w.close(1000); } catch (e) {} }
+  function emite(u) {
+    calla(); if (!r) return; const w = ws = new WebSocket(u); w.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.k === 'manda') { quiere = true; ido = -1; toca(); } if (d.k === 'para') { quiere = false; ido = -1; } };
+    w.onopen = () => di('vivo:si'); w.onclose = () => { if (ws !== w) return; ws = null; quiere = false; di('vivo:no'); setTimeout(() => { if (r && !ws) di('pase'); }, 15000); };
+  }
+  // Al acabar la partida todavía faltan por salir los últimos 80 segundos: se mandan a su paso y luego se cierra.
+  function despide() { clearInterval(reloj); if (!ws) return; if (!quiere || !F.length || !ini) return calla(); const l = F.slice(), fin = l[l.length - 1].s, t0 = Date.now(), I = ini, w = ws; reloj = setInterval(() => { if (ws !== w) return clearInterval(reloj); const g = ini; ini = I; const van = (Date.now() - t0) / 1000; empuja(l, fin - RETRASO + van); ini = g; if (van > RETRASO + 3 || !quiere) calla(); }, 700); }
+  function para() { despide(); try { if (r && r.state !== 'inactive') r.stop(); } catch (e) {} if (s) s.getTracks().forEach(t => t.stop()); s = r = ini = null; F = []; res = new Uint8Array(0); TS = {}; vid = 0; }
   // hwnd: la ventana de Dota. Si Windows entrega otra, se suelta al momento sin grabar nada.
   async function empieza(hwnd, bits, prueba) {
-    para(); try {
+    calla(); para(); try {
       s = prueba || await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 30, max: 30}, width: {max: 1280}, height: {max: 720}, cursor: 'always'}, audio: true, systemAudio: 'include', windowAudio: 'window'}); const v = s.getVideoTracks()[0], q = /^window:(\d+):/.exec(v.label || '');
       if (hwnd && (!q || q[1] !== String(hwnd))) { const e = v.label; para(); return di('otra:' + e); }
-      const M = ['video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,opus', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4;codecs=avc1.4d0028', 'video/mp4;codecs=vp9,opus', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)); if (!M) { para(); return di('no:formato'); }
+      M = ['video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,opus', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4;codecs=avc1.4d0028', 'video/mp4;codecs=vp9,opus', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)); if (!M) { para(); return di('no:formato'); }
       r = new MediaRecorder(s, {mimeType: M, videoBitsPerSecond: bits || 3e6, audioBitsPerSecond: 96e3, videoKeyFrameIntervalDuration: 2000}); r.ondataavailable = e => { if (e.data.size) cola = cola.then(() => e.data.arrayBuffer()).then(b => traga(new Uint8Array(b))).catch(x => di('no:' + x.message)); }; r.onerror = e => di('no:' + (e.error && e.error.message)); v.onended = () => { para(); di('fin'); }; r.start(1000); di('va:' + M + ' | ' + v.label + ' | ' + s.getAudioTracks().length);
     } catch (e) { para(); di('no:' + e.name + ' ' + e.message); }
   }
   async function saca(nom, de, a) { if (!r) return di('no:sin grabar'); try { const b = await corta(de, a); if (!b) return di('no:vacio'); const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = nom; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); } catch (e) { di('no:' + e.message); } }
-  window.graba = {empieza, para, saca, corta, get n() { return [F.length, F.length ? F[0].s : 0, F.length ? F[F.length - 1].s : 0]; }};
+  window.graba = {empieza, para, saca, corta, emite, calla, get vivo() { return [ws ? ws.readyState : -1, quiere, ido]; }, get n() { return [F.length, F.length ? F[0].s : 0, F.length ? F[F.length - 1].s : 0]; }};
 })();
 </script></body>

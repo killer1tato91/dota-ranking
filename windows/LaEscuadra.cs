@@ -25,7 +25,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("12.0.0.0")]
 
 static class App {
-  public const int VERSION = 12;
+  public const int VERSION = 13;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -388,15 +388,23 @@ class Grabadora {
       c.ProcessFailed += delegate { va = false; lista = false; try { f.Dispose(); } catch { } }; var ya = new System.Threading.Tasks.TaskCompletionSource<bool>(); c.NavigationCompleted += (z, x) => ya.TrySetResult(x.IsSuccess); c.Navigate("https://graba.local/index.html"); lista = await ya.Task; return lista;
     } catch (Exception x) { Apunta("abre " + x.Message); try { if (f != null) f.Dispose(); } catch { } return false; } finally { abriendo = false; }
   }
-  void Mensaje(string m) { Apunta(m); if (m.StartsWith("va:", StringComparison.Ordinal)) va = true; else if (m == "fin" || m.StartsWith("no:", StringComparison.Ordinal) || m.StartsWith("otra:", StringComparison.Ordinal)) { if (!m.StartsWith("no:vacio", StringComparison.Ordinal)) va = false; } }
+  // Que te vean jugar: se pide un pase con la llave de la app y la grabadora se conecta. Solo si lo activaste.
+  public static bool Ven { get { return App.Lee("ven", "0") == "1"; } }
+  public void Cierra() { if (lista) { var t = Corre("graba.calla()", false); t.ContinueWith(x => { var y = x.Exception; }); } }
+  public void Emite() {
+    string ll = App.Llave; if (!va || !Ven || ll == "") return;
+    ThreadPool.QueueUserWorkItem(delegate { string t = ""; try { var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(App.Pide("/api/vivo/pase", "X-Llave", ll)); object v; if (d.TryGetValue("t", out v)) t = Convert.ToString(v); } catch (Exception x) { try { ui.BeginInvoke((Action)(() => Apunta("pase " + x.Message))); } catch { } return; }
+      if (!Regex.IsMatch(t, "^[0-9a-f]{48}$")) return; string u = Regex.Replace(App.Web, "^http", "ws") + "/api/vivo?t=" + t; try { ui.BeginInvoke((Action)(() => { if (!va || !Ven) return; var q = Corre("graba.emite('" + u + "')", false); q.ContinueWith(x => { var y = x.Exception; }); })); } catch { } });
+  }
+  void Mensaje(string m) { Apunta(m); if (m == "pase") { Emite(); return; } if (m.StartsWith("vivo:", StringComparison.Ordinal)) return; if (m.StartsWith("va:", StringComparison.Ordinal)) { va = true; Emite(); } else if (m == "fin" || m.StartsWith("no:", StringComparison.Ordinal) || m.StartsWith("otra:", StringComparison.Ordinal)) { if (!m.StartsWith("no:vacio", StringComparison.Ordinal)) va = false; } }
   void Corta(string c, DateTime de, DateTime a) {
-    if (!va) return; var y = DateTime.Now; double A = Math.Min(92, (y - de).TotalSeconds + 9), Z = Math.Max(0, (y - a).TotalSeconds - 5); string n = y.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "_" + c + "_" + Math.Max(0, heroe) + "_" + partida + ".mp4";
+    if (!va || App.Lee("graba", "0") != "1" && Environment.GetEnvironmentVariable("ESCUADRA_DOTA") == null) return; var y = DateTime.Now; double A = Math.Min(92, (y - de).TotalSeconds + 9), Z = Math.Max(0, (y - a).TotalSeconds - 5); string n = y.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "_" + c + "_" + Math.Max(0, heroe) + "_" + partida + ".mp4";
     var t = Corre("graba.saca('" + n + "'," + A.ToString("0.0", CultureInfo.InvariantCulture) + "," + Z.ToString("0.0", CultureInfo.InvariantCulture) + ")", true); t.ContinueWith(x => { if (x.Exception != null) Apunta("corta " + x.Exception.Message); });
   }
   async void Para() { if (!va) return; va = false; try { await Corre("graba.para()", false); } catch { } }
   // Lo grabado no pasa de 3 GB: se borra lo más viejo.
   static void Limpia() { try { var l = new List<FileInfo>(new DirectoryInfo(Carpeta).GetFiles("*.mp4")); l.Sort((a, b) => b.Name.CompareTo(a.Name)); long n = 0; foreach (var x in l) { n += x.Length; if (n > TOPE) x.Delete(); } } catch { } }
-  public static string Lista() { var l = new List<object>(); long n = 0; try { var z = new List<FileInfo>(new DirectoryInfo(Carpeta).GetFiles("*.mp4")); z.Sort((a, b) => b.Name.CompareTo(a.Name)); foreach (var x in z) if (Nombre.IsMatch(x.Name)) { n += x.Length; if (l.Count < 80) l.Add(new object[] { x.Name, x.Length }); } } catch { } return new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "on", App.Lee("graba", "0") == "1" ? 1 : 0 }, { "l", l }, { "n", n } }); }
+  public static string Lista() { var l = new List<object>(); long n = 0; try { var z = new List<FileInfo>(new DirectoryInfo(Carpeta).GetFiles("*.mp4")); z.Sort((a, b) => b.Name.CompareTo(a.Name)); foreach (var x in z) if (Nombre.IsMatch(x.Name)) { n += x.Length; if (l.Count < 80) l.Add(new object[] { x.Name, x.Length }); } } catch { } return new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "on", App.Lee("graba", "0") == "1" ? 1 : 0 }, { "ven", Ven ? 1 : 0 }, { "l", l }, { "n", n } }); }
   void Apunta(string t) { Dice = t; try { string p = Path.Combine(App.Dir, "graba.txt"); if (File.Exists(p) && new FileInfo(p).Length > 200000) File.Delete(p); File.AppendAllText(p, DateTime.Now.ToString("HH:mm:ss ") + t + "\r\n"); } catch { } }
   const string PAGINA = @"<!DOCTYPE html><meta charset='utf-8'><title>Grabadora</title><body><script>
 // Graba solo la ventana de Dota y guarda en memoria nada más que el último minuto y medio. Cuando la app lo pide, recorta ese trozo sin volver a comprimir y lo entrega.
@@ -412,7 +420,7 @@ class Grabadora {
   function traga(b) {
     res = une([res, b]); for (;;) { const c = cajas(res, 0, res.length); if (!c.length) return; const k = c[0];
       if (!ini) { const m = c.find(x => x.t === 'moov'); if (!m) return; ini = res.slice(0, m.f); lee(ini); res = res.slice(m.f); continue; }
-      if (k.t === 'moof') { const q = c[1]; if (!q || q.t !== 'mdat') return; const z = res.slice(k.i, q.f); res = res.slice(q.f); const h = horas(z), v = h.find(x => x.id === vid) || h[0]; if (v) F.push({s: v.n / TS[v.id], b: z}); const ul = F[F.length - 1].s; while (F.length > 2 && F[1].s < ul - GUARDA) F.shift(); continue; }
+      if (k.t === 'moof') { const q = c[1]; if (!q || q.t !== 'mdat') return; const z = res.slice(k.i, q.f); res = res.slice(q.f); const h = horas(z), v = h.find(x => x.id === vid) || h[0]; if (v) { F.push({s: v.n / TS[v.id], b: z}); toca(); } const ul = F[F.length - 1].s; while (F.length > 2 && F[1].s < ul - GUARDA) F.shift(); continue; }
       res = res.slice(k.f); }
   }
   const espera = t => new Promise(f => setTimeout(f, t)), escribe = (b, o, x) => { const n = Math.max(0, Math.round(x)); if (o.v) { const a = Math.floor(n / 4294967296); b.set([a >>> 24, a >>> 16 & 255, a >>> 8 & 255, a & 255], o.p); } const p = o.p + (o.v ? 4 : 0), c = n % 4294967296; b.set([c >>> 24 & 255, c >>> 16 & 255, c >>> 8 & 255, c & 255], p); };
@@ -421,18 +429,35 @@ class Grabadora {
     const t0 = performance.now(); r.requestData(); await espera(400); await cola; if (!F.length) return null; const ya = (performance.now() - t0) / 1000, fin = F[F.length - 1].s + (F.dura || 2), A = fin - de - ya, Z = fin - a - ya; let i = 0; while (i < F.length - 1 && F[i + 1].s <= A) i++; const l = F.slice(i).filter((x, k) => !k || x.s < Z); const base = l[0].s;
     return new Blob([ini, ...l.map(x => { const b = x.b.slice(); for (const o of horas(b)) escribe(b, o, o.n - base * TS[o.id]); return b; })], {type: 'video/mp4'});
   }
-  function para() { try { if (r && r.state !== 'inactive') r.stop(); } catch (e) {} if (s) s.getTracks().forEach(t => t.stop()); s = r = ini = null; F = []; res = new Uint8Array(0); TS = {}; vid = 0; }
+  // ---- que te vean jugar ----
+  // Un solo video hacia el servidor, el mismo de las jugadas, y solo mientras alguien mira. Sale con 80 segundos de retraso para que nadie sepa dónde estás ahora.
+  const RETRASO = 80; let ws = null, quiere = false, ido = -1, dije = 0, M = '', reloj = 0;
+  const paq = (t, seg, b) => { const o = new Uint8Array(9 + b.length); o[0] = t; new DataView(o.buffer).setFloat64(1, seg); o.set(b, 9); return o; };
+  function empuja(l, hasta) {
+    if (!quiere || !ws || ws.readyState !== 1 || !ini || !l.length || ws.bufferedAmount > 9e6) return;
+    if (ido < 0) { if (l[0].s > hasta) { if (Date.now() - dije > 900) { dije = Date.now(); ws.send(JSON.stringify({k: 'falta', s: Math.ceil(l[0].s - hasta)})); } return; } ws.send(JSON.stringify({k: 'mime', m: M})); ws.send(paq(0, 0, ini)); ido = hasta - 7; }
+    for (const x of l) if (x.s > ido && x.s <= hasta) { ws.send(paq(1, x.s, x.b)); ido = x.s; }
+  }
+  const toca = () => { if (F.length) empuja(F, F[F.length - 1].s - RETRASO); };
+  function calla() { clearInterval(reloj); const w = ws; ws = null; quiere = false; ido = -1; if (w) try { w.close(1000); } catch (e) {} }
+  function emite(u) {
+    calla(); if (!r) return; const w = ws = new WebSocket(u); w.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.k === 'manda') { quiere = true; ido = -1; toca(); } if (d.k === 'para') { quiere = false; ido = -1; } };
+    w.onopen = () => di('vivo:si'); w.onclose = () => { if (ws !== w) return; ws = null; quiere = false; di('vivo:no'); setTimeout(() => { if (r && !ws) di('pase'); }, 15000); };
+  }
+  // Al acabar la partida todavía faltan por salir los últimos 80 segundos: se mandan a su paso y luego se cierra.
+  function despide() { clearInterval(reloj); if (!ws) return; if (!quiere || !F.length || !ini) return calla(); const l = F.slice(), fin = l[l.length - 1].s, t0 = Date.now(), I = ini, w = ws; reloj = setInterval(() => { if (ws !== w) return clearInterval(reloj); const g = ini; ini = I; const van = (Date.now() - t0) / 1000; empuja(l, fin - RETRASO + van); ini = g; if (van > RETRASO + 3 || !quiere) calla(); }, 700); }
+  function para() { despide(); try { if (r && r.state !== 'inactive') r.stop(); } catch (e) {} if (s) s.getTracks().forEach(t => t.stop()); s = r = ini = null; F = []; res = new Uint8Array(0); TS = {}; vid = 0; }
   // hwnd: la ventana de Dota. Si Windows entrega otra, se suelta al momento sin grabar nada.
   async function empieza(hwnd, bits, prueba) {
-    para(); try {
+    calla(); para(); try {
       s = prueba || await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 30, max: 30}, width: {max: 1280}, height: {max: 720}, cursor: 'always'}, audio: true, systemAudio: 'include', windowAudio: 'window'}); const v = s.getVideoTracks()[0], q = /^window:(\d+):/.exec(v.label || '');
       if (hwnd && (!q || q[1] !== String(hwnd))) { const e = v.label; para(); return di('otra:' + e); }
-      const M = ['video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,opus', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4;codecs=avc1.4d0028', 'video/mp4;codecs=vp9,opus', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)); if (!M) { para(); return di('no:formato'); }
+      M = ['video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,opus', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4;codecs=avc1.4d0028', 'video/mp4;codecs=vp9,opus', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)); if (!M) { para(); return di('no:formato'); }
       r = new MediaRecorder(s, {mimeType: M, videoBitsPerSecond: bits || 3e6, audioBitsPerSecond: 96e3, videoKeyFrameIntervalDuration: 2000}); r.ondataavailable = e => { if (e.data.size) cola = cola.then(() => e.data.arrayBuffer()).then(b => traga(new Uint8Array(b))).catch(x => di('no:' + x.message)); }; r.onerror = e => di('no:' + (e.error && e.error.message)); v.onended = () => { para(); di('fin'); }; r.start(1000); di('va:' + M + ' | ' + v.label + ' | ' + s.getAudioTracks().length);
     } catch (e) { para(); di('no:' + e.name + ' ' + e.message); }
   }
   async function saca(nom, de, a) { if (!r) return di('no:sin grabar'); try { const b = await corta(de, a); if (!b) return di('no:vacio'); const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = nom; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); } catch (e) { di('no:' + e.message); } }
-  window.graba = {empieza, para, saca, corta, get n() { return [F.length, F.length ? F[0].s : 0, F.length ? F[F.length - 1].s : 0]; }};
+  window.graba = {empieza, para, saca, corta, emite, calla, get vivo() { return [ws ? ws.readyState : -1, quiere, ido]; }, get n() { return [F.length, F.length ? F[0].s : 0, F.length ? F[F.length - 1].s : 0]; }};
 })();
 </script></body>
 ";
@@ -464,7 +489,7 @@ class Ventana : Marco {
     var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
     m.Renderer = new ToolStripProfessionalRenderer(new Tinta()) { RoundedEdges = false }; m.ShowImageMargin = false; m.Font = new Font("Segoe UI", 10.5f); foreach (ToolStripItem x in m.Items) { x.ForeColor = App.Letra; x.Padding = new Padding(4, 5, 4, 5); }
     icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
-    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; modalReloj.Tick += delegate { Empuja(); }; gr = new Grabadora(this, Guardado); if (App.Lee("graba", "0") == "1" || Environment.GetEnvironmentVariable("ESCUADRA_DOTA") != null) gr.Pon(true); reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
+    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; modalReloj.Tick += delegate { Empuja(); }; gr = new Grabadora(this, Guardado); if (App.Lee("graba", "0") == "1" || Grabadora.Ven || Environment.GetEnvironmentVariable("ESCUADRA_DOTA") != null) gr.Pon(true); reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
     if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ESCUADRA_ENTRA"))) BeginInvoke((Action)Entra);
     if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "1") BeginInvoke((Action)Ajustes); if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "2") BeginInvoke((Action)Dota);
     if (Environment.GetEnvironmentVariable("ESCUADRA_AVISO") == "1") BeginInvoke((Action)(() => { new Tostada("Killer", T("te escribió un mensaje", "sent you a message"), T("Entra, que nos falta uno para la ranked. Ya estamos en el canal de voz.", "Come in, we need one more for ranked. We are already in the voice channel."), "1103884583", null, 90).Show(); }));
@@ -500,7 +525,7 @@ class Ventana : Marco {
   void Respaldo() { oculta = false; Show(); WindowState = FormWindowState.Normal; Activate(); }
   // Lo que pide la página: abrir los ajustes, conectar tu cuenta o enseñar los relojes sobre el juego.
   void Dice(string m) {
-    if (m == "modal:ok") { modal = ""; return; } if (m == "dota") { Dota(); return; } var aj = Regex.Match(m, "^pon:(sobre|avisa|nuevo|inicio|esquina|tam|ver|graba)=(\\d{1,3})$"); if (aj.Success) { Cambia(aj.Groups[1].Value, int.Parse(aj.Groups[2].Value)); return; }
+    if (m == "modal:ok") { modal = ""; return; } if (m == "dota") { Dota(); return; } var aj = Regex.Match(m, "^pon:(sobre|avisa|nuevo|inicio|esquina|tam|ver|graba|ven)=(\\d{1,3})$"); if (aj.Success) { Cambia(aj.Groups[1].Value, int.Parse(aj.Groups[2].Value)); return; }
     if (m == "clips") { Clips(); return; } if (m == "clips:carpeta") { try { Directory.CreateDirectory(Grabadora.Carpeta); Process.Start("explorer.exe", "\"" + Grabadora.Carpeta + "\""); } catch { } return; } if (m.StartsWith("clips:borra:", StringComparison.Ordinal) && Grabadora.Nombre.IsMatch(m.Substring(12))) { try { File.Delete(Path.Combine(Grabadora.Carpeta, m.Substring(12))); } catch { } Clips(); return; }
     if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza(false); else if (m == "reinicia") Reinicia(); else if (m == "entrar") Entra(); else if (m.StartsWith("bajado:", StringComparison.Ordinal)) { string f = m.Substring(7); if (File.Exists(f)) new Tostada(T("Descarga lista", "Download ready"), "La Escuadra", Path.GetFileName(f), "", delegate { try { Process.Start("explorer.exe", "/select,\"" + f + "\""); } catch { } }).Show(); } else if (Regex.IsMatch(m, "^quedan:\\d{1,2}$")) { libres = int.Parse(m.Substring(7)); pag.Quedan(libres); }
     else if (m == "cierra") { if (App.Lee("dicho", "") == "") { App.Pon("dicho", "1"); Globo(T("Sigo aquí", "Still here"), T("La Escuadra queda junto al reloj para avisarte.", "La Escuadra stays next to the clock to notify you."), ""); } }
@@ -550,14 +575,15 @@ class Ventana : Marco {
     if (pag != null && !pag.IsDisposed) pag.Di(modal);
   }
   string Estado() {
-    var d = new Dictionary<string, object>(); foreach (string k in new[] { "sobre", "avisa" }) d[k] = App.Lee(k, "1") == "1" ? 1 : 0; d["graba"] = App.Lee("graba", "0") == "1" ? 1 : 0; d["nuevo"] = App.Lee("nuevo", "0") == "1" ? 1 : 0; d["inicio"] = Seguro(() => App.Arranque) ? 1 : 0;
+    var d = new Dictionary<string, object>(); foreach (string k in new[] { "sobre", "avisa" }) d[k] = App.Lee(k, "1") == "1" ? 1 : 0; d["graba"] = App.Lee("graba", "0") == "1" ? 1 : 0; d["ven"] = Grabadora.Ven ? 1 : 0; d["nuevo"] = App.Lee("nuevo", "0") == "1" ? 1 : 0; d["inicio"] = Seguro(() => App.Arranque) ? 1 : 0;
     d["esquina"] = Capa.Num("esquina", 1, 0, 3); d["tam"] = Capa.Num("tam", 0, 0, 2); d["ver"] = Capa.Num("ver", 65, 20, 100); d["cuenta"] = App.Llave != "" ? 1 : 0; d["estado"] = estado.Text; return new JavaScriptSerializer().Serialize(d);
   }
   // Un ajuste cambiado en el cartel. Solo se aceptan estos nombres y valores.
   Grabadora gr; void Clips() { if (pag != null && !pag.IsDisposed) pag.Di("clips:" + Grabadora.Lista()); }
   void Guardado(string n, string c) { Clips(); new Tostada(c == "as" ? T("Pelea de support", "Support fight") : c == "mf" ? T("Clip para reírse", "A clip to laugh at") : c == "5" ? "Rampage" : c == "4" ? "Ultra kill" : T("Triple baja", "Triple kill"), "La Escuadra", T("Tu jugada quedó grabada. Pulsa para verla.", "Your play was recorded. Press to watch it."), "", delegate { Ve("#clips"); }).Show(); }
   void Cambia(string k, int v) {
-    if (k == "graba") { if (v > 1) return; App.Pon("graba", v.ToString()); gr.Pon(v == 1); Clips(); return; }
+    if (k == "graba") { if (v > 1) return; App.Pon("graba", v.ToString()); gr.Pon(v == 1 || Grabadora.Ven); Clips(); return; }
+    if (k == "ven") { if (v > 1) return; App.Pon("ven", v.ToString()); if (v == 1) { gr.Pon(true); gr.Emite(); } else { gr.Cierra(); gr.Pon(App.Lee("graba", "0") == "1"); } Clips(); return; }
     if (k == "inicio") { try { App.Arranque = v == 1; } catch { } return; }
     if (k == "ver" ? v < 20 || v > 100 : v > (k == "esquina" ? 3 : k == "tam" ? 2 : 1)) return; App.Pon(k, v.ToString()); if (k != "avisa") Prueba();
   }

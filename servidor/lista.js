@@ -9,7 +9,7 @@ import {personas, fijos, sesion} from "./personas.js";
 import {recoge} from "./recoge.js";
 import {gsi} from "./juego.js";
 import {app, exe} from "./app.js";
-import {Amigos} from "./amigos.js";
+import {Emision, Vivo, emision} from "./emision.js";
 import {stripe} from "./stripe.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
@@ -18,7 +18,8 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export class Lista extends Amigos {
+export {Vivo};
+export class Lista extends Emision {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -100,6 +101,7 @@ export default {
         return da({vale: await lista.recibe(yo, d.t, d.l.slice(0, 5), (await fijos(env)).has(yo))});
       }
       if (u.pathname === "/api/gsi") return await gsi(req, u, lista, da, de === ORIGENES[0]);   // Dota 2 en vivo, ver juego.js
+      if (["/api/vivo", "/api/vivo/pase", "/api/ver"].includes(u.pathname)) return await emision(req, u, env, lista, da, de === ORIGENES[0]);   // ver partidas en vivo, ver emision.js
       if (u.pathname === "/api/aviso") return req.headers.get("Upgrade") === "websocket" && req.headers.get("X-Llave") ? lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Aviso": req.headers.get("X-Llave").slice(0, 60)}}) : da({error: "llave"}, 403);   // la app espera avisos, ver app.js
       if (u.pathname === "/api/app/exe" && req.method === "GET") return await exe();
       if (["/api/app", "/api/app/pase", "/api/app/entra"].includes(u.pathname)) return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
