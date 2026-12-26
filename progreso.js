@@ -87,11 +87,13 @@
         L.manda({k: "ntd", l: [[m, z.sup ? 1 : 0, z.n, p.lh_t?.length > 10 ? p.lh_t[10] : null, x.version ? p.obs_placed ?? null : null, x.version ? p.camps_stacked ?? null : null]]});
         if (!x.version && !van && Date.now() / 1000 - x.start_time < 2 * DIA) await una("request/" + m, 1);
       }
+      // Las más nuevas de la lista son casi todas de evento o de menos de 20 minutos: se piden las de hace 3 a 20 horas. Los números de partida avanzan unos 16 por segundo.
+      const hasta = () => d.b ? "&less_than_match_id=" + Math.round(d.b[0] + (Date.now() / 1000 - (3 + Math.random() * 17) * 3600 - d.b[1]) * 15.8) : "";
       for (const k of d.mu || []) {
-        if (cuenta().n > 180 || Date.now() < calma) break; const l = await una(`publicMatches?min_rank=${k * 10}&max_rank=${k * 10 + (k === 8 ? 9 : 5)}`); if (!Array.isArray(l)) break;
-        for (const y of l.filter(q => q.lobby_type === 7 && q.duration > 1200).sort(() => Math.random() - .5).slice(0, 5)) {
+        if (cuenta().n > 180 || Date.now() < calma) break; const l = await una(`publicMatches?min_rank=${k * 10}&max_rank=${k * 10 + (k === 8 ? 9 : 5)}${hasta()}`); if (!Array.isArray(l)) break;
+        for (const y of l.filter(q => q.lobby_type === 7 && q.game_mode === 22 && q.duration > 1200).sort(() => Math.random() - .5).slice(0, 5)) {
           const x = await una("matches/" + y.match_id); if (x === null) break; if (!x || x.players?.length !== 10 || typeof x.radiant_win !== "boolean" || x.players.some(p => p.leaver_status > 1)) continue; const u = v => Number.isFinite(v) ? Math.min(1, Math.max(0, Math.round(v * 1000) / 1000)) : null;
-          L.manda({k: "nmu", m: x.match_id, l: x.players.map(p => { const z = notas.nota(p, x); return [Math.floor((p.rank_tier || 0) / 10), z.sup ? 1 : 0, (p.player_slot < 128) === x.radiant_win ? 1 : 0, ...["gold_per_min", "xp_per_min", "last_hits_per_min", "kills_per_min", "hero_damage_per_min", "tower_damage", "hero_healing_per_min"].map(q => u(p.benchmarks?.[q]?.pct)), u(z.par), u((p.deaths || 0) / (x.duration / 60) / .5), u(z.n / 100)]; })});
+          L.manda({k: "nmu", m: x.match_id, l: x.players.map(p => { const z = notas.nota(p, x); return [Math.floor((p.rank_tier || y.avg_rank_tier || 0) / 10), z.sup ? 1 : 0, (p.player_slot < 128) === x.radiant_win ? 1 : 0, ...["gold_per_min", "xp_per_min", "last_hits_per_min", "kills_per_min", "hero_damage_per_min", "tower_damage", "hero_healing_per_min"].map(q => u(p.benchmarks?.[q]?.pct)), u(z.par), u((p.deaths || 0) / (x.duration / 60) / .5), u(z.n / 100)]; })});
         }
       }
     } finally { corre = 0; }

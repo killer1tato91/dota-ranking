@@ -83,7 +83,7 @@ export class Normal extends Limpio {
   // Las partidas mías que faltan. Salen de la copia que ya trajo el recolector; de ahí se toma casi todo, así el navegador solo pone la nota, el puesto y lo que sale de la repetición.
   mias30(id) { const c = this.partidas(id), a = seg(); if (!c) return new Map(); return new Map(c.l.map(x => [x[0], Object.fromEntries(c.c.map((k, i) => [k, x[i]]))]).filter(([, m]) => m.start_time > a - 30 * DIA && [0, 7].includes(m.lobby_type) && m.game_mode !== 19 && m.game_mode !== 23 && m.duration >= 900 && m.radiant_win !== null)); }
   confia(id) { return this.nivel(id) >= 1; }
-  flojas() { const N = this.lee("normal", {n: {}}), cu = k => Math.min(N.n[k + "s"] || 0, N.n[k + "c"] || 0); return [1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => cu(a) - cu(b)).filter(k => cu(k) < 2000).slice(0, 2); }
+  flojas() { const N = this.lee("normal", {n: {}}), cu = k => Math.min(N.n[k + "s"] || 0, N.n[k + "c"] || 0); const hay = new Set(this.q("SELECT DISTINCT tier / 10 AS k FROM liga WHERE tier > 0").map(x => x.k)), va = k => cu(k) + (hay.has(k) ? 0 : 300); return [1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => va(a) - va(b)).filter(k => cu(k) < 2000).slice(0, 2); }   // primero las medallas de la gente de la página
   medallas() { const N = this.lee("normal", {n: {}, q: {}, p: [0, 0]}); return {c: CAM, n: N.n, q: N.q, prueba: N.p, notas: this.q("SELECT COUNT(*) AS n FROM notas")[0].n}; }
 }
 
@@ -91,7 +91,7 @@ Object.assign(ACCIONES, {
   // ¿Qué partidas mías faltan? r: las que ya tienen nota pero todavía sin leer la repetición.
   nt(w, s) {
     const M = this.mias30(s.id), ya = new Map(this.q("SELECT m, lh FROM notas WHERE id = ? AND at > ?", s.id, seg() - 31 * DIA).map(x => [x.m, x.lh])), l = [...M.values()].sort((a, b) => b.start_time - a.start_time);
-    this.da(w, {k: "nt", l: l.filter(m => !ya.has(m.match_id)).slice(0, 12).map(m => m.match_id), r: l.filter(m => ya.get(m.match_id) === null && m.start_time > seg() - 2 * DIA).slice(0, 4).map(m => m.match_id), mu: this.confia(s.id) ? this.flojas() : []});
+    this.da(w, {k: "nt", l: l.filter(m => !ya.has(m.match_id)).slice(0, 12).map(m => m.match_id), r: l.filter(m => ya.get(m.match_id) === null && m.start_time > seg() - 2 * DIA).slice(0, 4).map(m => m.match_id), mu: this.confia(s.id) ? this.flojas() : [], b: l[0] ? [l[0].match_id, l[0].start_time] : null});
   },
   ntd(w, s, d) {
     if (!Array.isArray(d.l) || d.l.length > 12) return; const M = this.mias30(s.id), ent = (x, a, b) => Number.isFinite(x) ? tope(Math.round(x), a, b) : null; let n = 0;
