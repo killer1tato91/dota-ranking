@@ -134,6 +134,7 @@ export default {
       return da({id, nombre: await lista.agrega(id, nombre), nuevo: true}, 201);
     } catch (e) {
       console.error(e);
+      if (req.method === "GET" && ["/api/entrar", "/api/steam"].includes(u.pathname)) return new Response(null, {status: 302, headers: {Location: "https://miescuadra.com/#servidor-descansa", "Cache-Control": "no-store"}});   // quien entra ve un aviso, no un error
       return da({error: "falla"}, 500);
     }
   }

@@ -18,7 +18,7 @@
   function pinta() {
     const a = document.getElementById("arma"); if (!a?.isConnected) return;
     let c = document.getElementById("gsi"); if (!arma.activo()) { c?.remove(); return; } if (!c || !c.isConnected) { c = document.createElement("details"); c.id = "gsi"; c.dataset.es = "1"; c.open = abierto; c.addEventListener("toggle", () => { abierto = c.open; }); html = ""; } if (a.nextElementSibling !== c) a.after(c);
-    const va = ult && Date.now() - ult < 70000, est = va ? otra ? T("Dota está abierto con otra cuenta de Steam", "Dota is open with another Steam account") : arma.vivo() ? T("leyendo tu partida", "reading your match") : T("Dota conectado, esperando partida", "Dota connected, waiting for a match") : T("sin conectar", "not connected");
+    const va = ult && Date.now() - ult < 330000, est = va ? otra ? T("Dota está abierto con otra cuenta de Steam", "Dota is open with another Steam account") : arma.vivo() ? T("leyendo tu partida", "reading your match") : T("Dota conectado, esperando partida", "Dota connected, waiting for a match") : T("sin conectar", "not connected");
     const h = `<summary>${T("Conectar con Dota 2", "Connect to Dota 2")}: <span class="${va && !otra ? "si" : ""}">${est}</span></summary>` + (!mio() ? `<p>${T("Primero entra con Steam en Mi perfil.", "First sign in with Steam in My profile.")}</p>` : `
 <p>${T("Así la página sabe tu reloj, tu héroe, tu oro y tus objetos. Se hace una sola vez, en la PC donde juegas.", "This way the page knows your clock, hero, gold and items. You do it once, on the PC you play on.")}</p>
 <ol><li><button data-gsi="1" class="go2">${T("Descargar mi archivo", "Download my file")}</button>${bajado ? ` ${T("Descargado.", "Downloaded.")}` : ""}</li>

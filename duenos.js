@@ -212,7 +212,7 @@ let yo = readJson(DKEY, null);
   // Arranque
   Object.keys(shared).forEach(k => { if (k[0] === "k") delete shared[k]; });
   Object.entries(readJson(CKEY, {})).forEach(([k, e]) => { if (forma(k, e)) shared[k] = e; });
-  const h = location.hash, AVISOS = {"entraste": "Entraste con Steam.", "steam-cancelado": "No entraste. Puedes intentarlo cuando quieras.", "steam-no-valido": "Steam no confirmó la entrada. Inténtalo otra vez.", "steam-no-responde": "Steam no contestó. Inténtalo en unos minutos.", "steam-muchos": "Demasiados intentos hoy desde tu conexión. Prueba mañana."};
+  const h = location.hash, AVISOS = {"entraste": "Entraste con Steam.", "steam-cancelado": "No entraste. Puedes intentarlo cuando quieras.", "steam-no-valido": "Steam no confirmó la entrada. Inténtalo otra vez.", "steam-no-responde": "Steam no contestó. Inténtalo en unos minutos.", "servidor-descansa": "Ahora mismo no se puede entrar. No es tu cuenta: es la página. Vuelve a intentarlo en un rato.", "steam-muchos": "Demasiados intentos hoy desde tu conexión. Prueba mañana."};
   const llega = AVISOS[h.slice(1)];
   if (llega || h.startsWith("#llave=")) history.replaceState(null, "", location.pathname);
   save();
