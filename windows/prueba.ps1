@@ -29,3 +29,7 @@ $p.Kill(); Start-Sleep 2; $env:ESCUADRA_WEB = 'https://miescuadra.com/mazmorra';
 $env:ESCUADRA_WEB = ''; $env:ESCUADRA_ENTRA = '8124'; $q = Start-Process .\LaEscuadra.exe -PassThru; $env:ESCUADRA_ENTRA = ''; Start-Sleep 15
 $m = (& curl.exe -s -i "http://127.0.0.1:8124/?t=malo") -join ' '; $r = (& curl.exe -s -i "http://127.0.0.1:8124/?t=$('ab' * 24)") -join ' '; "Mal: $m"; "Bien: $r"; Start-Sleep 1; & curl.exe -s -m 3 "http://127.0.0.1:8124/?t=$('ab' * 24)"; $otra = $LASTEXITCODE; $q.Refresh(); $cerro = $q.HasExited; if (!$cerro) { $q.Kill() }
 if ($m -notmatch '404' -or $r -notmatch '302' -or $r -notmatch 'Location: https://miescuadra.com/#app-lista' -or $otra -eq 0 -or $cerro) { throw 'No funciona entrar desde el navegador' }; $global:LASTEXITCODE = 0
+# Una copia descargada con otro nombre, como «LaEscuadra (3).exe», tambien se cierra cuando entra la version nueva.
+Get-Process | ? { $_.ProcessName -like 'LaEscuadra*' } | Stop-Process -Force; Start-Sleep 2; Copy-Item .\LaEscuadra.exe '.\LaEscuadra (3).exe'; $v = Start-Process '.\LaEscuadra (3).exe' -PassThru; Start-Sleep 12
+if ($v.HasExited) { throw 'La copia con otro nombre no abre' }; $q = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 12; $v.Refresh(); $q.Refresh(); "Copia con otro nombre: vieja cerrada $($v.HasExited), nueva abierta $(!$q.HasExited)"
+if (!$v.HasExited -or $q.HasExited) { throw 'La version nueva no cierra a la que tiene otro nombre' }; $q.Kill(); Start-Sleep 2

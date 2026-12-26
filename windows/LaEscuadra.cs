@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("9.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("10.0.0.0")]
 
 static class App {
-  public const int VERSION = 9;
+  public const int VERSION = 10;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -99,9 +99,9 @@ static class App {
     Corre(a);
   }
   [MethodImpl(MethodImplOptions.NoInlining)] static void Corre(string[] a) {
-    // Si se abre una descarga nueva, cierra la versión que esté abierta y ocupa su sitio.
+    // Si se abre una descarga nueva, cierra la versión que esté abierta y ocupa su sitio. El navegador puede haberla llamado «LaEscuadra (3)».
     bool descarga = !string.Equals(Application.ExecutablePath, Path.Combine(Dir, "LaEscuadra.exe"), StringComparison.OrdinalIgnoreCase);
-    if (descarga) try { int yo = Process.GetCurrentProcess().Id; foreach (var x in Process.GetProcessesByName("LaEscuadra")) if (x.Id != yo) { x.Kill(); x.WaitForExit(4000); } } catch { }
+    if (descarga) try { int yo = Process.GetCurrentProcess().Id; foreach (var x in Process.GetProcesses()) try { if (x.Id != yo && x.ProcessName.StartsWith("LaEscuadra", StringComparison.OrdinalIgnoreCase)) { x.Kill(); x.WaitForExit(4000); } } catch { } } catch { }
     ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; bool nueva; string prueba = Environment.GetEnvironmentVariable("ESCUADRA_WEB"); if (!string.IsNullOrEmpty(prueba)) Web = prueba;
     using (var m = new Mutex(true, "LaEscuadra-app", out nueva)) {
       var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "LaEscuadra-abre"); if (!nueva) { ev.Set(); return; }   // ya está abierta: se muestra la que hay
