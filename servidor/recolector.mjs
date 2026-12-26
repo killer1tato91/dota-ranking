@@ -14,17 +14,18 @@ const LL = process.env.LLAVE && crypto.createPrivateKey(fs.existsSync(process.en
 if (process.argv[2] === "llave") { console.log(WEB + "/#servidor=" + Buffer.from(crypto.createPublicKey(LL).export({format: "jwk"}).x, "base64url").toString("hex")); process.exit(0); }
 const F = LL ? "" : await firma();
 const quien = o => { if (!LL) return {Authorization: "Bearer " + F}; const t = Date.now(); return {"X-Firma": t + "." + crypto.sign(null, Buffer.from(`${o.method || "GET"}.${t}.${o.body || ""}`), LL).toString("base64url")}; };
-const web = async (o = {}) => { const r = await fetch(WEB + "/api/recoge", {...o, headers: {...quien(o), "Content-Type": "application/json", "User-Agent": "miescuadra-recolector"}, signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error("miescuadra.com contestó " + r.status); return r.json(); };
+const web = async (o = {}) => { const r = await fetch(WEB + "/api/recoge?n=1", {...o, headers: {...quien(o), "Content-Type": "application/json", "User-Agent": "miescuadra-recolector"}, signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error("miescuadra.com contestó " + r.status); return r.json(); };
+const EMPIEZA = Date.now(), TIEMPO = +(process.env.TIEMPO || (LL ? 200 : 390)) * 1000, queda = () => Date.now() - EMPIEZA < TIEMPO;
 let fallos = 0;
-async function dota(p) {
+async function dota(p, post) {
   for (let i = 0; i < 2; i++) {
-    await duerme(PAUSA); const r = await fetch(DOTA + p, {headers: {"User-Agent": "miescuadra.com"}, signal: AbortSignal.timeout(20000)}).catch(() => null);
+    await duerme(PAUSA); const r = await fetch(DOTA + p, {method: post ? "POST" : "GET", headers: {"User-Agent": "miescuadra.com"}, signal: AbortSignal.timeout(20000)}).catch(() => null);
     if (r?.ok) { fallos = 0; return r.json(); }
     console.log("OpenDota contestó", r?.status || "nada"); if (r?.status === 404) return null; await duerme(PAUSA * 8);
   }
   fallos++; return null;
 }
-const {ids, med} = await web(); if (!ids) { console.log(LL ? "Falta conectar este servidor: abre el enlace que dio el instalador." : "La página no aceptó la firma."); process.exit(3); } console.log("Por revisar:", ids.length);
+const {ids, med, notas = [], mu = [], cada = 0, b = null} = await web(); if (!ids) { console.log(LL ? "Falta conectar este servidor: abre el enlace que dio el instalador." : "La página no aceptó la firma."); process.exit(3); } console.log("Por revisar:", ids.length);
 let n = 0;
 for (const id of ids) {
   if (fallos > 2) { console.log("OpenDota pide calma. Se sigue en la próxima vuelta."); break; }
@@ -34,3 +35,21 @@ for (const id of ids) {
   try { n += (await web({method: "POST", body: JSON.stringify({id, l: o, med: t?.profile ? t.rank_tier ?? 0 : null})})).vale; } catch (e) { console.log(e.message); }
 }
 console.log("Al día:", n); if (ids.length && !n) process.exitCode = 1;
+
+// ---------- notas y lo normal en cada medalla (servidor/normal.js) ----------
+// De cada partida solo viaja lo que hace falta para la nota. Va en grupos de 10.
+const PC = ["gold_per_min", "xp_per_min", "last_hits_per_min", "kills_per_min", "hero_damage_per_min", "tower_damage", "hero_healing_per_min"];
+const corta = (m, media = 0) => ({match_id: m.match_id, start_time: m.start_time, duration: m.duration, radiant_win: m.radiant_win, version: m.version || 0, media, players: m.players.map(p => ({...Object.fromEntries(["player_slot", "hero_id", "kills", "deaths", "assists", "last_hits", "gold_per_min", "rank_tier"].map(k => [k, p[k] ?? 0])), ...(media ? {} : {account_id: p.account_id || 0, lh10: p.lh_t?.length > 10 ? p.lh_t[10] : null, obs_placed: p.obs_placed ?? null, camps_stacked: p.camps_stacked ?? null}), benchmarks: Object.fromEntries(PC.map(k => [k, {pct: p.benchmarks?.[k]?.pct ?? null}]))}))});
+const sirve = m => m?.players?.length === 10 && typeof m.radiant_win === "boolean"; let bolsa = {notas: [], no: [], muestra: []}, dadas = 0, leer = 0;
+async function manda(ya) { const k = bolsa.notas.length + bolsa.muestra.length + bolsa.no.length; if (!k || !ya && k < 10) return; const o = bolsa; bolsa = {notas: [], no: [], muestra: []}; try { dadas += (await web({method: "POST", body: JSON.stringify(o)})).vale; } catch (e) { console.log(e.message); } }
+for (const id of notas) {
+  if (fallos > 2 || !queda()) break; const m = await dota("matches/" + id); if (!sirve(m)) { if (!fallos) bolsa.no.push(id); await manda(); continue; } bolsa.notas.push(corta(m)); await manda();
+  // Sin leer la repetición faltan los wards y el minuto 10. Se pide y se mira en otra vuelta.
+  if (!m.version && Date.now() / 1000 - m.start_time < 2 * 86400 && leer < (LL ? 2 : 15)) { leer++; await dota("request/" + id, 1); }
+}
+// Las más nuevas de la lista son casi todas de evento: se piden las de hace 3 a 20 horas. Los números de partida avanzan unos 16 por segundo.
+for (const k of mu) {
+  if (fallos > 2 || !queda() || !b) break; const l = await dota(`publicMatches?min_rank=${k * 10}&max_rank=${k * 10 + (k === 8 ? 9 : 5)}&less_than_match_id=${Math.round(b[0] + (Date.now() / 1000 - (3 + Math.random() * 17) * 3600 - b[1]) * 15.8)}`); if (!Array.isArray(l)) continue;
+  for (const x of l.filter(q => q.lobby_type === 7 && q.game_mode === 22 && q.duration > 1200).slice(0, cada)) { if (fallos > 2 || !queda()) break; const m = await dota("matches/" + x.match_id); if (sirve(m) && !m.players.some(p => p.leaver_status > 1)) bolsa.muestra.push(corta(m, x.avg_rank_tier || k * 10)); await manda(); }
+}
+await manda(1); if (notas.length || mu.length) console.log("Notas:", notas.length, "encargadas. Entregadas:", dadas);

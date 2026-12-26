@@ -2,7 +2,8 @@
 // 1. De cada partida de alguien de la página se guarda su nota y sus números para siempre, para que vea si mejora. WS prog.
 // 2. Cada hora se miran unas pocas partidas clasificatorias públicas de todas las medallas y solo se suman a un reparto: no se guarda quién las jugó.
 //    GET /api/medallas → {c: [números], n: {"4s": cuántas}, q: {"4s": [[20 casillas]…]}}. La clave es medalla + s (support) o c (core).
-// Sin OPENDOTA_KEY el servidor no puede preguntar, así que ayuda la página abierta de cada quien: trae sus propias partidas y, si es del equipo, algunas de la muestra.
+// Sin OPENDOTA_KEY, OpenDota le contesta 429 a Cloudflare. Entonces las trae el recolector (recolector.mjs, en GitHub y en el servidor), sin que nadie tenga nada abierto.
+// La página abierta de cada quien solo lo adelanta: trae sus propias partidas y, si es del equipo, algunas de la muestra.
 // La fórmula de la nota es la misma de analisis.js. Se comprobó el 25 de diciembre de 2026 con 745 partidas de profesionales.
 import {Limpio} from "./limpio.js";
 import {ACCIONES} from "./sala.js";
@@ -22,11 +23,11 @@ export class Normal extends Limpio {
     q.exec("CREATE TABLE IF NOT EXISTS porver (m INTEGER PRIMARY KEY, at INTEGER NOT NULL, toca INTEGER NOT NULL, van INTEGER NOT NULL DEFAULT 0)");
   }
   anotaFicha(id, l) {
-    super.anotaFicha(id, l); if (!this.env.OPENDOTA_KEY) return;   // sin llave, OpenDota le contesta 429 a Cloudflare: las notas las traen los navegadores (nt, ntd, nmu)
+    super.anotaFicha(id, l);
     try {
       const a = seg(), ya = new Set(this.q("SELECT m FROM notas WHERE id = ? AND at > ?", id, a - 31 * DIA).map(x => x.m)); let nuevas = 0;
       for (const m of l) if (m.start_time > a - 30 * DIA && [0, 7].includes(m.lobby_type) && m.game_mode !== 19 && m.game_mode !== 23 && m.duration >= 900 && typeof m.radiant_win === "boolean" && !ya.has(m.match_id)) { const n = this.q("INSERT INTO porver (m, at, toca) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING m", m.match_id, m.start_time, a).length; nuevas += n; }
-      if (nuevas) this.despierta(Date.now() + 4000).catch(() => {});
+      if (nuevas && this.env.OPENDOTA_KEY) this.despierta(Date.now() + 4000).catch(() => {});
     } catch (e) { console.error(e); }
   }
   async alarm() {
@@ -56,7 +57,7 @@ export class Normal extends Limpio {
   }
   anotaNotas(m) {
     for (const p of m.players) {
-      if (!p.account_id || !this.carga().has(p.account_id)) continue; const z = nota(p, m), i = Array.isArray(p.lh_t) && p.lh_t.length > 10 ? p.lh_t[10] : null;
+      if (!p.account_id || !this.carga().has(p.account_id)) continue; const z = nota(p, m), i = Array.isArray(p.lh_t) && p.lh_t.length > 10 ? p.lh_t[10] : Number.isFinite(p.lh10) ? p.lh10 : null;
       this.q("INSERT INTO notas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id, m) DO UPDATE SET n = excluded.n, lh = COALESCE(excluded.lh, lh), w = COALESCE(excluded.w, w), ap = COALESCE(excluded.ap, ap)", p.account_id, m.match_id, m.start_time, p.hero_id || 0, (p.player_slot < 128) === m.radiant_win ? 1 : 0, z.sup ? 1 : 0, z.n, p.rank_tier || 0, p.kills || 0, p.deaths || 0, p.assists || 0, i, m.version ? p.obs_placed ?? null : null, m.version ? p.camps_stacked ?? null : null, m.duration, p.gold_per_min || 0);
     }
   }
@@ -71,7 +72,7 @@ export class Normal extends Limpio {
     }
     N.ids = N.ids.slice(-400); this.pone("normal", N);
   }
-  sumaUna(N, m) { this.sumaFilas(N, m.players.map(p => { const z = nota(p, m); return [Math.floor((p.rank_tier || 0) / 10), z.sup ? 1 : 0, (p.player_slot < 128) === m.radiant_win ? 1 : 0, ...MET.map(k => p.benchmarks?.[k]?.pct ?? null), z.par, tope((p.deaths || 0) / (m.duration / 60) / .5, 0, 1), z.n / 100]; })); }
+  sumaUna(N, m) { this.sumaFilas(N, m.players.map(p => { const z = nota(p, m); return [Math.floor((p.rank_tier || m.media || 0) / 10), z.sup ? 1 : 0, (p.player_slot < 128) === m.radiant_win ? 1 : 0, ...MET.map(k => p.benchmarks?.[k]?.pct ?? null), z.par, tope((p.deaths || 0) / (m.duration / 60) / .5, 0, 1), z.n / 100]; })); }
   sumaFilas(N, l) {
     const eq = [0, 0];
     for (const [me, sup, g, ...v] of l) {
@@ -84,6 +85,20 @@ export class Normal extends Limpio {
   mias30(id) { const c = this.partidas(id), a = seg(); if (!c) return new Map(); return new Map(c.l.map(x => [x[0], Object.fromEntries(c.c.map((k, i) => [k, x[i]]))]).filter(([, m]) => m.start_time > a - 30 * DIA && [0, 7].includes(m.lobby_type) && m.game_mode !== 19 && m.game_mode !== 23 && m.duration >= 900 && m.radiant_win !== null)); }
   confia(id) { return this.nivel(id) >= 1; }
   flojas() { const N = this.lee("normal", {n: {}}), cu = k => Math.min(N.n[k + "s"] || 0, N.n[k + "c"] || 0); const hay = new Set(this.q("SELECT DISTINCT tier / 10 AS k FROM liga WHERE tier > 0").map(x => x.k)), va = k => cu(k) + (hay.has(k) ? 0 : 300); return [1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => va(a) - va(b)).filter(k => cu(k) < 2000).slice(0, 2); }   // primero las medallas de la gente de la página
+  // Lo que se le encarga al recolector. En GitHub, muchas por vuelta; en el servidor, pocas, porque comparte el cupo de OpenDota con ESCUDO.
+  encargo(poco) {
+    const a = seg(); this.q("DELETE FROM porver WHERE van > 3 OR at < ?", a - 31 * DIA); this.q("DELETE FROM notas WHERE id NOT IN (SELECT id FROM marcas)"); for (const id of this.ocultos()) this.q("DELETE FROM notas WHERE id = ?", id);
+    const u = this.q("SELECT m, at FROM porver ORDER BY at DESC LIMIT 1")[0];
+    return {notas: this.q("SELECT m FROM porver WHERE toca <= ? ORDER BY van, at DESC LIMIT ?", a, poco ? 8 : 160).map(x => x.m), mu: this.flojas(), cada: poco ? 2 : 24, b: u ? [u.m, u.at] : null};
+  }
+  // Partidas recortadas que manda el recolector, ya con la firma comprobada. La nota se calcula aquí.
+  entrega(d) {
+    const bien = m => m && Number.isInteger(m.match_id) && Number.isInteger(m.start_time) && m.duration > 300 && typeof m.radiant_win === "boolean" && Array.isArray(m.players) && m.players.length === 10 && m.players.every(p => p && Number.isInteger(p.player_slot)); let n = 0; const a = seg();
+    for (const m of (d.notas || []).slice(0, 40)) { if (!bien(m)) continue; this.anotaNotas(m); n++; if (m.version || m.start_time < a - 2 * DIA) this.q("DELETE FROM porver WHERE m = ?", m.match_id); else this.q("UPDATE porver SET van = van + 1, toca = ? WHERE m = ?", a + 3600, m.match_id); }
+    for (const m of (d.no || []).slice(0, 200)) if (Number.isInteger(m)) this.q("UPDATE porver SET van = van + 1, toca = ? WHERE m = ?", a + 3600, m);
+    if (d.muestra?.length) { const N = this.lee("normal", {n: {}, q: {}, p: [0, 0], ids: []}); for (const m of d.muestra.slice(0, 40)) if (bien(m) && !N.ids.includes(m.match_id)) { N.ids.push(m.match_id); this.sumaUna(N, m); n++; } N.ids = N.ids.slice(-400); this.pone("normal", N); }
+    return n;
+  }
   medallas() { const N = this.lee("normal", {n: {}, q: {}, p: [0, 0]}); return {c: CAM, n: N.n, q: N.q, prueba: N.p, notas: this.q("SELECT COUNT(*) AS n FROM notas")[0].n}; }
 }
 

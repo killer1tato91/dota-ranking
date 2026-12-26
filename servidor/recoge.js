@@ -66,9 +66,10 @@ export class Recoge extends Equipo {
 export async function recoge(req, env, lista, da, fuera, fijos) {
   const t = req.method === "POST" && +(req.headers.get("Content-Length") || 1e9) <= 2e6 ? await req.text() : "";
   if (!await esGithub(req, env) && !await esServidor(req, lista, t)) return req.method === "GET" ? da(await lista.pulso()) : da({error: "firma"}, 401);
-  if (req.method === "GET") return da(await lista.pendientes(await fuera(), [...await fijos(env)]));
+  if (req.method === "GET") { const p = await lista.pendientes(await fuera(), [...await fijos(env)]); return da(new URL(req.url).searchParams.get("n") ? {...p, ...await lista.encargo(!!req.headers.get("X-Firma"))} : p); }   // n=1: el recolector que también trae notas, ver normal.js
   if (!t) return da({error: "datos"}, 400);
   let d = null; try { d = JSON.parse(t); } catch (e) {}
+  if (Array.isArray(d?.notas) || Array.isArray(d?.muestra)) return da({vale: await lista.entrega(d)});
   if (!Number.isInteger(d?.id) || !Array.isArray(d.l) || d.l.length > 5000 || !d.l.every(x => x && Number.isInteger(x.match_id) && Number.isInteger(x.start_time) && Number.isInteger(x.player_slot))) return da({error: "datos"}, 400);
   return da({vale: await lista.guarda(d.id, d.l, d.med)});
 }
