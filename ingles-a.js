@@ -55,6 +55,7 @@ iohz OpenDota did not respond.
 kfv2 Updated
 Actualizado ~|Updated ~
 Falta activar los datos de: ~|Match data is off for: ~
+Falta activar tus datos de Dota 2|Turn on your Dota 2 match data
 eeld In Dota 2: Settings → Social → "Expose Public Match Data".
 7de2 Then play a match and come back here.
 4891 We turned it on, look for matches

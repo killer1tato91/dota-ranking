@@ -226,7 +226,7 @@ function news() {
     const ev = every[0];
     if (ev && isEvent(ev)) add(ev.start_time + 1, "", `${N} jugó ${kindOf(ev)}`, `${kdaText(ev)} con ${heroName(ev.hero_id)}, ${won(ev) ? "victoria" : "derrota"}. ${joke("evento", ev.match_id)} No cuenta para el ranking.`, "desvelado", ev);
     if (!r.length) {
-      if (p.hidden && !ev) add(0, "", `${N} esconde sus partidas`, `${joke("oculta", p.id + today)} Que active los datos públicos.`, "fantasma");
+      if (p.hidden && !ev && window.perfil?.mio?.() && p.id === yo.id) add(0, "", `${N} esconde sus partidas`, `${joke("oculta", p.id + today)} Que active los datos públicos.`, "fantasma");
       return;
     }
     const m = r[0], id = m.match_id, hero = heroName(m.hero_id), type = kindOf(m);

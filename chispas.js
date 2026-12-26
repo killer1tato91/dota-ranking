@@ -18,7 +18,7 @@
     rayo: {n: 12, nace: (w, h) => ({x: R() * w, y: R() < .5 ? R() * 14 : h - R() * 14, f: R() * TAU, l: 0, m: .4 + R()}), paso(p, d) { p.l += d; return p.l < p.m; }, pinta(g, p) { luz(g, p.x, p.y, 6, "#9fd0ff", 1 - p.l / p.m); }, mas(g, t, w, h, m) { if (!(m.z > 0) && R() < .05) { m.z = 4; m.q = R() < .5; m.x = R() * w * .7; } if (m.z > 0) { m.z--; const y = m.q ? 7 : h - 7; for (const [c, a] of [["#6fb0ff", 4], ["#ffffff", 1.3]]) { g.strokeStyle = c; g.lineWidth = a; g.globalAlpha = .9; g.beginPath(); g.moveTo(m.x, y); for (let i = 1; i <= 12; i++) g.lineTo(m.x + w * .3 * i / 12, y + (R() - .5) * 13); g.stroke(); } g.globalAlpha = 1; } }}
   };
   // Tarjetas de lista: solo se mueven con el ratón encima, para gastar poco. La portada va siempre en movimiento.
-  const CALMA = "#jug li:not(:first-child) .jcar,.npe .n:not(.port)";
+  const CALMA = "#jug li:not(:first-child) .jcar,.npe .n:not(.port),.pmo .pm:not(:first-child)";
   const ojo = new IntersectionObserver(l => l.forEach(x => { const m = vivos.get(x.target); if (m) m.ve = x.isIntersecting; }), {rootMargin: "30px"});
   function pon(caja, tipo, k = 1) { const f = FX[tipo]; if (!f || caja.querySelector(":scope>canvas.chi")) return; const c = document.createElement("canvas"); c.className = "chi" + (f.nor ? " nor" : ""); caja.append(c); vivos.set(c, {f, k, p: [], g: c.getContext("2d"), ve: false}); ojo.observe(c); }
   let antes = 0, cada = 30, lento = 0;

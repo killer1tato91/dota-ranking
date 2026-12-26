@@ -97,9 +97,9 @@ details.ensteam summary .ico,.ensteam .face img{border-radius:50%;box-shadow:0 0
   // Dota no deja que una página cambie el ajuste. Se abre el juego, se enseña dónde está y se vigila hasta que quede.
   let guia = 0, buscando = 0;
   const nota = () => {
-    const l = data ? data.players.filter(p => p.hidden) : [], n = $("note");
+    const l = data && window.perfil?.mio?.() ? data.players.filter(p => p.hidden && p.id === yo.id) : [], n = $("note");   // solo a su dueño
     if (!l.length || !n) return;
-    const h = `<div class="note" data-mia="1"><b>Falta activar los datos de: ${l.map(p => esc(p.name)).join(", ")}</b>${guia ? `<ol style="margin:8px 0;padding-left:22px"><li>En Dota 2, toca el engranaje de arriba a la izquierda.</li><li>Entra en Opciones y busca la parte Social.</li><li>Marca «Exponer datos públicos de partidas».</li><li>Juega una partida.</li></ol><p role="status">Déjala abierta. La página revisa sola cada minuto y te avisa cuando quede.</p>` : `<p>Es una casilla dentro de Dota 2. ${movil ? "Se activa en la PC." : "El botón abre Steam y Dota 2 aunque estén cerrados, y aquí te dice dónde está."}</p>`}<div class="bar" style="margin:0">${movil ? "" : `<a class="go2" data-guia="1" href="steam://run/570">${guia ? "Abrir Dota 2 otra vez" : "Abrir Dota 2 y activarlo"}</a>`}<button data-f="1">Ya está, buscar ahora</button></div></div>`;
+    const h = `<div class="note" data-mia="1"><b>Falta activar tus datos de Dota 2</b>${guia ? `<ol style="margin:8px 0;padding-left:22px"><li>En Dota 2, toca el engranaje de arriba a la izquierda.</li><li>Entra en Opciones y busca la parte Social.</li><li>Marca «Exponer datos públicos de partidas».</li><li>Juega una partida.</li></ol><p role="status">Déjala abierta. La página revisa sola cada minuto y te avisa cuando quede.</p>` : `<p>Es una casilla dentro de Dota 2. ${movil ? "Se activa en la PC." : "El botón abre Steam y Dota 2 aunque estén cerrados, y aquí te dice dónde está."}</p>`}<div class="bar" style="margin:0">${movil ? "" : `<a class="go2" data-guia="1" href="steam://run/570">${guia ? "Abrir Dota 2 otra vez" : "Abrir Dota 2 y activarlo"}</a>`}<button data-f="1">Ya está, buscar ahora</button></div></div>`;
     if (n.dataset.h !== h || !n.querySelector("[data-mia]")) { n.dataset.h = h; n.innerHTML = h; }
   };
   async function vigila() {
