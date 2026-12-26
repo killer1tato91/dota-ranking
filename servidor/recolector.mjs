@@ -14,7 +14,7 @@ const LL = process.env.LLAVE && crypto.createPrivateKey(fs.existsSync(process.en
 if (process.argv[2] === "llave") { console.log(WEB + "/#servidor=" + Buffer.from(crypto.createPublicKey(LL).export({format: "jwk"}).x, "base64url").toString("hex")); process.exit(0); }
 const F = LL ? "" : await firma();
 const quien = o => { if (!LL) return {Authorization: "Bearer " + F}; const t = Date.now(); return {"X-Firma": t + "." + crypto.sign(null, Buffer.from(`${o.method || "GET"}.${t}.${o.body || ""}`), LL).toString("base64url")}; };
-const web = async (o = {}) => { const r = await fetch(WEB + "/api/recoge?n=1", {...o, headers: {...quien(o), "Content-Type": "application/json", "User-Agent": "miescuadra-recolector"}, signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error("miescuadra.com contestó " + r.status); return r.json(); };
+const web = async (o = {}) => { const r = await fetch(WEB + "/api/recoge?n=1&j=1", {...o, headers: {...quien(o), "Content-Type": "application/json", "User-Agent": "miescuadra-recolector"}, signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error("miescuadra.com contestó " + r.status); return r.json(); };
 const EMPIEZA = Date.now(), TIEMPO = +(process.env.TIEMPO || (LL ? 200 : 390)) * 1000, queda = () => Date.now() - EMPIEZA < TIEMPO;
 let fallos = 0;
 async function dota(p, post) {
@@ -40,12 +40,33 @@ console.log("Al día:", n); if (ids.length && !n) process.exitCode = 1;
 // De cada partida solo viaja lo que hace falta para la nota. Va en grupos de 10.
 const PC = ["gold_per_min", "xp_per_min", "last_hits_per_min", "kills_per_min", "hero_damage_per_min", "tower_damage", "hero_healing_per_min"];
 const corta = (m, media = 0) => ({match_id: m.match_id, start_time: m.start_time, duration: m.duration, radiant_win: m.radiant_win, version: m.version || 0, media, players: m.players.map(p => ({...Object.fromEntries(["player_slot", "hero_id", "kills", "deaths", "assists", "last_hits", "gold_per_min", "rank_tier"].map(k => [k, p[k] ?? 0])), ...(media ? {} : {account_id: p.account_id || 0, lh10: p.lh_t?.length > 10 ? p.lh_t[10] : null, obs_placed: p.obs_placed ?? null, camps_stacked: p.camps_stacked ?? null}), benchmarks: Object.fromEntries(PC.map(k => [k, {pct: p.benchmarks?.[k]?.pct ?? null}]))}))});
+// Las jugadas: 3, 4 o 5 bajas seguidas, 10 sin morir, Aegis robada y remontadas. Es igual a la de jugadas.js de la página.
+function sacaJugadas(m, de) {
+  const P = m.players || [], rad = p => p.player_slot < 128, out = [], num = (a, b) => a - b; if (!m.version) return out;
+  const kl = P.map(p => (p.kills_log || []).map(x => [de(x.key), x.time]).filter(x => x[0]).sort((a, b) => a[1] - b[1])), cae = P.map(p => kl.flatMap((l, i) => rad(P[i]) === rad(p) ? [] : l.filter(x => x[0] === p.hero_id).map(x => x[1])).sort(num)), adv = m.radiant_gold_adv || [];
+  P.forEach((p, i) => {
+    if (!p.account_id) return; const l = kl[i], s = rad(p) ? 1 : -1, g = rad(p) === m.radiant_win ? 1 : 0;
+    const pon = (c, v, k) => {
+      const t0 = k[0][1], t1 = k.at(-1)[1], usa = new Map(), pel = (m.teamfights || []).filter(f => f.start - 3 <= t1 && f.end + 5 >= t0); let d = 0, o = 0; for (const f of pel) { d += f.players?.[i]?.damage || 0; o += f.players?.[i]?.gold_delta || 0; }
+      const K = k.map(([h, t]) => { const q = P.findIndex(x => x.hero_id === h && rad(x) !== rad(p)), f = pel.find(f => f.start - 3 <= t && f.end + 5 >= t), l = Object.entries(f?.players?.[q]?.deaths_pos || {}).flatMap(([x, y]) => Object.keys(y).map(z => [+x, +z])), n = usa.get(h) || 0; usa.set(h, n + 1); return l[n] ? [h, t, ...l[n]] : [h, t]; });
+      const vive = cae[i].some(t => t >= t0 && t <= t1 + 5) ? 0 : 1, q = Math.round((adv[Math.floor(Math.max(0, t0) / 60)] || 0) * s); out.push({id: p.account_id, h: p.hero_id, t: t0, c, v: Math.round(v + (c !== "ra" && vive ? 8 : 0) + (q < -5000 ? 8 : 0)), g, x: {k: K, d, o, s: vive, q}});
+    };
+    let a = []; const cierra = () => { if (a.length > 2) pon(a.length > 4 ? "5" : String(a.length), {3: 40, 4: 65, 5: 100}[a.length] || 100 + a.length * 2, a); a = []; }; for (const x of l) { if (a.length && x[1] - a.at(-1)[1] > 18) cierra(); a.push(x); } cierra();
+    // Diez o más bajas sin morir.
+    let r = [], mejor = []; for (const x of l) { if (r.length && cae[i].some(t => t > r.at(-1)[1] && t <= x[1])) r = []; r.push(x); if (r.length > mejor.length) mejor = [...r]; } if (mejor.length > 9) { pon("ra", Math.min(90, 46 + mejor.length * 2), mejor.slice(-5)); out.at(-1).x.n = mejor.length; }
+  });
+  for (const o of m.objectives || []) if (o.type === "CHAT_MESSAGE_AEGIS_STOLEN") { const p = P.find(x => x.player_slot === o.player_slot); if (p?.account_id) out.push({id: p.account_id, h: p.hero_id, t: o.time, c: "ro", v: 62, g: rad(p) === m.radiant_win ? 1 : 0, x: {k: [], q: Math.round((adv[Math.floor(o.time / 60)] || 0) * (rad(p) ? 1 : -1))}}); }
+  // Remontada: el equipo que ganó llegó a estar 10 mil de oro abajo. Sale una sola, para el primero que esté en la página.
+  const w = m.radiant_win ? 1 : -1, pe = Math.min(...adv.map(x => x * w), 0); if (pe <= -10000) { const t = adv.findIndex(x => x * w === pe) * 60; for (const p of P.filter(p => p.account_id && rad(p) === m.radiant_win).sort((a, b) => (b.kills + b.assists) / Math.max(1, b.deaths) - (a.kills + a.assists) / Math.max(1, a.deaths))) out.push({id: p.account_id, h: p.hero_id, t, c: "re", v: Math.round(Math.min(98, 50 + (-pe - 10000) / 500)), g: 1, x: {k: [], q: pe, a: adv.slice(0, 120).map(x => Math.round(x * w / 100))}}); }
+  return out;
+}
+let heroes = null; const jug = async m => { if (!m.version) return []; if (!heroes) { const l = await dota("heroes"); if (!Array.isArray(l)) return undefined; heroes = new Map(l.map(h => [h.name, h.id])); } try { return sacaJugadas(m, k => heroes.get(k)); } catch (e) { console.log("jugadas", e.message); return []; } };
 const sirve = m => m?.players?.length === 10 && typeof m.radiant_win === "boolean"; let bolsa = {notas: [], no: [], muestra: []}, dadas = 0, leer = 0;
 async function manda(ya) { const k = bolsa.notas.length + bolsa.muestra.length + bolsa.no.length; if (!k || !ya && k < 10) return; const o = bolsa; bolsa = {notas: [], no: [], muestra: []}; try { dadas += (await web({method: "POST", body: JSON.stringify(o)})).vale; } catch (e) { console.log(e.message); } }
 for (const id of notas) {
-  if (fallos > 2 || !queda()) break; const m = await dota("matches/" + id); if (!sirve(m)) { if (!fallos) bolsa.no.push(id); await manda(); continue; } bolsa.notas.push(corta(m)); await manda();
+  if (fallos > 2 || !queda()) break; const m = await dota("matches/" + id); if (!sirve(m)) { if (!fallos) bolsa.no.push(id); await manda(); continue; } bolsa.notas.push({...corta(m), ju: await jug(m)}); await manda();
   // Sin leer la repetición faltan los wards y el minuto 10. Se pide y se mira en otra vuelta.
-  if (!m.version && Date.now() / 1000 - m.start_time < 2 * 86400 && leer < (LL ? 2 : 15)) { leer++; await dota("request/" + id, 1); }
+  if (!m.version && Date.now() / 1000 - m.start_time < 7 * 86400 && leer < (LL ? 2 : 25)) { leer++; await dota("request/" + id, 1); }
 }
 // Las más nuevas de la lista son casi todas de evento: se piden las de hace 3 a 20 horas. Los números de partida avanzan unos 16 por segundo.
 for (const k of mu) {

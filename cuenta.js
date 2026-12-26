@@ -10,6 +10,10 @@
 </style>`);
   const STEAM = '<svg class="fot" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="13.500" r="6" fill="#f3eaf6"/><path fill="#f3eaf6" d="M6.500 30Q8 21.500 18 21.500T29.500 30Q24.500 35 18 35T6.500 30Z"/></svg>';
   const b = document.createElement("button"); b.type = "button"; b.id = "micuenta"; b.dataset.v = "perfil"; b.dataset.es = "1"; const i = $("idioma"); i ? i.before(b) : top.append(b);
+  // La suscripción, siempre a la vista para quien no la tiene. Lleva a los tres planes.
+  { const EN = !!window.idioma?.en, t = EN ? "Subscribe" : "Suscribirme", q = document.createElement("button"); q.type = "button"; q.id = "bsusc"; q.dataset.es = "1"; q.hidden = true; q.setAttribute("aria-label", t); q.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M3 7l5 4 4-7 4 7 5-4-2 11H5L3 7Zm2 13h14v2H5v-2Z"/></svg><span>${t}</span>`; b.before(q);
+    document.head.insertAdjacentHTML("beforeend", "<style>#bsusc{display:inline-flex;align-items:center;gap:7px;min-height:0;padding:7px 15px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffe08a,#f0a92e);color:#331a3c;font-weight:700;font-size:16px;white-space:nowrap}#bsusc:hover{background:#ffe9a8}#bsusc[hidden]{display:none}.top:not(:has(#appfija)) #bsusc:not([hidden]){margin-left:auto}.top:has(#bsusc:not([hidden])) #micuenta{margin-left:0!important}@media(max-width:700px){#bsusc{padding:8px 10px}#bsusc span{display:none}}</style>");
+    q.onclick = () => { view = "premios"; draw(); scrollTo(0, 0); }; const mira = () => { q.hidden = !!window.suscrito?.(); }; setTimeout(mira, 3500); setInterval(mira, 4000); }
   let hecho = "";
   function pinta() {
     const mio = window.perfil?.mio?.() ? yo.id : 0, p = mio && data?.players.find(x => x.id === mio), img = p?.img || (mio && readJson("dota-foto", {})[mio]) || "", n = mio ? censor(p?.name || cfg.name || "") : "", k = [mio, img, n].join("|");

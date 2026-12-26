@@ -20,7 +20,7 @@ export class Normal extends Limpio {
   constructor(ctx, env) {
     super(ctx, env); const q = ctx.storage.sql;
     q.exec("CREATE TABLE IF NOT EXISTS vistos (id INTEGER PRIMARY KEY, v TEXT NOT NULL)"); q.exec("CREATE TABLE IF NOT EXISTS notas (id INTEGER NOT NULL, m INTEGER NOT NULL, at INTEGER NOT NULL, h INTEGER NOT NULL, g INTEGER NOT NULL, s INTEGER NOT NULL, n INTEGER NOT NULL, med INTEGER NOT NULL, k INTEGER NOT NULL, d INTEGER NOT NULL, a INTEGER NOT NULL, lh INTEGER, w INTEGER, ap INTEGER, du INTEGER NOT NULL, oro INTEGER NOT NULL, PRIMARY KEY (id, m))"); q.exec("CREATE INDEX IF NOT EXISTS notas_cuando ON notas (id, at)");
-    q.exec("CREATE TABLE IF NOT EXISTS porver (m INTEGER PRIMARY KEY, at INTEGER NOT NULL, toca INTEGER NOT NULL, van INTEGER NOT NULL DEFAULT 0)");
+    q.exec("CREATE TABLE IF NOT EXISTS porver (m INTEGER PRIMARY KEY, at INTEGER NOT NULL, toca INTEGER NOT NULL, van INTEGER NOT NULL DEFAULT 0)"); try { q.exec("ALTER TABLE porver ADD COLUMN j INTEGER NOT NULL DEFAULT 0"); } catch (e) {}   // j: solo le falta sacar las jugadas
   }
   anotaFicha(id, l) {
     super.anotaFicha(id, l);
@@ -86,15 +86,15 @@ export class Normal extends Limpio {
   confia(id) { return this.nivel(id) >= 1; }
   flojas() { const N = this.lee("normal", {n: {}}), cu = k => Math.min(N.n[k + "s"] || 0, N.n[k + "c"] || 0); const hay = new Set(this.q("SELECT DISTINCT tier / 10 AS k FROM liga WHERE tier > 0").map(x => x.k)), va = k => cu(k) + (hay.has(k) ? 0 : 300); return [1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => va(a) - va(b)).filter(k => cu(k) < 2000).slice(0, 2); }   // primero las medallas de la gente de la página
   // Lo que se le encarga al recolector. En GitHub, muchas por vuelta; en el servidor, pocas, porque comparte el cupo de OpenDota con ESCUDO.
-  encargo(poco) {
+  encargo(poco, j) {
     const a = seg(); this.q("DELETE FROM porver WHERE van > 3 OR at < ?", a - 31 * DIA); this.q("DELETE FROM notas WHERE id NOT IN (SELECT id FROM marcas)"); for (const id of this.ocultos()) this.q("DELETE FROM notas WHERE id = ?", id);
     const u = this.q("SELECT m, at FROM porver ORDER BY at DESC LIMIT 1")[0];
-    return {notas: this.q("SELECT m FROM porver WHERE toca <= ? ORDER BY van, at DESC LIMIT ?", a, poco ? 8 : 160).map(x => x.m), mu: this.flojas(), cada: poco ? 2 : 24, b: u ? [u.m, u.at] : null};
+    return {notas: this.q(`SELECT m FROM porver WHERE toca <= ?${j ? "" : " AND j = 0"} ORDER BY van, at DESC LIMIT ?`, a, poco ? 8 : 160).map(x => x.m), mu: this.flojas(), cada: poco ? 2 : 24, b: u ? [u.m, u.at] : null};
   }
   // Partidas recortadas que manda el recolector, ya con la firma comprobada. La nota se calcula aquí.
   entrega(d) {
     const bien = m => m && Number.isInteger(m.match_id) && Number.isInteger(m.start_time) && m.duration > 300 && typeof m.radiant_win === "boolean" && Array.isArray(m.players) && m.players.length === 10 && m.players.every(p => p && Number.isInteger(p.player_slot)); let n = 0; const a = seg();
-    for (const m of (d.notas || []).slice(0, 40)) { if (!bien(m)) continue; this.anotaNotas(m); n++; if (m.version || m.start_time < a - 2 * DIA) this.q("DELETE FROM porver WHERE m = ?", m.match_id); else this.q("UPDATE porver SET van = van + 1, toca = ? WHERE m = ?", a + 3600, m.match_id); }
+    for (const m of (d.notas || []).slice(0, 40)) { if (!bien(m)) continue; this.anotaNotas(m); n++; if (m.ju) this.anotaJugadas?.(m); else if (m.version && m.start_time > a - 14 * DIA) { this.q("UPDATE porver SET j = 1, van = 0, toca = ? WHERE m = ?", a, m.match_id); continue; } if (m.version || m.start_time < a - (m.ju ? 7 : 2) * DIA) this.q("DELETE FROM porver WHERE m = ?", m.match_id); else this.q("UPDATE porver SET van = van + 1, toca = ? WHERE m = ?", a + 3600, m.match_id); }
     for (const m of (d.no || []).slice(0, 200)) if (Number.isInteger(m)) this.q("UPDATE porver SET van = van + 1, toca = ? WHERE m = ?", a + 3600, m);
     if (d.muestra?.length) { const N = this.lee("normal", {n: {}, q: {}, p: [0, 0], ids: []}); for (const m of d.muestra.slice(0, 40)) if (bien(m) && !N.ids.includes(m.match_id)) { N.ids.push(m.match_id); this.sumaUna(N, m); n++; } N.ids = N.ids.slice(-400); this.pone("normal", N); }
     return n;

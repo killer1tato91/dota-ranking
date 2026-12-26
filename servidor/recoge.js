@@ -66,7 +66,7 @@ export class Recoge extends Equipo {
 export async function recoge(req, env, lista, da, fuera, fijos) {
   const t = req.method === "POST" && +(req.headers.get("Content-Length") || 1e9) <= 2e6 ? await req.text() : "";
   if (!await esGithub(req, env) && !await esServidor(req, lista, t)) return req.method === "GET" ? da(await lista.pulso()) : da({error: "firma"}, 401);
-  if (req.method === "GET") { const p = await lista.pendientes(await fuera(), [...await fijos(env)]); return da(new URL(req.url).searchParams.get("n") ? {...p, ...await lista.encargo(!!req.headers.get("X-Firma"))} : p); }   // n=1: el recolector que también trae notas, ver normal.js
+  if (req.method === "GET") { const p = await lista.pendientes(await fuera(), [...await fijos(env)]); return da(new URL(req.url).searchParams.get("n") ? {...p, ...await lista.encargo(!!req.headers.get("X-Firma"), !!new URL(req.url).searchParams.get("j"))} : p); }   // n=1: el recolector que también trae notas, ver normal.js
   if (!t) return da({error: "datos"}, 400);
   let d = null; try { d = JSON.parse(t); } catch (e) {}
   if (Array.isArray(d?.notas) || Array.isArray(d?.muestra)) return da({vale: await lista.entrega(d)});
