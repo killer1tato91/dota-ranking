@@ -21,8 +21,9 @@
     const a = l.filter(n => vale(idDe(n.who))); mias = a.length; return solo ? a : [...a, ...l.filter(n => !a.includes(n))];
   };
   lastHtml = () => {
-    if (!aparta()) return last0(); const p = data.players, con = p.filter(x => recent[x.id]?.length), hace = x => -recent[x.id][0].start_time, a = con.filter(x => vale(x.id)), b = solo ? [] : con.filter(x => !vale(x.id)).sort((x, y) => hace(x) - hace(y));
-    try { data.players = [...a, ...b.slice(0, Math.max(0, 8 - a.length))]; return last0(); } finally { data.players = p; }
+    // Solo tú y los que sigues, nunca toda la página: con mil jugadores la lista no tendría fin. Sin entrar con Steam salen las 8 más recientes.
+    if (!miId()) return last0(); const p = data.players, en = window.idioma?.en;
+    try { data.players = p.filter(x => vale(x.id)); return last0() + (sigo.size ? "" : `<p class="dim" data-es="1">${en ? "Follow other players to see their matches here." : "Sigue a otros jugadores para ver aquí sus partidas."}</p>`); } finally { data.players = p; }
   };
   const puedeAvisar = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   const esIphone = /iPhone|iPad/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;

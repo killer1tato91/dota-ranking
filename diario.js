@@ -254,7 +254,7 @@ function lastHtml() {
   const r = data.players.filter(p => recent[p.id]?.length).sort((a, b) => recent[b.id][0].start_time - recent[a.id][0].start_time).slice(0, 8);
   return "<h2>Última partida</h2>" + (r.map(p => {
     const m = recent[p.id][0];
-    const c = window.epico?.cara(m.hero_id); return `<div class="n u ${won(m) ? "good" : "bad"}">${c ? `<img class="uh" data-hv="${esc(window.epico.slug(m.hero_id))}" src="${c}" alt="">` : ""}<b>${esc(p.name)}: ${won(m) ? "victoria" : "derrota"}</b><p>${esc(heroName(m.hero_id))}, ${kdaText(m)}</p><span class="dim">Tipo: ${kindOf(m)}. ${Math.round(m.duration / 60)} min, ${ago(m.start_time)}. </span><a class="dim" href="https://www.opendota.com/matches/${m.match_id}" target="_blank" rel="noopener">Ver partida</a>${window.tarjeta?.boton(p.id, m.match_id) || ""}</div>`;
+    const c = window.epico?.cara(m.hero_id); return `<div class="n u ${won(m) ? "good" : "bad"}"${c ? ` style="--h:url(${c})"` : ""}><b>${esc(p.name)}: ${won(m) ? "victoria" : "derrota"}</b><p>${esc(heroName(m.hero_id))}, ${kdaText(m)}</p><span class="dim">Tipo: ${kindOf(m)}. ${Math.round(m.duration / 60)} min, ${ago(m.start_time)}. </span><a class="dim" href="https://www.opendota.com/matches/${m.match_id}" target="_blank" rel="noopener">Ver partida</a>${window.tarjeta?.boton(p.id, m.match_id) || ""}</div>`;
   }).join("") || "<p>Nadie tiene partidas visibles todavía.</p>");
 }
 

@@ -2,7 +2,8 @@
 (() => {
   "use strict";
   document.head.insertAdjacentHTML("beforeend", `<style>
-#tj{border:0;border-radius:16px;background:var(--panel);color:var(--text);padding:14px;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}#tj::backdrop{background:#1a0a20cc}#tj img{display:block;width:100%;max-height:calc(100dvh - 190px);object-fit:contain;border-radius:10px}#tj .bar{margin:12px 0 0}#tj p{margin:10px 0 0}
+#tj{border:0;border-radius:16px;background:var(--panel);color:var(--text);padding:14px;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}#tj::backdrop{background:#1a0a20cc}#tj .cv{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:4/5;width:min(100%,calc((100dvh - 190px)*.8));margin:0 auto;border-radius:10px}#tj .cv>.ca{position:absolute;inset:0;width:100%;height:100%}#tj .cv>.fr{z-index:3}#tj .cv>.chi{z-index:2}
+#tj .cv>.th{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);max-width:none;object-fit:contain;z-index:1;filter:var(--f) drop-shadow(-6px 9px 12px #000b);-webkit-mask:linear-gradient(90deg,transparent,#000 5% 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}#tj .bar{margin:12px 0 0}#tj p{margin:10px 0 0}
 .tjb{min-height:32px;padding:3px 10px;font-size:14px;margin-left:8px}.n .tjb{display:block;margin:6px 0 0}
 @media(min-width:1000px){.top{row-gap:4px}.top #tabs{order:5;flex:1 1 100%;gap:2px}#tabs button{padding:6px clamp(5px,.56vw,11px);font-size:clamp(14px,1.02vw,15.5px)}.top #idioma{margin-left:auto}}
 </style>`);
@@ -16,8 +17,9 @@
     return l[mix("tarjeta" + m.match_id) % l.length];
   }
   // El héroe se pide a este mismo sitio (ver /api/heroe en servidor/lista.js) y se guarda por si se hace otra tarjeta.
-  const fotos = new Map(), heroe = h => { const g = window.compras?.POR?.get(h)?.s || slugs[h]; if (!g) return Promise.resolve(null); if (!fotos.has(h)) fotos.set(h, new Promise(si => { const i = new Image(), t = setTimeout(() => si(null), 9000); i.onload = () => { clearTimeout(t); si(i); }; i.onerror = () => { clearTimeout(t); fotos.delete(h); si(null); }; i.src = "/api/heroe/" + encodeURIComponent(g); })); return fotos.get(h); };
-  async function dibuja(p, m) {
+  const fotos = new Map(), slug = h => window.compras?.POR?.get(h)?.s || slugs[h] || "", heroe = h => { const g = slug(h); if (!g) return Promise.resolve(null); if (!fotos.has(h)) fotos.set(h, new Promise(si => { const i = new Image(), t = setTimeout(() => si(null), 9000); i.onload = () => { clearTimeout(t); si(i); }; i.onerror = () => { clearTimeout(t); fotos.delete(h); si(null); }; i.src = "/api/heroe/" + encodeURIComponent(g); })); return fotos.get(h); };
+  // Con «capas» no devuelve la imagen, sino el fondo y el frente por separado y el sitio del héroe, para que se mueva en medio.
+  async function dibuja(p, m, capas) {
     await Promise.all([`900 100px ${G}`, `700 40px ${F}`, `500 40px ${F}`].map(f => document.fonts.load(f, "Victoria á 0"))).catch(() => {});
     const c = document.createElement("canvas"), x = c.getContext("2d"), g = won(m); c.width = W; c.height = H;
     const cabe = (t, f, max, tam) => { do x.font = f.replace("#", tam); while (x.measureText(t).width > max && (tam -= 2) > 20); return tam; };
@@ -30,14 +32,15 @@
     x.save(); x.translate(690, 470); x.globalAlpha = .2; x.fillStyle = a; for (let i = 0; i < 22; i++) { const t = i / 22 * Math.PI * 2, w = .05 + az() * .07; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(t - w) * 1500, Math.sin(t - w) * 1500); x.lineTo(Math.cos(t + w) * 1500, Math.sin(t + w) * 1500); x.fill(); } x.restore();
     x.fillStyle = rad(690, 470, 620, [0, a + "cc"], [.35, a + "55"], [1, a + "00"]); x.fillRect(0, 0, W, H);
     // El héroe, tal como sale en Dota.
-    const foto = await heroe(m.hero_id); if (foto) {
+    const foto = await heroe(m.hero_id); let fondo = null, caja = null; if (capas) { fondo = document.createElement("canvas"); fondo.width = W; fondo.height = H; fondo.getContext("2d").drawImage(c, 0, 0); x.clearRect(0, 0, W, H); } if (foto) {
       // Se quita el borde vacío de la imagen, para que la cabeza siempre quede dentro.
       const q = 120, z = document.createElement("canvas"), y = z.getContext("2d", {willReadFrequently: true}); z.width = z.height = q; y.drawImage(foto, 0, 0, q, q); const d = y.getImageData(0, 0, q, q).data; let x0 = q, y0 = q, x1 = 0, y1 = 0; for (let i = 0; i < q * q; i++) if (d[i * 4 + 3] > 40) { const X = i % q, Y = i / q | 0; x0 = Math.min(x0, X); x1 = Math.max(x1, X + 1); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y + 1); } if (x1 <= x0) { x0 = y0 = 0; x1 = y1 = q; }
-      const fx = x0 / q * foto.width, fy = y0 / q * foto.height, fw = (x1 - x0) / q * foto.width, fh = (y1 - y0) / q * foto.height, e = Math.min(860 / fh, 900 / fw), w = fw * e, h = fh * e;
-      x.save(); x.shadowColor = "#000c"; x.shadowBlur = 60; x.shadowOffsetX = -18; x.shadowOffsetY = 26; if (!g) x.filter = "saturate(.72) brightness(.9)"; x.drawImage(foto, fx, fy, fw, fh, Math.min(W + 40 - w, 740 - w / 2), Math.max(70, 900 - h), w, h); x.restore(); }
+      const fx = x0 / q * foto.width, fy = y0 / q * foto.height, fw = (x1 - x0) / q * foto.width, fh = (y1 - y0) / q * foto.height, e = Math.min(860 / fh, 900 / fw), w = fw * e, h = fh * e, px = Math.min(W + 40 - w, 740 - w / 2), py = Math.max(70, 900 - h);
+      if (capas) caja = [(px - fx * e) / W, (py - fy * e) / H, foto.width * e / W, foto.height * e / H]; else {
+      x.save(); x.shadowColor = "#000c"; x.shadowBlur = 60; x.shadowOffsetX = -18; x.shadowOffsetY = 26; if (!g) x.filter = "saturate(.72) brightness(.9)"; x.drawImage(foto, fx, fy, fw, fh, px, py, w, h); x.restore(); } }
     // Sombras para que se lea y brasas que suben.
     x.fillStyle = lin(0, 520, 0, H, [0, k + "00"], [.36, k + "e6"], [.6, k], [1, k]); x.fillRect(0, 500, W, H - 500); x.fillStyle = lin(0, 0, 620, 0, [0, k + "f2"], [1, k + "00"]); x.fillRect(0, 0, 620, H); x.fillStyle = lin(0, 0, 0, 160, [0, k + "88"], [1, k + "00"]); x.fillRect(0, 0, W, 160);
-    x.save(); x.globalCompositeOperation = "lighter"; for (let i = 0; i < 130; i++) { const X = az() * W, Y = az() * H, bajo = Y > 860, R = 1.5 + az() ** 4 * (bajo ? 3 : 11); x.globalAlpha = (.25 + az() * .6) * (bajo ? .5 : 1); x.fillStyle = rad(X, Y, R * 2.6, [0, "#fff"], [.3, a], [1, a + "00"]); x.fillRect(X - R * 3, Y - R * 3, R * 6, R * 6); } x.restore();
+    if (!capas) { x.save(); x.globalCompositeOperation = "lighter"; for (let i = 0; i < 130; i++) { const X = az() * W, Y = az() * H, bajo = Y > 860, R = 1.5 + az() ** 4 * (bajo ? 3 : 11); x.globalAlpha = (.25 + az() * .6) * (bajo ? .5 : 1); x.fillStyle = rad(X, Y, R * 2.6, [0, "#fff"], [.3, a], [1, a + "00"]); x.fillRect(X - R * 3, Y - R * 3, R * 6, R * 6); } x.restore(); }
     // Un tajo de luz cruza la tarjeta.
     x.save(); x.globalCompositeOperation = "lighter"; x.globalAlpha = .5; x.fillStyle = lin(0, 905, W, 800, [0, a + "00"], [.4, a], [.62, "#fff"], [1, a + "00"]); x.beginPath(); x.moveTo(0, 915); x.quadraticCurveTo(W * .6, 868, W, 792); x.quadraticCurveTo(W * .6, 874, 0, 919); x.fill(); x.restore();
     const brillo = (t, X, Y, f, col, al, luz = a) => { x.save(); x.shadowColor = luz; x.shadowBlur = 38; di(t, X, Y, f, col, al); x.shadowColor = "#000"; x.shadowBlur = 8; x.shadowOffsetY = 4; di(t, X, Y, f, col, al); x.restore(); };
@@ -53,6 +56,7 @@
     di("miescuadra.com", 76, 1302, `900 48px ${G}`, "#ffc94d"); di(T("Tu ranking de Dota 2"), W - 76, 1300, `500 32px ${F}`, "#d9cbe2", "right");
     // El marco: dos líneas de metal con las esquinas marcadas.
     x.lineJoin = "miter"; x.strokeStyle = lin(0, 0, W, H, [0, "#fff3c4"], [.3, a], [.6, b], [1, "#fff3c4"]); x.lineWidth = 10; const mar = (o, q) => { x.beginPath(); x.moveTo(o + q, o); x.lineTo(W - o, o); x.lineTo(W - o, H - o - q); x.lineTo(W - o - q, H - o); x.lineTo(o, H - o); x.lineTo(o, o + q); x.closePath(); x.stroke(); }; mar(16, 60); x.lineWidth = 2; mar(34, 56);
+    if (capas) return {fondo, frente: c, caja, foto, tono: g ? r >= 5 ? "fuego" : "oro" : m.deaths >= 10 ? "veneno" : "sangre", filtro: g ? "saturate(1)" : "saturate(.72) brightness(.9)"};
     return new Promise(si => c.toBlob(si, "image/png"));
   }
   const botones = () => { const f = hecha && new File([hecha.b], "partida.png", {type: "image/png"}), si = f && navigator.canShare?.({files: [f]}); return `<div class="bar">${si ? '<button class="go2" data-tjs="1">Compartir</button>' : ""}<button ${si ? "" : 'class="go2"'} data-tjd="1">Descargar imagen</button>${!si && window.ClipboardItem ? '<button data-tjc="1">Copiar imagen</button>' : ""}<button data-tjx="1">Cerrar</button></div><p id="tjmsg" role="status"></p>`; };
@@ -60,8 +64,9 @@
     const q = busca(id, mid); if (!q) return; hecha = null;
     d.innerHTML = '<p>Haciendo la tarjeta…</p><div class="bar"><button data-tjx="1">Cerrar</button></div>'; if (!d.open) d.showModal();
     try {
-      const b = await dibuja(...q); if (!b || !d.open) return; URL.revokeObjectURL(url); url = URL.createObjectURL(b); hecha = {b};
-      const alt = `${censor(q[0].name)}: ${won(q[1]) ? "victoria" : "derrota"}, ${kdaText(q[1])}`; d.innerHTML = `<img src="${url}" alt="${esc(alt)}">${botones()}`; d.querySelector(".go2")?.focus();
+      const [b, v] = await Promise.all([dibuja(...q), dibuja(...q, true)]); if (!b || !d.open) return; URL.revokeObjectURL(url); url = URL.createObjectURL(b); hecha = {b};
+      const alt = `${censor(q[0].name)}: ${won(q[1]) ? "victoria" : "derrota"}, ${kdaText(q[1])}`; d.innerHTML = `<div class="cv" role="img" aria-label="${esc(alt)}" data-hf="${v.tono}" data-hfn="1.6"${v.caja ? ` style="--f:${v.filtro};${["x", "y", "w", "h"].map((k, i) => `--${k}:${(v.caja[i] * 100).toFixed(2)}%`).join(";")}"` : ""}>${v.caja ? `<img class="th" data-hv="${esc(slug(q[1].hero_id))}" src="${esc(v.foto.src)}" alt="">` : ""}</div>${botones()}`;
+      const cv = d.querySelector(".cv"); v.fondo.className = "ca"; v.frente.className = "ca fr"; cv.prepend(v.fondo); cv.append(v.frente); d.querySelector(".go2")?.focus();
     } catch (e) { d.innerHTML = '<p>No se pudo hacer la tarjeta.</p><div class="bar"><button data-tjx="1">Cerrar</button></div>'; }
   }
   const boton = (id, m, t = "Tarjeta") => `<button class="tjb" data-tj="${id}:${m}">${t}</button>`;
