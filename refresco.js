@@ -12,7 +12,7 @@ details.ensteam summary .ico,.ensteam .face img{border-radius:50%;box-shadow:0 0
   const CAMPOS = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min", "hero_damage", "tower_damage", "lobby_type", "game_mode"];
   const visto = {};
   let ocupado = false, ultimo = 0;
-  const hora = () => { if (ultimo && $("when")) $("when").textContent = "Al día a las " + new Date(ultimo).toLocaleTimeString("es", {hour: "2-digit", minute: "2-digit"}) + ". Se actualiza sola."; };
+  const hora = () => { if (ultimo && $("when")) $("when").textContent = "Al día a las " + new Date(ultimo).toLocaleTimeString("es", {hour: "2-digit", minute: "2-digit"}) + (data?.players.some(p => p.copia) ? ". OpenDota no responde ahora: algunos datos son la copia que guardamos." : ". Se actualiza sola."); };
   async function pone(id) {
     visto[id] = Date.now();
     const l = await get(`players/${id}/recentMatches`), p = data?.players.find(x => x.id === id);

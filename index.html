@@ -151,9 +151,17 @@ function parseId(t) {
 
 async function get(path, tries = 5) {
   const r = await fetch(API + path);
-  if (r.status === 429 && tries) { $("when").textContent = "Son muchos jugadores, OpenDota pide ir más despacio. Sigue cargando…"; await new Promise(f => setTimeout(f, 15000)); return get(path, tries - 1); }
+  if (r.status === 429 && tries) { $("when").textContent = "Son muchos jugadores, OpenDota pide ir más despacio. Sigue cargando…"; await new Promise(f => setTimeout(f, 15000)); return get(path, Math.min(tries, 2) - 1); }
   if (!r.ok) throw new Error(r.status);
   return r.json();
+}
+// Si OpenDota no contesta, vale lo último que guardó nuestro servidor (servidor/limpio.js).
+async function copia(id, name) {
+  try {
+    const r = await fetch("https://miescuadra.com/api/partidas?id=" + id, {signal: AbortSignal.timeout(12000)}); if (!r.ok) return null; const d = await r.json();
+    const m = d.l.map(x => Object.fromEntries(d.c.map((k, i) => [k, k === "radiant_win" ? x[i] === null ? null : !!x[i] : x[i]]))).filter(x => x.radiant_win !== null);
+    return {id, name, tier: d.tier || 0, copia: d.at, rec: m.slice(0, 20), m: m.filter(x => x.game_mode !== 19 && ![4, 12].includes(x.lobby_type))};
+  } catch (e) { return null; }
 }
 let loadNo = 0;
 async function load(force) {
@@ -168,7 +176,7 @@ async function load(force) {
   const f = ["hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min", "hero_damage", "tower_damage", "lobby_type", "game_mode"].map(x => "&project=" + x).join("");
   try {
     const heroes = c?.heroes || {};
-    if (!c) (await get("heroes")).forEach(h => heroes[h.id] = [h.localized_name, h.roles || []]);
+    if (!c) await get("heroes").then(l => l.forEach(h => heroes[h.id] = [h.localized_name, h.roles || []])).catch(() => { for (const h of window.compras?.HE || []) heroes[h.id] = [h.n, []]; });
     const players = await Promise.all(want.map(async ([id, name]) => {
       if (have.has(id)) return {...have.get(id), name};
       try {
@@ -176,7 +184,7 @@ async function load(force) {
         const m = raw.filter(x => x.radiant_win !== null).sort((a, b) => b.start_time - a.start_time);
         return {id, name, nick: p.profile?.personaname, img: p.profile?.avatarfull, hidden: !!p.profile?.fh_unavailable,
           tier: p.rank_tier || 0, rec: m.slice(0, 20), m: m.filter(x => x.game_mode !== 19 && ![4, 12].includes(x.lobby_type))};
-      } catch (e) { return {id, name, tier: 0, m: [], rec: [], error: true}; }
+      } catch (e) { return await copia(id, name) || {id, name, tier: 0, m: [], rec: [], error: true}; }
     }));
     if (no !== loadNo) return;
     data = {at: c?.at || Date.now(), heroes, players}; cup = null;
@@ -386,6 +394,6 @@ start();
 </script>
 <script src="diario.js?v=5"></script>
 <script src="sala.js?v=7"></script>
-<script src="mazo.js?v=6"></script><script src="fondo.js?v=2"></script><script src="vivo.js?v=1"></script><script src="taberna.js?v=1"></script><script src="puestos.js?v=2"></script><script src="torneos.js?v=5"></script><script src="esquina.js?v=1"></script><script src="teatro.js?v=2"></script><script src="compacto.js?v=2"></script><script src="endota.js?v=3"></script><script src="duenos.js?v=7"></script><script src="sorteo.js?v=1"></script><script src="chispas.js?v=2"></script><script src="fondos.js?v=2"></script><script src="racha.js?v=2"></script><script src="rachas.js?v=1"></script><script src="transmitir.js?v=3"></script><script src="moneda.js?v=14"></script><script src="ganar.js?v=7"></script><script src="mercado.js?v=5"></script><script src="refresco.js?v=3"></script><script src="lista.js?v=5"></script><script src="mundial.js?v=3"></script><script src="comparar.js?v=1"></script><script src="relojes.js?v=6"></script><script src="lobby.js?v=7"></script><script src="pases.js?v=2"></script><script src="seguir.js?v=7"></script><script src="liga.js?v=1"></script><script src="equipo.js?v=2"></script><script src="bolsa.js?v=4"></script><script src="canje.js?v=7"></script><script src="tarjeta.js?v=4"></script><script src="premio.js?v=5"></script><script src="compras.js?v=2"></script><script src="arma.js?v=2"></script><script src="conecta.js?v=1"></script><script src="app.js?v=6"></script><script src="misiones.js?v=8"></script><script src="eventos.js?v=1"></script><script src="arte.js?v=3"></script><script src="cartas.js?v=3"></script><script src="vida.js?v=4"></script><script src="avanzado.js?v=2"></script><script src="hondo.js?v=1"></script><script src="adorno.js?v=8"></script><script src="epico.js?v=1"></script><script src="gemas-arte.js?v=1"></script><script src="gemas.js?v=1"></script><script src="probador.js?v=2"></script><script src="clanes.js?v=4"></script><script src="buscar.js?v=1"></script><script src="privado.js?v=4"></script><script src="ayuda.js?v=1"></script><script src="bajar.js?v=2"></script><script src="inicio.js?v=5"></script><script src="cuenta.js?v=1"></script>
+<script src="mazo.js?v=6"></script><script src="fondo.js?v=2"></script><script src="vivo.js?v=1"></script><script src="taberna.js?v=1"></script><script src="puestos.js?v=2"></script><script src="torneos.js?v=5"></script><script src="esquina.js?v=1"></script><script src="teatro.js?v=2"></script><script src="compacto.js?v=2"></script><script src="endota.js?v=3"></script><script src="duenos.js?v=7"></script><script src="sorteo.js?v=1"></script><script src="chispas.js?v=2"></script><script src="fondos.js?v=2"></script><script src="racha.js?v=2"></script><script src="rachas.js?v=1"></script><script src="transmitir.js?v=3"></script><script src="moneda.js?v=14"></script><script src="ganar.js?v=7"></script><script src="mercado.js?v=5"></script><script src="refresco.js?v=4"></script><script src="lista.js?v=5"></script><script src="mundial.js?v=3"></script><script src="comparar.js?v=1"></script><script src="relojes.js?v=6"></script><script src="lobby.js?v=7"></script><script src="pases.js?v=2"></script><script src="seguir.js?v=7"></script><script src="liga.js?v=1"></script><script src="equipo.js?v=2"></script><script src="bolsa.js?v=4"></script><script src="canje.js?v=7"></script><script src="tarjeta.js?v=4"></script><script src="premio.js?v=5"></script><script src="compras.js?v=2"></script><script src="arma.js?v=2"></script><script src="conecta.js?v=1"></script><script src="app.js?v=6"></script><script src="misiones.js?v=9"></script><script src="eventos.js?v=1"></script><script src="arte.js?v=3"></script><script src="cartas.js?v=3"></script><script src="vida.js?v=4"></script><script src="avanzado.js?v=3"></script><script src="hondo.js?v=1"></script><script src="adorno.js?v=8"></script><script src="epico.js?v=1"></script><script src="gemas-arte.js?v=1"></script><script src="gemas.js?v=1"></script><script src="probador.js?v=2"></script><script src="clanes.js?v=4"></script><script src="buscar.js?v=1"></script><script src="privado.js?v=4"></script><script src="ayuda.js?v=1"></script><script src="bajar.js?v=2"></script><script src="inicio.js?v=6"></script><script src="cuenta.js?v=1"></script><script src="analisis.js?v=1"></script><script src="primeros.js?v=1"></script>
 </body>
 </html>
