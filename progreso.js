@@ -35,7 +35,7 @@
   }
   function tuya() {
     if (!D) return `<p>${T("Trayendo tus notas…", "Fetching your scores…")}</p>`; const l = D.l;
-    if (!l.length) return `<p class="avi">${D.hay ? T("No jugaste esta semana. Tu próxima partida sale aquí con su nota.", "No matches this week. Your next one shows up here with its score.") : D.faltan ? T("Estamos poniendo nota a tus partidas. Tarda unos minutos la primera vez.", "We are scoring your matches. It takes a few minutes the first time.") : T("Aquí salen tus partidas normales y clasificatorias. Turbo no lleva nota.", "Your normal and ranked matches show up here. Turbo is not scored.")}</p>` + (D.hay && !todo() ? cierra(T("Con la suscripción ves toda tu historia, semana a semana.", "With the subscription you see your whole history, week by week.")) : "");
+    if (!l.length) return `<p class="avi">${D.hay ? T("No jugaste esta semana. Tu próxima partida sale aquí con su nota.", "No matches this week. Your next one shows up here with its score.") : D.faltan ? T("Estamos poniendo nota a tus partidas. Deja la página o la app abierta unos minutos.", "We are scoring your matches. Leave the page or the app open for a few minutes.") : T("Aquí salen tus partidas normales y clasificatorias. Turbo no lleva nota.", "Your normal and ranked matches show up here. Turbo is not scored.")}</p>` + (D.hay && !todo() ? cierra(T("Con la suscripción ves toda tu historia, semana a semana.", "With the subscription you see your whole history, week by week.")) : "");
     const u = l.slice(0, 10), v = Math.round(me(u, x => x.n)), [lt, c] = notas.letra(v), M = Math.floor((l.find(x => x.med)?.med || 0) / 10), so = u.map(x => { const q = notas.celda(M, x.s); return q ? notas.debajo(q[notas.campo("nota")], x.n / 100) : NaN; }).filter(Number.isFinite), ar = so.filter(x => x >= .5).length, mj = [...l].sort((a, b) => b.n - a.n)[0];
     return `<div class="cab4"><div class="let4"><b style="color:${c}">${lt}</b>${T(`Nota media: ${v}`, `Average score: ${v}`)}</div><div><p>${so.length >= 5 ? T(`En ${ar} de tus últimas ${so.length} partidas jugaste mejor que la mayoría de los ${notas.MEDN[M]}.`, `In ${ar} of your last ${so.length} matches you played better than most ${notas.MEDN[M]} players.`) : T(`Es la media de tus últimas ${u.length} partidas.`, `It is the average of your last ${u.length} matches.`)}</p><p>${T(`Tu mejor partida ${todo() ? "guardada" : "de la semana"}: ${he(mj.h)}, con ${mj.n}.`, `Your best ${todo() ? "saved match" : "match this week"}: ${he(mj.h)}, with ${mj.n}.`)}</p><div class="bar" style="margin:12px 0 0"><button class="go2" data-propa="${l[0].m}">${T("Ver mi última partida", "See my last match")}</button>${mj.m === l[0].m ? "" : `<button data-propa="${mj.m}">${T("Ver la mejor", "See the best")}</button>`}</div></div></div>${grafica(l)}${cambios(l)}${todo() ? "" : cierra(T("Gratis ves esta semana. Con la suscripción, toda tu historia semana a semana.", "This week is free. With the subscription, your whole history week by week."))}`;
   }
@@ -74,6 +74,31 @@
     else { h = `<h2>${T("Tu nota", "Your score")}</h2>${tuya()}<h2>${T("Antes de jugar", "Before you play")}</h2>${antes(id)}<h2>${T("Tu grupo", "Your group")}</h2>${grupo(id)}<div class="bar" style="margin:26px 0 0"><button data-avz="${id}">${T("Todas mis estadísticas", "All my statistics")}</button></div>`; }
     h = `<div id="pro" data-es="1">${h}</div>`; if (c.dataset.pro !== h || !$("pro")) { c.innerHTML = h; c.dataset.pro = h; }
   }
+  // ---------- traer mis partidas ----------
+  // Una cada 7 segundos, 8 por vuelta y con tope al día, para no estorbar mientras se juega. El equipo trae además unas pocas de cada medalla.
+  const CU = "dota-notas", hoyD = () => new Date().toDateString(), cuenta = () => { const x = readJson(CU, {}); return x.d === hoyD() ? x : {d: hoyD(), n: 0, r: {}}; }, duerme = ms => new Promise(f => setTimeout(f, ms)); let corre = 0, calma = 0;
+  async function una(p, post) { const c = cuenta(); c.n++; keep(CU, c); const r = await fetch(API + p, {method: post ? "POST" : "GET", signal: AbortSignal.timeout(25000)}).catch(() => null); await duerme(7000); if (!r || r.status === 429 || r.status >= 500) { calma = Date.now() + 15 * 6e4; return null; } return r.ok ? r.json().catch(() => 0) : 0; }
+  L.LLEGA.nt = async d => {
+    if (corre || !sala) return; corre = 1; const id = miId();
+    try {
+      for (const [m, van] of [...(d.l || []).slice(0, 8).map(x => [x, 0]), ...(d.r || []).map(x => [x, 1])]) {
+        const c = cuenta(); if (c.n > 220 || Date.now() < calma || van && (c.r[m]?.[0] >= 3 || Date.now() - (c.r[m]?.[1] || 0) < 15 * 6e4)) continue; if (van) { c.r[m] = [(c.r[m]?.[0] || 0) + 1, Date.now()]; keep(CU, c); }
+        const x = await una("matches/" + m); if (x === null) break; const p = x?.players?.find(y => y.account_id === id); if (!p || x.players.length !== 10) continue; const z = notas.nota(p, x);
+        L.manda({k: "ntd", l: [[m, z.sup ? 1 : 0, z.n, p.lh_t?.length > 10 ? p.lh_t[10] : null, x.version ? p.obs_placed ?? null : null, x.version ? p.camps_stacked ?? null : null]]});
+        if (!x.version && !van && Date.now() / 1000 - x.start_time < 2 * DIA) await una("request/" + m, 1);
+      }
+      for (const k of d.mu || []) {
+        if (cuenta().n > 180 || Date.now() < calma) break; const l = await una(`publicMatches?min_rank=${k * 10}&max_rank=${k * 10 + (k === 8 ? 9 : 5)}`); if (!Array.isArray(l)) break;
+        for (const y of l.filter(q => q.lobby_type === 7 && q.duration > 1200).sort(() => Math.random() - .5).slice(0, 5)) {
+          const x = await una("matches/" + y.match_id); if (x === null) break; if (!x || x.players?.length !== 10 || typeof x.radiant_win !== "boolean" || x.players.some(p => p.leaver_status > 1)) continue; const u = v => Number.isFinite(v) ? Math.min(1, Math.max(0, Math.round(v * 1000) / 1000)) : null;
+          L.manda({k: "nmu", m: x.match_id, l: x.players.map(p => { const z = notas.nota(p, x); return [Math.floor((p.rank_tier || 0) / 10), z.sup ? 1 : 0, (p.player_slot < 128) === x.radiant_win ? 1 : 0, ...["gold_per_min", "xp_per_min", "last_hits_per_min", "kills_per_min", "hero_damage_per_min", "tower_damage", "hero_healing_per_min"].map(q => u(p.benchmarks?.[q]?.pct)), u(z.par), u((p.deaths || 0) / (x.duration / 60) / .5), u(z.n / 100)]; })});
+        }
+      }
+    } finally { corre = 0; }
+  };
+  // Con la página abierta en dos sitios del mismo navegador, solo trabaja una.
+  const busca = () => { if (!sala || !miId() || corre || !window.notas || Date.now() < calma || cuenta().n > 220) return; const t = +localStorage["dota-notas-t"] || 0; if (Date.now() - t < 15e4) return; try { localStorage["dota-notas-t"] = Date.now(); } catch (e) {} L.manda({k: "nt"}); };
+  setTimeout(busca, 20e3); setInterval(busca, 18e4);
   const draw0 = draw; draw = function () { draw0(); if (view !== "estad") return; $("range").hidden = true; $("note").innerHTML = ""; pinta(); pide(); const id = miId(); if (id) rivales(id); if (window.notas) notas.normales().then(x => x && pinta()); };
   document.addEventListener("click", e => { const d = e.target.closest?.("#pro button")?.dataset; if (!d) return; if (d.propa) avanzado.partida(d.propa); if (d.prosus) { view = "premios"; draw(); scrollTo(0, 0); } });
   { const h0 = L.LLEGA.hola; L.LLEGA.hola = d => { h0(d); if (view === "estad") setTimeout(pide, 3000); }; } setInterval(() => { if (!document.hidden && view === "estad") pide(); }, 6e4);
