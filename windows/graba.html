@@ -1,0 +1,37 @@
+<!DOCTYPE html><meta charset='utf-8'><title>Grabadora</title><body><script>
+// Graba solo la ventana de Dota y guarda en memoria nada más que el último minuto y medio. Cuando la app lo pide, recorta ese trozo sin volver a comprimir y lo entrega.
+(() => {
+  'use strict';
+  const W = window.chrome && chrome.webview, di = m => { if (W) W.postMessage(m); }, GUARDA = 95; let s = null, r = null, res = new Uint8Array(0), ini = null, F = [], TS = {}, vid = 0, cola = Promise.resolve();
+  const u32 = (b, i) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0, tipo = (b, i) => String.fromCharCode(b[i + 4], b[i + 5], b[i + 6], b[i + 7]), une = l => { let n = 0; for (const x of l) n += x.length; const o = new Uint8Array(n); n = 0; for (const x of l) { o.set(x, n); n += x.length; } return o; };
+  const cajas = (b, a, z) => { const l = []; while (a + 8 <= z) { let n = u32(b, a), h = 8; if (n === 1) { n = u32(b, a + 8) * 4294967296 + u32(b, a + 12); h = 16; } if (n < 8 || a + n > z) break; l.push({t: tipo(b, a), i: a, d: a + h, f: a + n}); a += n; } return l; }, hija = (b, c, t) => cajas(b, c.d, c.f).find(x => x.t === t);
+  // De la cabecera sale cuántas partes por segundo usa cada pista.
+  function lee(b) { const m = cajas(b, 0, b.length).find(x => x.t === 'moov'); for (const t of cajas(b, m.d, m.f).filter(x => x.t === 'trak')) { const k = hija(b, t, 'tkhd'), md = hija(b, t, 'mdia'), h = hija(b, md, 'mdhd'), hd = hija(b, md, 'hdlr'), id = u32(b, k.d + (b[k.d] ? 20 : 12)); TS[id] = u32(b, h.d + (b[h.d] ? 20 : 12)); if (tipo(b, hd.d + 4) === 'vide') vid = id; } }
+  // Las horas de un trozo: dónde está escrita cada una, para poder cambiarla.
+  function horas(b) { const m = cajas(b, 0, b.length).find(x => x.t === 'moof'), l = []; for (const t of cajas(b, m.d, m.f).filter(x => x.t === 'traf')) { const h = hija(b, t, 'tfhd'), d = hija(b, t, 'tfdt'); if (!d) continue; const v = b[d.d]; l.push({id: u32(b, h.d + 4), p: d.d + 4, v, n: v ? u32(b, d.d + 4) * 4294967296 + u32(b, d.d + 8) : u32(b, d.d + 4)}); } return l; }
+  function traga(b) {
+    res = une([res, b]); for (;;) { const c = cajas(res, 0, res.length); if (!c.length) return; const k = c[0];
+      if (!ini) { const m = c.find(x => x.t === 'moov'); if (!m) return; ini = res.slice(0, m.f); lee(ini); res = res.slice(m.f); continue; }
+      if (k.t === 'moof') { const q = c[1]; if (!q || q.t !== 'mdat') return; const z = res.slice(k.i, q.f); res = res.slice(q.f); const h = horas(z), v = h.find(x => x.id === vid) || h[0]; if (v) F.push({s: v.n / TS[v.id], b: z}); const ul = F[F.length - 1].s; while (F.length > 2 && F[1].s < ul - GUARDA) F.shift(); continue; }
+      res = res.slice(k.f); }
+  }
+  const espera = t => new Promise(f => setTimeout(f, t)), escribe = (b, o, x) => { const n = Math.max(0, Math.round(x)); if (o.v) { const a = Math.floor(n / 4294967296); b.set([a >>> 24, a >>> 16 & 255, a >>> 8 & 255, a & 255], o.p); } const p = o.p + (o.v ? 4 : 0), c = n % 4294967296; b.set([c >>> 24 & 255, c >>> 16 & 255, c >>> 8 & 255, c & 255], p); };
+  // de y a: hace cuántos segundos empieza y termina el trozo.
+  async function corta(de, a) {
+    const t0 = performance.now(); r.requestData(); await espera(400); await cola; if (!F.length) return null; const ya = (performance.now() - t0) / 1000, fin = F[F.length - 1].s + (F.dura || 2), A = fin - de - ya, Z = fin - a - ya; let i = 0; while (i < F.length - 1 && F[i + 1].s <= A) i++; const l = F.slice(i).filter((x, k) => !k || x.s < Z); const base = l[0].s;
+    return new Blob([ini, ...l.map(x => { const b = x.b.slice(); for (const o of horas(b)) escribe(b, o, o.n - base * TS[o.id]); return b; })], {type: 'video/mp4'});
+  }
+  function para() { try { if (r && r.state !== 'inactive') r.stop(); } catch (e) {} if (s) s.getTracks().forEach(t => t.stop()); s = r = ini = null; F = []; res = new Uint8Array(0); TS = {}; vid = 0; }
+  // hwnd: la ventana de Dota. Si Windows entrega otra, se suelta al momento sin grabar nada.
+  async function empieza(hwnd, bits, prueba) {
+    para(); try {
+      s = prueba || await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 30, max: 30}, width: {max: 1280}, height: {max: 720}, cursor: 'always'}, audio: true, systemAudio: 'include', windowAudio: 'window'}); const v = s.getVideoTracks()[0], q = /^window:(\d+):/.exec(v.label || '');
+      if (hwnd && (!q || q[1] !== String(hwnd))) { const e = v.label; para(); return di('otra:' + e); }
+      const M = ['video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,opus', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4;codecs=avc1.4d0028', 'video/mp4;codecs=vp9,opus', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)); if (!M) { para(); return di('no:formato'); }
+      r = new MediaRecorder(s, {mimeType: M, videoBitsPerSecond: bits || 3e6, audioBitsPerSecond: 96e3, videoKeyFrameIntervalDuration: 2000}); r.ondataavailable = e => { if (e.data.size) cola = cola.then(() => e.data.arrayBuffer()).then(b => traga(new Uint8Array(b))).catch(x => di('no:' + x.message)); }; r.onerror = e => di('no:' + (e.error && e.error.message)); v.onended = () => { para(); di('fin'); }; r.start(1000); di('va:' + M + ' | ' + v.label + ' | ' + s.getAudioTracks().length);
+    } catch (e) { para(); di('no:' + e.name + ' ' + e.message); }
+  }
+  async function saca(nom, de, a) { if (!r) return di('no:sin grabar'); try { const b = await corta(de, a); if (!b) return di('no:vacio'); const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = nom; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); } catch (e) { di('no:' + e.message); } }
+  window.graba = {empieza, para, saca, corta, get n() { return [F.length, F.length ? F[0].s : 0, F.length ? F[F.length - 1].s : 0]; }};
+})();
+</script></body>

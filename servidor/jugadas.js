@@ -3,7 +3,7 @@
 import {Normal} from "./normal.js";
 import {ACCIONES} from "./sala.js";
 
-const DIA = 86400, TIPOS = ["3", "4", "5", "ra", "ro", "re", "mf", "mb", "mc", "m0", "mt"], MALA = /^m/, seg = () => Math.floor(Date.now() / 1000), ent = (n, a, b) => Number.isInteger(n) && n >= a && n <= b, CLAVE = /^(\d{1,12})\.(\d{1,10})\.(-?\d{1,5})$/;
+const DIA = 86400, TIPOS = ["3", "4", "5", "ra", "ro", "re", "su", "as", "mf", "mb", "mc", "m0", "mt"], MALA = /^m/, seg = () => Math.floor(Date.now() / 1000), ent = (n, a, b) => Number.isInteger(n) && n >= a && n <= b, CLAVE = /^(\d{1,12})\.(\d{1,10})\.(-?\d{1,5})$/;
 
 export class Jugadas extends Normal {
   constructor(ctx, env) {
@@ -11,14 +11,14 @@ export class Jugadas extends Normal {
     q.exec("CREATE TABLE IF NOT EXISTS jugadas (m INTEGER NOT NULL, id INTEGER NOT NULL, t INTEGER NOT NULL, c TEXT NOT NULL, v INTEGER NOT NULL, at INTEGER NOT NULL, h INTEGER NOT NULL, g INTEGER NOT NULL, x TEXT NOT NULL, PRIMARY KEY (m, id, t))"); q.exec("CREATE INDEX IF NOT EXISTS jugadas_at ON jugadas (at)");
     q.exec("CREATE TABLE IF NOT EXISTS fuegos (j TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (j, id))");
     // La primera vez se vuelven a pedir las partidas de los últimos 14 días, que ya tenían nota pero no jugadas.
-    if (!this.lee("jug2", 0)) { this.pone("jug2", 1); q.exec("INSERT INTO porver (m, at, toca, j) SELECT DISTINCT m, at, 0, 1 FROM notas WHERE at > ? ON CONFLICT (m) DO UPDATE SET j = 1, van = 0, toca = 0", seg() - 14 * DIA); }
+    if (!this.lee("jug3", 0)) { this.pone("jug3", 1); q.exec("INSERT INTO porver (m, at, toca, j) SELECT DISTINCT m, at, 0, 1 FROM notas WHERE at > ? ON CONFLICT (m) DO UPDATE SET j = 1, van = 0, toca = 0", seg() - 14 * DIA); }
   }
   anotaJugadas(m) {
     if (!Array.isArray(m.ju)) return; let re = 0, mt = 0;
     for (const j of m.ju.slice(0, 60)) {
       if (!j || !TIPOS.includes(j.c) || !ent(j.id, 1, 4294967295) || !this.carga().has(j.id) || !ent(j.t, -120, 20000) || !ent(j.v, 0, 200) || !ent(j.h, 1, 999)) continue; if (j.c === "re" && re++ || j.c === "mt" && mt++) continue;
       const x = j.x || {}, n = (y, z = 1e6) => Number.isFinite(y) ? Math.max(-z, Math.min(z, Math.round(y))) : 0, k = (Array.isArray(x.k) ? x.k : []).slice(0, 8).filter(y => Array.isArray(y) && ent(y[0], 1, 999)).map(y => y.slice(0, 4).map(z => n(z)));
-      const o = {k, d: n(x.d), o: n(x.o), s: x.s ? 1 : 0, q: n(x.q), ...(x.n ? {n: n(x.n)} : {}), ...(x.z ? {z: n(x.z)} : {}), ...(x.b ? {b: n(x.b)} : {}), ...(Array.isArray(x.r) ? {r: x.r.slice(0, 3).map(z => n(z, 999))} : {}), ...(Array.isArray(x.a) ? {a: x.a.slice(0, 120).map(z => n(z, 9999))} : {})};
+      const o = {k, d: n(x.d), o: n(x.o), s: x.s ? 1 : 0, q: n(x.q), ...(x.n ? {n: n(x.n)} : {}), ...(x.z ? {z: n(x.z)} : {}), ...(x.b ? {b: n(x.b)} : {}), ...(x.y ? {y: n(x.y)} : {}), ...(Array.isArray(x.r) ? {r: x.r.slice(0, 3).map(z => n(z, 999))} : {}), ...(Array.isArray(x.a) ? {a: x.a.slice(0, 120).map(z => n(z, 9999))} : {})};
       this.q("INSERT INTO jugadas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(m, id, t) DO UPDATE SET c = excluded.c, v = excluded.v, x = excluded.x WHERE excluded.v >= v", m.match_id, j.id, j.t, j.c, j.v, m.start_time, j.h, j.g ? 1 : 0, JSON.stringify(o));
     }
     this.jugC = null; if (Math.random() < .02) { this.q("DELETE FROM jugadas WHERE at < ? AND v < 100", seg() - 120 * DIA); this.q("DELETE FROM fuegos WHERE CAST(j AS INTEGER) NOT IN (SELECT m FROM jugadas)"); }
