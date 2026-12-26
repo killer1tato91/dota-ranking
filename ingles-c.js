@@ -27,7 +27,8 @@ jugadores|players
 grupos|groups
 mensajes sin leer|unread messages
 Gallina, gracias a|Chicken, thanks to
-No sale cuándo juega~ ~.|It does not show when they play~ ~.
+No sale cuándo juegan ~.|It does not show when they play: ~.
+No sale cuándo juega ~.|It does not show when they play: ~.
 Al día a las|Up to date at
 hasta el|until
 Ver carta de ~|View ~'s card
