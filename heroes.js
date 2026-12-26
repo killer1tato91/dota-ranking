@@ -1,5 +1,5 @@
 // Los héroes se mueven en las tarjetas: la animación oficial de cada uno, con el fondo transparente, y partículas según la jugada.
-// Se mueven todos los que se ven en pantalla; si el equipo no da para tanto, la cantidad baja sola. Con «Dejar quieta la página», ahorro de datos o sin soporte, queda la imagen.
+// En las listas (Jugadas y Diario) solo se mueve la portada, y las demás al pasar el ratón; en el resto, todos los que se ven; si el equipo no da para tanto, la cantidad baja sola. Con «Dejar quieta la página», ahorro de datos o sin soporte, queda la imagen.
 // En el HTML: <img data-hv="muerta">. La caja puede llevar data-hf="fuego" para las partículas.
 (() => {
   "use strict";
@@ -9,7 +9,7 @@ canvas.hvv{pointer-events:none;opacity:0;transition:opacity .5s}canvas.hvv.ya{op
 .jcar .luzh{position:absolute;right:-6%;top:-20%;width:72%;height:140%;z-index:-2;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 75%,#fff0) 0,transparent);opacity:.55;animation:luzh 4.5s ease-in-out infinite}@keyframes luzh{50%{opacity:.95;transform:scale(1.12)}}
 .jcar .hj{filter:drop-shadow(0 0 16px color-mix(in srgb,var(--c) 70%,transparent))}.jcar .bril{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(112deg,transparent 42%,#ffffff2e 50%,transparent 58%) 230% 0/250% 100% no-repeat;animation:brilh 6.5s ease-in-out infinite}@keyframes brilh{0%,55%{background-position:230% 0}100%{background-position:-130% 0}}.jcar canvas.chi{z-index:0}.jcar>b,.jcar>span{position:relative;z-index:1}
 .ul3{isolation:isolate}.ul3 canvas.chi{z-index:0}.ul3>:not(img):not(video):not(canvas){position:relative;z-index:1}
-html.quieto :is(.luzh,.bril){animation:none}</style>`);
+#jug li:not(:first-child) .jcar:not(:hover) :is(.luzh,.bril),.npe .n:not(.port):not(:hover) .fo::before,.npe .n:not(.port):not(:hover) .fo img{animation-play-state:paused}html.quieto :is(.luzh,.bril){animation:none}</style>`);
   // Un video por héroe, sin mostrar, y cada tarjeta lo copia en su lienzo: cuatro tarjetas del mismo héroe cuestan como una.
   const fuentes = new Map(), quita = m => { m.c?.remove(); m.c = null; m.i.classList.remove("tapa"); };
   function fuente(h) {
@@ -28,7 +28,7 @@ html.quieto :is(.luzh,.bril){animation:none}</style>`);
     const cu = !!document.querySelector("dialog[open]"), no = document.hidden || quieta() || ahorra() || SAFARI, usa = new Set(); andan = [];
     for (const [i, m] of vistos) if (!i.isConnected) { ojo.unobserve(i); m.c?.remove(); vistos.delete(i); }
     // Con un cuadro abierto solo cuentan los de ese cuadro. Van primero el que tiene el ratón encima y las tarjetas más grandes.
-    const l = no ? [] : [...vistos.values()].filter(m => m.ve && (!cu || m.i.closest("dialog[open]")) && !malos.has(m.i.dataset.hv) && /^[a-z_]{2,40}$/.test(m.i.dataset.hv)).sort((a, b) => b.raton - a.raton || b.i.offsetWidth * b.i.offsetHeight - a.i.offsetWidth * a.i.offsetHeight);
+    const l = no ? [] : [...vistos.values()].filter(m => m.ve && (!m.q || m.raton) && (!cu || m.i.closest("dialog[open]")) && !malos.has(m.i.dataset.hv) && /^[a-z_]{2,40}$/.test(m.i.dataset.hv)).sort((a, b) => b.raton - a.raton || b.i.offsetWidth * b.i.offsetHeight - a.i.offsetWidth * a.i.offsetHeight);
     for (const m of l) { const h = m.i.dataset.hv; if (!usa.has(h) && usa.size >= max) continue; usa.add(h); andan.push(m); }
     for (const h of usa) { const f = fuente(h); f.u = Date.now(); if (f.v.paused) f.v.play().catch(() => {}); }
     // Los que no se usan se paran; si pasan de 24, se sueltan los más viejos.
@@ -36,7 +36,7 @@ html.quieto :is(.luzh,.bril){animation:none}</style>`);
   }
   const ojo = new IntersectionObserver(l => { for (const x of l) { const m = vistos.get(x.target); if (m) m.ve = x.isIntersecting; } reparte(); }, {rootMargin: "60px"});
   function mira() {
-    for (const i of document.querySelectorAll("img[data-hv]")) if (!vistos.has(i)) { const m = {i, ve: false, c: null, t: -1, raton: false}, c = i.closest("[data-hf]") || i.parentElement; vistos.set(i, m); c?.addEventListener("pointerenter", () => { m.raton = true; reparte(); }); c?.addEventListener("pointerleave", () => { m.raton = false; reparte(); }); ojo.observe(i); }
+    for (const i of document.querySelectorAll("img[data-hv]")) if (!vistos.has(i)) { const m = {i, ve: false, c: null, t: -1, raton: false}, c = i.closest("[data-hf],.npe .n") || i.parentElement; m.q = !!window.chispas?.CALMA && c.matches(chispas.CALMA); vistos.set(i, m); c?.addEventListener("pointerenter", () => { m.raton = true; reparte(); }); c?.addEventListener("pointerleave", () => { m.raton = false; reparte(); }); ojo.observe(i); }
     for (const c of document.querySelectorAll("[data-hf]:not([data-hfy])")) { c.dataset.hfy = 1; window.chispas?.pon(c, c.dataset.hf, +c.dataset.hfn || .9); }
   }
   let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; mira(); if ([...vistos.keys()].some(i => !i.isConnected)) reparte(); }, 16); }).observe(document.body, {childList: true, subtree: true}); mira();
