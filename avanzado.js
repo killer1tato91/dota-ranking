@@ -9,6 +9,7 @@
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.nums div{background:var(--panel);border-radius:10px;padding:10px 12px}.nums b{display:block;font:700 27px/1.1 Grenze,Georgia,serif;color:var(--gold)}.nums span{font-size:15px;color:var(--dim)}
 #avz .tb{overflow-x:auto}#avz table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#avz th{text-align:left;font-weight:600;color:var(--dim);font-size:15px;padding:4px 10px 4px 0;white-space:nowrap}#avz td{padding:6px 10px 6px 0;border-top:1px solid var(--line)}#avz td.n,#avz th.n{text-align:right}#avz tr.yo td{color:var(--gold);font-weight:600}
 #avz .hr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 28px}#avz .bw{height:7px;border-radius:9px;background:#0004;overflow:hidden;min-width:70px}#avz .bw i{display:block;height:100%;background:#5fbf8f}#avz .bw i.m{background:#d9694f}
+#avz .lp{list-style:none;margin:14px 0;padding:0;display:grid;gap:7px}#avz .lp button{display:grid;grid-template-columns:86px minmax(0,1.5fr) minmax(0,1fr) auto;align-items:center;gap:4px 16px;width:100%;min-height:0;padding:7px 16px 7px 7px;border:0;border-left:5px solid var(--dire);border-radius:4px 14px 14px 4px;background:var(--panel);color:var(--text);text-align:left;font:inherit;cursor:pointer}#avz .lp button.g{border-left-color:var(--rad)}#avz .lp button:hover,#avz .lp button:focus-visible{background:color-mix(in srgb,var(--panel) 80%,#fff)}#avz .lp img,#avz .lp i{width:86px;height:48px;object-fit:cover;border-radius:6px;background:#0004}#avz .lp b{display:block;font:700 21px/1.1 Grenze,Georgia,serif}#avz .lp small{display:block;font-size:15px;color:var(--dim)}#avz .lp em{font-style:normal;color:#f0a08c}#avz .lp .g em{color:#8fd6b4}#avz .lp .k{font:700 21px/1.1 Grenze,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}#avz .lp .k small{font:400 15px/1.25 Grenze,Georgia,serif}@media(max-width:600px){#avz .lp button{grid-template-columns:64px minmax(0,1fr) auto;gap:2px 11px;padding-right:11px}#avz .lp img,#avz .lp i{width:64px;height:40px}#avz .lp .cu{grid-column:2/-1;text-align:left}}
 #avz .gana{color:#8fd6b4}#avz .pierde{color:#f0a08c}
 </style>`);
   const d = document.createElement("dialog"); d.id = "avz"; d.dataset.es = "1"; d.setAttribute("aria-label", T("Estadísticas", "Statistics")); document.body.append(d);
@@ -38,7 +39,7 @@
   }
   function pinta(v, pie) {
     const n = all().find(p => p[0] === quien)?.[1] || "Jugador " + quien, y = d.scrollTop;
-    d.innerHTML = cabeza(esc(n)) + `<div class="bar" style="margin:0 0 14px">${D.map(x => `<button data-avd="${x}" aria-pressed="${x === dias}">${x ? T(`Últimos ${x} días`, `Last ${x} days`) : T("Siempre", "All time")}</button>`).join("")}</div>${v ? cuerpo(v) : ""}<div id="hon"></div><p class="dim" role="status">${pie}</p>`; window.hondo?.($("hon"), quien, dias); d.scrollTop = y;
+    d.innerHTML = cabeza(esc(n)) + `<div class="bar" style="margin:0 0 14px"><button class="go2" data-avl="${quien}">${T("Ver todas sus partidas", "See all matches")}</button>${D.map(x => `<button data-avd="${x}" aria-pressed="${x === dias}">${x ? T(`Últimos ${x} días`, `Last ${x} days`) : T("Siempre", "All time")}</button>`).join("")}</div>${v ? cuerpo(v) : ""}<div id="hon"></div><p class="dim" role="status">${pie}</p>`; window.hondo?.($("hon"), quien, dias); d.scrollTop = y;
   }
   const hace = v => T(`Actualizado ${ago(v.at / 1000)}. Se actualiza solo cada 6 horas. Datos de OpenDota.`, `Updated ${ago(v.at / 1000)}. Refreshes every 6 hours. Data from OpenDota.`);
   async function abre(id, dd = 0) {
@@ -47,24 +48,46 @@
     try { await H(); const x = await baja(id, dd); if (yo_ === turno) pinta(x, hace(x)); }
     catch (e) { if (yo_ === turno) pinta(v, String(e.message) === "429" ? T("OpenDota pide ir más despacio. Prueba en un minuto.", "OpenDota asks to slow down. Try in a minute.") : T("No se pudieron traer los datos ahora. Prueba en un minuto.", "Could not load the data right now. Try in a minute.")); }
   }
-  async function partida(id) {
-    const yo_ = ++turno, t = T("Partida", "Match"); d.innerHTML = cabeza(t) + `<p>${T("Cargando…", "Loading…")}</p>`; if (!d.open) d.showModal(); d.scrollTop = 0;
+  // ---------- todas las partidas de un jugador, una por una ----------
+  const CAMPOS = ["hero_id", "start_time", "duration", "game_mode", "lobby_type", "kills", "deaths", "assists", "gold_per_min", "last_hits"].map(x => "&project=" + x).join(""), HOJA = 20;
+  let li = null, vuelve = false;
+  const cual = h => { const s = window.epico?.slug?.(h); return s ? `<img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${esc(s)}.png" alt="" loading="lazy">` : "<i></i>"; };
+  const cuando = t => new Date(t * 1000).toLocaleString(EN ? "en" : "es", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
+  function pintaLista(pie = "") {
+    const n = all().find(p => p[0] === li.id)?.[1] || "Jugador " + li.id, y = d.scrollTop, F = [[0, T("Todas", "All")], [1, T("Ganadas", "Won")], [2, T("Perdidas", "Lost")]];
+    d.innerHTML = cabeza(T(`Partidas de ${esc(censor(n))}`, `${esc(censor(n))}'s matches`)) + `<div class="bar" style="margin:0">${F.map(([k, t]) => `<button data-avf="${k}" aria-pressed="${k === li.f}">${t}</button>`).join("")}</div><ul class="lp">${li.l.map(m => { const g = won(m); return `<li><button class="${g ? "g" : ""}" data-avp="${+m.match_id}">${cual(m.hero_id)}<span><b>${hero(m.hero_id)}</b><small><em>${g ? T("Victoria", "Win") : T("Derrota", "Loss")}</em>, ${esc(kindOf(m))}, ${Math.round((m.duration || 0) / 60)} min</small></span><span class="k">${+m.kills || 0} / ${+m.deaths || 0} / ${+m.assists || 0}${m.gold_per_min ? `<small>${num(m.gold_per_min)} ${T("de oro por minuto", "gold per minute")}</small>` : ""}</span><small class="cu">${cuando(m.start_time)}</small></button></li>`; }).join("")}</ul><p class="dim" role="status">${pie}</p>${li.mas && li.l.length ? `<div class="bar"><button class="go2" data-avm="1">${T("Ver más partidas", "See more matches")}</button></div>` : ""}`; d.scrollTop = y;
+  }
+  async function trae() {
+    const yo_ = ++turno, L = li; pintaLista(T("Cargando…", "Loading…"));
+    try {
+      const [x] = await Promise.all([pide(`players/${L.id}/matches?significant=0&limit=${HOJA}&offset=${L.de}${L.f ? "&win=" + (L.f === 1 ? 1 : 0) : ""}${CAMPOS}`), H()]); if (yo_ !== turno) return;
+      const r = Array.isArray(x) ? x : [], ya = new Set((L.de ? L.l : []).map(m => +m.match_id)); L.l = [...L.de ? L.l : [], ...r.filter(m => !ya.has(+m.match_id))]; L.de += HOJA; L.mas = r.length >= HOJA;
+      pintaLista(L.l.length ? L.mas ? "" : T("No hay más partidas.", "No more matches.") : T("No hay partidas públicas. Se activan en Dota 2: Opciones, Social, «Exponer datos públicos de partidas».", "No public matches. Turn them on in Dota 2: Options, Social, “Expose Public Match Data”."));
+    } catch (e) { if (yo_ !== turno) return; L.mas = true; pintaLista(T("No se pudieron traer más ahora. Prueba en un minuto.", "Could not load more right now. Try in a minute.")); }
+  }
+  // Mientras llega la lista completa se enseñan las que la página ya tiene.
+  function lista(id, f = 0) { const p = data?.players.find(x => x.id === id), t = new Map([...(p?.m || []), ...(p?.rec || [])].map(m => [+m.match_id, m])); li = {id, f, de: 0, mas: false, l: [...t.values()].filter(m => !f || won(m) === (f === 1)).sort((a, b) => b.start_time - a.start_time).slice(0, HOJA)}; if (!d.open) d.showModal(); d.scrollTop = 0; trae(); }
+  const atras = () => vuelve ? `<button data-avb="1">${T("Volver a la lista", "Back to the list")}</button>` : "";
+  async function partida(id, de) {
+    vuelve = de === li && !!li; const cabezaP = t => cabeza(t, atras());
+    const yo_ = ++turno, t = T("Partida", "Match"); d.innerHTML = cabezaP(t) + `<p>${T("Cargando…", "Loading…")}</p>`; if (!d.open) d.showModal(); d.scrollTop = 0;
     try {
       const [m] = await Promise.all([pide("matches/" + id), H()]); if (yo_ !== turno) return; const gente = Array.isArray(m.players) ? m.players : [];
       const eq = r => `<h3>${r ? "Radiant" : "Dire"} <span class="${m.radiant_win === r ? "gana" : "pierde"}">${m.radiant_win === r ? T("ganó", "won") : T("perdió", "lost")}</span></h3><div class="tb"><table><tr><th>${T("Jugador", "Player")}</th><th>${T("Héroe", "Hero")}</th><th class="n">K / M / A</th><th class="n">${T("Oro/min", "GPM")}</th><th class="n">${T("Exp/min", "XPM")}</th><th class="n">${T("Golpes", "LH")}</th><th class="n">${T("Valor", "Net worth")}</th><th class="n">${T("Daño", "Damage")}</th><th class="n">${T("Torres", "Towers")}</th><th class="n">${T("Curación", "Healing")}</th></tr>${gente.filter(p => (p.player_slot < 128) === r).map(p => { const mio = p.account_id && all().find(x => x[0] === p.account_id); return `<tr class="${mio ? "yo" : ""}"><td>${esc(mio?.[1] || (p.personaname ? censor(String(p.personaname).slice(0, 24)) : T("Anónimo", "Anonymous")))}</td><td>${hero(p.hero_id)}</td><td class="n">${+p.kills || 0} / ${+p.deaths || 0} / ${+p.assists || 0}</td><td class="n">${num(p.gold_per_min)}</td><td class="n">${num(p.xp_per_min)}</td><td class="n">${num(p.last_hits)}</td><td class="n">${num(p.net_worth ?? p.total_gold)}</td><td class="n">${num(p.hero_damage)}</td><td class="n">${num(p.tower_damage)}</td><td class="n">${num(p.hero_healing)}</td></tr>`; }).join("")}</table></div>`;
-      d.innerHTML = cabeza(`${t} ${+m.match_id || id}`) + `<p>${T("Tipo:", "Type:")} ${esc(kindOf(m))}. ${Math.round((m.duration || 0) / 60)} min, ${ago(m.start_time)}. Radiant ${+m.radiant_score || 0}, Dire ${+m.dire_score || 0}.</p><div id="ana"></div>${eq(true)}${eq(false)}<p class="dim">${T("Datos de OpenDota.", "Data from OpenDota.")}</p>`; window.analiza?.($("ana"), m);
-    } catch (e) { if (yo_ === turno) d.innerHTML = cabeza(t) + `<p>${T("No se pudo traer esta partida ahora. Prueba en un minuto.", "Could not load this match right now. Try in a minute.")}</p>`; }
+      d.innerHTML = cabezaP(`${t} ${+m.match_id || id}`) + `<p>${T("Tipo:", "Type:")} ${esc(kindOf(m))}. ${Math.round((m.duration || 0) / 60)} min, ${ago(m.start_time)}. Radiant ${+m.radiant_score || 0}, Dire ${+m.dire_score || 0}.</p><div id="ana"></div>${eq(true)}${eq(false)}<p class="dim">${T("Datos de OpenDota.", "Data from OpenDota.")}</p>`; window.analiza?.($("ana"), m);
+    } catch (e) { if (yo_ === turno) d.innerHTML = cabezaP(t) + `<p>${T("No se pudo traer esta partida ahora. Prueba en un minuto.", "Could not load this match right now. Try in a minute.")}</p>`; }
   }
   // Los enlaces a OpenDota de toda la página se abren aquí dentro.
   document.addEventListener("click", e => {
     const b = e.target.closest?.("[data-avz]"), a = e.target.closest?.('a[href^="https://www.opendota.com/"]'), m = a && /\/(matches|players)\/(\d+)/.exec(a.href);
+    const l = e.target.closest?.("[data-avl]"), g = e.target.closest?.("[data-avg]"); if (l) return lista(+l.dataset.avl); if (g) return partida(g.dataset.avg);
     if (b) return abre(+b.dataset.avz);
     if (m && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); m[1] === "matches" ? partida(m[2]) : abre(+m[2]); }
   });
-  d.addEventListener("click", e => { const x = e.target.closest("button")?.dataset; if (e.target === d || x?.avx) return d.close(); if (x?.avd) abre(quien, +x.avd); });
+  d.addEventListener("click", e => { const x = e.target.closest("button")?.dataset; if (e.target === d || x?.avx) return d.close(); if (x?.avd) abre(quien, +x.avd); if (x?.avf) lista(li.id, +x.avf); if (x?.avm) trae(); if (x?.avp) { li.y = d.scrollTop; partida(x.avp, li); } if (x?.avb) { turno++; pintaLista(li.mas ? "" : T("No hay más partidas.", "No more matches.")); d.scrollTop = li.y || 0; } });
   d.addEventListener("close", () => { turno++; });
   // Las tuyas se actualizan solas aunque no las abras.
   const mias = () => { const id = window.perfil?.mio?.() ? yo.id : 0, v = id && lee()[id + ":0"]; if (id && !document.hidden && (!v || Date.now() - v.at > VIEJO)) baja(id, 0).catch(() => {}); };
   setTimeout(mias, 25e3); setInterval(mias, 36e5);
-  window.avanzado = {abre, partida, pide};
+  window.avanzado = {abre, partida, pide, lista};
 })();

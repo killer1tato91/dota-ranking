@@ -71,7 +71,7 @@
   function pinta() {
     if (view !== "estad" || !data) return; const id = miId(), c = $("view"); let h;
     if (!id) h = `<h2>${T("Tus estadísticas", "Your statistics")}</h2><p>${T("Entra con Steam y verás tu nota, si vas mejorando, con qué héroes te conviene jugar y con qué amigo ganas más.", "Sign in with Steam to see your score, whether you are improving, which heroes suit you and which friend you win with.")}</p><button class="go2" data-steam="1">${T("Entrar con Steam", "Sign in with Steam")}</button>`;
-    else { h = `<h2>${T("Tu nota", "Your score")}</h2>${tuya()}<h2>${T("Antes de jugar", "Before you play")}</h2>${antes(id)}<h2>${T("Tu grupo", "Your group")}</h2>${grupo(id)}<div class="bar" style="margin:26px 0 0"><button data-avz="${id}">${T("Todas mis estadísticas", "All my statistics")}</button></div>`; }
+    else { h = `<h2>${T("Tu nota", "Your score")}</h2>${tuya()}<h2>${T("Antes de jugar", "Before you play")}</h2>${antes(id)}<h2>${T("Tu grupo", "Your group")}</h2>${grupo(id)}<div class="bar" style="margin:26px 0 0"><button class="go2" data-avl="${id}">${T("Mis partidas anteriores", "My previous matches")}</button><button data-avz="${id}">${T("Todas mis estadísticas", "All my statistics")}</button></div>`; }
     h = `<div id="pro" data-es="1">${h}</div>`; if (c.dataset.pro !== h || !$("pro")) { c.innerHTML = h; c.dataset.pro = h; }
   }
   // ---------- traer mis partidas ----------

@@ -104,7 +104,7 @@ function deckCard(p) {
 }
 function detail(p) {
   return `${p.n ? `<div class="stats"><div><span class="num">${p.kda.toFixed(2)}</span><span class="dim">KDA</span></div><div><span class="num">${p.gpm || "–"}</span><span class="dim">Oro por minuto</span></div><div><span class="num">${p.streak} ${won(p.m[0]) ? "ganadas" : "perdidas"}</span><span class="dim">Racha actual</span></div></div>
-<span class="dim">Últimas partidas, la más reciente primero</span><div class="form">${p.m.slice(0, 20).map(x => won(x) ? "<span>G</span>" : '<span class="l">P</span>').join("")}</div>
+<span class="dim">Últimas partidas, la más reciente primero</span><div class="form">${p.m.slice(0, 20).map(x => `<button data-avg="${+x.match_id}" class="${won(x) ? "" : "l"}" title="${esc(heroName(x.hero_id))}, ${kdaText(x)}, ${ago(x.start_time)}">${won(x) ? "G" : "P"}</button>`).join("")}</div><p style="margin:0 0 14px" data-es="1"><button class="go2" data-avl="${p.id}">${window.idioma?.en ? "See all matches" : "Ver todas sus partidas"}</button></p>
 <table><tr><th>Héroe</th><th>Partidas</th><th>Victorias</th></tr>${p.heroes.map(([h, o]) => `<tr><td>${esc(heroName(h))}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>` : `<p>En Steam: ${esc(p.nick || "sin nombre")}</p>`}
 <p style="margin-top:12px"><button data-avz="${p.id}" data-es="1">${window.idioma?.en ? "Advanced statistics" : "Estadísticas avanzadas"}</button></p>`;
 }
