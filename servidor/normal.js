@@ -37,7 +37,7 @@ export class Normal extends Limpio {
   async dota(p, post) {
     if (Date.now() < (this.calma || 0)) return null; this.gastado(1); this.gastoNotas(1);
     const r = await fetch((this.env.OPENDOTA || "https://api.opendota.com/api/") + p + (this.env.OPENDOTA_KEY ? (p.includes("?") ? "&" : "?") + "api_key=" + this.env.OPENDOTA_KEY : ""), {method: post ? "POST" : "GET", signal: AbortSignal.timeout(12000)}).catch(() => null);
-    if (!r || r.status === 429 || r.status >= 500) { this.calma = Date.now() + 10 * 6e4; return null; } if (!r.ok) return 0; return r.json().catch(() => 0);
+    this.pone("dotault", [Date.now(), r?.status || 0]); if (!r || r.status === 429 || r.status >= 500) { this.calma = Date.now() + 10 * 6e4; return null; } if (!r.ok) return 0; return r.json().catch(() => 0);
   }
   async revisaNotas() {
     if (this.revisando || this.gastoNotas() >= AL_DIA || this.cupo() - this.gastado() < 200) return; this.revisando = 1;
@@ -78,7 +78,7 @@ export class Normal extends Limpio {
     }
     N.p[1]++; if (eq[1] > eq[0]) N.p[0]++;
   }
-  medallas() { const N = this.lee("normal", {n: {}, q: {}, p: [0, 0]}); return {c: CAM, n: N.n, q: N.q, prueba: N.p}; }
+  medallas() { const N = this.lee("normal", {n: {}, q: {}, p: [0, 0]}); return {c: CAM, n: N.n, q: N.q, prueba: N.p, est: [this.q("SELECT COUNT(*) AS n FROM porver")[0].n, this.q("SELECT COUNT(*) AS n FROM notas")[0].n, ...this.lee("dotault", [0, 0])]}; }
 }
 
 Object.assign(ACCIONES, {
