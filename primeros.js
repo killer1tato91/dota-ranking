@@ -25,7 +25,7 @@ main:has(.ret3) #nuevo{display:none}#pri{container-type:inline-size;max-width:10
     try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({title: "La Escuadra", text, url}); else { await navigator.clipboard.writeText(text + " " + url); dialogo.di(T("Enlace copiado. Pégaselo a tu amigo por WhatsApp o Discord. Cuando entre y tenga 3 partidas, los dos reciben 7 días de análisis completos.", "Link copied. Send it to your friend on WhatsApp or Discord. When they join and have 3 matches, you both get 7 days of full analysis.")); } } catch (e) { if (e.name !== "AbortError") dialogo.pide(T("Copia este enlace y mándaselo a tu amigo:", "Copy this link and send it to your friend:"), {valor: url, si: T("Cerrar", "Close")}); }
     if (data) draw();
   }
-  const cara = h => { const s = window.compras?.POR?.get(h)?.s; return s ? `<img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${esc(s)}.png" alt="">` : ""; };
+  const cara = h => { const s = window.compras?.POR?.get(h)?.s; return s ? `<img data-hv="${esc(s)}" src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${esc(s)}.png" alt="">` : ""; };
   // Cuántas victorias seguidas faltan para pasar al de arriba.
   const faltan = (a, b) => { for (let i = 1; i <= 60; i++) if ((a.w + i) / (a.n + i) > b.wr) return i; return 0; };
   function puesto(id) {
@@ -35,7 +35,7 @@ main:has(.ret3) #nuevo{display:none}#pri{container-type:inline-size;max-width:10
   }
   function ultima(id) {
     const m = data?.players.find(x => x.id === id)?.rec?.[0]; if (!m) return ""; const g = won(m);
-    return `<div class="ul3" style="--k3:${g ? "#176044" : "#7a2318"}">${cara(m.hero_id)}<span class="dim">${T("Tu última partida", "Your last match")}, ${ago(m.start_time + (m.duration || 0))}</span><b>${g ? T("Ganaste con", "You won with") : T("Perdiste con", "You lost with")} ${esc(heroName(m.hero_id))}</b><p>${+m.kills || 0} / ${+m.deaths || 0} / ${+m.assists || 0}</p><div class="bar"><button class="go2" data-pult="${m.match_id}">${T("Ver mi nota", "See my score")}</button></div></div>`;
+    return `<div class="ul3" data-hf="${g ? "oro" : "ceniza"}" data-hfn=".7" style="--k3:${g ? "#176044" : "#7a2318"}">${cara(m.hero_id)}<span class="dim">${T("Tu última partida", "Your last match")}, ${ago(m.start_time + (m.duration || 0))}</span><b>${g ? T("Ganaste con", "You won with") : T("Perdiste con", "You lost with")} ${esc(heroName(m.hero_id))}</b><p>${+m.kills || 0} / ${+m.deaths || 0} / ${+m.assists || 0}</p><div class="bar"><button class="go2" data-pult="${m.match_id}">${T("Ver mi nota", "See my score")}</button></div></div>`;
   }
   function pasos() {
     if (lee("dota-pasos", 0) === 1) return ""; const cl = !!window.clanes?.mio?.(), re = !!lee("dota-reto-hecho", 0) || retados > 0, co = !!window.retos?.elegido?.(), an = !!lee("dota-ana", null) || lee("dota-pasos-ana", 0) === 1, P = [[an, T("Mira tu nota en una partida", "See your score in a match"), "", ""], [co, T("Elige el contrato de hoy", "Pick today's contract"), `<button data-pcon="1">${T("Elegir", "Pick")}</button>`], [re, T("Reta a un amigo", "Challenge a friend"), `<button data-preta="1">${T("Copiar mi enlace", "Copy my link")}</button>`], [cl, T("Entra a un clan o crea el tuyo", "Join a clan or create yours"), `<button data-v="clanes">${T("Ver clanes", "See clans")}</button>`]], h = P.filter(x => x[0]).length;
