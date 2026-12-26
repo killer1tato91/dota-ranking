@@ -73,6 +73,7 @@ export default {
       }
       if (u.pathname === "/api/partidas" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0, x = idBien(id) && !(await afuera()).includes(id) && await lista.partidas(id); return x ? da(x) : da({error: "no existe"}, 404); }   // copia propia, ver limpio.js
       if (u.pathname === "/api/medallas" && req.method === "GET") { cab["Cache-Control"] = "public, max-age=1800"; return da(await lista.medallas()); }   // lo normal en cada medalla, ver normal.js
+      if (u.pathname === "/api/jugadas" && req.method === "GET" && u.searchParams.has("c")) return da({l: await lista.comenta(u.searchParams.get("c").slice(0, 40))});
       if (u.pathname === "/api/jugadas" && req.method === "GET") { cab["Cache-Control"] = "public, max-age=60"; return da(await lista.jugadas((u.searchParams.get("j") || "").slice(0, 40), await afuera())); }   // ver jugadas.js
       if (u.pathname === "/api/buscar" && req.method === "GET") { const s = u.searchParams, g = k => (s.get(k) || "").slice(0, 60); return da(await lista.busca2({q: g("q"), rol: g("rol"), med: g("med"), min: g("min"), orden: g("orden"), linea: g("linea"), sinclan: g("sinclan"), desde: g("desde")}, 0, await afuera())); }   // ver buscar.js
       if (u.pathname === "/api/torneos" && req.method === "GET") return da(await lista.torneos());
