@@ -75,7 +75,7 @@
   function pinta() {
     let p = $("cuantos");
     if (!p) { p = document.createElement("p"); p.id = "cuantos"; p.className = "dim"; $("list").after(p); }
-    p.textContent = ultimoTotal > all().length ? `Hay ${ultimoTotal.toLocaleString("es")} jugadores. Aquí salen ${all().length} cartas: primero tú, los que agregaste y tu grupo. El puesto de cada uno entre todos está en «Ranking».` : "";
+    p.textContent = ultimoTotal > all().length ? `Hay ${ultimoTotal.toLocaleString("es")} jugadores. Aquí salen ${all().length} cartas: primero tú, los que agregaste y tu grupo. El puesto de cada uno entre todos está en «Global».` : "";
     p.hidden = !p.textContent;
   }
   // «Quitar» ya no borra a nadie para los demás.

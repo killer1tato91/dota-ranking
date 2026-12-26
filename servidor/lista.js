@@ -80,7 +80,7 @@ export default {
       if (u.pathname === "/api/monedero" && req.method === "GET") return da(await lista.monedero());   // wallets unidas y premios, ver pases.js
       if (u.pathname === "/api/ranking" && req.method === "GET") {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;
-        return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await afuera(), [...await fijos(env)]));
+        return da(await lista.ranking(dias, Math.min(Math.max(0, n("desde")), TOPE), idBien(n("id")) ? n("id") : 0, await afuera(), [...await fijos(env)], [...new Set((u.searchParams.get("ids") || "").split(",").map(Number).filter(idBien))].slice(0, 60)));
       }
       if (u.pathname === "/api/premios" && req.method === "GET") return da(await lista.premios());   // recompensas, ver canje.js
       if (u.pathname === "/api/adornos" && req.method === "GET") return da(await lista.adornos([...new Set((u.searchParams.get("ids") || "").split(",").map(Number).filter(idBien))].slice(0, 20)));   // ver adorno.js

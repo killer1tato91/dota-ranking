@@ -138,7 +138,7 @@ export class Ranking extends Personas {
     }
     return n;
   }
-  sinMedalla() { return []; } medalla() {}   // ver liga.js
+  sinMedalla() { return []; } medalla() {} nivelDe() { return 0; }   // ver liga.js
   tabla(dias, fuera) {
     const k = dias + ":" + fuera.join();
     if (this.listas[k]) return this.listas[k];
@@ -152,10 +152,10 @@ export class Ranking extends Personas {
     if (Object.keys(this.listas).length > 12) this.listas = {};
     return this.listas[k] = {l, pos, total: [...this.gente.keys()].filter(i => !no.has(i)).length};
   }
-  ranking(dias, desde, yo, fuera, fijos) {
+  ranking(dias, desde, yo, fuera, fijos, ids = []) {
     this.siembra(fijos); this.despierta(Date.now() + 1000 + (this.pendiente() ? 0 : HORA));
     const t = this.tabla(dias, fuera), p = this.gente.get(yo), i = t.pos.get(yo) || 0;
-    return {dias, minimo: MIN[dias], total: t.total, conPuesto: t.l.length, desde, filas: t.l.slice(desde, desde + PAGINA),
+    return {dias, minimo: MIN[dias], total: t.total, conPuesto: t.l.length, desde, filas: t.l.slice(desde, desde + PAGINA).map(x => [...x, this.nivelDe(x[0])]), pos: ids.filter(x => t.pos.has(x)).map(x => [x, t.pos.get(x)]),
       yo: p ? {puesto: i, fila: i ? t.l[i - 1] : null, partidas: p.d?.[dias]?.[0] ?? null, hecho: p.hecho} : null, sinRevisar: [...this.gente.values()].filter(x => !x.hecho).length};
   }
   pendiente() { return (this.ctx.storage.sql.exec("SELECT MIN(toca) AS t FROM marcas").one().t ?? Infinity) <= Date.now(); }

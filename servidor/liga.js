@@ -62,6 +62,7 @@ export class Liga extends Avisos {
   }
   // Qué cuentas de Dota todavía no tienen la medalla anotada, para pedírsela al navegador que ayuda.
   sinMedalla(ids) { return ids.filter(id => this.q("SELECT 1 FROM liga WHERE id = ? AND pide = 1", id).length); }
+  nivelDe(id) { return this.q("SELECT tier FROM liga WHERE id = ?", id)[0]?.tier || 0; }
   medalla(id, t) { this.q("UPDATE liga SET tier = ?, pide = 0 WHERE id = ?", t, id); }
   async alarm() { this.turnoLiga(); return super.alarm(); }
 }

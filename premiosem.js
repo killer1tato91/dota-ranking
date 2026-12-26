@@ -31,6 +31,7 @@
     const g = grupo(), ids = new Set(g.map(p => p.id)), l = s.filter(p => p.ok && ids.has(p.id)).map(p => [p, p.m]); if (l.length < 2) { h2.remove(); tb.remove(); return; }
     const s0 = lunes() - (dia() === 6 ? 0 : 1);
     const c = PR.map(p => { const w = gana(p, l); if (!w) return ""; const id = heroe(w.l), he = window.epico?.slug(id) || "", ya = gana(p, enSem(g, s0))?.q.id === w.q.id, r = ya ? racha(p, g, s0, w.q.id) : 1; return `<li class="pm" style="--c:${p.c}" data-hf="${TONO[p.art]}" data-hfn=".7">${he ? `<img alt="" loading="lazy" data-hv="${esc(he)}" src="${epico.cara(id)}" onerror="this.remove()">` : ""}<strong>${p.t(w.v)}${p.u ? ` <i>${p.u}</i>` : ""}</strong><b>${esc(w.q.name)}</b><span>${p.n}</span>${r > 1 ? `<span class="ra">${T(`${r} semanas seguidas`, `${r} weeks in a row`)}</span>` : ""}</li>`; }).join("");
+    if (!c) { h2.remove(); tb.remove(); return; }
     // Al refrescar sin cambios se deja la misma lista, para no cortar el movimiento.
     if (!vieja || c !== clave) { vieja = document.createElement("ul"); vieja.className = "pmo"; vieja.dataset.es = "1"; vieja.innerHTML = c; clave = c; } tb.replaceWith(vieja);
   };
