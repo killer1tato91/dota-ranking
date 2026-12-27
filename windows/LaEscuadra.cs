@@ -26,7 +26,20 @@ using Microsoft.Win32;
 
 static class App {
   public const int VERSION = 16;
-  public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
+  public static string Web = "https://miescuadra.com", Dir = Carpeta();
+  // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
+#if TIENDA
+  public const bool Tienda = true;
+  static string Carpeta() { return global::Windows.Storage.ApplicationData.Current.LocalFolder.Path; }
+  static global::Windows.ApplicationModel.StartupTask Tarea() { return Espera(global::Windows.ApplicationModel.StartupTask.GetAsync("LaEscuadraInicio")); }
+  static X Espera<X>(global::Windows.Foundation.IAsyncOperation<X> o) { for (int i = 0; i < 200 && o.Status == global::Windows.Foundation.AsyncStatus.Started; i++) Thread.Sleep(25); return o.GetResults(); }
+  // Verdadero si la abrió Windows al encender la PC: entonces se queda junto al reloj, sin ventana.
+  static bool ConWindows() { try { var e = global::Windows.ApplicationModel.AppInstance.GetActivatedEventArgs(); return e != null && e.Kind == global::Windows.ApplicationModel.Activation.ActivationKind.StartupTask; } catch { return false; } }
+#else
+  public const bool Tienda = false;
+  static string Carpeta() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra"); }
+  static bool ConWindows() { return false; }
+#endif
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
   public static readonly Color Fondo = Color.FromArgb(26, 16, 36), Panel = Color.FromArgb(42, 28, 54), Oro = Color.FromArgb(243, 184, 63), Verde = Color.FromArgb(143, 214, 180), Rojo = Color.FromArgb(255, 157, 128), Letra = Color.FromArgb(245, 236, 248), Suave = Color.FromArgb(185, 169, 196);
@@ -57,10 +70,14 @@ static class App {
   }
   public static void Abre(string u) { try { Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); } catch { } }
   const string RUN = @"Software\Microsoft\Windows\CurrentVersion\Run";
+#if TIENDA
+  public static bool Arranque { get { var e = Tarea().State; return e == global::Windows.ApplicationModel.StartupTaskState.Enabled || (int)e == 4; } set { var t = Tarea(); if (value) Espera(t.RequestEnableAsync()); else t.Disable(); } }
+#else
   public static bool Arranque {
     get { using (var k = Registry.CurrentUser.OpenSubKey(RUN)) return k != null && k.GetValue("LaEscuadra") != null; }
     set { using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (value) k.SetValue("LaEscuadra", "\"" + Path.Combine(Dir, "LaEscuadra.exe") + "\" --oculta"); else k.DeleteValue("LaEscuadra", false); }
   }
+#endif
   // Carpeta de Dota en cualquiera de las bibliotecas de Steam.
   public static string Dota() {
     try {
@@ -78,6 +95,8 @@ static class App {
       if (!File.Exists(f) || File.ReadAllText(f) != t) File.WriteAllText(f, t); return true;
     } catch { return false; }
   }
+  // Al desconectar la cuenta no queda nada nuestro en la carpeta de Dota.
+  public static void QuitaDota() { try { string c = Dota(); if (c != null) File.Delete(Path.Combine(c, "gamestate_integration", "gamestate_integration_escuadra.cfg")); } catch { } }
   // Las piezas de WebView2 van dentro del .exe, para que sea un solo archivo.
   static byte[] Pieza(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) { if (s == null) return null; var b = new byte[s.Length]; int i = 0, k; while (i < b.Length && (k = s.Read(b, i, b.Length - i)) > 0) i += k; return b; } }
   // La página y la grabadora usan la misma pieza y solo se puede preparar una vez: la que llegue segunda no debe fallar.
@@ -86,7 +105,7 @@ static class App {
   public static void Suelta(string c) {
     string f = Path.Combine(Dir, c + ".pid"); try { if (!File.Exists(f)) return; var l = File.ReadAllText(f).Split(' '); File.Delete(f); using (var p = Process.GetProcessById(int.Parse(l[0]))) if (p.ProcessName.Equals("msedgewebview2", StringComparison.OrdinalIgnoreCase) && p.StartTime.Ticks == long.Parse(l[1])) { p.Kill(); p.WaitForExit(4000); } } catch { }
   }
-  static bool preparada; public static void Prepara() { if (preparada) return; preparada = true; Cargador(); try { CoreWebView2Environment.SetLoaderDllFolderPath(Dir); } catch (InvalidOperationException) { } }
+  static bool preparada; public static void Prepara() { if (preparada) return; preparada = true; Cargador(); string cl = Environment.GetEnvironmentVariable("ESCUADRA_CAPAS"); if (!string.IsNullOrEmpty(cl)) Environment.SetEnvironmentVariable("__COMPAT_LAYER", cl); try { CoreWebView2Environment.SetLoaderDllFolderPath(Dir); } catch (InvalidOperationException) { } }
   public static void Cargador() { string f = Path.Combine(Dir, "WebView2Loader.dll"); byte[] b = Pieza("WebView2Loader.dll"); if (b == null) return; try { if (!File.Exists(f) || new FileInfo(f).Length != b.Length) { Directory.CreateDirectory(Dir); File.WriteAllBytes(f, b); } } catch { } }
   // El icono en el escritorio y en el menú Inicio, una sola vez: si lo borras, no vuelve a salir.
   static void Iconos() {
@@ -108,18 +127,19 @@ static class App {
   [MethodImpl(MethodImplOptions.NoInlining)] static void Corre(string[] a) {
     // Si se abre una descarga nueva, cierra la versión que esté abierta y ocupa su sitio. El navegador puede haberla llamado «LaEscuadra (3)».
     bool descarga = !string.Equals(Application.ExecutablePath, Path.Combine(Dir, "LaEscuadra.exe"), StringComparison.OrdinalIgnoreCase);
-    if (descarga) try { int yo = Process.GetCurrentProcess().Id; foreach (var x in Process.GetProcesses()) try { if (x.Id != yo && x.ProcessName.StartsWith("LaEscuadra", StringComparison.OrdinalIgnoreCase)) { x.Kill(); x.WaitForExit(4000); } } catch { } } catch { }
+    if (Tienda) { try { string mia = Application.ExecutablePath; foreach (var x in Process.GetProcessesByName("LaEscuadra")) try { if (!string.Equals(x.MainModule.FileName, mia, StringComparison.OrdinalIgnoreCase)) { x.Kill(); x.WaitForExit(4000); } } catch { } } catch { } }   // la que se descargó de la página cede el sitio
+    else if (descarga) try { int yo = Process.GetCurrentProcess().Id; foreach (var x in Process.GetProcesses()) try { if (x.Id != yo && x.ProcessName.StartsWith("LaEscuadra", StringComparison.OrdinalIgnoreCase)) { x.Kill(); x.WaitForExit(4000); } } catch { } } catch { }
     ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; bool nueva; string prueba = Environment.GetEnvironmentVariable("ESCUADRA_WEB"); if (!string.IsNullOrEmpty(prueba)) Web = prueba;
     using (var m = new Mutex(true, "LaEscuadra-app", out nueva)) {
       var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "LaEscuadra-abre"); if (!nueva) { ev.Set(); return; }   // ya está abierta: se muestra la que hay
       try { foreach (string l in File.ReadAllLines(Archivo)) { int i = l.IndexOf('='); if (i > 0) cfg[l.Substring(0, i)] = l.Substring(i + 1); } } catch { }
       // Se copia a su carpeta para que borrar la descarga no la rompa.
-      try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { } Iconos();
+      if (!Tienda) { try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { } Iconos(); }
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
       try { SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
       foreach (string c in new[] { "web", "web-2", "web-graba" }) Suelta(c);
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-      var v = new Ventana(); if (Array.IndexOf(a, "--actualiza") >= 0) v.BeginInvoke((Action)(() => v.Actualiza(true))); if (Array.IndexOf(a, "--oculta") < 0) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
+      var v = new Ventana(); if (Array.IndexOf(a, "--actualiza") >= 0) v.BeginInvoke((Action)(() => v.Actualiza(true))); if (Array.IndexOf(a, "--oculta") < 0 && !ConWindows()) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
       Application.Run(v);
     }
   }
@@ -312,7 +332,7 @@ class Pagina : Marco {
   async System.Threading.Tasks.Task Prepara() {
       App.Prepara();
       var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, carpeta), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
-      c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION;
+      c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION + (App.Tienda ? " Tienda" : "");
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
       c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };
       c.NavigationStarting += (o, x) => { if (!Dentro(x.Uri)) { x.Cancel = true; Fuera(x.Uri); } };
@@ -515,7 +535,7 @@ class Ventana : Marco {
     Pon(new Label { Text = T("Tamaño de las tarjetas", "Card size") }, 20, 289, 190, 26); var tam = Pon(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, 215, 286, 225, 28); tam.Items.AddRange(new object[] { T("Chicas", "Small"), T("Medianas", "Medium"), T("Grandes", "Large") }); tam.SelectedIndex = Capa.Num("tam", 0, 0, 2); tam.SelectedIndexChanged += delegate { App.Pon("tam", tam.SelectedIndex.ToString()); Prueba(); };
     var lo = Pon(new Label(), 20, 324, 190, 26); var op = Pon(new TrackBar { Minimum = 20, Maximum = 100, TickStyle = TickStyle.None, SmallChange = 5, LargeChange = 10, Value = Capa.Num("ver", 65, 20, 100), BackColor = BackColor }, 208, 320, 238, 34); Action po = delegate { lo.Text = T("Se ven al ", "Visible at ") + op.Value + " %"; }; po(); op.ValueChanged += delegate { App.Pon("ver", op.Value.ToString()); po(); Prueba(); };
     Pon(new Label { ForeColor = App.Suave, Font = new Font("Segoe UI", 9.5f), Text = T("En Dota usa el modo «Ventana sin bordes» para ver las tarjetas. La app sigue junto al reloj de Windows aunque la cierres.", "Use borderless window mode in Dota to see the cards. The app stays next to the Windows clock even if you close it.") }, 20, 364, 420, 80);
-    var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
+    var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.QuitaDota(); App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
     m.Renderer = new ToolStripProfessionalRenderer(new Tinta()) { RoundedEdges = false }; m.ShowImageMargin = false; m.Font = new Font("Segoe UI", 10.5f); foreach (ToolStripItem x in m.Items) { x.ForeColor = App.Letra; x.Padding = new Padding(4, 5, 4, 5); }
     icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
     var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; modalReloj.Tick += delegate { Empuja(); }; gr = new Grabadora(this, Guardado); if (App.Lee("graba", "0") == "1" || Grabadora.Ven || Environment.GetEnvironmentVariable("ESCUADRA_DOTA") != null) gr.Pon(true); reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
@@ -584,7 +604,7 @@ class Ventana : Marco {
   bool renovando; int libres; string nueva = "";
   // Con tu permiso baja la versión nueva y va diciendo cuánto lleva. No se cambia hasta que pulsas Reiniciar.
   public void Actualiza(bool sola) {
-    if (renovando) return; if (nueva != "" && File.Exists(nueva)) { Dile("listo"); if (sola) Reinicia(); return; }
+    if (App.Tienda || renovando) return; if (nueva != "" && File.Exists(nueva)) { Dile("listo"); if (sola) Reinicia(); return; }
     renovando = true; ThreadPool.QueueUserWorkItem(delegate { string f = null, por = ""; try { f = App.Renueva(p => { try { BeginInvoke((Action)(() => Dile(p.ToString()))); } catch { } }); } catch (Exception x) { por = x.Message; }
       if (f == null) try { File.AppendAllText(Path.Combine(App.Dir, "actualiza.txt"), DateTime.Now + " " + por + "\r\n"); } catch { }
       try { BeginInvoke((Action)(() => { renovando = false; if (f == null) { Dile("no"); return; } nueva = f; Dile("listo"); if (sola) Reinicia(); })); } catch { } });

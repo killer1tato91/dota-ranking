@@ -1,0 +1,38 @@
+# Arma el paquete para la tienda de Microsoft y lo prueba instalado. No publica nada.
+name: Tienda de Microsoft
+on:
+  push:
+    branches: [tienda]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paquete:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar
+        shell: powershell
+        run: .\windows\tienda\arma.ps1
+      - name: Probar instalada
+        shell: powershell
+        run: .\windows\tienda\prueba.ps1
+      - name: Probar con la marca de compatibilidad
+        if: always()
+        shell: powershell
+        run: |
+          $c = (Get-ChildItem wv\lib -Recurse -Filter Microsoft.Web.WebView2.Core.dll | ? FullName -match 'net4').FullName | select -First 1; $f = (Get-ChildItem wv\lib -Recurse -Filter Microsoft.Web.WebView2.WinForms.dll | ? FullName -match 'net4').FullName | select -First 1; $n = 'wv\runtimes\win-x64\native\WebView2Loader.dll'
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /optimize /target:winexe /platform:x64 /win32icon:e.ico /out:normal.exe /r:System.Web.Extensions.dll /r:System.Security.dll /r:$c /r:$f "/resource:$c,Microsoft.Web.WebView2.Core.dll" "/resource:$f,Microsoft.Web.WebView2.WinForms.dll" "/resource:$n,WebView2Loader.dll" windows\LaEscuadra.cs; if ($LASTEXITCODE) { exit 1 }
+          .\windows\tienda\marca.ps1
+      - name: Revision de Microsoft (WACK)
+        if: always()
+        continue-on-error: true
+        shell: powershell
+        run: |
+          $a = 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe'; if (!(Test-Path $a)) { 'No esta WACK'; exit 0 }
+          & $a reset | Out-Null; & $a test -appxpackagepath "$pwd\prueba.msix" -reportoutputpath "$pwd\wack.xml" | select -Last 5
+          if (Test-Path wack.xml) { [xml]$x = Get-Content wack.xml; "TOTAL: $($x.REPORT.OVERALL_RESULT)"; $x.SelectNodes('//TEST') | % { $r = $_.RESULT.InnerText; if ($r -ne 'PASS') { "$r | $($_.NAME) | $(($_.SelectNodes('.//MESSAGE') | % { $_.TEXT }) -join ' / ')" } } }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: tienda, path: "LaEscuadra.msix\ntienda1.png\nwack.xml\npaquete/img/*.png"}
