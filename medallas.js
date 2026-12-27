@@ -25,7 +25,7 @@ details.p.cmed summary{grid-template-columns:26px 28px minmax(0,1fr) 56px auto}#
 @media(max-width:760px){#med .res p{font-size:18px}#med .cab b{font-size:23px!important}.mdb .mdl{width:46px;height:46px}details.p.cmed summary{grid-template-columns:22px 24px minmax(0,1fr) 46px auto;gap:8px}#glo li.cmed{grid-template-columns:40px minmax(0,1fr) auto auto}
 #med .cal{padding:18px;gap:8px 12px}#med .cal>.mdl{width:104px;height:104px}#med .lis{display:grid;height:auto;gap:8px}#med .lis>li{background:linear-gradient(90deg,var(--c1),#160b20 80%)}#med .cab,#med .ab .cab{position:static;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:8px 16px 8px 10px;text-align:left}#med .cab .mdl,#med .ab .cab .mdl{display:block;width:64px;margin:0}#med .ab .cab span{display:block}#med .sub{position:static;padding:4px 8px 14px}#med .tuya::before,#med .ab.tuya::before{top:50%;left:auto;right:96px;transform:translateY(-50%)}#med .ab.tuya::before{top:26px;transform:none}#med .sub b{font-size:18px}#med .sub span{font-size:13px}#med .sub li{padding:8px 1px}}
 </style>`);
-  let caja = null, ab = 0, mm = null; const miId = () => window.perfil?.mio?.() ? yo.id : 0, yoP = () => miId() ? rankAll().find(p => p.id === miId()) : null, miTier = () => yoP()?.tier || 0;
+  let caja = null, ab = 0, mm = null, de = -1, foco = 0; const miId = () => window.perfil?.mio?.() ? yo.id : 0, yoP = () => miId() ? rankAll().find(p => p.id === miId()) : null, miTier = () => yoP()?.tier || 0;
   const DRAFT = 8500, TR = [[5620, T("Aquí empieza", "It starts here")], [6500, ""], [7500, ""], [DRAFT, "Immortal Draft"], [9500, T("Tope en julio", "July cap")]];
   const guardado = () => { const x = readJson(K, null); return Number.isInteger(x?.n) && x.id === miId() ? x.n : null; };
   // Qué se dice arriba: con tu MMR, exacto; solo con tu medalla, el tramo en el que estás.
@@ -41,7 +41,9 @@ details.p.cmed summary{grid-template-columns:26px 28px minmax(0,1fr) 56px auto}#
   function arriba() { const r = resul(), c = caja; c.querySelector(".res").innerHTML = r.h; c.querySelector(".via i").style.width = Math.max(r.v ? 3 : 0, r.v) + "%"; const d = r.i < 0 ? dibujo(0, 0) : dibujo(E[r.i][0], E[r.i][1], "", yoP()?.lb), v = c.querySelector(".cal>.mdl"); v.outerHTML = d; const m = r.i < 0 ? 0 : E[r.i][0], s = r.i < 0 ? 0 : E[r.i][1]; c.querySelectorAll(".lis>li").forEach((l, i) => { l.classList.toggle("tuya", i + 1 === m); l.querySelectorAll(".sub li").forEach((x, k) => x.classList.toggle("yo", i + 1 === m && m === 8 ? mm !== null && k === TR.filter(t => t[0] <= mm).length - 1 : k + 1 === s)); }); return m; }
   function abre(m) { ab = m; caja.querySelectorAll(".lis>li").forEach((l, i) => { l.classList.toggle("ab", i + 1 === m); l.querySelector(".cab").setAttribute("aria-expanded", i + 1 === m); }); }
   function pinta() {
-    if (view !== "medallas") return; const v = $("view"); if (caja && caja.parentNode === v) return;
+    if (view !== "medallas") { foco = 0; return; } const v = $("view"); if (caja && caja.parentNode === v) return;
+    // La página se vuelve a dibujar sola cada poco: se pone la misma caja, para no cerrar lo que abriste ni sacarte de la casilla.
+    if (caja && de === miId()) { v.replaceChildren(caja); arriba(); if (foco) caja.querySelector("input").focus({preventScroll: true}); return; } de = miId();
     mm = guardado(); caja = document.createElement("div"); caja.id = "med"; caja.dataset.es = "1";
     caja.innerHTML = `<h2>${T("Medallas y MMR", "Medals and MMR")}</h2><div class="cal"><div><label>${T("Tu MMR", "Your MMR")} <input inputmode="numeric" maxlength="5" autocomplete="off" value="${mm ?? ""}" placeholder="3500"></label><div class="res" role="status"></div></div>${dibujo(0, 0)}<div class="via"><i></i></div></div>
 <h3 style="margin:26px 0 0">${T("Desde cuánto empieza cada una", "Where each one starts")}</h3><p class="dim" style="margin:4px 0 0">${matchMedia("(hover:hover)").matches ? T("Pasa el ratón por una medalla para ver sus escalones.", "Hover a medal to see its steps.") : T("Toca una medalla para ver sus escalones.", "Tap a medal to see its steps.")}</p>
@@ -49,11 +51,12 @@ details.p.cmed summary{grid-template-columns:26px 28px minmax(0,1fr) 56px auto}#
 <p class="dim">${T("Una ranked ganada suele dar unos 25 MMR, y cambia según la confianza de tu rango. Valve no publica esta tabla: son los números que usa la comunidad. El de Inmortal es aproximado desde que Valve ajustó esos puntos en julio de 2026, cuando dejó a todos en 9500 o menos.", "A ranked win usually gives about 25 MMR and varies with your rank confidence. Valve does not publish this table: these are the numbers the community uses. The Immortal one is approximate since Valve adjusted those points in July 2026, leaving everyone at 9500 or less.")}</p>`;
     v.replaceChildren(caja); abre(arriba() || 5);
     caja.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const l = e.target.closest(".lis>li"); if (l) { const m = [...l.parentNode.children].indexOf(l) + 1; if (m !== ab) abre(m); } });
+    caja.querySelector("input").addEventListener("focus", () => { foco = 1; }); caja.addEventListener("pointerdown", e => { if (!e.target.closest("input")) foco = 0; });
     caja.querySelector("input").addEventListener("input", e => { const t = e.target.value.replace(/\D/g, "").slice(0, 5); if (t !== e.target.value) e.target.value = t; mm = t ? +t : null; if (mm === null) { try { localStorage.removeItem(K); } catch (x) {} } else keep(K, {n: mm, id: miId()}); const m = arriba(); if (m) abre(m); });
   }
   const lista = () => { if (view !== "rank" || mode !== "lista") return; document.querySelectorAll("#list details.p:not(.cmed)").forEach(d => { const p = rankAll().find(x => x.id === +d.dataset.id), h = p && chica(p.tier, p.lb), b = d.querySelector("summary>.big"); if (h && b) { b.insertAdjacentHTML("beforebegin", h); d.classList.add("cmed"); } }); };
   window.medallas = {chica, dibujo, deMMR, E};
-  const draw0 = draw; draw = function () { draw0(); if (view === "medallas") { $("range").hidden = true; const n = $("note"); if (n) n.innerHTML = ""; pinta(); } else lista(); };
+  const draw0 = draw; draw = function () { draw0(); if (view !== "medallas") foco = 0; if (view === "medallas") { $("range").hidden = true; const n = $("note"); if (n) n.innerHTML = ""; pinta(); } else lista(); };
   document.addEventListener("click", e => { const a = e.target.closest?.("[data-mda]"), b = e.target.closest?.("[data-vmed]"); if (a) abre(+a.dataset.mda); if (b) { e.preventDefault(); e.stopPropagation(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); view = "medallas"; draw(); scrollTo(0, 0); } }, true);
   if (data) draw();
 })();
