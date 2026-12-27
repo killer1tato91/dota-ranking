@@ -9,4 +9,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - run: for p in heroes/axe abilities/axe_battle_hunger items/blink heroes/icons/axe; do echo "== $p"; curl -sI -H "Origin: https://miescuadra.com" https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/$p.png | grep -iE "^HTTP|allow-origin|cache-control"; done
+      - run: |
+          for p in heroes/axe abilities/axe_battle_hunger items/blink heroes/icons/axe; do echo "== $p"; curl -sI -H "Origin: https://miescuadra.com" https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/$p.png | grep -iE "^HTTP|allow-origin|cache-control"; done
