@@ -13,6 +13,6 @@ jobs:
           Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -CloudBlockLevel High -ErrorAction Continue
           Start-Service WinDefend -ErrorAction Continue; $m = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"; & $m -SignatureUpdate; Get-MpComputerStatus | select AMServiceEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion, IsTamperProtected | fl
           & $m -ValidateMapsConnection
-          mkdir C:\prueba | Out-Null; foreach ($v in 8..15) { $f = "C:\prueba\v$v.exe"; try { (New-Object Net.WebClient).DownloadFile("https://github.com/killer1tato91/dota-ranking/releases/download/app-v$v/LaEscuadra.exe", $f) } catch { "v$v no baja: $($_.Exception.InnerException.Message)"; continue }
-            "== v$v existe: $(Test-Path $f) tam $((Get-Item $f -ErrorAction SilentlyContinue).Length) hash $((Get-FileHash $f -ErrorAction SilentlyContinue).Hash)"; & $m -Scan -ScanType 3 -File $f -DisableRemediation | select -Last 6 }
-          Get-MpThreatDetection | select ThreatID, Resources, ProcessName | fl; Get-MpThreat | select ThreatName, SeverityID, Resources | fl
+          mkdir C:\prueba | Out-Null; $f = 'C:\prueba\LaEscuadra.exe'; curl.exe -sL -A 'Mozilla/5.0 Chrome/140' -o $f https://miescuadra.com/api/app/exe
+          "== de la pagina: tam $((Get-Item $f).Length) hash $((Get-FileHash $f).Hash)"; Set-Content -Path $f -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://miescuadra.com/api/app/exe"
+          & $m -Scan -ScanType 3 -File $f -DisableRemediation | select -Last 3; $p = Start-Process $f -PassThru; Start-Sleep 60; $p.Refresh(); "abierta un minuto: $(!$p.HasExited), archivo sigue: $(Test-Path $f)"; Get-MpThreatDetection | fl
