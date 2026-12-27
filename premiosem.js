@@ -25,12 +25,14 @@
   const enSem = (l, s) => l.map(p => [p, (p.m || []).filter(m => lunes(m.start_time * 1000) === s)]);
   const racha = (p, l, s, id) => { let n = 1; while (n < 12 && gana(p, enSem(l, s - n))?.q.id === id) n++; return n; };
   const TONO = {trofeo: "oro", espada: "fuego", cabeza: "sangre", desvelado: "luna"};
-  let vieja = null, clave = "";
+  let vieja = null, clave = "", SAL = {};
   const extra0 = extra; extra = function (s) {
     extra0(s); const e = $("extra"), h2 = [...e.querySelectorAll("h2")].find(x => x.textContent === "Premios del periodo"), tb = h2?.nextElementSibling; if (tb?.tagName !== "TABLE") return;
     const g = grupo(), ids = new Set(g.map(p => p.id)), l = s.filter(p => p.ok && ids.has(p.id)).map(p => [p, p.m]); if (l.length < 2) { h2.remove(); tb.remove(); return; }
     const s0 = lunes() - (dia() === 6 ? 0 : 1);
-    const c = PR.map(p => { const w = gana(p, l); if (!w) return ""; const id = heroe(w.l), he = window.epico?.slug(id) || "", ya = gana(p, enSem(g, s0))?.q.id === w.q.id, r = ya ? racha(p, g, s0, w.q.id) : 1; return `<li class="pm" style="--c:${p.c}" data-hf="${TONO[p.art]}" data-hfn=".7">${he ? `<img alt="" loading="lazy" data-hv="${esc(he)}" src="${epico.cara(id)}" onerror="this.remove()">` : ""}<strong>${p.t(w.v)}${p.u ? ` <i>${p.u}</i>` : ""}</strong><b>${esc(w.q.name)}</b><span>${p.n}</span>${r > 1 ? `<span class="ra">${T(`${r} semanas seguidas`, `${r} weeks in a row`)}</span>` : ""}</li>`; }).join("");
+    SAL = {}; const c = PR.map(p => { const w = gana(p, l); if (!w) return ""; const id = heroe(w.l), he = window.epico?.slug(id) || "", ya = gana(p, enSem(g, s0))?.q.id === w.q.id, r = ya ? racha(p, g, s0, w.q.id) : 1; const se = l.filter(x => x[0].id !== w.q.id && x[1].length >= p.min).map(x => [x[0].name, p.v(x[1])]).sort((a, b) => b[1] - a[1])[0];
+      SAL[p.k] = {k: p.k, c: p.c, titulo: p.n, valor: p.t(w.v), u: p.u, v: w.v, id: w.q.id, nombre: w.q.name, l: w.l, he: id, dias: days, seg: se ? {n: se[0], v: p.k === "win" && p.t(se[1]) === p.t(w.v) ? se[1].toFixed(1) + "%" : p.t(se[1])} : null};
+      return `<li class="pm" style="--c:${p.c}" data-hf="${TONO[p.art]}" data-hfn=".7">${he ? `<img alt="" loading="lazy" data-hv="${esc(he)}" src="${epico.cara(id)}" onerror="this.remove()">` : ""}<strong>${p.t(w.v)}${p.u ? ` <i>${p.u}</i>` : ""}</strong><b>${esc(w.q.name)}</b><span>${p.n}</span>${r > 1 ? `<span class="ra">${T(`${r} semanas seguidas`, `${r} weeks in a row`)}</span>` : ""}<span class="pv">${T("Ver por qué", "See why")}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.500l4.500 4.500L4 10.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button type="button" class="pmb" data-premio="${p.k}" aria-label="${T("Ver de dónde sale", "See where it comes from")}: ${p.n}, ${esc(w.q.name)}"></button></li>`; }).join("");
     if (!c) { h2.remove(); tb.remove(); return; }
     // Al refrescar sin cambios se deja la misma lista, para no cortar el movimiento.
     if (!vieja || c !== clave) { vieja = document.createElement("ul"); vieja.className = "pmo"; vieja.dataset.es = "1"; vieja.innerHTML = c; clave = c; } tb.replaceWith(vieja);
@@ -40,5 +42,5 @@
     const mias = PR.map((p, i) => { const w = gana(p, ls); if (!w) return null; const n = racha(p, g, s, w.q.id), [t, x] = p.uno(w.q.name, p.t(w.v)); return {at: at - i, kind: p.art === "cabeza" ? "bad" : "good", title: n > 1 ? p.r(w.q.name, n) : t, text: x + (dom ? T(" La semana cierra esta noche.", " The week closes tonight.") : ""), art: p.art, who: w.q.name, premio: 1}; }).filter(Boolean);
     return [...mias, ...l];
   };
-  window.premiosem = {grupo, PR, racha, lunes, dia}; if (data) draw();
+  window.premiosem = {saca: k => SAL[k], grupo, PR, racha, lunes, dia}; if (data) draw();
 })();
