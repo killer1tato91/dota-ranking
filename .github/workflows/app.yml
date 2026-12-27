@@ -2,7 +2,7 @@
 name: App de Windows
 on:
   push:
-    branches: [main]
+    branches: [main, heroes]
     paths: ["windows/**", ".github/workflows/app.yml"]
   workflow_dispatch:
 permissions:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   app:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Compilar
@@ -56,6 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: captura, path: captura.png}
       - name: Publicar
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |

@@ -16,5 +16,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 if len(c) < 2 or c[0] & 15 == 8: return
                 n = c[1] & 127; n = struct.unpack(">H", self.rfile.read(2))[0] if n == 126 else struct.unpack(">Q", self.rfile.read(8))[0] if n == 127 else n; q = self.rfile.read(4); d = self.rfile.read(n)
                 L.write("texto " + bytes(x ^ q[i % 4] for i, x in enumerate(d)).decode() + "\n" if c[0] & 15 == 1 else "video %d %d\n" % (d[0] ^ q[0], n))
+        if self.path == "/retratos.json" or self.path.startswith("/api/app/heroe"):
+            if self.path != "/retratos.json": L.write("heroe %s\n" % self.path)
+            b = open("retratos.json", "rb").read() if self.path == "/retratos.json" else '{"ab":1,"l":[["2","Contra Invoker y Axe"],["0","1. Skywrath Mage: gana el 54%. Tú, 12 de 20"],["0","2. Jakiro: gana el 53%. Tú, 9 de 14"],["0","3. Lion: gana el 52%"]]}'.encode()
+            self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); return self.wfile.write(b)
         self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
 http.server.ThreadingHTTPServer(("127.0.0.1", 9926), H).serve_forever()

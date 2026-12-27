@@ -55,8 +55,9 @@
     const W = i.naturalWidth, H = i.naturalHeight; return {i, x: x0 / q * W, y: y0 / q * H, w: (x1 - x0) / q * W, h: (y1 - y0) / q * H};
   }
   // ---------- el mapa: se pinta una vez y sirve para todas ----------
-  let MP = null; const ME = 8, mx = v => (v - 64) / 128 * 300, my = v => 300 - (v - 64) / 128 * 300;
+  let MP = null, MI = null; const ME = 8, mx = v => (v - 64) / 128 * 300, my = v => 300 - (v - 64) / 128 * 300;
   function mapa() {
+    if (!MI) { MI = new Image(); MI.src = "/mapa-dota.webp"; } if (MI.complete && MI.naturalWidth) return MI;   // mientras llega, el dibujo sencillo
     if (MP) return MP; const c = MP = document.createElement("canvas"); c.width = c.height = 300 * ME; const x = c.getContext("2d"); x.scale(ME, ME); let s = 7; const az = () => (s = s * 16807 % 2147483647) / 2147483647, P = d => new Path2D(d);
     x.fillStyle = "#20382a"; x.fillRect(0, 0, 300, 300); x.fillStyle = "#2f1f2a"; x.fill(P("M0 0H300V300L0 0Z")); { const g = x.createLinearGradient(90, 90, 210, 210); g.addColorStop(0, "#0000"); g.addColorStop(1, "#0002"); x.fillStyle = g; x.fillRect(0, 0, 300, 300); }
     for (let i = 0; i < 2600; i++) { const X = az() * 300, Y = az() * 300; x.fillStyle = X > Y ? az() < .5 ? "#3a2634" : "#271923" : az() < .5 ? "#294935" : "#1a2f23"; x.globalAlpha = .5; x.beginPath(); x.ellipse(X, Y, 2 + az() * 7, 1.5 + az() * 4, az() * 3, 0, 7); x.fill(); } x.globalAlpha = 1;
@@ -71,7 +72,7 @@
   // ---------- el guion: qué pasa y cuándo ----------
   const INI = 2.1, FIN = 3.1;
   function guion(j) {
-    const k = mala(j) ? [] : j.x.k, con = k.filter(q => q.length === 4), G = {j, k: [], mapa: con.length >= Math.min(2, k.length) && k.length > 0}, cx = con.reduce((a, q) => a + mx(q[2]), 0) / (con.length || 1), cy = con.reduce((a, q) => a + my(q[3]), 0) / (con.length || 1); let t = INI + .5;
+    const k = mala(j) ? [] : j.x.k, con = k.filter(q => q.length === 4), G = {j, k: [], mapa: con.length >= Math.min(2, k.length) && k.length > 0}, cx = con.reduce((a, q) => a + mx(q[2]), 0) / (con.length || 1), cy = con.reduce((a, q) => a + my(q[3]), 0) / (con.length || 1); if (G.mapa) mapa(); let t = INI + .5;
     k.forEach((q, i) => { const u = i === k.length - 1, dt = i ? tope(.62 + (q[1] - k[i - 1][1]) * .035, .7, 1.15) + (u ? .25 : 0) : .9; t += dt; const a = i * 2.4; let X = q.length === 4 ? mx(q[2]) : cx + Math.cos(a) * 7, Y = q.length === 4 ? my(q[3]) : cy + Math.sin(a) * 7; if (!G.mapa) { const w = (i + .5) / k.length * Math.PI * 1.1 - Math.PI * 1.05; X = 150 + Math.cos(w) * 26; Y = 154 + Math.sin(w) * 17; } G.k.push({h: q[0], s: q[1], t, dt, X, Y}); });
     // Dos que cayeron casi en el mismo punto se separan un poco para que se vean.
     for (let v = 0; v < 6; v++) for (let a = 0; a < G.k.length; a++) for (let b = a + 1; b < G.k.length; b++) { const p = G.k[a], q = G.k[b], d = Math.hypot(p.X - q.X, p.Y - q.Y); if (d < 11.5) { const n = Math.atan2(q.Y - p.Y + .01 * b, q.X - p.X + .01), e = (11.5 - d) / 2; p.X -= Math.cos(n) * e; p.Y -= Math.sin(n) * e; q.X += Math.cos(n) * e; q.Y += Math.sin(n) * e; } }

@@ -1,0 +1,26 @@
+# Una vez al día: quién le gana a quién (contras.json) y las fotos de los héroes (retratos.json), para recomendar héroe al elegir.
+name: Datos de héroes
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  push:
+    branches: [heroes]
+    paths: ["servidor/contras.mjs", "servidor/retratos.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: contras
+jobs:
+  junta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: git config user.name escuadra; git config user.email escuadra@users.noreply.github.com
+      - run: pip install -q pillow && python3 servidor/retratos.py
+      - run: |
+          git add retratos.json; git diff --cached --quiet || { git commit -qm "Fotos de los héroes"; git pull -q --rebase; git push -q; }
+      - run: node servidor/contras.mjs
+      - run: |
+          git add contras.json; git diff --cached --quiet || { git commit -qm "Datos de héroes"; git pull -q --rebase; git push -q; }

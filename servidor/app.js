@@ -1,10 +1,12 @@
 // La app de Windows de La Escuadra: arranca con Windows, avisa y enseña las tarjetas encima de Dota 2.
 // La app abre miescuadra.com/#app=<huella>; el dueño de la sesión pulsa Conectar y la app recoge su llave una sola vez con el secreto de esa huella.
 // La llave es la misma que usa Dota (ver juego.js): solo sirve para leer sus avisos y mandar el estado de su partida.
+import {leeIds} from "./ids.js";
+import {ACCIONES} from "./sala.js";
 import {Evento} from "./evento.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 16, NUEVO = ["La app abre siempre, también después de cerrarse de golpe, y cada video sabe de qué jugada es.", "The app always opens, even after closing suddenly, and every video knows which play it belongs to."];
+export const VERSION = 17, NUEVO = ["Tus jugadas se graban con el sonido de Dota. Y al elegir héroe, la app te dice cuáles convienen contra los que ya salieron: se activa en Ajustes.", "Your plays are recorded with Dota's sound. And while picking, the app tells you which heroes do well against the ones already out: turn it on in Settings."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
@@ -33,7 +35,9 @@ export class App extends Evento {
     const [c, w] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(w, ["ap" + id]); w.serializeAttachment({mz: 1, ap: id}); return new Response(null, {status: 101, webSocket: c});
   }
   // Mientras se eligen los héroes las tarjetas se quitan: tapan los nombres de arriba. Al cambiar de fase se le toca a la app para que lo sepa ya.
-  juega(id, t, d) { const r = super.juega(id, t, d); if (r) { const an = this.jugando(id)?.e || 0, ah = d.s === 1 ? 1 : 0; if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null, e: ah}); else this.viva.delete(id); if (an !== ah) this.toca(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }
+  juega(id, t, d) { const r = super.juega(id, t, d); if (r) { const an = this.jugando(id)?.e || 0, ah = d.s === 1 ? 1 : 0; if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null, e: ah, c: d.c, p: d.p, h: d.h, r: d.r, q: d.q}); else this.viva.delete(id); if (an !== ah) this.toca(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }
+  // Para la portada: quién está en partida, el minuto y el marcador. No sale quien lo quitó ni quien tiene sus datos cerrados.
+  ahora(fuera) { const no = new Set(fuera), a = Date.now(), tr = new Set(this.q("SELECT id FROM vivos WHERE at > ?", a - 18e6).map(x => x.id)); return {l: [...this.viva].filter(([i, x]) => a - x.at < 9e4 && !no.has(i) && !this.lee("sinahora-" + i, 0)).slice(0, 30).map(([i, x]) => [i, this.apodo(i), x.e ? null : x.c || 0, Math.round((a - x.at) / 1000), x.p ? 1 : 0, x.h || 0, x.r?.[0] || 0, x.r?.[1] || 0, x.q || 0, tr.has(i) ? 1 : 0])}; }
   jugando(id) { const x = this.viva.get(id); return x && Date.now() - x.at < 9e4 ? x : null; }
   lineas(id, en, fuera) {
     const o = [], T = (a, b) => en ? b : a, pon = (p, c, x) => o.push([p, c, x]), no = new Set(fuera);
@@ -86,5 +90,11 @@ export async function app(req, u, lista, da, propio, fuera) {
   const c = req.headers.get("X-Codigo"), k = /^([1-9]\d{0,9})\.([0-9a-f]{40})$/.exec(req.headers.get("X-Llave") || "");
   if (/^[0-9a-f]{40}$/.test(c || "")) return da(await lista.recoge1(await huella(c)) || {espera: 1});
   if (!k) return da({error: "llave"}, 403); const n = Math.floor(+(u.searchParams.get("n") ?? -1));
+  if (u.pathname === "/api/app/heroe") { const g = x => u.searchParams.get(x), r = await lista.heroe(+k[1], k[2], {e: leeIds(g("e")), a: leeIds(g("a")), y: Math.floor(+g("y")) || 0, r: [1, 2, 3, 4, 5].includes(+g("r")) ? +g("r") : 0, en: u.searchParams.has("en")}); return r ? da(r) : da({error: "llave"}, 403); }   // al elegir héroe, ver contra.js
   const r = await lista.app(+k[1], k[2], Number.isFinite(n) ? n : -1, u.searchParams.has("en"), await fuera()); return r ? da(r) : da({error: "llave"}, 403);
 }
+
+Object.assign(ACCIONES, {
+  // Que tu partida salga o no en la portada mientras juegas.
+  ahno(w, s, d) { if ("no" in d) this.pone("sinahora-" + s.id, d.no ? 1 : 0); this.da(w, {k: "ahno", no: this.lee("sinahora-" + s.id, 0) ? 1 : 0}); }
+});

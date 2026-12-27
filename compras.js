@@ -103,6 +103,7 @@
 #qc .obj{display:grid;gap:8px;margin:0;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#qc .obj li{background:var(--panel);border-radius:12px;padding:12px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 12px;align-content:start}
 #qc .obj .ico{width:62px;height:45px;border-radius:6px;background:var(--line);grid-row:span 2}#qc .obj b{font-size:19px;line-height:1.1}#qc .obj .co{color:var(--gold);font-variant-numeric:tabular-nums}#qc .obj p{margin:0;grid-column:1/-1}#qc .obj .con{display:flex;gap:4px;align-items:center;flex-wrap:wrap;grid-column:1/-1;font-size:15px;color:var(--dim)}#qc .obj .con img{width:28px;height:28px}
 #qc .popu{display:flex;gap:8px;flex-wrap:wrap}#qc .popu span{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:10px;padding:6px 12px 6px 6px}#qc .popu img{width:44px;height:32px;border-radius:4px}
+#qc .sac{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}#qc .sac li{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:8px 14px;align-items:center;background:var(--panel);border-radius:4px 16px 16px 4px;border-left:5px solid #7bdc8b;overflow:hidden;padding:0 14px 0 0}#qc .sac img{width:112px;height:100%;min-height:76px;object-fit:cover}#qc .sac b{display:block;font-size:21px;line-height:1.15}#qc .sac div{padding:8px 0;line-height:1.25}#qc .sac small{display:block;color:var(--dim);font-size:15px}@media(max-width:560px){#qc .sac li{grid-template-columns:84px minmax(0,1fr)}#qc .sac img{width:84px;grid-row:span 2}#qc .sac div{padding:8px 0 0}#qc .sac button{justify-self:start;margin:0 0 10px;min-height:44px}}
 #qc .ojo{border-left:4px solid var(--gold);padding:2px 0 2px 12px;margin:0 0 10px;max-width:70ch}
 #qc .obj+.dim,#qc .popu+.dim{margin-top:12px}@media(min-width:1000px){.top #tabs button{padding:6px clamp(4px,.42vw,11px)}}
 @media(max-width:700px){#qc .sit{grid-template-columns:minmax(0,1fr)}#qc .hu{width:calc((100% - 16px)/3)}#qc .sit>div:first-child .hu{width:100%;min-height:0;grid-template-columns:auto auto;justify-content:center;align-items:center}}
@@ -153,6 +154,19 @@
     h.push(`<p class="dim">${T("Es una guía para el parche 7.42, no una regla. Si vas perdiendo, compra primero lo que te mantenga vivo. Las compras por héroe son de OpenDota.", "This is a guide for patch 7.42, not a rule. If you are behind, buy what keeps you alive first. Purchases by hero come from OpenDota.")}</p>`);
     return h.join("");
   }
+  // ---------- qué héroe sacar ----------
+  // Sale del servidor (servidor/contra.js): partidas públicas, y primero los héroes que tú juegas.
+  let CO = null, pidio = "", mandado = ""; const LO = () => window.lobby, mio = () => window.perfil?.mio?.();
+  function sacar() {
+    if (!S.e.length || S.yo) return ""; const t = `<h2>${T("Qué héroe sacar", "Which hero to pick")}</h2>`; if (!mio()) return `${t}<p>${T("Entra con Steam y te decimos cuáles convienen, empezando por los que ya juegas.", "Sign in with Steam and we tell you which ones suit you, starting with the ones you play.")}</p><button class="go2" data-steam="1">${T("Entrar con Steam", "Sign in with Steam")}</button>`;
+    const k = S.e.join(); if (k !== pidio && LO()?.listo?.()) { pidio = k; LO().manda({k: "contra", e: S.e}); } if (!CO || CO.e.join() !== k) return `${t}<p>${T("Buscando…", "Looking…")}</p>`; if (!CO.l.length) return `${t}<p>${T("No encontramos uno claro contra esos héroes.", "No clear pick against those heroes.")}</p>`;
+    return `${t}<ul class="sac">${CO.l.map(x => { const h = POR.get(x.h); return h ? `<li><img alt="" loading="lazy" src="${CDN}heroes/${h.s}.png"><div><b>${esc(h.n)}</b><span>${T(`Gana el ${Math.round(x.p * 100)}% contra ellos. Le va mejor contra ${esc(x.d)}.`, `Wins ${Math.round(x.p * 100)}% against them. Does best against ${esc(x.d)}.`)}</span><small>${x.se ? T(`Tú ganaste ${x.m[1]} de ${x.m[0]} con este héroe.`, `You won ${x.m[1]} of ${x.m[0]} with this hero.`) : T("Todavía no lo juegas mucho.", "You don't play this one much yet.")}</small></div><button data-qh="${x.h}" data-qyo="1">${T("Lo saco", "Pick it")}</button></li>` : ""; }).join("")}</ul>${CO.ab ? "" : `<p>${T("Con la suscripción salen los tres mejores, y en la app de PC aparecen solos encima de Dota al elegir.", "With the subscription you see the best three, and in the PC app they show up by themselves over Dota while picking.")} <button data-qsus="1">${T("Ver la suscripción", "See the subscription")}</button></p>`}<p class="dim">${T("Con partidas públicas de los últimos días. Es una ayuda: cuenta más que sepas jugarlo.", "From public matches of the last few days. It is a hint: knowing the hero matters more.")}</p>`;
+  }
+  // La app dice qué héroes vio en pantalla. Si los corriges aquí mientras eligen, ella usa los tuyos.
+  const W = window.chrome?.webview && /LaEscuadraApp/.test(navigator.userAgent) ? window.chrome.webview : null, V17 = W && +(/LaEscuadraApp\/(\d+)/.exec(navigator.userAgent)?.[1] || 0) >= 17; let visto = 0;
+  if (V17) W.addEventListener("message", e => { const m = /^heroes:([\d,]*)\|(\d+)$/.exec(String(e.data)); if (!m) return; visto = Date.now(); const l = m[1].split(",").map(Number).filter(x => POR.has(x)).slice(0, 5); S.e = l; S.yo = POR.has(+m[2]) && !l.includes(+m[2]) ? +m[2] : 0; mandado = l.join(); guarda(); trae(S.yo); pinta(); });
+  let rolD = -1; const avisaApp = () => { if (!V17) return; if (S.rol && S.rol !== rolD) { rolD = S.rol; W.postMessage("pon:rol=" + S.rol); } if (Date.now() - visto < 12e4 && S.e.join() !== mandado) { mandado = S.e.join(); W.postMessage("rival:" + mandado); } }; setTimeout(avisaApp, 6000);
+  if (window.lobby?.LLEGA) lobby.LLEGA.contra = d => { CO = d; pinta(); }; else addEventListener("load", () => { if (window.lobby?.LLEGA) lobby.LLEGA.contra = d => { CO = d; pinta(); }; });
   const ranura = (id, k, i) => { const h = POR.get(id), a = !h && pone === k && (k === "yo" || i === S.e.length); return `<button class="hu" ${h ? `data-qx="${id}" aria-label="${T("Quitar", "Remove")} ${esc(h.n)}"` : `data-qp="${k}" aria-pressed="${a}" aria-label="${k === "yo" ? T("Escoger tu héroe", "Choose your hero") : T("Agregar un enemigo", "Add an enemy")}"`}>${h ? cara(h) + esc(h.n) : `<i aria-hidden="true">+</i>${k === "yo" ? T("Tu héroe", "Your hero") : T("Enemigo", "Enemy")}`}</button>`; };
   const reja = () => { const l = filtro ? new Set(busca(filtro)) : null; return HE.map(h => `<button type="button" data-qh="${h.id}" title="${esc(h.n)}" aria-label="${esc(h.n)}" class="${l && !l.has(h) ? "no" : ""}${S.yo === h.id || S.e.includes(h.id) ? " ya" : ""}">${cara(h)}</button>`).join(""); };
   function pinta() {
@@ -163,17 +177,18 @@
     }
     caja.querySelector("#qrol").innerHTML = ROL.map((t, i) => `<button data-qr="${i + 1}" aria-pressed="${S.rol === i + 1}">${i + 1}. ${t}</button>`).join("");
     caja.querySelector(".sit").innerHTML = `<div><p>${T("Tú", "You")}</p><div class="ranu">${ranura(S.yo, "yo", 0)}</div></div><div><p>${T("En contra", "Against")}</p><div class="ranu">${[0, 1, 2, 3, 4].map(i => ranura(S.e[i], "e", i)).join("")}</div></div>`;
-    const re = caja.querySelector(".reja"), y = re.scrollTop; re.innerHTML = reja(); re.scrollTop = y; re.hidden = S.e.length > 4 && pone !== "yo"; caja.querySelector("#qres").innerHTML = resultado(); trae(S.yo);
+    const re = caja.querySelector(".reja"), y = re.scrollTop; re.innerHTML = reja(); re.scrollTop = y; re.hidden = S.e.length > 4 && pone !== "yo"; caja.querySelector("#qres").innerHTML = sacar() + resultado(); trae(S.yo); avisaApp();
   }
   const draw1 = draw; draw = function () { draw1(); if (view === "items") { $("range").hidden = true; if (!S.rol && window.perfil?.mio?.()) S.rol = roleOf(yo.id) || 0; } pinta(); };
   document.addEventListener("click", e => {
     const b = e.target.closest?.("#qc button")?.dataset; if (!b) return;
+    if (b.qsus) { view = "premios"; draw(); scrollTo(0, 0); return; } if (b.qyo) pone = "yo";
     if (b.qr) S.rol = +b.qr; else if (b.qp) { pone = b.qp; if (matchMedia("(pointer:fine)").matches) caja.querySelector("#qbus").focus(); } else if (b.qx) mete(+b.qx); else if (b.qh) { mete(+b.qh); if (filtro) { filtro = ""; caja.querySelector("#qbus").value = ""; } } else if (b.qv) { S.yo = 0; S.e = []; pone = "e"; filtro = ""; caja.querySelector("#qbus").value = ""; } else return;
     guarda(); pinta();
   });
   // Se pueden escribir varios: «pudge, lion, pa». Con Enter entran todos.
   document.addEventListener("input", e => { if (e.target.id === "qbus") { filtro = e.target.value.split(/[,;\n]/).pop(); if (filtro) caja.querySelector(".reja").hidden = false; caja.querySelector(".reja").innerHTML = reja(); } });
   document.addEventListener("submit", e => { if (!e.target.closest("#qc")) return; e.preventDefault(); const i = caja.querySelector("#qbus"); for (const t of i.value.split(/[,;\n]/)) { const h = busca(t)[0]; if (h && S.yo !== h.id && !S.e.includes(h.id)) mete(h.id); } i.value = filtro = ""; pinta(); });
-  window.compras = {plan, HE, OB, PRE, POR, yo(id) { if (!POR.has(id) || S.yo === id) return; S.yo = id; S.e = S.e.filter(x => x !== id); guarda(); trae(id); pinta(); }, otra() { S.e = []; S.yo = 0; pone = "e"; guarda(); pinta(); }};
+  window.compras = {plan, contra, HE, OB, PRE, POR, yo(id) { if (!POR.has(id) || S.yo === id) return; S.yo = id; S.e = S.e.filter(x => x !== id); guarda(); trae(id); pinta(); }, otra() { S.e = []; S.yo = 0; pone = "e"; guarda(); pinta(); }};
   if (data) draw();
 })();

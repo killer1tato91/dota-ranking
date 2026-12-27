@@ -1,0 +1,13 @@
+# Instala el paquete de prueba como lo haria la tienda y comprueba que abre, inicia con Windows y se quita sin dejar nada.
+$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Windows.Forms, System.Drawing; Set-Location "$PSScriptRoot\..\.."; $kit = 'C:\Program Files (x86)\Windows Kits\10'; $bin = (Get-ChildItem "$kit\bin\10.*\x64\signtool.exe" | sort FullName | select -Last 1).DirectoryName
+function Foto($n) { $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $s.Size); $b.Save("$pwd\$n.png") }
+$ce = New-SelfSignedCertificate -Type Custom -Subject 'CN=LaEscuadraPrueba' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'); Export-Certificate -Cert $ce -FilePath p.cer | Out-Null; Import-Certificate p.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Copy-Item LaEscuadra.msix prueba.msix; & $bin\signtool.exe sign /fd SHA256 /sha1 $ce.Thumbprint prueba.msix; if ($LASTEXITCODE) { throw 'No se firmo' }
+Add-AppxPackage prueba.msix; $k = Get-AppxPackage LaEscuadra.Prueba; "Instalada: $($k.PackageFullName)"; $dir = "$env:LOCALAPPDATA\Packages\$($k.PackageFamilyName)\LocalState"
+Start-Process "shell:AppsFolder\$($k.PackageFamilyName)!App"; Start-Sleep 45; Foto 'tienda1'; $q = @(Get-Process LaEscuadra -ErrorAction SilentlyContinue); "Abiertas: $($q.Count) titulo: $($q[0].MainWindowTitle) desde: $($q[0].Path)"
+Get-ChildItem $dir | % { "  $($_.Name)" }; if (Test-Path "$dir\error.txt") { Get-Content "$dir\error.txt" -TotalCount 5; throw 'La pagina no abrio' }; if ($q.Count -ne 1 -or $q[0].MainWindowTitle -ne 'La Escuadra') { throw 'No abre' }
+$e = Get-ItemProperty "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\$($k.PackageFamilyName)\LaEscuadraInicio" -ErrorAction SilentlyContinue; "Inicio con Windows (2 = si): $($e.State)"
+"Carpeta vieja creada: $(Test-Path "$env:LOCALAPPDATA\LaEscuadra")"; "Registro Run: $((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -ErrorAction SilentlyContinue).LaEscuadra)"
+# Abrirla dos veces enseña la que hay.
+Start-Process "shell:AppsFolder\$($k.PackageFamilyName)!App"; Start-Sleep 8; $n = @(Get-Process LaEscuadra).Count; "Tras abrir otra vez: $n"; if ($n -ne 1) { throw 'Se abren dos' }
+Get-Process LaEscuadra | Stop-Process -Force; Start-Sleep 3; Remove-AppxPackage $k.PackageFullName; Start-Sleep 5; "Desinstalada. Queda su carpeta: $(Test-Path $dir). Procesos: $(@(Get-Process LaEscuadra -ErrorAction SilentlyContinue).Count)"; if (Get-AppxPackage LaEscuadra.Prueba) { throw 'No se desinstalo' }

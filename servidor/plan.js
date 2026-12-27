@@ -3,7 +3,7 @@
 import {Videos} from "./clips.js";
 import {ACCIONES} from "./sala.js";
 
-const DIA = 86400, SEM = 7 * DIA, seg = () => Math.floor(Date.now() / 1000), MIN = 5, tope = (x, a, b) => Math.min(b, Math.max(a, x));
+const DIA = 86400, SEM = 7 * DIA, PRU = 15 * DIA, seg = () => Math.floor(Date.now() / 1000), MIN = 5, tope = (x, a, b) => Math.min(b, Math.max(a, x));
 // La semana cierra el lunes a la medianoche de Nueva York (en invierno), como la liga y los contratos.
 const BASE = 4 * DIA + 18000, lunes = t => Math.floor((t - BASE) / SEM) * SEM + SEM + BASE;
 const media = l => l.reduce((a, b) => a + b, 0) / l.length, corte = (l, q) => [...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(q * l.length))];
@@ -21,7 +21,7 @@ export class Plan extends Videos {
   constructor(ctx, env) {
     super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS planes (id INTEGER NOT NULL, de INTEGER NOT NULL, hasta INTEGER NOT NULL, met TEXT NOT NULL, obj REAL NOT NULL, n INTEGER NOT NULL, base REAL NOT NULL, av INTEGER NOT NULL DEFAULT 0, fin TEXT, PRIMARY KEY (id, de))"); ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS planes_hasta ON planes (hasta)");
   }
-  completo(id) { return this.susc(id) || this.hastaAna(id) > seg(); }
+  conTodo(id) { return this.susc(id) || this.hastaAna(id) > seg(); }
   suyas(id, de, hasta = 9e9) { return this.q("SELECT m, at, h, g, s, n, d, lh, w, du, oro FROM notas WHERE id = ? AND at >= ? AND at < ? ORDER BY at DESC LIMIT 200", id, de, hasta); }
   // En qué se queda más corto contra lo normal de su puesto. Si ya cumplió la meta de la semana pasada, le toca otra.
   elige(id) {
@@ -43,7 +43,7 @@ export class Plan extends Videos {
   // El lunes: resultado de la semana que acaba y plan nuevo.
   cierraPlanes() {
     for (const x of this.q("SELECT * FROM planes WHERE fin IS NULL AND hasta <= ? LIMIT 200", seg())) {
-      const f = this.cierraPlan(x); if (!this.completo(x.id) || !this.carga().has(x.id)) continue; const y = this.nuevo(x.id), t = y && TXT[y.met], si = f.k >= x.n; if (!f.j) continue;
+      const f = this.cierraPlan(x); if (!this.conTodo(x.id) || !this.carga().has(x.id)) continue; const y = this.nuevo(x.id), t = y && TXT[y.met], si = f.k >= x.n; if (!f.j) continue;
       this.manda([x.id], [si ? "Cumpliste tu plan de la semana" : `Tu plan de la semana: ${f.k} de ${x.n}`, t ? `El de esta semana: ${t[0]}.` : "Mira cómo te fue."], [si ? "You completed your weekly plan" : `Your weekly plan: ${f.k} of ${x.n}`, t ? `This week: ${t[1]}.` : "See how you did."], "estad");
     }
     if (Math.random() < .02) this.q("DELETE FROM planes WHERE hasta < ?", seg() - 120 * DIA);
@@ -55,12 +55,12 @@ export class Plan extends Videos {
     super.anotaNotas(m); try { for (const p of ps) this.avisaNota(p.account_id, m.match_id); } catch (e) { console.error(e); }
   }
   avisaNota(id, m) {
-    const x = this.q("SELECT n, g FROM notas WHERE id = ? AND m = ?", id, m)[0]; if (!x || !this.persona(id)) return; const p = this.completo(id) && this.activo(id), f = p && !p.av && this.planVa(p);
+    const x = this.q("SELECT n, g FROM notas WHERE id = ? AND m = ?", id, m)[0]; if (!x || !this.persona(id)) return; const p = this.conTodo(id) && this.activo(id), f = p && !p.av && this.planVa(p);
     if (f && f.k >= p.n) { this.q("UPDATE planes SET av = 1 WHERE id = ? AND de = ?", id, p.de); return this.manda([id], ["Cumpliste tu plan de la semana", `Lo lograste en ${f.k} partidas.`], ["You completed your weekly plan", `You did it in ${f.k} matches.`], "estad"); }
     this.soloApp([id], [`Tu partida ya tiene nota: ${x.n} de 100`, x.g ? "Mira qué hiciste bien." : "Mira qué te costó la partida."], [`Your match has a score: ${x.n} of 100`, x.g ? "See what you did well." : "See what cost you the match."], "rank");
   }
   planDe(id) {
-    const a = seg(), ab = this.completo(id); for (const x of this.q("SELECT * FROM planes WHERE id = ? AND fin IS NULL AND hasta <= ?", id, a)) this.cierraPlan(x);
+    const a = seg(), ab = this.conTodo(id); for (const x of this.q("SELECT * FROM planes WHERE id = ? AND fin IS NULL AND hasta <= ?", id, a)) this.cierraPlan(x);
     if (!ab) { const e = this.elige(id); return e.met ? {ab: 0, p: {met: e.met, base: e.base}} : {ab: 0, faltan: e.faltan || 0}; }
     const x = this.activo(id) || this.nuevo(id); if (!x) return {ab: 1, faltan: this.elige(id).faltan || 0}; const an = this.q("SELECT met, obj, n, base, fin FROM planes WHERE id = ? AND fin IS NOT NULL AND hasta > ? ORDER BY de DESC LIMIT 1", id, a - 8 * DIA)[0];
     return {ab: 1, p: {met: x.met, obj: x.obj, n: x.n, base: x.base, hasta: x.hasta, ...this.planVa(x)}, ...(an ? {an: {met: an.met, obj: an.obj, n: an.n, base: an.base, ...JSON.parse(an.fin)}} : {})};
@@ -69,9 +69,11 @@ export class Plan extends Videos {
 
 Object.assign(ACCIONES, {
   plan(w, s) { this.da(w, {k: "plan", ...this.planDe(s.id)}); },
-  // La prueba: 7 días completos la primera vez que alguien entra con Steam. Una por cuenta, sin tarjeta, y no se convierte en cobro.
+  // La prueba: 15 días completos la primera vez que alguien entra con Steam. Una por cuenta, sin tarjeta, y no se convierte en cobro.
   ana(w, s) {
-    let nueva = 0; const k = "prueba-" + s.id; if (!this.lee(k, 0) && !this.susc(s.id) && !this.malo(s.id)) { this.pone(k, seg()); this.pone("ana-" + s.id, Math.max(this.hastaAna(s.id), seg()) + SEM); nueva = 1; }
+    let nueva = 0; const k = "prueba-" + s.id; if (!this.lee(k, 0) && !this.susc(s.id) && !this.malo(s.id)) { this.pone(k, seg()); this.pone("ana-" + s.id, Math.max(this.hastaAna(s.id), seg()) + PRU); this.pone(k + "-15", 1); nueva = 1; }
+    // A quien la empezó cuando eran 7 días se le suman los 8 que faltan, una vez.
+    else if (this.lee(k, 0) && !this.lee(k + "-15", 0)) { this.pone(k + "-15", 1); if (!this.malo(s.id)) this.pone("ana-" + s.id, Math.max(this.hastaAna(s.id), seg()) + PRU - SEM); }
     this.da(w, {k: "ana", h: this.hastaAna(s.id), n: this.q("SELECT COUNT(*) AS n FROM retos WHERE de = ?", s.id)[0].n, pr: nueva});
   }
 });

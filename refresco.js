@@ -117,8 +117,9 @@ details.ensteam summary .ico,.ensteam .face img{border-radius:50%;box-shadow:0 0
   document.addEventListener("click", e => { if (e.target.closest("[data-guia]")) { guia = Date.now(); setTimeout(nota, 300); } });
 
   // ---------- versión nueva ----------
-  const guiones = t => [...t.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).join();
-  const mia = [...document.querySelectorAll("script[src]")].map(s => s.getAttribute("src")).filter(s => /^[a-z]+\.js\?v=/.test(s)).join();
+  // Las dos listas se filtran igual. Antes un archivo con guion en el nombre faltaba en una y el aviso salía siempre.
+  const suyo = s => /^[\w-]+\.js\?v=/.test(s), guiones = t => [...t.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(suyo).join();
+  const mia = [...document.querySelectorAll("script[src]")].map(s => s.getAttribute("src")).filter(suyo).join();
   async function version() {
     try {
       const r = await fetch("index.html?z=" + Date.now(), {cache: "no-store"});

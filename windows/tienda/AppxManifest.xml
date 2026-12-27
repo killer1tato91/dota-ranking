@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El nombre y el editor (NOMBRE, EDITOR, QUIEN) los da Microsoft al reservar la app; tienda.yml los pone. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="NOMBRE" Publisher="EDITOR" Version="1.VER.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>La Escuadra</DisplayName>
+    <PublisherDisplayName>QUIEN</PublisherDisplayName>
+    <Logo>img\StoreLogo.png</Logo>
+  </Properties>
+  <Resources><Resource Language="es" /><Resource Language="en" /></Resources>
+  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
+  <Capabilities><Capability Name="internetClient" /><rescap:Capability Name="runFullTrust" /></Capabilities>
+  <Applications>
+    <Application Id="App" Executable="LaEscuadra.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="La Escuadra" Description="Estadísticas, jugadas y clanes de Dota 2 con tus amigos" BackgroundColor="#1a1024" Square150x150Logo="img\Square150x150Logo.png" Square44x44Logo="img\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="img\Wide310x150Logo.png" Square71x71Logo="img\Square71x71Logo.png" Square310x310Logo="img\Square310x310Logo.png" ShortName="La Escuadra" />
+      </uap:VisualElements>
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="LaEscuadra.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="LaEscuadraInicio" Enabled="false" DisplayName="La Escuadra" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

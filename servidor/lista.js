@@ -11,7 +11,7 @@ import {gsi} from "./juego.js";
 import {app, exe} from "./app.js";
 import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
-import {Plan} from "./plan.js";
+import {Contra} from "./contra.js";
 import {stripe} from "./stripe.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
@@ -21,7 +21,7 @@ const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
 export {Vivo, Clips};
-export class Lista extends Plan {
+export class Lista extends Contra {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -101,6 +101,7 @@ const atiende = {
       if (u.pathname === "/api/jugadas" && req.method === "GET" && u.searchParams.has("c")) return da({l: await lista.comenta(u.searchParams.get("c").slice(0, 40))});
       if (u.pathname === "/api/jugadas" && req.method === "GET") { cab["Cache-Control"] = "public, max-age=60"; return da(await lista.jugadas((u.searchParams.get("j") || "").slice(0, 40), await afuera())); }   // ver jugadas.js
       if (u.pathname === "/api/buscar" && req.method === "GET") { const s = u.searchParams, g = k => (s.get(k) || "").slice(0, 60); return da(await lista.busca2({q: g("q"), rol: g("rol"), med: g("med"), min: g("min"), orden: g("orden"), linea: g("linea"), sinclan: g("sinclan"), desde: g("desde")}, 0, await afuera())); }   // ver buscar.js
+      if (u.pathname === "/api/ahora" && req.method === "GET") { cab["Cache-Control"] = "public, max-age=20"; return da(await lista.ahora(await afuera())); }   // quién está en partida, ver app.js
       if (u.pathname === "/api/torneos" && req.method === "GET") return da(await lista.torneos());
       if (u.pathname === "/api/monedero" && req.method === "GET") return da(await lista.monedero());   // wallets unidas y premios, ver pases.js
       if (u.pathname === "/api/ranking" && req.method === "GET") {
@@ -129,7 +130,7 @@ const atiende = {
       if (/^\/api\/videos?(\/|$)/.test(u.pathname)) return await videos(req, u, env, lista, da, de === ORIGENES[0], afuera);   // videos de las jugadas, ver clips.js
       if (u.pathname === "/api/aviso") return req.headers.get("Upgrade") === "websocket" && req.headers.get("X-Llave") ? lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Aviso": req.headers.get("X-Llave").slice(0, 60)}}) : da({error: "llave"}, 403);   // la app espera avisos, ver app.js
       if (u.pathname === "/api/app/exe" && req.method === "GET") return await exe();
-      if (["/api/app", "/api/app/pase", "/api/app/entra"].includes(u.pathname)) return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
+      if (["/api/app", "/api/app/pase", "/api/app/entra", "/api/app/heroe"].includes(u.pathname)) return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
       if (u.pathname === "/api/recoge") return await recoge(req, env, lista, da, afuera, fijos);   // ver recoge.js
       if (u.pathname === "/api/international" && req.method === "GET") return da(await lista.international());
       if (u.pathname !== "/api/jugadores") return await personas(req, env, u, lista, da) || da({error: "no existe"}, 404);

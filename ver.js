@@ -3,7 +3,7 @@
   "use strict";
   const L = window.lobby; if (!L?.LLEGA) return;
   const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, miId = () => window.perfil?.mio?.() ? yo.id : 0, nom = t => esc(censor(String(t))), MS = window.ManagedMediaSource || window.MediaSource;
-  let viv = [], v = null;
+  let viv = [], v = null; const PIDO = T("Quiero ver tu partida. En la app de PC, en Ajustes, activa «Dejar que mis amigos vean mis partidas».", "I want to watch your match. In the PC app, in Settings, turn on “Let my friends watch my matches”.");
   document.head.insertAdjacentHTML("beforeend", `<style>
 #enviv{display:grid;gap:8px;margin:0 0 14px}#enviv:empty{display:none}#enviv .ev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;border-radius:6px 20px 6px 20px;background:linear-gradient(100deg,#6d1420,#2a1030 70%);box-shadow:inset 0 0 0 1px #ff6a5c66}#enviv .ev b{font:900 24px/1.1 "Grenze Gotisch",Grenze,serif;flex:1 1 170px;min-width:0;overflow-wrap:anywhere}
 .lucv{width:11px;height:11px;border-radius:50%;background:#ff4d45;flex:none;animation:lucv 1.6s ease-in-out infinite}@keyframes lucv{50%{opacity:.35}}html.quieto .lucv{animation:none}
@@ -16,7 +16,7 @@
   const vive = id => viv.find(x => x[0] === id);
   function pinta() {
     let c = $("enviv"); if (!c) { c = document.createElement("div"); c.id = "enviv"; c.dataset.es = "1"; const a = $("envivo") || document.querySelector("main").firstChild; a.after ? a.after(c) : a.before(c); }
-    const y = miId(), l = viv.filter(x => x[0] !== y), h = l.slice(0, 6).map(x => `<div class="ev"><i class="lucv"></i><b>${T(`${nom(x[1])} está jugando`, `${nom(x[1])} is playing`)}</b><button class="go2" data-vver="${x[0]}">${T("Ver la partida", "Watch the match")}</button></div>`).join(""); if (c.dataset.h !== h) { c.dataset.h = h; c.innerHTML = h; } marca();
+    const y = miId(), l = viv.filter(x => x[0] !== y && !window.ahora?.tiene?.(x[0])), h = l.slice(0, 6).map(x => `<div class="ev"><i class="lucv"></i><b>${T(`${nom(x[1])} está jugando`, `${nom(x[1])} is playing`)}</b><button class="go2" data-vver="${x[0]}">${T("Ver la partida", "Watch the match")}</button></div>`).join(""); if (c.dataset.h !== h) { c.dataset.h = h; c.innerHTML = h; } marca();
   }
   function marca() {
     const y = miId(); document.querySelectorAll("#list details[data-id]").forEach(e => { const id = +e.dataset.id, n = e.querySelector(".name"), b = e.querySelector(".vbt"), si = id !== y && vive(id); if (!si || !n) return b?.remove(); if (!b) (n.parentNode.querySelector("br") || n).insertAdjacentHTML("beforebegin", `<button class="vbt" data-vver="${id}" data-es="1"><i class="lucv" style="background:#fff"></i>${T("Ver partida", "Watch")}</button>`); });
@@ -70,10 +70,10 @@
   function toca() { const m = v, e = m.e, s = m.d.querySelector('[data-vq="son"]'); e.play().then(() => { s.hidden = !e.muted; }).catch(() => { e.muted = true; s.hidden = false; e.play().catch(() => {}); }); }
   function cierra() { const m = v; if (!m) return; v = null; clearInterval(m.t); try { m.w?.close(); } catch (e) {} m.e.pause(); m.e.removeAttribute("src"); m.e.load(); if (m.url) URL.revokeObjectURL(m.url); if (m.d.open) m.d.close(); m.d.remove(); try { screen.orientation?.unlock?.(); } catch (e) {} }
   document.addEventListener("click", async x => {
-    const b = x.target.closest?.("button"), d = b?.dataset; if (!d) return; if (d.vpide) { pedi.add(+d.vpide); L.manda({k: "pm", a: +d.vpide, t: T("Quiero ver tu partida. En la app de PC, en Ajustes, activa «Dejar que mis amigos vean mis partidas».", "I want to watch your match. In the PC app, in Settings, turn on “Let my friends watch my matches”.")}); b.disabled = true; b.textContent = T("Pedido", "Asked"); return; } if (d.vver) { x.preventDefault(); x.stopPropagation(); return abre(+d.vver); } if (!v || !d.vq) return;
+    const b = x.target.closest?.("button"), d = b?.dataset; if (!d) return; if (d.vpide) { pedi.add(+d.vpide); L.manda({k: "pm", a: +d.vpide, t: PIDO}); b.disabled = true; b.textContent = T("Pedido", "Asked"); return; } if (d.vver) { x.preventDefault(); x.stopPropagation(); return abre(+d.vver); } if (!v || !d.vq) return;
     if (d.vq === "x") cierra(); if (d.vq === "son") { v.e.muted = false; b.hidden = true; v.e.play().catch(() => {}); }
     if (d.vq === "gra") { if (document.fullscreenElement) return document.exitFullscreen(); if (v.d.requestFullscreen) { try { await v.d.requestFullscreen(); await screen.orientation?.lock?.("landscape"); } catch (e) {} } else v.e.webkitEnterFullscreen?.(); }
   }, true);
   document.addEventListener("fullscreenchange", () => { const b = v?.d.querySelector('[data-vq="gra"]'); if (b) b.textContent = document.fullscreenElement ? T("Salir de pantalla completa", "Exit full screen") : T("Pantalla completa", "Full screen"); });
-  window.ver = {letrero, abre, cierra, get estado() { return v && {t: v.e.currentTime, k: v.e.buffered.length, a: v.e.buffered.length && v.e.buffered.start(0), z: v.e.buffered.length && v.e.buffered.end(v.e.buffered.length - 1), n: v.van, q: v.q.length, w: v.e.videoWidth, dice: v.d.querySelector(".dice").textContent, inf: v.d.querySelector("[data-vinf]").textContent, fin: !!v.fin, m: v.e.muted, r: v.e.readyState}; }}; pinta();
+  window.ver = {vive, pinta, pedir(id, who) { if (pedi.has(id)) return dialogo.di(T("Ya se lo pediste.", "You already asked.")); pedi.add(id); L.manda({k: "pm", a: id, t: PIDO}); dialogo.di(T(`Listo. Le mandamos un mensaje a ${censor(String(who))}.`, `Done. We sent ${censor(String(who))} a message.`)); }, letrero, abre, cierra, get estado() { return v && {t: v.e.currentTime, k: v.e.buffered.length, a: v.e.buffered.length && v.e.buffered.start(0), z: v.e.buffered.length && v.e.buffered.end(v.e.buffered.length - 1), n: v.van, q: v.q.length, w: v.e.videoWidth, dice: v.d.querySelector(".dice").textContent, inf: v.d.querySelector("[data-vinf]").textContent, fin: !!v.fin, m: v.e.muted, r: v.e.readyState}; }}; pinta();
 })();
