@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: python3 repe/fotos.py
-      - run: |
-          git config user.name escuadra; git config user.email escuadra@users.noreply.github.com; git add -f repe/fotos; git commit -qm "Datos de la prueba [skip ci]"; git push -q
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - run: cd servidor/repe && gradle -q installDist
+      - run: python3 prueba.py
+      - run: git config user.name escuadra; git config user.email escuadra@users.noreply.github.com; git add -f prueba1.json prueba2.json; git commit -qm "Prueba [skip ci]"; git push -q
