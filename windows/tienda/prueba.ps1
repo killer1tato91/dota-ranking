@@ -7,7 +7,7 @@ Add-AppxPackage prueba.msix; $k = Get-AppxPackage LaEscuadra.Prueba; "Instalada:
 Start-Process "shell:AppsFolder\$($k.PackageFamilyName)!App"; Start-Sleep 45; Foto 'tienda1'; $q = @(Get-Process LaEscuadra -ErrorAction SilentlyContinue); "Abiertas: $($q.Count) titulo: $($q[0].MainWindowTitle) desde: $($q[0].Path)"
 Get-ChildItem $dir | % { "  $($_.Name)" }; if (Test-Path "$dir\error.txt") { Get-Content "$dir\error.txt" -TotalCount 5; throw 'La pagina no abrio' }; if ($q.Count -ne 1 -or $q[0].MainWindowTitle -ne 'La Escuadra') { throw 'No abre' }
 $e = Get-ItemProperty "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\$($k.PackageFamilyName)\LaEscuadraInicio" -ErrorAction SilentlyContinue; "Inicio con Windows (2 = si): $($e.State)"
-"Carpeta vieja creada: $(Test-Path "$env:LOCALAPPDATA\LaEscuadra")"; "Registro Run: $((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).LaEscuadra)"
+"Carpeta vieja creada: $(Test-Path "$env:LOCALAPPDATA\LaEscuadra")"; "Registro Run: $((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -ErrorAction SilentlyContinue).LaEscuadra)"
 # Abrirla dos veces enseña la que hay.
 Start-Process "shell:AppsFolder\$($k.PackageFamilyName)!App"; Start-Sleep 8; $n = @(Get-Process LaEscuadra).Count; "Tras abrir otra vez: $n"; if ($n -ne 1) { throw 'Se abren dos' }
 Get-Process LaEscuadra | Stop-Process -Force; Start-Sleep 3; Remove-AppxPackage $k.PackageFullName; Start-Sleep 5; "Desinstalada. Queda su carpeta: $(Test-Path $dir). Procesos: $(@(Get-Process LaEscuadra -ErrorAction SilentlyContinue).Count)"; if (Get-AppxPackage LaEscuadra.Prueba) { throw 'No se desinstalo' }

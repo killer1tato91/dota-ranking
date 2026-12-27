@@ -46,6 +46,11 @@ static class App {
   // Escala de la pantalla (1 = 100 %, 1.5 = 150 %). Sin esto Windows estira la ventana y se ve borrosa.
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr c);
+  // Hay programas que le ponen a la pieza de Microsoft que muestra la página una marca de «compatibilidad» (HIGHDPIAWARE). Con ella no abre si la app usa la escala normal, y sí con la de cada pantalla. Solo se lee: no se cambia nada en Windows.
+  static bool Marcado() {
+    foreach (var raiz in new[] { Registry.CurrentUser, Registry.LocalMachine }) try { using (var k = raiz.OpenSubKey(@"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers")) if (k != null) foreach (string n in k.GetValueNames()) if (n.EndsWith("msedgewebview2.exe", StringComparison.OrdinalIgnoreCase) && Convert.ToString(k.GetValue(n)).IndexOf("HIGHDPIAWARE", StringComparison.OrdinalIgnoreCase) >= 0) return true; } catch { }
+    return false;
+  }
   public static float Esc = 1; public static int E(int n) { return (int)Math.Round(n * Esc); }
   static Dictionary<string, string> cfg = new Dictionary<string, string>();
   static string Archivo { get { return Path.Combine(Dir, "ajustes.txt"); } }
@@ -137,7 +142,7 @@ static class App {
       // Se copia a su carpeta para que borrar la descarga no la rompa.
       if (!Tienda) { try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { } Iconos(); }
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
-      string dp = Environment.GetEnvironmentVariable("ESCUADRA_DPI") ?? ""; try { if (dp == "pm2" || dp == "pm1") SetProcessDpiAwarenessContext(new IntPtr(dp == "pm2" ? -4 : -3)); else if (dp != "no") SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
+      try { if (!Marcado() || !SetProcessDpiAwarenessContext(new IntPtr(-4))) SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
       foreach (string c in new[] { "web", "web-2", "web-graba" }) Suelta(c);
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
       var v = new Ventana(); if (Array.IndexOf(a, "--actualiza") >= 0) v.BeginInvoke((Action)(() => v.Actualiza(true))); if (Array.IndexOf(a, "--oculta") < 0 && !ConWindows()) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
@@ -332,7 +337,7 @@ class Pagina : Marco {
   }
   async System.Threading.Tasks.Task Prepara() {
       App.Prepara();
-      var e = await CoreWebView2Environment.CreateAsync(Environment.GetEnvironmentVariable("ESCUADRA_MOTOR"), Path.Combine(App.Dir, carpeta), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
+      var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, carpeta), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
       c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION + (App.Tienda ? " Tienda" : "");
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
       c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };
