@@ -12,7 +12,7 @@ const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = a
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
 export class App extends Evento {
-  constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS appav (i INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL)"); this.pares = new Map(); this.viva = new Map(); }
+  constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS appav (i INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL)"); ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS appav_id ON appav (id, i)"); ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS appav_at ON appav (at)"); this.pares = new Map(); this.viva = new Map(); }
   une(h, id) { const a = Date.now(); for (const [k, x] of this.pares) if (a - x.at > dif) this.pares.delete(k); if (this.pares.size > 2000) return 0; this.pares.set(h, {id, at: a}); return 1; }
   // Pase de un solo uso para entrar en la app con la cuenta que ya está abierta en el navegador. Dura un minuto y solo sirve con el secreto de esa app.
   pase(h, id) { this.pases1 ||= new Map(); const a = Date.now(); for (const [k, x] of this.pases1) if (a - x.at > 6e4) this.pases1.delete(k); if (this.pases1.size > 2000) return ""; const t = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); this.pases1.set(t, {h, id, at: a}); return t; }
@@ -21,14 +21,16 @@ export class App extends Evento {
   // 10 ESCUDO por instalar la app, una sola vez por cuenta. No suma puntos para la Arcana.
   regala(id) { const k = `s-0-${id}-app`; if (this.q("SELECT 1 FROM pagosm WHERE k = ?", k).length) return; this.paga(k, id, 10, ["App instalada", "Conectaste la app de Windows"], ["App installed", "You connected the Windows app"]); this.q("UPDATE pagosm SET s = 0 WHERE k = ?", k); }
   // Todo aviso que va al teléfono va también a la app de quien la tiene.
-  manda(ids, es, en, donde) {
-    super.manda(ids, es, en, donde); this.soloApp(ids, es, en, donde);
+  manda(ids, es, en, donde, ref = "") {
+    super.manda(ids, es, en, donde, ref); this.soloApp(ids, es, en, donde, ref);
   }
-  // Solo a la app. La app tiene una conexión abierta y se le toca para que lo pida en ese momento.
-  soloApp(ids, es, en, donde) {
+  // A la campana de la página y a la app. La app tiene una conexión abierta y se le toca para que lo pida en ese momento. ref: la jugada que se abre al tocarlo.
+  soloApp(ids, es, en, donde, ref = "") {
     const a = Date.now();
-    for (const id of ids.slice(0, 500)) if (a - this.lee("app-" + id, 0) < 12096e5) this.q("INSERT INTO appav (id, at, v) VALUES (?, ?, ?)", id, a, JSON.stringify([es, en, donde])), this.toca(id);
+    for (const id of ids.slice(0, 500)) { const ap = a - this.lee("app-" + id, 0) < 12096e5; if (!ap && !this.persona(id)) continue; const i = this.q("INSERT INTO appav (id, at, v) VALUES (?, ?, ?) RETURNING i", id, a, JSON.stringify([es, en, donde, ref]))[0].i; if (ap) this.toca(id); this.aUno?.(id, {k: "avn", x: [i, a, es, en, donde, ref]}); }
   }
+  // Lo que le pasó mientras no estaba va solo al entrar.
+  alEntrar(w, id) { ACCIONES.avis.call(this, w, {id}); }
   toca(id) { for (const w of this.ctx.getWebSockets("ap" + id)) try { w.send("1"); } catch (e) {} }
   async fetch(req) {
     const k = /^([1-9]\d{0,9})\.([0-9a-f]{40})$/.exec(req.headers.get("X-Aviso") || ""); if (!k) return super.fetch(req); const id = +k[1]; if (this.lee("gsi-" + id, null)?.t !== k[2] || req.headers.get("Upgrade") !== "websocket") return new Response(null, {status: 403});
@@ -65,7 +67,7 @@ export class App extends Evento {
   // desde: el último aviso que la app ya enseñó. La primera vez (-1) no se repite nada viejo.
   async app(id, t, desde, en, fuera) {
     if (this.lee("gsi-" + id, null)?.t !== t) return null; await this.moneda(); const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
-    this.q("DELETE FROM appav WHERE at < ?", a - 6048e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
+    this.q("DELETE FROM appav WHERE at < ?", a - 12096e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
     const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 45 : 900, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera), ...(this.jugando(id)?.e ? {l: []} : {})};
   }
 }
@@ -104,4 +106,10 @@ export async function app(req, u, lista, da, propio, fuera) {
 Object.assign(ACCIONES, {
   // Que tu partida salga o no en la portada mientras juegas.
   ahno(w, s, d) { if ("no" in d) this.pone("sinahora-" + s.id, d.no ? 1 : 0); this.da(w, {k: "ahno", no: this.lee("sinahora-" + s.id, 0) ? 1 : 0}); }
+});
+
+// La campana (campana.js): los últimos 60 de los 14 días que se guardan, y hasta cuál vio.
+Object.assign(ACCIONES, {
+  avis(w, s) { this.q("DELETE FROM appav WHERE at < ?", Date.now() - 12096e5); this.da(w, {k: "avis", v: this.lee("avi-" + s.id, 0), l: this.q("SELECT i, at, v FROM appav WHERE id = ? ORDER BY i DESC LIMIT 60", s.id).map(x => { const [es, en, d, r] = JSON.parse(x.v); return [x.i, x.at, es, en, d, r || ""]; })}); },
+  avv(w, s, d) { const i = Math.floor(+d.i) || 0, m = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", s.id)[0].i; if (i > this.lee("avi-" + s.id, 0)) this.pone("avi-" + s.id, Math.min(i, m)); }
 });

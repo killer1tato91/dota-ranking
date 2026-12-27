@@ -40,7 +40,7 @@ export class Sala extends Internacional {
     const [c, w] = Object.values(new WebSocketPair()), u = azar(8);
     this.ctx.acceptWebSocket(w, [String(id)]);
     w.serializeAttachment({u, id, n, c: "lobby", f: 0, tv: null, at: Date.now()});
-    this.da(w, {k: "hola", u, rol: this.rol(id), callado: this.callado(id), est: Object.fromEntries(this.q("SELECT k, v, at FROM estado ORDER BY at DESC LIMIT 500").map(x => [x.k, {v: JSON.parse(x.v), at: x.at}]))});
+    this.da(w, {k: "hola", u, rol: this.rol(id), callado: this.callado(id), est: Object.fromEntries(this.q("SELECT k, v, at FROM estado ORDER BY at DESC LIMIT 500").map(x => [x.k, {v: JSON.parse(x.v), at: x.at}]))}); this.alEntrar?.(w, id);
     if (this.nivel(id)) this.da(w, this.admin());
     this.llega(w); this.cambia();
     return new Response(null, {status: 101, webSocket: c});
@@ -83,8 +83,8 @@ export class Sala extends Internacional {
 
   webSocketMessage(w, t) {
     const s = w.deserializeAttachment(); if (!s || typeof t !== "string" || t.length > 70000) return;
-    // Doce acciones de golpe y luego dos por segundo.
-    const a = Date.now(), r = this.ritmo.get(w) || {t: a, n: 12}; r.n = Math.min(12, r.n + (a - r.t) / 500); r.t = a; this.ritmo.set(w, r);
+    // Cuarenta acciones de golpe, que al entrar cada parte de la página pide lo suyo, y luego dos por segundo.
+    const a = Date.now(), r = this.ritmo.get(w) || {t: a, n: 40}; r.n = Math.min(40, r.n + (a - r.t) / 500); r.t = a; this.ritmo.set(w, r);
     if (r.n < 1) return this.da(w, {k: "err", t: "rapido"}); r.n--;
     let d; try { d = JSON.parse(t); } catch (e) { return; }
     const f = d && typeof d === "object" && Object.hasOwn(ACCIONES, d.k) && ACCIONES[d.k]; if (f) return f.call(this, w, s, d);

@@ -42,9 +42,9 @@ export class Avisos extends Pases {
     if (r.status === 404 || r.status === 410) this.q("DELETE FROM aparatos WHERE ep = ?", x.ep);
   }
   // ids: a quiénes. es y en: [título, texto] en cada idioma.
-  manda(ids, es, en, donde) {
+  manda(ids, es, en, donde, ref = "") {
     const l = ids.slice(0, 500).flatMap(id => this.q("SELECT ep, p, a, en FROM aparatos WHERE id = ?", id));
-    this.ctx.waitUntil(Promise.allSettled(l.map(x => { const [t, b] = x.en ? en : es; return this.empuja(x, {t, b, u: "/#" + donde, k: donde}); })));
+    this.ctx.waitUntil(Promise.allSettled(l.map(x => { const [t, b] = x.en ? en : es; return this.empuja(x, {t, b, u: "/#" + (ref ? "jugada=" + ref : donde), k: donde}); })));
   }
   sigo(id) { return this.q("SELECT a FROM sigue WHERE quien = ?", id).map(x => x.a); }
 }

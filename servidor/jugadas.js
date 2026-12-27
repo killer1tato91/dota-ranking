@@ -33,7 +33,7 @@ export class Jugadas extends Normal {
   // Aviso a quien hizo la jugada. Al principio, por cada uno; después, solo al llegar a 10, 25, 50, 100… Quitar y volver a dar no avisa otra vez.
   avisaFuego(s, j, id) {
     if (this.bloqueo?.(id, s.id) || !this.puedeInv(s, "f" + j, 36e5, 80)) return; const t = this.q("SELECT COUNT(*) AS n FROM fuegos WHERE j = ?", j)[0].n; if (t > 5 && ![10, 25, 50, 100, 250, 500, 1000].includes(t)) return; const [m, , g] = j.split("."), c = this.q("SELECT c FROM jugadas WHERE m = ? AND id = ? AND t = ?", +m, id, +g)[0]?.c;
-    this.aUno(id, {k: "jfn", j, n: s.n, t, c}); this.manda([id], [`A ${s.n} le gustó tu jugada`, t === 1 ? "Es su primer fuego." : `Ya tiene ${t} fuegos.`], [`${s.n} liked your play`, t === 1 ? "Its first fire." : `It has ${t} fires.`], "jugadas");
+    this.aUno(id, {k: "jfn", j, n: s.n, t, c}); this.manda([id], [`A ${s.n} le gustó tu jugada`, t === 1 ? "Es su primer fuego." : `Ya tiene ${t} fuegos.`], [`${s.n} liked your play`, t === 1 ? "Its first fire." : `It has ${t} fires.`], "jugadas", j);
   }
   // La de la semana: la mejor de los últimos 7 días. Una mejor la quita al momento. Si en 7 días no sale ninguna, se queda la última que hubo.
   reina(no, mal) {
@@ -60,7 +60,7 @@ Object.assign(ACCIONES, {
     const e = t => this.da(w, {k: "err", t}), c = CLAVE.exec(String(d.j)), t = limpia(d.t), id = c && +c[2]; if (!c || !t) return; if (this.callado(s.id)) return e("callado"); const x = this.q("SELECT c FROM jugadas WHERE m = ? AND id = ? AND t = ?", +c[1], id, +c[3])[0]; if (!x) return;
     if (id !== s.id && this.bloqueo?.(id, s.id)) return e("pm-bloq"); if (!this.puedeInv(s, "jc" + Date.now(), 1, 60)) return e("rapido"); if (this.q("SELECT 1 FROM jcom WHERE j = ? AND id = ? AND t = ? AND at > ?", c[0], s.id, t, seg() - 600).length) return e("rapido");
     this.q("INSERT INTO jcom (j, id, t, at) VALUES (?, ?, ?, ?)", c[0], s.id, t, seg()); this.jugC = null; this.da(w, {k: "jcs", j: c[0], l: this.comenta(c[0])});
-    if (id !== s.id) { this.aUno(id, {k: "jcn", j: c[0], n: s.n, t, c: x.c}); if (this.puedeInv(s, "jcn" + c[0], 6e5, 80)) this.manda([id], [`${s.n} comentó tu jugada`, t.slice(0, 90)], [`${s.n} commented on your play`, t.slice(0, 90)], "jugadas"); }
+    if (id !== s.id) { this.aUno(id, {k: "jcn", j: c[0], n: s.n, t, c: x.c}); if (this.puedeInv(s, "jcn" + c[0], 6e5, 80)) this.manda([id], [`${s.n} comentó tu jugada`, t.slice(0, 90)], [`${s.n} commented on your play`, t.slice(0, 90)], "jugadas", c[0]); }
   },
   jcb(w, s, d) { const x = Number.isInteger(d.n) && this.q("SELECT j, id FROM jcom WHERE n = ?", d.n)[0]; if (!x) return; if (x.id !== s.id && +x.j.split(".")[1] !== s.id && !this.nivel(s.id)) return this.da(w, {k: "err", t: "permiso"}); this.q("DELETE FROM jcom WHERE n = ?", d.n); this.jugC = null; this.da(w, {k: "jcs", j: x.j, l: this.comenta(x.j)}); },
   // Salir o no en las jugadas: en las mejores y en las peores, o en ninguna.
