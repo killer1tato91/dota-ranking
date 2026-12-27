@@ -5,6 +5,8 @@ import {Bolsa} from "./bolsa.js";
 import {ACCIONES} from "./sala.js";
 
 const RED = "https://api.devnet.solana.com", DIA = 864e5, PLAZO = 3 * DIA, CADA = 30 * DIA, PARTIDAS = 20, FONDO = 10000, HORA = 36e5;
+// Los premios de verdad, en pausa hasta que Stripe conteste por escrito si se admiten. Lo ya pedido se termina. Para volver a abrirlos: false.
+export const PAUSA = true;
 const VIVOS = "('pedido', 'aprobado', 'pagado', 'entregado')";
 const limpia = (t, n) => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join(""), ent = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
@@ -40,7 +42,7 @@ export class Canje extends Bolsa {
   premio(id) { const x = this.q("SELECT v FROM premios WHERE id = ?", String(id))[0]; if (!x) return null; const v = JSON.parse(x.v); return {id, ...v, q: Math.max(0, v.u - this.q(`SELECT COUNT(*) AS n FROM canjes WHERE premio = ? AND est IN ${VIVOS}`, id)[0].n)}; }
   premios() {
     this.vence(); const l = this.libre(), mes = this.delMes();
-    return {bol: this.bolsa(0), min: PARTIDAS, l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : c ? Math.min(x.q, Math.floor(mes / c)) : x.q})),
+    return {bol: this.bolsa(0), min: PARTIDAS, ...PAUSA ? {pausa: 1} : {}, l: this.q("SELECT id FROM premios ORDER BY at, id").map(x => this.premio(x.id)).map(({c, ...x}) => ({...x, q: c > l ? 0 : c ? Math.min(x.q, Math.floor(mes / c)) : x.q})),
       dados: this.q("SELECT quien, n, cambio, ver FROM canjes WHERE est = 'entregado' ORDER BY cambio DESC LIMIT 20").map(x => [x.ver ? this.apodo(x.quien) : "", x.n, x.cambio])};
   }
   // La moneda: quién tiene cuánto. Se guarda un minuto; si no se puede leer, vale lo último.
@@ -90,6 +92,7 @@ Object.assign(ACCIONES, {
   async pr(w, s, d) {
     const err = t => this.da(w, {k: "err", t});
     if (d.q === "pide") {
+      if (PAUSA) return err("pr-pausa");
       if (this.callado(s.id)) return err("callado"); if (!d.mayor) return err("pr-edad");
       const m = await this.moneda(); this.vence();
       const x = this.premio(String(d.id)), y = this.cuentas(s.id, m); if (!x || !x.q || x.c > this.libre()) return err("pr-agotado");
