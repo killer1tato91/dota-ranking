@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("14.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("15.0.0.0")]
 
 static class App {
-  public const int VERSION = 14;
+  public const int VERSION = 15;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -80,6 +80,8 @@ static class App {
   }
   // Las piezas de WebView2 van dentro del .exe, para que sea un solo archivo.
   static byte[] Pieza(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) { if (s == null) return null; var b = new byte[s.Length]; int i = 0, k; while (i < b.Length && (k = s.Read(b, i, b.Length - i)) > 0) i += k; return b; } }
+  // La página y la grabadora usan la misma pieza y solo se puede preparar una vez: la que llegue segunda no debe fallar.
+  static bool preparada; public static void Prepara() { if (preparada) return; preparada = true; Cargador(); try { CoreWebView2Environment.SetLoaderDllFolderPath(Dir); } catch (InvalidOperationException) { } }
   public static void Cargador() { string f = Path.Combine(Dir, "WebView2Loader.dll"); byte[] b = Pieza("WebView2Loader.dll"); if (b == null) return; try { if (!File.Exists(f) || new FileInfo(f).Length != b.Length) { Directory.CreateDirectory(Dir); File.WriteAllBytes(f, b); } } catch { } }
   // El icono en el escritorio y en el menú Inicio, una sola vez: si lo borras, no vuelve a salir.
   static void Iconos() {
@@ -283,7 +285,7 @@ class Marco : Form {
 
 // La página completa. Lo que se ve es miescuadra.com, así que siempre está al día.
 class Pagina : Marco {
-  readonly WebView2 w = new WebView2(); readonly Action<string> dice; string ir; bool lista; static bool cargado; public bool Salir; public DateTime Reloj;
+  WebView2 w = new WebView2(); readonly Action<string> dice; string ir; bool lista; public bool Salir; public DateTime Reloj;
   static string T(string a, string b) { return App.T(a, b); }
   public Pagina(string u, Action<string> f) {
     ir = u; dice = f; Text = "La Escuadra"; Font = new Font("Segoe UI", 11f);
@@ -292,9 +294,16 @@ class Pagina : Marco {
     Rectangle s = Screen.PrimaryScreen.WorkingArea; MinimumSize = new Size(App.E(420), App.E(520)); StartPosition = FormStartPosition.CenterScreen; Size = new Size(Math.Min(s.Width, Capa.Num("ancho", App.E(1280), 420, 9000)), Math.Min(s.Height, Capa.Num("alto", App.E(860), 520, 9000))); if (App.Lee("max", "") == "1") WindowState = FormWindowState.Maximized;
     w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Arranca(); };
   }
+  // Si algo falla al abrir, prueba tres veces con una vista nueva antes de decirlo.
   async void Arranca() {
-    try {
-      if (!cargado) { cargado = true; App.Cargador(); CoreWebView2Environment.SetLoaderDllFolderPath(App.Dir); }
+    for (int i = 0; ; i++) {
+      Exception mal = null; try { await Prepara(); return; } catch (Exception x) { mal = x; }
+      try { File.WriteAllText(Path.Combine(App.Dir, "error.txt"), mal.ToString()); } catch { } if (IsDisposed) return; if (i > 1) { Falla(); return; }
+      await System.Threading.Tasks.Task.Delay(1500); if (IsDisposed) return; try { Controls.Remove(w); w.Dispose(); } catch { } w = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = App.Fondo }; Controls.Add(w);
+    }
+  }
+  async System.Threading.Tasks.Task Prepara() {
+      App.Prepara();
       var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, "web"), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2;
       c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION;
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
@@ -306,12 +315,17 @@ class Pagina : Marco {
       c.ProcessFailed += (o, x) => { if (x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) try { c.Reload(); } catch { } };
       try { Directory.CreateDirectory(Grabadora.Carpeta); c.SetVirtualHostNameToFolderMapping("clips.escuadra.local", Grabadora.Carpeta, CoreWebView2HostResourceAccessKind.Allow); } catch { }
       lista = true; c.Navigate(ir);
-    } catch (Exception x) { try { File.WriteAllText(Path.Combine(App.Dir, "error.txt"), x.ToString()); } catch { } Falla(); }
   }
   // Dentro quedan la página, el inicio de sesión de Steam y el pago con Stripe. Lo demás se abre en el navegador.
   static bool Dentro(string u) { Uri x; if (!Uri.TryCreate(u, UriKind.Absolute, out x)) return false; if (u == "about:blank" || u.StartsWith(App.Web + "/", StringComparison.Ordinal) || u.StartsWith("blob:" + App.Web, StringComparison.Ordinal)) return true; if (x.Scheme != "https") return false; foreach (string h in new[] { "steamcommunity.com", "steampowered.com", "stripe.com" }) if (x.Host == h || x.Host.EndsWith("." + h, StringComparison.Ordinal)) return true; return false; }
   static void Fuera(string u) { if (Regex.IsMatch(u, "^(https?|steam|dota2|mailto):", RegexOptions.IgnoreCase)) App.Abre(u); }
   void Falla() {
+    string hay = null; try { hay = CoreWebView2Environment.GetAvailableBrowserVersionString(); } catch { }
+    if (!string.IsNullOrEmpty(hay)) {
+      Controls.Clear(); var y = new Panel { Dock = DockStyle.Fill, BackColor = App.Fondo }; Controls.Add(y); y.Controls.Add(new Label { Text = T("La página no pudo abrirse aquí.", "The page could not open here."), Location = new Point(24, 24), Size = new Size(560, 60) });
+      var o = new Button { Text = T("Probar otra vez", "Try again"), Location = new Point(24, 92), Size = new Size(170, 40), BackColor = App.Oro, ForeColor = App.Fondo, FlatStyle = FlatStyle.Flat }; y.Controls.Add(o); o.Click += delegate { Controls.Clear(); w = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = App.Fondo }; Controls.Add(w); Arranca(); };
+      var n = new Button { Text = T("Abrir en el navegador", "Open in the browser"), Location = new Point(204, 92), Size = new Size(230, 40), FlatStyle = FlatStyle.Flat }; n.Click += delegate { App.Abre(App.Web); }; y.Controls.Add(n); y.Scale(new SizeF(App.Esc, App.Esc)); return;
+    }
     Controls.Clear(); var z = new Panel { Dock = DockStyle.Fill, BackColor = App.Fondo }; Controls.Add(z); z.Controls.Add(new Label { Text = T("Falta una pieza de Windows para mostrar la página aquí (Microsoft WebView2). Es gratis y se instala en un minuto. Después abre la app otra vez.", "A Windows part is missing to show the page here (Microsoft WebView2). It is free and installs in a minute. Then open the app again."), Location = new Point(24, 24), Size = new Size(560, 80) });
     var a = new Button { Text = T("Instalarla", "Install it"), Location = new Point(24, 112), Size = new Size(170, 40), BackColor = App.Oro, ForeColor = App.Fondo, FlatStyle = FlatStyle.Flat }; z.Controls.Add(a); a.Click += delegate { App.Abre("https://go.microsoft.com/fwlink/p/?LinkId=2124703"); };
     var b = new Button { Text = T("Abrir en el navegador", "Open in the browser"), Location = new Point(204, 112), Size = new Size(230, 40), FlatStyle = FlatStyle.Flat }; b.Click += delegate { App.Abre(App.Web); }; z.Controls.Add(b); z.Scale(new SizeF(App.Esc, App.Esc));
@@ -382,7 +396,7 @@ class Grabadora {
   async System.Threading.Tasks.Task<bool> Abre() {
     if (abriendo) return false; abriendo = true;
     try {
-      App.Cargador(); try { CoreWebView2Environment.SetLoaderDllFolderPath(App.Dir); } catch { } string dir = Path.Combine(App.Dir, "graba"); Directory.CreateDirectory(dir); Directory.CreateDirectory(Carpeta); File.WriteAllText(Path.Combine(dir, "index.html"), PAGINA, new UTF8Encoding(false));
+      App.Prepara(); string dir = Path.Combine(App.Dir, "graba"); Directory.CreateDirectory(dir); Directory.CreateDirectory(Carpeta); File.WriteAllText(Path.Combine(dir, "index.html"), PAGINA, new UTF8Encoding(false));
       f = new Form { ShowInTaskbar = false, FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000), Size = new Size(320, 200), Opacity = 0 }; w = new WebView2 { Dock = DockStyle.Fill }; f.Controls.Add(w); f.Show();
       var o = new CoreWebView2EnvironmentOptions("--auto-select-desktop-capture-source=\"Dota 2\" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"); var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, "web-graba"), o); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; c.IsMuted = true;
       c.SetVirtualHostNameToFolderMapping("graba.local", dir, CoreWebView2HostResourceAccessKind.DenyCors); c.WebMessageReceived += (z, x) => { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null) Mensaje(m); };

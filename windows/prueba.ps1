@@ -54,3 +54,12 @@ $env:ESCUADRA_DOTA = 'dotafalso'; $env:ESCUADRA_WEB = 'http://127.0.0.1:9926'; $
 foreach ($i in 1..11) { Avisa 0; Start-Sleep 10 }
 '--- ver partida'; Get-Content "$env:LOCALAPPDATA\LaEscuadra\graba.txt"; $r = @(Get-Content .\vivo.log -ErrorAction SilentlyContinue); $r | select -First 6; $r | select -Last 4; foreach ($x in $q, $j, $py) { $x.Refresh(); if (!$x.HasExited) { $x.Kill() } }; Start-Sleep 2; [IO.File]::WriteAllLines($aj, [string[]]$antes)
 if (!($r -match '^pase si')) { 'AVISO: la app no pidio el pase' }; if (!($r -match '^video 1 ')) { 'AVISO: no salio el video' }
+# La grabadora empieza antes que la ventana: al abrir la app en plena partida, la pagina tiene que salir igual.
+$err = "$env:LOCALAPPDATA\LaEscuadra\error.txt"
+function Tarde($exe) {
+  Remove-Item $err -ErrorAction SilentlyContinue; $j = Start-Process .\dotafalso.exe -PassThru; Start-Sleep 3; $env:ESCUADRA_DOTA = 'dotafalso'; $q = Start-Process $exe -ArgumentList '--oculta' -PassThru; $env:ESCUADRA_DOTA = ''; Start-Sleep 12
+  foreach ($i in 1..3) { Avisa 0; Start-Sleep 8 }; [void][Threading.EventWaitHandle]::OpenExisting('LaEscuadra-abre').Set(); Start-Sleep 18; Foto 'captura8'; foreach ($x in $q, $j) { $x.Refresh(); if (!$x.HasExited) { $x.Kill() } }; Start-Sleep 3
+  if (Test-Path $err) { (Get-Content $err -TotalCount 1); return $false }; return $true
+}
+Invoke-WebRequest https://github.com/killer1tato91/dota-ranking/releases/download/app-v14/LaEscuadra.exe -OutFile vieja14.exe -UseBasicParsing; "Abrir tarde, la 14: $(Tarde '.\vieja14.exe')"
+"Abrir tarde, esta: $(Tarde '.\LaEscuadra.exe')"; if (Test-Path $err) { throw 'La pagina no abre si la grabadora empezo antes' }
