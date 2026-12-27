@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("15.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("16.0.0.0")]
 
 static class App {
-  public const int VERSION = 15;
+  public const int VERSION = 16;
   public static string Web = "https://miescuadra.com", Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LaEscuadra");
   public static bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
   public static string T(string es, string en) { return En ? en : es; }
@@ -81,6 +81,11 @@ static class App {
   // Las piezas de WebView2 van dentro del .exe, para que sea un solo archivo.
   static byte[] Pieza(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) { if (s == null) return null; var b = new byte[s.Length]; int i = 0, k; while (i < b.Length && (k = s.Read(b, i, b.Length - i)) > 0) i += k; return b; } }
   // La página y la grabadora usan la misma pieza y solo se puede preparar una vez: la que llegue segunda no debe fallar.
+  // Si la app se cierra de golpe, su navegador de fondo puede quedarse abierto y no deja abrir la página otra vez. Se apunta cuál es (número y hora de inicio) para cerrar ese y ningún otro.
+  public static void Apunta(string c, uint pid) { try { using (var p = Process.GetProcessById((int)pid)) File.WriteAllText(Path.Combine(Dir, c + ".pid"), pid + " " + p.StartTime.Ticks); } catch { } }
+  public static void Suelta(string c) {
+    string f = Path.Combine(Dir, c + ".pid"); try { if (!File.Exists(f)) return; var l = File.ReadAllText(f).Split(' '); File.Delete(f); using (var p = Process.GetProcessById(int.Parse(l[0]))) if (p.ProcessName.Equals("msedgewebview2", StringComparison.OrdinalIgnoreCase) && p.StartTime.Ticks == long.Parse(l[1])) { p.Kill(); p.WaitForExit(4000); } } catch { }
+  }
   static bool preparada; public static void Prepara() { if (preparada) return; preparada = true; Cargador(); try { CoreWebView2Environment.SetLoaderDllFolderPath(Dir); } catch (InvalidOperationException) { } }
   public static void Cargador() { string f = Path.Combine(Dir, "WebView2Loader.dll"); byte[] b = Pieza("WebView2Loader.dll"); if (b == null) return; try { if (!File.Exists(f) || new FileInfo(f).Length != b.Length) { Directory.CreateDirectory(Dir); File.WriteAllBytes(f, b); } } catch { } }
   // El icono en el escritorio y en el menú Inicio, una sola vez: si lo borras, no vuelve a salir.
@@ -112,6 +117,7 @@ static class App {
       try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { } Iconos();
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
       try { SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
+      foreach (string c in new[] { "web", "web-2", "web-graba" }) Suelta(c);
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
       var v = new Ventana(); if (Array.IndexOf(a, "--actualiza") >= 0) v.BeginInvoke((Action)(() => v.Actualiza(true))); if (Array.IndexOf(a, "--oculta") < 0) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
       Application.Run(v);
@@ -295,16 +301,17 @@ class Pagina : Marco {
     w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Arranca(); };
   }
   // Si algo falla al abrir, prueba tres veces con una vista nueva antes de decirlo.
+  string carpeta = App.Lee("carpeta", "") == "web-2" ? "web-2" : "web";   // la segunda es por si la primera sigue ocupada
   async void Arranca() {
     for (int i = 0; ; i++) {
       Exception mal = null; try { await Prepara(); return; } catch (Exception x) { mal = x; }
-      try { File.WriteAllText(Path.Combine(App.Dir, "error.txt"), mal.ToString()); } catch { } if (IsDisposed) return; if (i > 1) { Falla(); return; }
+      try { File.WriteAllText(Path.Combine(App.Dir, "error.txt"), mal.ToString()); } catch { } if (IsDisposed) return; if (i > 2) { Falla(); return; } if (i > 0) App.Suelta(carpeta); if (i == 2) carpeta = carpeta == "web" ? "web-2" : "web";
       await System.Threading.Tasks.Task.Delay(1500); if (IsDisposed) return; try { Controls.Remove(w); w.Dispose(); } catch { } w = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = App.Fondo }; Controls.Add(w);
     }
   }
   async System.Threading.Tasks.Task Prepara() {
       App.Prepara();
-      var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, "web"), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2;
+      var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, carpeta), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
       c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION;
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
       c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };
@@ -322,7 +329,7 @@ class Pagina : Marco {
   void Falla() {
     string hay = null; try { hay = CoreWebView2Environment.GetAvailableBrowserVersionString(); } catch { }
     if (!string.IsNullOrEmpty(hay)) {
-      Controls.Clear(); var y = new Panel { Dock = DockStyle.Fill, BackColor = App.Fondo }; Controls.Add(y); y.Controls.Add(new Label { Text = T("La página no pudo abrirse aquí.", "The page could not open here."), Location = new Point(24, 24), Size = new Size(560, 60) });
+      Controls.Clear(); var y = new Panel { Dock = DockStyle.Fill, BackColor = App.Fondo }; Controls.Add(y); y.Controls.Add(new Label { Text = T("La página no pudo abrirse aquí. Si vuelve a pasar, reinicia la PC.", "The page could not open here. If it happens again, restart your PC."), Location = new Point(24, 24), Size = new Size(560, 60) });
       var o = new Button { Text = T("Probar otra vez", "Try again"), Location = new Point(24, 92), Size = new Size(170, 40), BackColor = App.Oro, ForeColor = App.Fondo, FlatStyle = FlatStyle.Flat }; y.Controls.Add(o); o.Click += delegate { Controls.Clear(); w = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = App.Fondo }; Controls.Add(w); Arranca(); };
       var n = new Button { Text = T("Abrir en el navegador", "Open in the browser"), Location = new Point(204, 92), Size = new Size(230, 40), FlatStyle = FlatStyle.Flat }; n.Click += delegate { App.Abre(App.Web); }; y.Controls.Add(n); y.Scale(new SizeF(App.Esc, App.Esc)); return;
     }
@@ -347,9 +354,9 @@ class Pagina : Marco {
 // Está apagado hasta que cada quien lo active. Nada sale de la PC.
 class Grabadora {
   public static string Carpeta { get { return Path.Combine(App.Dir, "clips"); } }
-  public static readonly Regex Nombre = new Regex("^\\d{8}-\\d{6}_(3|4|5|as|mf)_\\d{1,3}_\\d{1,12}\\.mp4$");
+  public static readonly Regex Nombre = new Regex("^\\d{8}-\\d{6}_(3|4|5|as|mf)_\\d{1,3}_\\d{1,12}(_\\d{1,5})?\\.mp4$");
   const int PUERTO = 37219; const long TOPE = 3L * 1024 * 1024 * 1024;
-  readonly Control ui; readonly Action<string, string> hecho; readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 500 }; WebView2 w; Form f; TcpListener oye; bool lista, abriendo, va, pide; string llave = "", partida = "0"; int heroe, bajas = -1, muertes = -1, asist = -1; DateTime visto = DateTime.MinValue, otra = DateTime.MinValue; bool jugando; long hwnd;
+  readonly Control ui; readonly Action<string, string> hecho; readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 500 }; WebView2 w; Form f; TcpListener oye; bool lista, abriendo, va, pide; string llave = "", partida = "0"; int heroe, minuto = int.MinValue, bajas = -1, muertes = -1, asist = -1; DateTime minutoA = DateTime.MinValue, visto = DateTime.MinValue, otra = DateTime.MinValue; bool jugando; long hwnd;
   readonly List<DateTime> B = new List<DateTime>(), M = new List<DateTime>(), S = new List<DateTime>();
   public string Dice = "";
   public Grabadora(Control c, Action<string, string> a) { ui = c; hecho = a; reloj.Tick += delegate { Tic(); }; }
@@ -358,7 +365,13 @@ class Grabadora {
     string c = Cfg(); if (!si) { reloj.Stop(); Para(); try { if (oye != null) oye.Stop(); } catch { } oye = null; try { if (c != null && File.Exists(c)) File.Delete(c); } catch { } return; }
     if (oye != null) return; llave = App.Lee("llaveClips", ""); if (llave == "") { var b = new byte[16]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); llave = BitConverter.ToString(b).Replace("-", "").ToLowerInvariant(); App.Pon("llaveClips", llave); }
     try { if (c != null) { Directory.CreateDirectory(Path.GetDirectoryName(c)); string t = "\"La Escuadra clips\"\n{\n \"uri\" \"http://127.0.0.1:" + PUERTO + "/\"\n \"timeout\" \"2.0\"\n \"buffer\" \"0.1\"\n \"throttle\" \"0.5\"\n \"heartbeat\" \"10.0\"\n \"data\"\n {\n  \"map\" \"1\"\n  \"player\" \"1\"\n  \"hero\" \"1\"\n }\n \"auth\"\n {\n  \"token\" \"" + llave + "\"\n }\n}\n"; if (!File.Exists(c) || File.ReadAllText(c) != t) File.WriteAllText(c, t); } } catch { }
-    try { oye = new TcpListener(IPAddress.Loopback, PUERTO); oye.Start(); var q = oye; var h = new Thread(() => Escucha(q)); h.IsBackground = true; h.Start(); reloj.Start(); } catch (Exception x) { oye = null; Apunta("puerto " + x.Message); }
+    Oye();
+  }
+  [DllImport("kernel32.dll")] static extern bool SetHandleInformation(IntPtr h, uint m, uint v);
+  // Si el puerto está ocupado se prueba otra vez. El puerto no se hereda: así no se lo queda abierto el navegador de fondo.
+  System.Windows.Forms.Timer luego; int veces;
+  void Oye() {
+    try { oye = new TcpListener(IPAddress.Loopback, PUERTO); oye.Start(); SetHandleInformation(oye.Server.Handle, 1, 0); var q = oye; var h = new Thread(() => Escucha(q)); h.IsBackground = true; h.Start(); reloj.Start(); } catch (Exception x) { oye = null; if (veces++ == 0) Apunta("puerto " + x.Message); if (luego == null) { luego = new System.Windows.Forms.Timer { Interval = 15000 }; luego.Tick += delegate { luego.Stop(); if (oye == null && App.Lee("graba", "0") + App.Lee("ven", "0") != "00") Oye(); }; } luego.Start(); }
   }
   void Escucha(TcpListener q) {
     while (true) { try { using (var c = q.AcceptTcpClient()) { c.ReceiveTimeout = 3000; c.SendTimeout = 3000; var g = c.GetStream(); var m = new MemoryStream(); var b = new byte[16384]; int k, fin = -1, largo = 0;
@@ -370,7 +383,7 @@ class Grabadora {
   static int N(Dictionary<string, object> d, string k) { object v; int n; return d != null && d.TryGetValue(k, out v) && v != null && int.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), out n) ? n : -1; }
   void Llega(string j) {
     Dictionary<string, object> d; try { d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(j); } catch { return; } object t; var au = D(d, "auth"); if (au == null || !au.TryGetValue("token", out t) || Convert.ToString(t) != llave) return;
-    var m = D(d, "map"); var p = D(d, "player"); object e = null; if (m != null) m.TryGetValue("game_state", out e); visto = DateTime.Now; bool ju = p != null && p.ContainsKey("steamid") && Convert.ToString(e) == "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS";
+    var m = D(d, "map"); var p = D(d, "player"); object e = null; if (m != null) m.TryGetValue("game_state", out e); visto = DateTime.Now; object ck; int cn; if (m != null && m.TryGetValue("clock_time", out ck) && int.TryParse(Convert.ToString(ck, CultureInfo.InvariantCulture), out cn)) { minuto = cn; minutoA = visto; } bool ju = p != null && p.ContainsKey("steamid") && Convert.ToString(e) == "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS";
     if (!ju) { if (jugando) Apunta("fin de partida"); jugando = false; return; }
     object id; string pa = m.TryGetValue("matchid", out id) ? Regex.Replace(Convert.ToString(id), "\\D", "") : "0"; if (pa == "" || pa.Length > 12) pa = "0"; if (pa != partida || !jugando) { if (pa != partida) { bajas = muertes = asist = -1; B.Clear(); M.Clear(); S.Clear(); } partida = pa; } jugando = true; int h = N(D(d, "hero"), "id"); if (h > 0 && h < 1000) heroe = h;
     int k = N(p, "kills"), q = N(p, "deaths"); if (bajas >= 0 && k > bajas) for (int i = bajas; i < k; i++) B.Add(DateTime.Now); if (muertes >= 0 && q > muertes) M.Add(DateTime.Now); int z = N(p, "assists"); if (asist >= 0 && z > asist) for (int i = asist; i < z; i++) S.Add(DateTime.Now); if (z >= 0) asist = z; if (k >= 0) bajas = k; if (q >= 0) muertes = q;
@@ -398,7 +411,7 @@ class Grabadora {
     try {
       App.Prepara(); string dir = Path.Combine(App.Dir, "graba"); Directory.CreateDirectory(dir); Directory.CreateDirectory(Carpeta); File.WriteAllText(Path.Combine(dir, "index.html"), PAGINA, new UTF8Encoding(false));
       f = new Form { ShowInTaskbar = false, FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000), Size = new Size(320, 200), Opacity = 0 }; w = new WebView2 { Dock = DockStyle.Fill }; f.Controls.Add(w); f.Show();
-      var o = new CoreWebView2EnvironmentOptions("--auto-select-desktop-capture-source=\"Dota 2\" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"); var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, "web-graba"), o); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; c.IsMuted = true;
+      var o = new CoreWebView2EnvironmentOptions("--auto-select-desktop-capture-source=\"Dota 2\" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"); var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, "web-graba"), o); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta("web-graba", c.BrowserProcessId); c.IsMuted = true;
       c.SetVirtualHostNameToFolderMapping("graba.local", dir, CoreWebView2HostResourceAccessKind.DenyCors); c.WebMessageReceived += (z, x) => { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null) Mensaje(m); };
       c.DownloadStarting += (z, x) => { x.Handled = true; string n = Path.GetFileName(x.ResultFilePath); if (!Nombre.IsMatch(n)) { x.Cancel = true; return; } string fin = Path.Combine(Carpeta, n); x.ResultFilePath = fin; var q = x.DownloadOperation; q.StateChanged += delegate { if (q.State == CoreWebView2DownloadState.Completed) { Apunta("guardado " + n); Limpia(); hecho(n, n.Split('_')[1]); } }; };
       c.ProcessFailed += delegate { va = false; lista = false; try { f.Dispose(); } catch { } }; var ya = new System.Threading.Tasks.TaskCompletionSource<bool>(); c.NavigationCompleted += (z, x) => ya.TrySetResult(x.IsSuccess); c.Navigate("https://graba.local/index.html"); lista = await ya.Task; return lista;
@@ -414,7 +427,7 @@ class Grabadora {
   }
   void Mensaje(string m) { Apunta(m); if (m == "pase") { Emite(); return; } if (m.StartsWith("vivo:", StringComparison.Ordinal)) return; if (m.StartsWith("va:", StringComparison.Ordinal)) { va = true; Emite(); } else if (m == "fin" || m.StartsWith("no:", StringComparison.Ordinal) || m.StartsWith("otra:", StringComparison.Ordinal)) { if (!m.StartsWith("no:vacio", StringComparison.Ordinal)) va = false; } }
   void Corta(string c, DateTime de, DateTime a) {
-    if (!va || App.Lee("graba", "0") != "1" && Environment.GetEnvironmentVariable("ESCUADRA_DOTA") == null) return; var y = DateTime.Now; double A = Math.Min(92, (y - de).TotalSeconds + 9), Z = Math.Max(0, (y - a).TotalSeconds - 5); string n = y.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "_" + c + "_" + Math.Max(0, heroe) + "_" + partida + ".mp4";
+    if (!va || App.Lee("graba", "0") != "1" && Environment.GetEnvironmentVariable("ESCUADRA_DOTA") == null) return; var y = DateTime.Now; double A = Math.Min(92, (y - de).TotalSeconds + 9), Z = Math.Max(0, (y - a).TotalSeconds - 5); string n = y.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "_" + c + "_" + Math.Max(0, heroe) + "_" + partida + (minuto == int.MinValue ? "" : "_" + Math.Max(0, Math.Min(99999, (int)Math.Round(minuto + (a - minutoA).TotalSeconds)))) + ".mp4";   // al final, el segundo de la partida en que pasó
     var t = Corre("graba.saca('" + n + "'," + A.ToString("0.0", CultureInfo.InvariantCulture) + "," + Z.ToString("0.0", CultureInfo.InvariantCulture) + ")", true); t.ContinueWith(x => { if (x.Exception != null) Apunta("corta " + x.Exception.Message); });
   }
   async void Para() { if (!va) return; va = false; try { await Corre("graba.para()", false); } catch { } }

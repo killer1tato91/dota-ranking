@@ -4,7 +4,7 @@
 import {Evento} from "./evento.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 15, NUEVO = ["La app ya no se queda pidiendo una pieza de Windows que ya tienes.", "The app no longer asks for a Windows part you already have."];
+export const VERSION = 16, NUEVO = ["La app abre siempre, también después de cerrarse de golpe, y cada video sabe de qué jugada es.", "The app always opens, even after closing suddenly, and every video knows which play it belongs to."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 

@@ -7,7 +7,13 @@ import {Emision} from "./emision.js";
 import {sesion} from "./personas.js";
 import {sitios, s3} from "./sitios.js";
 
-const UNO = 25e6, AL_DIA = 15, CADA_UNO = 60, TROZO = 19e5, F = /^(\d{8})-(\d{6})_(3|4|5|as|mf)_(\d{1,3})_(\d{1,12})\.mp4$/, seg = () => Math.floor(Date.now() / 1000);
+const UNO = 25e6, AL_DIA = 15, CADA_UNO = 60, TROZO = 19e5, F = /^(\d{8})-(\d{6})_(3|4|5|as|mf)_(\d{1,3})_(\d{1,12})(?:_(\d{1,5}))?\.mp4$/, seg = () => Math.floor(Date.now() / 1000);
+
+// Qué video es el de una jugada. Con el segundo de la partida en el nombre (app 16) no hay duda. Sin él, el de la misma clase más cercano: del inicio de la partida al 0:00 del reloj pasan unos 4 minutos.
+const elige = (j, l) => {
+  if (j.c === "as") return l.filter(v => v.c === "as").at(-1)?.k || 0; if (!["3", "4", "5", "su", "mf"].includes(j.c)) return 0; const fin = Math.max(j.t, ...j.x.k.map(q => q[1])), cl = j.c === "su" ? "as" : j.c;
+  return l.map(v => { const s = /_\d+_\d+_(\d+)\.mp4$/.exec(v.f); return s ? [+s[1] >= j.t - 8 && +s[1] <= fin + 25 ? Math.abs(s[1] - fin) : 1e9, v.k] : [v.c === cl && j.at ? Math.abs(v.cu - j.at - fin - 250) : 1e9, v.k]; }).filter(q => q[0] < 200).sort((a, b) => a[0] - b[0])[0]?.[1] || 0;
+};
 
 export class Videos extends Emision {
   constructor(ctx, env) { super(ctx, env); const q = ctx.storage.sql; q.exec("CREATE TABLE IF NOT EXISTS videos (k INTEGER PRIMARY KEY AUTOINCREMENT, m INTEGER NOT NULL, id INTEGER NOT NULL, c TEXT NOT NULL, h INTEGER NOT NULL, f TEXT NOT NULL, cu INTEGER NOT NULL, tam INTEGER NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (id, f))"); q.exec("CREATE INDEX IF NOT EXISTS videos_m ON videos (m, id)"); for (const c of ["s", "ver"]) if (!q.exec("PRAGMA table_info(videos)").toArray().some(x => x.name === c)) q.exec(`ALTER TABLE videos ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`); q.exec("CREATE TABLE IF NOT EXISTS porborrar (k INTEGER NOT NULL, s TEXT NOT NULL, ver TEXT NOT NULL, van INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, s))"); }
@@ -35,8 +41,8 @@ export class Videos extends Emision {
   videoQuita(yo, k) { const x = this.q("SELECT id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.q("DELETE FROM videos WHERE k = ?", k); this.jugC = null; return [k, x.s, x.ver]; }
   videosDe(m, no) { const s = new Set(no); return this.q("SELECT * FROM videos WHERE m = ? AND ok = 1 ORDER BY cu LIMIT 60", m).filter(x => !s.has(x.id)).map(x => this.fv(x)); }
   videosMios(id) { return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 60", id).map(x => this.fv(x)); }
-  // Cada jugada lleva su video, si lo hay: el de la misma clase más cercano en el tiempo.
-  fila(x) { const r = super.fila(x), l = this.q("SELECT k, cu FROM videos WHERE m = ? AND id = ? AND c = ? AND ok = 1", x.m, x.id, x.c).map(y => [Math.abs(y.cu - x.at - x.t - 90), y.k]).sort((a, b) => a[0] - b[0])[0]; return l && l[0] < 900 ? {...r, ve: l[1]} : r; }
+  // Cada jugada lleva su video, si lo hay (ver elige).
+  fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k} : r; }
 }
 
 export class Clips extends DurableObject {

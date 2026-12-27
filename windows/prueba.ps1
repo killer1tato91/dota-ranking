@@ -61,5 +61,8 @@ function Tarde($exe) {
   foreach ($i in 1..3) { Avisa 0; Start-Sleep 8 }; [void][Threading.EventWaitHandle]::OpenExisting('LaEscuadra-abre').Set(); Start-Sleep 18; Foto 'captura8'; foreach ($x in $q, $j) { $x.Refresh(); if (!$x.HasExited) { $x.Kill() } }; Start-Sleep 3
   if (Test-Path $err) { (Get-Content $err -TotalCount 1); return $false }; return $true
 }
-Invoke-WebRequest https://github.com/killer1tato91/dota-ranking/releases/download/app-v14/LaEscuadra.exe -OutFile vieja14.exe -UseBasicParsing; "Abrir tarde, la 14: $(Tarde '.\vieja14.exe')"
-"Abrir tarde, esta: $(Tarde '.\LaEscuadra.exe')"; if (Test-Path $err) { throw 'La pagina no abre si la grabadora empezo antes' }
+"Abrir tarde: $(Tarde '.\LaEscuadra.exe')"; if (Test-Path $err) { throw 'La pagina no abre si la grabadora empezo antes' }
+# Si la app se cierra de golpe, su navegador de fondo puede quedarse. Al abrirla enseguida tiene que salir igual y volver a oir a Dota.
+Remove-Item "$env:LOCALAPPDATA\LaEscuadra\graba.txt" -ErrorAction SilentlyContinue; $q = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 14; $q.Kill(); $n = @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count; $q = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 20; Foto 'captura8'
+"Cerrada de golpe, quedaban $n; error: $(Test-Path $err)"; Get-Content "$env:LOCALAPPDATA\LaEscuadra\graba.txt" -ErrorAction SilentlyContinue; Get-ChildItem "$env:LOCALAPPDATA\LaEscuadra\*.pid" | % { "$($_.Name) $(Get-Content $_)" }; $q.Refresh(); if (!$q.HasExited) { $q.Kill() }; if (Test-Path $err) { Get-Content $err -TotalCount 2; throw 'No abre despues de cerrarse de golpe' }
+if ($v.Count -and $v[0].Name -notmatch '_123456789_\d+\.mp4$') { throw "El video no lleva su segundo: $($v[0].Name)" }
