@@ -22,7 +22,15 @@
     const y = miId(); document.querySelectorAll("#list details[data-id]").forEach(e => { const id = +e.dataset.id, n = e.querySelector(".name"), b = e.querySelector(".vbt"), si = id !== y && vive(id); if (!si || !n) return b?.remove(); if (!b) (n.parentNode.querySelector("br") || n).insertAdjacentHTML("beforebegin", `<button class="vbt" data-vver="${id}" data-es="1"><i class="lucv" style="background:#fff"></i>${T("Ver partida", "Watch")}</button>`); });
   }
   const lista0 = drawList; drawList = function () { lista0(); marca(); };
-  L.LLEGA.viv = d => { viv = Array.isArray(d.l) ? d.l.filter(x => idOk(x?.[0])) : []; pinta(); }; { const h0 = L.LLEGA.hola; L.LLEGA.hola = d => { h0(d); if (miId()) L.manda({k: "viv"}); }; }
+  // El letrero de «está en partida» de la portada. Si transmite, abre el video. En el teléfono no hay Dota que abrir: se dice qué falta y se le puede pedir.
+  const TEL = matchMedia("(pointer:coarse)").matches || !/Windows|Macintosh|X11/.test(navigator.userAgent), pedi = new Set();
+  function letrero(who) {
+    const id = all().find(p => p[1] === who)?.[0], n = nom(who); if (!id || id === miId()) return "";
+    if (vive(id)) return `<div class="tv" data-es="1"><button class="go2" data-vver="${id}">${T("Ver la partida", "Watch the match")}</button><p>${T("Se ve aquí mismo, con 80 segundos de retraso.", "It plays right here, 80 seconds behind.")}</p></div>`;
+    if (!TEL) return "";
+    return `<div class="tv" data-es="1">${miId() ? pedi.has(id) ? `<button disabled>${T("Ya se lo pediste", "You already asked")}</button>` : `<button class="go2" data-vpide="${id}" data-vn="${esc(who)}">${T("Pedirle que la transmita", "Ask them to stream it")}</button>` : `<button class="go2" data-steam="1">${T("Entrar con Steam para verla", "Sign in with Steam to watch")}</button>`}<p>${T(`${n} no está transmitiendo esta partida, o no puedes verla. Para que salga aquí tiene que activar en su app de PC «Dejar que mis amigos vean mis partidas» y tenerte de amigo, seguirte o ser de tu clan.`, `${n} is not streaming this match, or you can't watch it. For it to show here they need to turn on "Let my friends watch my matches" in their PC app, and be your friend, follow you or share your clan.`)}</p></div>`;
+  }
+  L.LLEGA.viv = d => { const a = viv.map(x => x[0]).join(); viv = Array.isArray(d.l) ? d.l.filter(x => idOk(x?.[0])) : []; pinta(); if (a !== viv.map(x => x[0]).join() && data) window.tvPon?.(); }; { const h0 = L.LLEGA.hola; L.LLEGA.hola = d => { h0(d); if (miId()) L.manda({k: "viv"}); }; }
   if (L.listo?.() && miId()) L.manda({k: "viv"});
   // ---- el reproductor ----
   const dice = t => { const p = $("pver")?.querySelector(".dice"); if (p) p.textContent = t; }, num = s => s > 59 ? T("1 minuto y ", "1 minute ") + (s - 60) + " s" : s + " s";
@@ -62,10 +70,10 @@
   function toca() { const m = v, e = m.e, s = m.d.querySelector('[data-vq="son"]'); e.play().then(() => { s.hidden = !e.muted; }).catch(() => { e.muted = true; s.hidden = false; e.play().catch(() => {}); }); }
   function cierra() { const m = v; if (!m) return; v = null; clearInterval(m.t); try { m.w?.close(); } catch (e) {} m.e.pause(); m.e.removeAttribute("src"); m.e.load(); if (m.url) URL.revokeObjectURL(m.url); if (m.d.open) m.d.close(); m.d.remove(); try { screen.orientation?.unlock?.(); } catch (e) {} }
   document.addEventListener("click", async x => {
-    const b = x.target.closest?.("button"), d = b?.dataset; if (!d) return; if (d.vver) { x.preventDefault(); x.stopPropagation(); return abre(+d.vver); } if (!v || !d.vq) return;
+    const b = x.target.closest?.("button"), d = b?.dataset; if (!d) return; if (d.vpide) { pedi.add(+d.vpide); L.manda({k: "pm", a: +d.vpide, t: T("Quiero ver tu partida. En la app de PC, en Ajustes, activa «Dejar que mis amigos vean mis partidas».", "I want to watch your match. In the PC app, in Settings, turn on “Let my friends watch my matches”.")}); b.disabled = true; b.textContent = T("Pedido", "Asked"); return; } if (d.vver) { x.preventDefault(); x.stopPropagation(); return abre(+d.vver); } if (!v || !d.vq) return;
     if (d.vq === "x") cierra(); if (d.vq === "son") { v.e.muted = false; b.hidden = true; v.e.play().catch(() => {}); }
     if (d.vq === "gra") { if (document.fullscreenElement) return document.exitFullscreen(); if (v.d.requestFullscreen) { try { await v.d.requestFullscreen(); await screen.orientation?.lock?.("landscape"); } catch (e) {} } else v.e.webkitEnterFullscreen?.(); }
   }, true);
   document.addEventListener("fullscreenchange", () => { const b = v?.d.querySelector('[data-vq="gra"]'); if (b) b.textContent = document.fullscreenElement ? T("Salir de pantalla completa", "Exit full screen") : T("Pantalla completa", "Full screen"); });
-  window.ver = {abre, cierra, get estado() { return v && {t: v.e.currentTime, k: v.e.buffered.length, a: v.e.buffered.length && v.e.buffered.start(0), z: v.e.buffered.length && v.e.buffered.end(v.e.buffered.length - 1), n: v.van, q: v.q.length, w: v.e.videoWidth, dice: v.d.querySelector(".dice").textContent, inf: v.d.querySelector("[data-vinf]").textContent, fin: !!v.fin, m: v.e.muted, r: v.e.readyState}; }}; pinta();
+  window.ver = {letrero, abre, cierra, get estado() { return v && {t: v.e.currentTime, k: v.e.buffered.length, a: v.e.buffered.length && v.e.buffered.start(0), z: v.e.buffered.length && v.e.buffered.end(v.e.buffered.length - 1), n: v.van, q: v.q.length, w: v.e.videoWidth, dice: v.d.querySelector(".dice").textContent, inf: v.d.querySelector("[data-vinf]").textContent, fin: !!v.fin, m: v.e.muted, r: v.e.readyState}; }}; pinta();
 })();

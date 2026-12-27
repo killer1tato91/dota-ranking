@@ -11,6 +11,9 @@ function livePlayers() {
   if (sala && cfg.name && playing) l.push(cfg.name);
   return [...new Set(l)];
 }
+// Si se puede ver en la página, manda ver.js; si no, el botón abre Dota 2 en la PC.
+const tvDe = who => (window.ver?.letrero?.(who) || `<div class="tv"><a class="go2" href="steam://run/570">Ver partida</a><p>${same(who, cfg.name) ? "Tus amigos ven este botón. " : ""}Se abre Dota 2. En tu lista de amigos, clic derecho en ${esc(who)} y «Ver partida». Va con unos minutos de retraso.</p></div>`).replace('class="tv"', `class="tv" data-tw="${esc(who)}"`);
+window.tvPon = () => document.querySelectorAll("#hero .tv[data-tw]").forEach(e => { e.outerHTML = tvDe(e.dataset.tw); });
 const newsAll = news;
 news = () => [...livePlayers().map(who => ({at: 0, kind: "good", title: `${who} está en partida ahora mismo`, text: VIVO[mix(who + new Date().toDateString()) % VIVO.length], art: "desvelado", who, live: true})), ...newsAll()];
 const heroAll = drawHero;
@@ -22,7 +25,7 @@ drawHero = function () {
     if (!x || s.querySelector(".tv") || !(x.live || x.m)) return;
     if (x.live) {
       box.insertAdjacentHTML("afterbegin", '<span class="enviv">En vivo</span>');
-      box.insertAdjacentHTML("beforeend", `<div class="tv"><a class="go2" href="steam://run/570">Ver partida</a><p>${same(x.who, cfg.name) ? "Tus amigos ven este botón. " : ""}Se abre Dota 2. En tu lista de amigos, clic derecho en ${esc(x.who)} y «Ver partida». Va con unos minutos de retraso.</p></div>`);
+      box.insertAdjacentHTML("beforeend", tvDe(x.who));
     } else box.insertAdjacentHTML("beforeend", `<div class="tv"><button data-rep="${x.m.match_id}">Repetición en Dota 2</button><p role="status" hidden></p></div>`);
   });
 };
