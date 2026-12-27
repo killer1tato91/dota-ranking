@@ -4,7 +4,7 @@
 import {Evento} from "./evento.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 13, NUEVO = ["Tus amigos pueden ver tus partidas desde la página, también en el teléfono. Actívalo en Ajustes.", "Your friends can watch your matches from the page, on their phone too. Turn it on in Settings."];
+export const VERSION = 14, NUEVO = ["La grabación pesa mucho menos, para que Dota no se ponga lento.", "Recording is much lighter, so Dota does not slow down."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
@@ -54,7 +54,7 @@ export class App extends Evento {
   async app(id, t, desde, en, fuera) {
     if (this.lee("gsi-" + id, null)?.t !== t) return null; await this.moneda(); const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
     this.q("DELETE FROM appav WHERE at < ?", a - 6048e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
-    const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 12 : 240, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera)};
+    const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 20 : 240, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera)};
   }
 }
 function falta(q, [k, d, a, u, o], T) {

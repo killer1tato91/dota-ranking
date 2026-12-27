@@ -39,8 +39,8 @@ export async function gsi(req, u, lista, da, propio) {
   let d; try { d = JSON.parse(t); } catch (e) { return da({error: "datos"}, 400); }
   const k = /^([1-9]\d{0,9})\.([0-9a-f]{40})$/.exec(d?.auth?.token || ""); if (!k) return da({error: "llave"}, 403);
   // Dota no siempre respeta los 8 segundos del archivo y puede llamar varias veces por segundo, hasta en el menú. Aquí se frena antes de molestar al servidor de datos:
-  // en partida pasa uno cada 10 segundos y en el menú uno cada 5 minutos. Dota recibe siempre un 200, porque ante un error insiste sin parar.
-  const r = resume(d, +k[1]), q = k[0], a = Date.now(), x = ULT.get(q), dura = r.s ? 1e4 : 3e5, bien = () => new Response("ok", {status: 200, headers: {"Content-Type": "text/plain", "Cache-Control": "no-store"}});
+  // en partida pasa uno cada 15 segundos y en el menú uno cada 5 minutos. Dota recibe siempre un 200, porque ante un error insiste sin parar.
+  const r = resume(d, +k[1]), q = k[0], a = Date.now(), x = ULT.get(q), dura = r.s ? 15e3 : 3e5, bien = () => new Response("ok", {status: 200, headers: {"Content-Type": "text/plain", "Cache-Control": "no-store"}});
   if (x && a < x.hasta && (x.mal || x.s === r.s)) return bien();
   if (ULT.size > 5000) ULT.clear(); ULT.set(q, {hasta: a + dura, s: r.s});
   const c = globalThis.caches?.default, h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("gsi:" + q)))].slice(0, 16).map(y => y.toString(16).padStart(2, "0")).join(""), donde = `https://miescuadra.com/freno/${h}/${r.s}`;

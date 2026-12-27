@@ -57,14 +57,36 @@ async function fuera(env) {
   return (await r.text()).split("\n").map(l => +(l.match(/^\s*(\d{1,10})\b/)?.[1] || 0)).filter(idBien);
 }
 
+// Menos peticiones al servidor de datos. La clave de las sesiones nunca cambia y la lista de escondidos se vuelve a pedir cada minuto.
+let clave1 = null, esc1 = null; const FIJO = {"/api/international": 300, "/api/medallas": 1800};
+const ahorra = L => new Proxy({}, {get: (t, k) => {
+  if (k === "then") return undefined;
+  if (k === "secreto") return async () => clave1 ||= await L.secreto();
+  if (k === "ocultos") return async () => { if (!esc1 || Date.now() - esc1.at > 6e4) esc1 = {at: Date.now(), l: await L.ocultos()}; return esc1.l; };
+  return (...x) => L[k](...x);
+}});
+// Copia de lo público: si el servidor de datos no contesta, la página enseña lo último que hubo en vez de caerse. Aquí no entra nada con sesión.
+const COPIA = new Set(["/api/clanes", "/api/torneos", "/api/ranking", "/api/jugadores", "/api/jugadas", "/api/adornos", "/api/liga", "/api/premios", "/api/medallas", "/api/international", "/api/partidas"]), puesta = new Map();
+
 export default {
+  async fetch(req, env, ctx) {
+    const u = new URL(req.url), c = globalThis.caches?.default; if (!c || req.method !== "GET" || !COPIA.has(u.pathname) || u.searchParams.has("c")) return atiende.fetch(req, env);
+    const k = `https://miescuadra.com/copia${u.pathname}?${u.searchParams}`, cors = r => { const o = req.headers.get("Origin") || "", h = new Headers(r.headers); h.delete("Access-Control-Allow-Origin"); if (ORIGENES.includes(o)) h.set("Access-Control-Allow-Origin", o); h.set("Cache-Control", "no-store"); h.delete("X-De"); return new Response(r.body, {status: 200, headers: h}); };
+    const f = FIJO[u.pathname]; if (f) { const x = await c.match(k); if (x && Date.now() - +x.headers.get("X-De") < f * 1000) return cors(x); }
+    const r = await atiende.fetch(req, env);
+    if (r.status >= 500) { const x = await c.match(k); return x ? cors(x) : r; }
+    if (r.status === 200 && Date.now() - (puesta.get(k) || 0) > 3e5) { if (puesta.size > 3000) puesta.clear(); puesta.set(k, Date.now()); const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=43200"); h.set("X-De", String(Date.now())); h.delete("Vary"); h.delete("Set-Cookie"); ctx.waitUntil(c.put(k, new Response(r.clone().body, {status: 200, headers: h}))); }
+    return r;
+  }
+};
+const atiende = {
   async fetch(req, env) {
     const u = new URL(req.url), de = req.headers.get("Origin") || "";
     const cab = {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin"};
     if (ORIGENES.includes(de)) cab["Access-Control-Allow-Origin"] = de;
     const da = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: cab});
     if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: {...cab, "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400"}});
-    const lista = env.LISTA.get(env.LISTA.idFromName("escuadra"));
+    const lista = ahorra(env.LISTA.get(env.LISTA.idFromName("escuadra")));
     const afuera = async () => [...await fuera(env), ...await lista.ocultos()];
     try {
       if (u.pathname === "/api/sala" || u.pathname === "/api/mazmorra") {

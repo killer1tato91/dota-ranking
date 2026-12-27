@@ -16,7 +16,7 @@
 </style>`);
   let D = {l: [], tope: 30, fin: 0}, mio = null, pido = [], msg = "", cuando = 0, de = new Map(), creando = 0, seguro = "", pintado = "";
   const EMB = ["fenix", "ojo", "orbe", "corona", "volcan", "torre", "cristal", "calavera", "espada", "escudo", "yelmo", "runa", "martillo", "abismo"], emb = id => EMB[[...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % EMB.length], img = id => window.arte ? `<img data-arte="${emb(id)}" alt="">` : "<i></i>";
-  async function trae(ya) { if (!ya && Date.now() - cuando < 6e4) return; cuando = Date.now(); const r = await fetch("/api/clanes").then(x => x.ok ? x.json() : null).catch(() => null); if (!r?.l) return; D = r; de = new Map(r.l.flatMap(c => c.m.map(i => [i, c]))); if (data) draw(); }
+  async function trae(ya) { if (!ya && Date.now() - cuando < (view === "clanes" ? 6e4 : 3e5)) return; cuando = Date.now(); const r = await fetch("/api/clanes").then(x => x.ok ? x.json() : null).catch(() => null); if (!r?.l) return; D = r; de = new Map(r.l.flatMap(c => c.m.map(i => [i, c]))); if (data) draw(); }
   // El mazo por grupos ahora son los clanes: los 5 primeros de cada uno.
   MODES.grupos = T("Clanes", "Clans");
   teams = function (s) { const q = new Map(s.map(p => [p.id, p])), own = D.l.map(c => ({id: c.id, name: c.n, c, list: c.m.map(i => q.get(i)).filter(Boolean).sort((a, b) => (a.pos || 999) - (b.pos || 999)).slice(0, 5)})).filter(g => g.list.length), ya = new Set(own.flatMap(g => g.c.m)); return {own, auto: five(s.filter(p => !ya.has(p.id)))}; };
