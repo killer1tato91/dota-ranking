@@ -7,7 +7,7 @@ import {Evento} from "./evento.js";
 import {resume} from "./juego.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 17, NUEVO = ["Tus jugadas se graban con el sonido de Dota. Y al elegir héroe, la app te dice cuáles convienen contra los que ya salieron: se activa en Ajustes.", "Your plays are recorded with Dota's sound. And while picking, the app tells you which heroes do well against the ones already out: turn it on in Settings."];
+export const VERSION = 18, NUEVO = ["La app conecta mejor con Dota: tu partida se lee en tu PC y sale menos por internet. Si Dota está abierto, ciérralo y ábrelo una vez.", "The app connects to Dota better: your match is read on your PC and less goes out over the internet. If Dota is open, close it and open it once."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 

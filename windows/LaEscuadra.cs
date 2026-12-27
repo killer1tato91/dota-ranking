@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("17.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("18.0.0.0")]
 
 static class App {
-  public const int VERSION = 17;
+  public const int VERSION = 18;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -97,7 +97,7 @@ static class App {
   public static bool PonDota() {
     try {
       string c = Dota(); if (c == null || Llave == "") return false; c = Path.Combine(c, "gamestate_integration"); Directory.CreateDirectory(c); string f = Path.Combine(c, "gamestate_integration_escuadra.cfg");
-      string t = "\"La Escuadra\"\n{\n \"uri\" \"" + Web + "/api/gsi\"\n \"timeout\" \"5.0\"\n \"buffer\" \"0.5\"\n \"throttle\" \"8.0\"\n \"heartbeat\" \"30.0\"\n \"data\"\n {\n  \"provider\" \"1\"\n  \"map\" \"1\"\n  \"player\" \"1\"\n  \"hero\" \"1\"\n  \"items\" \"1\"\n }\n \"auth\"\n {\n  \"token\" \"" + Llave + "\"\n }\n}\n";
+      string t = "\"La Escuadra\"\n{\n \"uri\" \"" + (Puente.Vivo ? "http://127.0.0.1:" + Puente.PUERTO + "/" : Web + "/api/gsi") + "\"\n \"timeout\" \"5.0\"\n \"buffer\" \"0.5\"\n \"throttle\" \"8.0\"\n \"heartbeat\" \"30.0\"\n \"data\"\n {\n  \"provider\" \"1\"\n  \"map\" \"1\"\n  \"player\" \"1\"\n  \"hero\" \"1\"\n  \"items\" \"1\"\n }\n \"auth\"\n {\n  \"token\" \"" + Llave + "\"\n }\n}\n";
       if (!File.Exists(f) || File.ReadAllText(f) != t) File.WriteAllText(f, t); return true;
     } catch { return false; }
   }
@@ -374,6 +374,28 @@ class Pagina : Marco {
     if (!Salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); dice("cierra"); Duerme(); } base.OnFormClosing(e);
   }
   async void Duerme() { try { if (lista && !w.CoreWebView2.IsDocumentPlayingAudio && DateTime.Now > Reloj) await w.CoreWebView2.TrySuspendAsync(); } catch { } }
+}
+
+// Dota puede avisar varias veces por segundo. Se queda en esta PC (127.0.0.1) y a la página solo sale lo justo, por la conexión que la app ya tiene abierta: uno cada 15 segundos en partida y uno cada 5 minutos en el menú.
+static class Puente {
+  public const int PUERTO = 37220; public static volatile bool Vivo; public static volatile ClientWebSocket Con; static TcpListener oye; static DateTime antes = DateTime.MinValue; static string estado = "-";
+  [DllImport("kernel32.dll")] static extern bool SetHandleInformation(IntPtr h, uint m, uint v);
+  // Si el puerto está ocupado, Dota le habla a la página como antes.
+  public static void Abre() { try { oye = new TcpListener(IPAddress.Loopback, PUERTO); oye.Start(); SetHandleInformation(oye.Server.Handle, 1, 0); Vivo = true; var h = new Thread(Escucha); h.IsBackground = true; h.Start(); } catch { Vivo = false; } }
+  static void Escucha() {
+    while (true) try { using (var c = oye.AcceptTcpClient()) { c.ReceiveTimeout = 3000; c.SendTimeout = 3000; var g = c.GetStream(); var m = new MemoryStream(); var b = new byte[16384]; int k, fin = -1, largo = 0;
+      while (m.Length < 400000 && (k = g.Read(b, 0, b.Length)) > 0) { m.Write(b, 0, k); if (fin < 0) { string t = Encoding.ASCII.GetString(m.GetBuffer(), 0, (int)Math.Min(m.Length, 8192)); int i = t.IndexOf("\r\n\r\n", StringComparison.Ordinal); if (i >= 0) { fin = i + 4; var x = Regex.Match(t, "content-length:\\s*(\\d{1,6})", RegexOptions.IgnoreCase); largo = x.Success ? int.Parse(x.Groups[1].Value) : 0; } } if (fin >= 0 && m.Length >= fin + largo) break; }
+      var z = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); g.Write(z, 0, z.Length); if (fin >= 0 && largo > 0 && m.Length >= fin + largo) Llega(Encoding.UTF8.GetString(m.GetBuffer(), fin, largo)); }
+    } catch (ObjectDisposedException) { return; } catch (SocketException) { Thread.Sleep(200); } catch { }
+  }
+  static readonly string[] Partes = { "map", "player", "hero", "items" };
+  static void Llega(string j) {
+    var c = Con; if (c == null || c.State != WebSocketState.Open || App.Llave == "" || j.IndexOf(App.Llave, StringComparison.Ordinal) < 0) return;
+    var e = Regex.Match(j, "\"game_state\"\\s*:\\s*\"(\\w{1,60})\""); string s = e.Groups[1].Value; double va = (DateTime.Now - antes).TotalSeconds; if (va < 4 || s == estado && va < (s == "" ? 300 : 15)) return;
+    // La llave no viaja otra vez: la conexión ya dice de quién es.
+    var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(j); var o = new Dictionary<string, object>(); foreach (string p in Partes) { object v; if (d.TryGetValue(p, out v)) o[p] = v; }
+    var b = Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(o)); if (b.Length > 29000) return; var fin = new CancellationTokenSource(8000); c.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, fin.Token).Wait(); antes = DateTime.Now; estado = s;
+  }
 }
 
 // Graba las jugadas. Dota avisa a esta misma PC (127.0.0.1) de cada baja; mientras juegas se guarda en memoria el último minuto y medio de la ventana de Dota, y solo se escribe un video si haces tres bajas o tres asistencias seguidas, o si mueres dos veces en un minuto.
@@ -674,7 +696,7 @@ class Ventana : Marco {
     var m = new ContextMenuStrip(); m.Items.Add(T("Abrir", "Open"), null, delegate { Muestra(); }); m.Items.Add(T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), null, delegate { Ajustes(); }); m.Items.Add(T("Desconectar mi cuenta", "Disconnect my account"), null, delegate { App.QuitaDota(); App.Llave = ""; App.Pon("cuenta", ""); datos.Clear(); ult = -1; Pinta(null); Muestra(); }); m.Items.Add(T("Salir", "Exit"), null, delegate { salir = true; if (pag != null) { pag.Salir = true; pag.Close(); } icono.Visible = false; Application.Exit(); });
     m.Renderer = new ToolStripProfessionalRenderer(new Tinta()) { RoundedEdges = false }; m.ShowImageMargin = false; m.Font = new Font("Segoe UI", 10.5f); foreach (ToolStripItem x in m.Items) { x.ForeColor = App.Letra; x.Padding = new Padding(4, 5, 4, 5); }
     icono.Icon = Icon; icono.Text = "La Escuadra"; icono.ContextMenuStrip = m; icono.Visible = true; icono.DoubleClick += delegate { Muestra(); }; icono.BalloonTipClicked += delegate { if (destino.StartsWith(App.Web + "/", StringComparison.Ordinal)) Ve(destino.Substring(App.Web.Length + 1)); else if (destino == "") Muestra(); else App.Abre(destino); };
-    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; modalReloj.Tick += delegate { Empuja(); }; gr = new Grabadora(this, Guardado); el = new Elige(this, m1 => { if (pag != null && !pag.IsDisposed) pag.Di(m1); }); if (Grabadora.Oir || Environment.GetEnvironmentVariable("ESCUADRA_DOTA") != null) gr.Pon(true); reloj.Start(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
+    var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; modalReloj.Tick += delegate { Empuja(); }; gr = new Grabadora(this, Guardado); el = new Elige(this, m1 => { if (pag != null && !pag.IsDisposed) pag.Di(m1); }); if (Grabadora.Oir || Environment.GetEnvironmentVariable("ESCUADRA_DOTA") != null) gr.Pon(true); reloj.Start(); Puente.Abre(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
     if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ESCUADRA_ENTRA"))) BeginInvoke((Action)Entra);
     if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "1") BeginInvoke((Action)Ajustes); if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "2") BeginInvoke((Action)Dota);
     if (Environment.GetEnvironmentVariable("ESCUADRA_AVISO") == "1") BeginInvoke((Action)(() => { new Tostada("Killer", T("te escribió un mensaje", "sent you a message"), T("Entra, que nos falta uno para la ranked. Ya estamos en el canal de voz.", "Come in, we need one more for ranked. We are already in the voice channel."), "1103884583", null, 90).Show(); }));
@@ -685,10 +707,10 @@ class Ventana : Marco {
       string ll = App.Llave; if (ll == "") { Thread.Sleep(4000); continue; }
       try {
         using (var c = new ClientWebSocket()) {
-          c.Options.SetRequestHeader("X-Llave", ll); c.Options.KeepAliveInterval = TimeSpan.FromSeconds(30); var fin = new CancellationTokenSource(20000); c.ConnectAsync(new Uri(Regex.Replace(App.Web, "^http", "ws") + "/api/aviso"), fin.Token).Wait(); mal = 0; Ya(); var b = new ArraySegment<byte>(new byte[256]);
+          c.Options.SetRequestHeader("X-Llave", ll); c.Options.KeepAliveInterval = TimeSpan.FromSeconds(30); var fin = new CancellationTokenSource(20000); c.ConnectAsync(new Uri(Regex.Replace(App.Web, "^http", "ws") + "/api/aviso"), fin.Token).Wait(); mal = 0; Ya(); Puente.Con = c; var b = new ArraySegment<byte>(new byte[256]);
           while (c.State == WebSocketState.Open && App.Llave == ll) { var r = c.ReceiveAsync(b, CancellationToken.None).Result; if (r.MessageType == WebSocketMessageType.Close) break; Ya(); }
         }
-      } catch { } mal = Math.Min(mal + 1, 6); Thread.Sleep(5000 * mal * mal);
+      } catch { } Puente.Con = null; mal = Math.Min(mal + 1, 6); Thread.Sleep(5000 * mal * mal);
     }
   }
   bool otra; void Ya() { try { BeginInvoke((Action)(() => { proxima = seg; if (pidiendo) otra = true; })); } catch { } }
@@ -805,7 +827,7 @@ class Ventana : Marco {
     fallos = 0;
     if (par) { string t = S(d, "token"); if (t == "") { proxima = seg + 3; return; } codigo = ""; App.Llave = t; App.Pon("cuenta", cuenta); ult = -1; proxima = seg; if (App.PonDota() && App.Lee("dichoDota", "") == "") { App.Pon("dichoDota", "1"); Dota(); } return; }
     // Con Dota cerrado basta con mirar cada pocos minutos.
-    proxima = seg + Math.Max(10, dotaDelante ? Math.Min(30, N(d, "cada")) : N(d, "cada")); datos.Clear(); object o;
+    proxima = seg + Math.Max(10, dotaDelante ? Math.Min(300, N(d, "cada")) : N(d, "cada")); datos.Clear(); object o;
     if (d.TryGetValue("l", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; datos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]) }); }
     var fi = new StringBuilder(); foreach (var x in datos) fi.Append(x[1]).Append('\n'); if (fi.ToString() != firma) { firma = fi.ToString(); finNuevo = DateTime.Now.AddSeconds(16); }
     var nuevos = new List<string[]>(); if (d.TryGetValue("av", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; nuevos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]), Convert.ToString(y[2]) }); }
