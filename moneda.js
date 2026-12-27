@@ -52,7 +52,7 @@ const ESC_URL = "https://killer1tato91.github.io/jj-opciones/escudo.json", ESC_R
   const B = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, num = x => Number.isFinite(x) && x >= 0;
   const sano = d => {
     if (d?.version !== 1 || !B.test(d.mint) || typeof d.jugadores !== "object") return null;
-    const id = x => /^\d{1,10}$/.test(x);
+    const id = x => /^\d{1,10}$/.test(x); if (num(d.pase) && d.pase) TD.pase[1] = d.pase;   // el precio del pase lo pone el servidor
     return {mint: d.mint, caja: B.test(d.caja) ? d.caja : "", total: ['tope', 'reserva', 'juego'].every(k => num(d.total?.[k])) ? d.total : null, visto: num(d.visto) ? d.visto : 0, aegis: num(d.aegis) ? d.aegis : 1500, auto: d.auto === 1, pase: num(d.pase) ? d.pase : 0,
       jug: Object.fromEntries(Object.entries(d.jugadores).filter(([k, j]) => id(k) && B.test(j?.w) && num(j.saldo) && num(j.ganado))),
       lista: (Array.isArray(d.lista) ? d.lista : []).filter(id),
