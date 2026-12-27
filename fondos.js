@@ -70,13 +70,14 @@ void main(){vec2 u=gl_FragCoord.xy/R.y;float A=R.x/R.y,hz=.4;vec2 vo=vec2(A*.63,
  for(int i=0;i<2;i++){float q=float(i);vec2 w=vec2(p.x*5.+q*3.+.3*sin(T+p.y*3.),p.y*5.+T*(.7+q*.4)),ii=floor(w);float r=h(ii+q*13.);if(r>.8){float d=length(fract(w)-.5-(vec2(h(ii+1.),h(ii+2.))-.5)*.6);c+=vec3(.8,.92,1.)*smoothstep(.09,.02,d)*.75;}}
  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`
   };
-  let gl = null, cv = null, no = false; const P = {}, vivos = new Map();
+  let gl = null, cv = null, no = false, caidas = 0, vuelve = 0; let P = {}; const vivos = new Map();
   function motor() {
-    if (gl || no) return gl; cv = document.createElement("canvas"); gl = cv.getContext("webgl", {alpha: false, antialias: false, preserveDrawingBuffer: true}); if (!gl) { no = true; return null; }
-    cv.addEventListener("webglcontextlost", () => { gl = null; no = true; }); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); return gl;
+    if (gl || no || Date.now() < vuelve) return gl; P = {}; cv = document.createElement("canvas"); gl = cv.getContext("webgl", {alpha: false, antialias: false, preserveDrawingBuffer: true}); if (!gl) { if (++caidas > 8) no = true; vuelve = Date.now() + 3000 * caidas; return null; }
+    // Windows le quita la gráfica a la página al dormir la PC, al abrir un juego o al cambiar el controlador: se pide otra vez en vez de dejar el fuego apagado.
+    cv.addEventListener("webglcontextlost", () => { gl = null; caidas++; vuelve = Date.now() + Math.min(6e4, 1500 * caidas); }); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); return gl;
   }
   function prog(k) {
-    if (k in P) return P[k]; const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, PRE + S[k]]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.error(k, gl.getShaderInfoLog(x)); return P[k] = null; } gl.attachShader(p, x); }
+    if (k in P) return P[k]; const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, PRE + S[k]]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { if (gl.isContextLost()) return null; console.error(k, gl.getShaderInfoLog(x)); return P[k] = null; } gl.attachShader(p, x); }
     gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p); return P[k] = {p, R: gl.getUniformLocation(p, "R"), T: gl.getUniformLocation(p, "T"), K: gl.getUniformLocation(p, "K")};
   }
   function pinta(k, c, w, h, t, K = 1) {
@@ -87,12 +88,12 @@ void main(){vec2 u=gl_FragCoord.xy/R.y;float A=R.x/R.y,hz=.4;vec2 vo=vec2(A*.63,
   // En la página van como <canvas data-fdo="aurora">. Los pequeños se pintan menos veces.
   function mira() { document.querySelectorAll("canvas[data-fdo]").forEach(c => { if (vivos.has(c)) return; vivos.set(c, {k: c.dataset.fdo, ve: false, u: -1e4, peq: !c.dataset.vi && c.clientHeight < 120, K: +c.dataset.vi || 1, d: c.dataset.vi ? (+(c.closest("[data-id]")?.dataset.id || c.closest(".c")?.querySelector("[data-card]")?.dataset.card) || 0) % 97 : 0}); ojo.observe(c); }); document.querySelectorAll("[data-chi]").forEach(e => window.chispas?.pon(e, e.dataset.chi, +e.dataset.chn || .6)); }
   let pide = 0; new MutationObserver(l => { if (l.some(m => m.addedNodes.length)) { clearTimeout(pide); pide = setTimeout(mira, 30); } }).observe(document.documentElement, {childList: true, subtree: true});
-  let esc_ = .8, mal = 0, antes = 0; const T0 = performance.now() - 7000;
+  let esc_ = .8, mal = 0, bajo = 0, antes = 0; const T0 = performance.now() - 7000;
   (function ciclo(a) {
     requestAnimationFrame(ciclo); if (document.hidden || no || a - antes < 32) return; const dt = a - antes; antes = a; let n = 0;
-    for (const [c, m] of vivos) { if (!c.isConnected) { if ((m.f = (m.f || 0) + 1) > 60) { ojo.unobserve(c); vivos.delete(c); } continue; } m.f = 0; if (!m.ve || !c.clientWidth || quieta() && m.ya || m.peq && (a - m.u < 110 || n > 2)) continue; m.u = a; if (m.peq) n++; const e = m.peq ? 1 : m.K && c.dataset.vi ? Math.max(.6, esc_ * 1.25) : esc_; if (pinta(m.k, c, Math.max(2, Math.round(c.clientWidth * e)), Math.max(2, Math.round(c.clientHeight * e)), (a - T0) / 1000 + m.d, m.K)) { m.ya = 1; c.classList.add("ya"); } }
+    for (const [c, m] of vivos) { if (!c.isConnected) { if ((m.f = (m.f || 0) + 1) > 60) { ojo.unobserve(c); vivos.delete(c); } continue; } m.f = 0; if (!m.ve || !c.clientWidth || quieta() && m.ya || m.peq && (a - m.u < 110 || n > 2)) continue; m.u = a; if (m.peq) n++; const e = m.peq ? 1 : m.K && c.dataset.vi ? Math.max(.6, esc_ * 1.25) : esc_; if (pinta(m.k, c, Math.max(2, Math.round(c.clientWidth * e)), Math.max(2, Math.round(c.clientHeight * e)), (a - T0) / 1000 + m.d, m.K)) { m.ya = 1; c.classList.add("ya"); caidas && gl && a - (m.b ||= a) > 6e4 && (caidas = 0); } }
     // Si el equipo no da abasto, menos resolución.
-    if (vivos.size) { mal = dt > 70 && dt < 1000 ? mal + 1 : Math.max(0, mal - .3); if (mal > 14 && esc_ > .3) { esc_ *= .72; mal = 0; } }
+    if (vivos.size) { mal = dt > 70 && dt < 1000 ? mal + 1 : Math.max(0, mal - .3); if (mal > 14 && esc_ > .3) { esc_ *= .72; mal = 0; bajo = a; } else if (esc_ < .8 && !mal && a - bajo > 2e4) { esc_ = Math.min(.8, esc_ / .72); bajo = a; } }   // cuando el equipo se desahoga, vuelve la calidad
   })(0);
 
   // ---------- marcos ----------
@@ -118,5 +119,5 @@ canvas[data-fdo]{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opa
 .mpr.peq .ar,.mpr.peq .lz{padding:5px}.mpr.peq .eq{width:44px}.mpr.peq .e2,.mpr.peq .e3{width:34px}
 html.quieto .mpr *{animation:none}
 </style>`);
-  window.fondos = {S, hay: k => !!S[k], lienzo: k => S[k] ? `<canvas data-fdo="${k}" aria-hidden="true"></canvas>` : "", marco, M, _p: pinta}; mira();
+  window.fondos = {S, hay: k => !!S[k], lienzo: k => S[k] ? `<canvas data-fdo="${k}" aria-hidden="true"></canvas>` : "", marco, M, _p: pinta, get estado() { return {si: !!gl, no, caidas, esc: esc_}; }, _pierde: () => gl?.getExtension("WEBGL_lose_context")?.loseContext()}; mira();
 })();

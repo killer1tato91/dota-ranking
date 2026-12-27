@@ -29,7 +29,8 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 <path d="M294 212Q292 176 336 168Q322 184 340 196Q318 196 308 212Z" fill="#2f8f83"/></g></svg><canvas></canvas></div>`);
   const box = $("fondo"), cv = box.querySelector("canvas"), c = cv.getContext("2d");
   let w = 0, h = 0, last = 0, still = false;
-  try { still = localStorage.getItem("dota-fondo") === "quieto"; } catch (e) {}
+  // Llave nueva: quien la tenía quieta de antes empieza otra vez con movimiento, y si la vuelve a dejar quieta se le avisa arriba cómo encenderla.
+  const KF = "dota-calma"; try { still = localStorage.getItem(KF) === "1"; localStorage.removeItem("dota-fondo"); } catch (e) {}
   const size = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; };
   size(); addEventListener("resize", size);
   const fresh = y => ({x: Math.random(), y, s: 1 + Math.random() * 2.4, v: .03 + Math.random() * .06, f: Math.random() * 7});
@@ -52,7 +53,9 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   }
   requestAnimationFrame(frame);
   $("when").insertAdjacentHTML("afterend", '<p><button id="mueve"></button></p>');
-  const set = () => { box.classList.toggle("quieto", still); document.documentElement.classList.toggle("quieto", still); dispatchEvent(new Event("calma")); $("mueve").textContent = still ? "Animar la página" : "Dejar quieta la página"; };
-  $("mueve").addEventListener("click", () => { still = !still; try { localStorage.setItem("dota-fondo", still ? "quieto" : "mueve"); } catch (e) {} set(); });
+  document.head.insertAdjacentHTML("beforeend", "<style>#calmo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 16px;padding:10px 16px;border-radius:4px 14px 14px 4px;border-left:5px solid var(--gold);background:var(--panel)}#calmo[hidden]{display:none}</style>");
+  const EN = !!window.idioma?.en, av = document.createElement("div"); av.id = "calmo"; av.dataset.es = "1"; av.setAttribute("role", "status"); av.innerHTML = `<span>${EN ? "The fire and motion are off on this device." : "El fuego y el movimiento están apagados en este equipo."}</span><button>${EN ? "Turn them on" : "Encenderlos"}</button>`; document.querySelector("main").prepend(av); av.querySelector("button").addEventListener("click", () => $("mueve").click());
+  const set = () => { av.hidden = !still; box.classList.toggle("quieto", still); document.documentElement.classList.toggle("quieto", still); dispatchEvent(new Event("calma")); $("mueve").textContent = still ? "Animar la página" : "Dejar quieta la página"; };
+  $("mueve").addEventListener("click", () => { still = !still; try { still ? localStorage.setItem(KF, "1") : localStorage.removeItem(KF); } catch (e) {} set(); });
   set();
 }
