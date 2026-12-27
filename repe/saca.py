@@ -4,7 +4,7 @@ def j(p):
     for i in range(4):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(U + p, headers={"User-Agent": "miescuadra.com"}), timeout=30))
         except Exception as e: print(p, e); time.sleep(5 * (i + 1))
-os.makedirs("repe/sale", exist_ok=True); l = [9172023528] + [m["match_id"] for m in (j("players/103884583/recentMatches") or []) if m["match_id"] != 9172023528][:6]; van = 0
+os.makedirs("repe/sale", exist_ok=True); l = [9172023528] + [m["match_id"] for m in (j("players/1103884583/recentMatches") or []) if m["match_id"] != 9172023528][:6]; van = 0
 for m in l:
     d = j("matches/%d" % m) or {}; u = d.get("replay_url"); print(m, u, d.get("duration"), flush=True)
     if not u: continue
