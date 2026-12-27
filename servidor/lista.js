@@ -13,6 +13,7 @@ import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
 import {Repe} from "./repe.js";
 import {stripe} from "./stripe.js";
+import "./anuncia.js";   // va después de Repe: envuelve lo que ya hicieron los demás
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
