@@ -19,6 +19,7 @@ u34u KDA breaks ties.
 6s87 Data from OpenDota.
 e6su Loading OpenDota data…
 7vqs Privacy
+bj8o Terms and refunds
 s0g8 A fan project, not affiliated with Valve.
 5ypc Herald
 jkjq Guardian
