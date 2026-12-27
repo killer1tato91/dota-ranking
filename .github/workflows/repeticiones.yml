@@ -3,6 +3,11 @@ name: Leer repeticiones
 on:
   schedule:
     - cron: "41 */3 * * *"
+  # GitHub se salta horas a veces: también corre después de cada «Juntar partidas».
+  workflow_run:
+    workflows: ["Juntar partidas"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

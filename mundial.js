@@ -69,7 +69,7 @@
   let ayudando = false;
   async function ayuda() {
     const hoy = new Date().toDateString(), g = readJson("dota-ayuda", {}), van = g.d === hoy ? g.n : 0;
-    if (ayudando || document.hidden || !miId() || location.hostname !== "miescuadra.com" || van >= 300) return;
+    if (ayudando || (window.ahorro ? ahorro.quieto() : document.hidden) || !miId() || location.hostname !== "miescuadra.com" || van >= 300) return;
     ayudando = true;
     try {
       const x = await fetch("/api/tarea", {cache: "no-store", signal: AbortSignal.timeout(12000)}); if (!x.ok) return;
@@ -88,7 +88,7 @@
       if (z.ok && (await z.json()).vale && view === "todos") trae();
     } catch (e) {} finally { ayudando = false; }
   }
-  setTimeout(ayuda, 8000); setInterval(ayuda, 6e4);
+  setTimeout(ayuda, 8000); setInterval(ayuda, 18e4);
   const dibuja0 = draw;
   draw = function () {
     dibuja0();

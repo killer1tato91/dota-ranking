@@ -13,7 +13,7 @@ let llaves = null;
 export async function esGithub(req, env) {
   try {
     const [h, c, f] = (req.headers.get("Authorization") || "").replace(/^Bearer /, "").split("."), H = json(h), C = json(c), a = Date.now() / 1000;
-    if (H.alg !== "RS256" || C.iss !== EMISOR || C.aud !== PARA || C.repository !== REPO || C.ref !== "refs/heads/main" || !["schedule", "workflow_dispatch", "push"].includes(C.event_name) || !(C.exp > a) || !(C.nbf < a + 60)) return false;
+    if (H.alg !== "RS256" || C.iss !== EMISOR || C.aud !== PARA || C.repository !== REPO || C.ref !== "refs/heads/main" || !["schedule", "workflow_dispatch", "workflow_run", "push"].includes(C.event_name) || !(C.exp > a) || !(C.nbf < a + 60)) return false;
     if (!llaves || Date.now() - llaves.at > 6 * 36e5 || !llaves.l.some(k => k.kid === H.kid) && Date.now() - llaves.at > MINUTO) {
       const r = await fetch((env.GITHUB_LLAVES || EMISOR) + "/.well-known/jwks", {signal: AbortSignal.timeout(8000)}); llaves = {at: Date.now(), l: (await r.json()).keys};
     }

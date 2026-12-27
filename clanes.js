@@ -51,7 +51,7 @@ ${mio.piden.length ? `<h2>${T("Quieren entrar", "Want to join")}</h2><ul class="
   const caja = document.createElement("div"); caja.id = "clv"; caja.dataset.es = "1";
   function pinta() { if (view !== "clanes") { pintado = ""; return; } $("range").hidden = true; if (caja.parentNode !== $("view")) $("view").replaceChildren(caja); const h = html(); if (h === pintado) return; const f = document.activeElement; if (caja.contains(f) && f.closest("#clf") && creando) { const l = caja.querySelector("#clmsg"); if (l) l.textContent = msg; return; } pintado = h; caja.innerHTML = h; }
   const draw0 = draw; draw = function () { draw0(); pinta(); };
-  L.LLEGA.clan = d => { const antes = mio?.id, pt = mio?.p; mio = d.mio; window.retos?.repinta?.(); pido = d.pido || []; if (antes !== mio?.id) { creando = 0; seguro = ""; msg = ""; } if (antes !== mio?.id || pt !== mio?.p) trae(1); pinta(); };
+  let ya1 = 0; L.LLEGA.clan = d => { const antes = mio?.id, pt = mio?.p; mio = d.mio; window.retos?.repinta?.(); pido = d.pido || []; if (antes !== mio?.id) { creando = 0; seguro = ""; msg = ""; } if (antes !== mio?.id || pt !== mio?.p) { if (ya1) window.ahorro?.olvida(); trae(1); } ya1 = 1; pinta(); };
   const err0 = L.LLEGA.err; L.LLEGA.err = d => { err0(d); if (view === "clanes") { msg = L.AVISO[d.t] || T("No se pudo.", "It did not work."); pinta(); } };
   const hola0 = L.LLEGA.hola; L.LLEGA.hola = d => { hola0(d); L.manda({k: "cl"}); };
   // Alguien del clan entró a la mazmorra.

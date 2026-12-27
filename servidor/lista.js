@@ -53,14 +53,17 @@ export class Lista extends Repe {
   }
 }
 
-async function fuera(env) {
+let fuera1 = null;
+async function fuera(env) { if (!fuera1 || Date.now() - fuera1.at > 6e4) fuera1 = {at: Date.now(), l: await fuera0(env)}; return fuera1.l; }
+async function fuera0(env) {
   const r = await env.ASSETS.fetch("https://miescuadra.com/fuera.txt");
   if (!r.ok) return [];
   return (await r.text()).split("\n").map(l => +(l.match(/^\s*(\d{1,10})\b/)?.[1] || 0)).filter(idBien);
 }
 
 // Menos peticiones al servidor de datos. La clave de las sesiones nunca cambia y la lista de escondidos se vuelve a pedir cada minuto.
-let clave1 = null, esc1 = null; const FIJO = {"/api/international": 300, "/api/medallas": 1800};
+let clave1 = null, esc1 = null; const FIJO = {"/api/international": 300, "/api/medallas": 1800, "/api/clanes": 60, "/api/ranking": 45, "/api/adornos": 45, "/api/jugadas": 45, "/api/ahora": 20};
+const JUNTA = /^(yo|jugadores|torneos|adornos|clanes|jugadas|ranking|ahora|international|medallas|premios|partidas)(\?[^\n#]{0,2000})?$/;
 const ahorra = L => new Proxy({}, {get: (t, k) => {
   if (k === "then") return undefined;
   if (k === "secreto") return async () => clave1 ||= await L.secreto();
@@ -68,19 +71,27 @@ const ahorra = L => new Proxy({}, {get: (t, k) => {
   return (...x) => L[k](...x);
 }});
 // Copia de lo público: si el servidor de datos no contesta, la página enseña lo último que hubo en vez de caerse. Aquí no entra nada con sesión.
-const COPIA = new Set(["/api/clanes", "/api/torneos", "/api/ranking", "/api/jugadores", "/api/jugadas", "/api/adornos", "/api/liga", "/api/premios", "/api/medallas", "/api/international", "/api/partidas"]), puesta = new Map();
+const COPIA = new Set(["/api/clanes", "/api/torneos", "/api/ranking", "/api/jugadores", "/api/jugadas", "/api/adornos", "/api/liga", "/api/premios", "/api/medallas", "/api/international", "/api/partidas", "/api/ahora"]), puesta = new Map();
 
-export default {
-  async fetch(req, env, ctx) {
-    const u = new URL(req.url), c = globalThis.caches?.default; if (!c || req.method !== "GET" || !COPIA.has(u.pathname) || u.searchParams.has("c")) return atiende.fetch(req, env);
+const puerta = {
+  async fetch(req, env, ctx, fresco) {
+    const u = new URL(req.url); if (u.pathname === "/api/junta" && req.method === "GET") return junta(req, u, env, ctx); const c = globalThis.caches?.default; if (!c || req.method !== "GET" || !COPIA.has(u.pathname) || u.searchParams.has("c")) return atiende.fetch(req, env);
     const k = `https://miescuadra.com/copia${u.pathname}?${u.searchParams}`, cors = r => { const o = req.headers.get("Origin") || "", h = new Headers(r.headers); h.delete("Access-Control-Allow-Origin"); if (ORIGENES.includes(o)) h.set("Access-Control-Allow-Origin", o); h.set("Cache-Control", "no-store"); h.delete("X-De"); return new Response(r.body, {status: 200, headers: h}); };
-    const f = FIJO[u.pathname]; if (f) { const x = await c.match(k); if (x && Date.now() - +x.headers.get("X-De") < f * 1000) return cors(x); }
+    const f = FIJO[u.pathname]; if (f && !fresco) { const x = await c.match(k); if (x && Date.now() - +x.headers.get("X-De") < f * 1000) return cors(x); }
     const r = await atiende.fetch(req, env);
     if (r.status >= 500) { const x = await c.match(k); return x ? cors(x) : r; }
-    if (r.status === 200 && Date.now() - (puesta.get(k) || 0) > 3e5) { if (puesta.size > 3000) puesta.clear(); puesta.set(k, Date.now()); const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=43200"); h.set("X-De", String(Date.now())); h.delete("Vary"); h.delete("Set-Cookie"); ctx.waitUntil(c.put(k, new Response(r.clone().body, {status: 200, headers: h}))); }
+    if (r.status === 200 && Date.now() - (puesta.get(k) || 0) > (f || fresco ? 0 : 3e5)) { if (puesta.size > 3000) puesta.clear(); puesta.set(k, Date.now()); const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=43200"); h.set("X-De", String(Date.now())); h.delete("Vary"); h.delete("Set-Cookie"); ctx.waitUntil(c.put(k, new Response(r.clone().body, {status: 200, headers: h}))); }
     return r;
   }
 };
+export default {fetch: (req, env, ctx) => puerta.fetch(req, env, ctx)};
+// Varias preguntas de la página en una sola llamada: ?q= una por línea. Responde [[código, texto], …] en el mismo orden. Solo desde la página, y solo lectura.
+async function junta(req, u, env, ctx) {
+  const l = (u.searchParams.get("q") || "").split("\n"), h = {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}, sitio = req.headers.get("Sec-Fetch-Site");
+  if (l.length > 8 || !l.every(x => JUNTA.test(x)) || sitio && sitio !== "same-origin") return new Response('{"error":"datos"}', {status: 400, headers: h});
+  const o = await Promise.all(l.map(async x => { try { const r = await puerta.fetch(new Request(u.origin + "/api/" + x, {headers: req.headers}), env, ctx, u.searchParams.has("f")); return [r.status, await r.text()]; } catch (e) { return [500, '{"error":"falla"}']; } }));
+  return new Response(JSON.stringify(o), {headers: h});
+}
 const atiende = {
   async fetch(req, env) {
     const u = new URL(req.url), de = req.headers.get("Origin") || "";

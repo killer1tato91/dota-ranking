@@ -1,0 +1,7 @@
+// Copia de lo público para cuando se acaban las consultas del día (ver junta.js). La corre contras.yml y guarda copia.json.
+import {writeFileSync} from "node:fs";
+const BASE = process.env.BASE || "https://miescuadra.com", q = {ranking7: "ranking?dias=7", ranking30: "ranking?dias=30", ranking90: "ranking?dias=90", clanes: "clanes", torneos: "torneos", jugadas: "jugadas", international: "international", medallas: "medallas"}, q2 = {premios: "premios", jugadores: "jugadores"};
+const trae = async o => { const k = Object.keys(o), r = await fetch(BASE + "/api/junta?q=" + encodeURIComponent(k.map(x => o[x]).join("\n")), {signal: AbortSignal.timeout(30000)}); if (!r.ok) throw Error("junta " + r.status); return Object.fromEntries((await r.json()).map(([s, t], i) => [k[i], s === 200 ? JSON.parse(t) : null]).filter(x => x[1])); };
+const d = {...await trae(q), ...await trae(q2)}; if (!d.ranking30 || !d.clanes) { console.log("incompleta, no se guarda"); process.exit(1); }
+const ids = [...new Set(["ranking7", "ranking30", "ranking90"].flatMap(k => (d[k]?.filas || []).map(x => Array.isArray(x) ? x[0] : x.id)))].filter(Number.isInteger).slice(0, 60), a = {}; for (let i = 0; i < ids.length; i += 20) Object.assign(a, (await trae({a: "adornos?ids=" + ids.slice(i, i + 20)})).a); d.adornos = a;
+writeFileSync("copia.json", JSON.stringify({at: Date.now(), d}) + "\n"); console.log("copia", Object.keys(d).join(" "), "adornos", ids.length);

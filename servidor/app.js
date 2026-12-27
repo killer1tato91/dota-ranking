@@ -4,6 +4,7 @@
 import {leeIds} from "./ids.js";
 import {ACCIONES} from "./sala.js";
 import {Evento} from "./evento.js";
+import {resume} from "./juego.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
 export const VERSION = 17, NUEVO = ["Tus jugadas se graban con el sonido de Dota. Y al elegir héroe, la app te dice cuáles convienen contra los que ya salieron: se activa en Ajustes.", "Your plays are recorded with Dota's sound. And while picking, the app tells you which heroes do well against the ones already out: turn it on in Settings."];
@@ -34,6 +35,12 @@ export class App extends Evento {
     const l = this.ctx.getWebSockets("ap" + id); for (const w of l.slice(0, Math.max(0, l.length - 2))) try { w.close(4000, "otra"); } catch (e) {}
     const [c, w] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(w, ["ap" + id]); w.serializeAttachment({mz: 1, ap: id}); return new Response(null, {status: 101, webSocket: c});
   }
+  // Desde la app 18, Dota habla solo con la app (en la misma PC) y la app manda aquí lo justo por esta conexión: no gasta llamadas.
+  webSocketMessage(w, m) {
+    const s = w.deserializeAttachment(); if (!s?.ap) return super.webSocketMessage(w, m); if (typeof m !== "string" || m.length > 3e4) return;
+    const a = Date.now(); this.ulapp ||= new Map(); if (a - (this.ulapp.get(s.ap) || 0) < 3000) return; if (this.ulapp.size > 5000) this.ulapp.clear(); this.ulapp.set(s.ap, a);
+    let d; try { d = JSON.parse(m); } catch (e) { return; } const t = this.lee("gsi-" + s.ap, null)?.t; if (t && d && typeof d === "object") this.juega(s.ap, t, resume(d, s.ap));
+  }
   // Mientras se eligen los héroes las tarjetas se quitan: tapan los nombres de arriba. Al cambiar de fase se le toca a la app para que lo sepa ya.
   juega(id, t, d) { const r = super.juega(id, t, d); if (r) { const an = this.jugando(id)?.e || 0, ah = d.s === 1 ? 1 : 0; if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null, e: ah, c: d.c, p: d.p, h: d.h, r: d.r, q: d.q}); else this.viva.delete(id); if (an !== ah) this.toca(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }
   // Para la portada: quién está en partida, el minuto y el marcador. No sale quien lo quitó ni quien tiene sus datos cerrados.
@@ -59,7 +66,7 @@ export class App extends Evento {
   async app(id, t, desde, en, fuera) {
     if (this.lee("gsi-" + id, null)?.t !== t) return null; await this.moneda(); const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
     this.q("DELETE FROM appav WHERE at < ?", a - 6048e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
-    const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 20 : 240, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera), ...(this.jugando(id)?.e ? {l: []} : {})};
+    const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 45 : 900, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera), ...(this.jugando(id)?.e ? {l: []} : {})};
   }
 }
 function falta(q, [k, d, a, u, o], T) {

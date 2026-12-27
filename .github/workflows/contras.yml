@@ -6,6 +6,11 @@ on:
   push:
     branches: [heroes]
     paths: ["servidor/contras.mjs", "servidor/retratos.py"]
+  # GitHub se salta horas a veces: también corre después de cada «Juntar partidas».
+  workflow_run:
+    workflows: ["Juntar partidas"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,10 +22,19 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - id: edad
+        run: python3 -c "import json,time; v = '${{ github.event_name }}' == 'workflow_run' and time.time() - json.load(open('contras.json'))['at'] < 72000; print('vieja=' + ('no' if v else 'si'))" >> "$GITHUB_OUTPUT"
       - run: git config user.name escuadra; git config user.email escuadra@users.noreply.github.com
-      - run: pip install -q pillow && python3 servidor/retratos.py
-      - run: |
+      - if: steps.edad.outputs.vieja == 'si'
+        run: pip install -q pillow && python3 servidor/retratos.py
+      - if: steps.edad.outputs.vieja == 'si'
+        run: |
           git add retratos.json; git diff --cached --quiet || { git commit -qm "Fotos de los héroes"; git pull -q --rebase; git push -q; }
-      - run: node servidor/contras.mjs
-      - run: |
+      - if: steps.edad.outputs.vieja == 'si'
+        run: |
+          node servidor/copia.mjs && git add copia.json && { git diff --cached --quiet || { git commit -qm "Copia de respaldo"; git pull -q --rebase; git push -q; }; } || echo "sin copia"
+      - if: steps.edad.outputs.vieja == 'si'
+        run: node servidor/contras.mjs
+      - if: steps.edad.outputs.vieja == 'si'
+        run: |
           git add contras.json; git diff --cached --quiet || { git commit -qm "Datos de héroes"; git pull -q --rebase; git push -q; }

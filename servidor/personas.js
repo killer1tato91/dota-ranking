@@ -58,7 +58,9 @@ export async function sesion(req, lista) {
   return await crypto.subtle.verify("HMAC", await clave(lista), des(m[3]), enc.encode(`sesion:${m[1]}.${m[2]}`)) ? +m[1] : 0;
 }
 export const ANO1 = ANO, pone = (n, v, s) => `${n}=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${s}`;
-export async function fijos(env) {
+let fijos1 = null;
+export async function fijos(env) { if (!fijos1 || Date.now() - fijos1.at > 6e4) fijos1 = {at: Date.now(), m: await fijos0(env)}; return new Map(fijos1.m); }
+async function fijos0(env) {
   const r = await env.ASSETS.fetch(CASA + "/jugadores.txt");
   return new Map(r.ok ? (await r.text()).split("\n").map(l => /^\s*(\d{1,10})\s+(\S.{0,19}?)\s*$/.exec(l)).filter(Boolean).map(m => [+m[1], m[2]]) : []);
 }

@@ -52,7 +52,7 @@ export class Mazmorra extends conBotin(Clan) {
   dicesala(r) { const l = this.en(r); if (!l.length) return; const a = l[0].s, m = JSON.stringify({k: "sala", r, clan: a.rc ? this.clan(a.rc)?.nombre || "" : "", est: a.re || 0, dif: a.rd || 0, abierta: a.ra || 0, m: a.rm || 0, z: a.rm && !a.re ? Math.max(0, a.rz - Date.now()) : 0, q: a.rq ? 1 : 0, cu: this.cuantos(), gente: l.map(x => [x.s.u, x.s.id, x.s.n, x.s.h, x.s.ct, x.s.li ? 1 : 0, x.s.eq || {}])}); for (const x of l) this.da(x.w, m); }
   todaSala(r, f) { for (const x of this.en(r)) { f(x.s); x.w.serializeAttachment(x.s); } this.dicesala(r); }
   webSocketMessage(w, t) {
-    const s = w.deserializeAttachment(); if (!s?.mz) return super.webSocketMessage(w, t); if (typeof t !== "string" || t.length > 90000) return;
+    const s = w.deserializeAttachment(); if (!s?.mz || s.ap) return super.webSocketMessage(w, t); if (typeof t !== "string" || t.length > 90000) return;
     const a = Date.now(), r = this.ritmo.get(w) || {t: a, n: 220}; r.n = Math.min(220, r.n + (a - r.t) / 1000 * 25); r.t = a; this.ritmo.set(w, r); if (r.n < 1) return; r.n--;
     let d; try { d = JSON.parse(t); } catch (e) { return; } const f = d && Object.hasOwn(HACE, d.k) && HACE[d.k]; if (f) return f.call(this, w, s, d);
   }
