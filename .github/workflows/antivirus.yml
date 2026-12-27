@@ -5,6 +5,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
       - shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'
@@ -15,4 +16,8 @@ jobs:
           & $m -ValidateMapsConnection
           mkdir C:\prueba | Out-Null; $f = 'C:\prueba\LaEscuadra.exe'; curl.exe -sL -A 'Mozilla/5.0 Chrome/140' -o $f https://miescuadra.com/api/app/exe
           "== de la pagina: tam $((Get-Item $f).Length) hash $((Get-FileHash $f).Hash)"; Set-Content -Path $f -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://miescuadra.com/api/app/exe"
-          & $m -Scan -ScanType 3 -File $f -DisableRemediation | select -Last 3; $p = Start-Process $f -PassThru; Start-Sleep 60; $p.Refresh(); "abierta un minuto: $(!$p.HasExited), archivo sigue: $(Test-Path $f)"; Get-MpThreatDetection | fl
+          & $m -Scan -ScanType 3 -File $f -DisableRemediation | select -Last 3; Get-MpThreatDetection | fl
+          $c = "$env:LOCALAPPDATA\LaEscuadra\clips"; mkdir $c -Force | Out-Null; [IO.File]::WriteAllBytes("$c\20261226-201733_3_1_8001.mp4", (New-Object byte[] 50000))
+          $y = Start-Process python -ArgumentList 'srv.py' -PassThru -WindowStyle Hidden; Start-Sleep 3; Copy-Item $f .\LaEscuadra.exe; $env:ESCUADRA_WEB = 'http://127.0.0.1:9927'; Start-Process .\LaEscuadra.exe; Start-Sleep 40
+          Get-Content dice.log -ErrorAction SilentlyContinue | select -First 3; Get-Content "$env:LOCALAPPDATA\LaEscuadra\error.txt" -ErrorAction SilentlyContinue
+          Get-Process LaEscuadra*, msedgewebview2, python* -ErrorAction SilentlyContinue | Stop-Process -Force; Get-MpThreatDetection | fl; exit 0
