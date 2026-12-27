@@ -24,7 +24,7 @@ details.ensteam summary .ico,.ensteam .face img{border-radius:50%;box-shadow:0 0
     const orden = (a, b) => b.start_time - a.start_time;
     p.rec = [...n, ...p.rec].sort(orden).slice(0, 20);
     p.m = [...n.filter(x => x.game_mode !== 19 && ![4, 12].includes(x.lobby_type)), ...p.m].sort(orden);
-    try { const x = await get("players/" + id); if (x.rank_tier) p.tier = x.rank_tier; } catch (e) { /* La medalla se actualiza a la próxima. */ }
+    try { const x = await get("players/" + id); if (x.rank_tier) { p.tier = x.rank_tier; p.lb = x.leaderboard_rank || 0; } } catch (e) { /* La medalla se actualiza a la próxima. */ }
     return true;
   }
   async function turno(cuantos) {

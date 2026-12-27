@@ -89,7 +89,7 @@
     if (d.nsolo) { solo = d.nsolo === "1"; keep("dota-diario", solo ? "solo" : "todos"); draw(); }
     if (d.av === "1") activa(); if (d.av === "0") quita();
   });
-  const va = h => { if (VIEWS[h] && view !== h) document.querySelector(`#tabs [data-v="${h}"]`)?.click(); };
+  const va = h => { if (VIEWS[h] && view !== h) document.querySelector(`#tabs [data-v="${h}"], #masl [data-v="${h}"]`)?.click(); };
   navigator.serviceWorker?.addEventListener("message", e => va(e.data?.ve));
   if (/^#(news|medallas|heroes|cup|perfil|liga|equipo|premios|retos)$/.test(location.hash)) { const h = location.hash.slice(1); addEventListener("load", () => va(h)); history.replaceState(null, "", location.pathname); }
 
