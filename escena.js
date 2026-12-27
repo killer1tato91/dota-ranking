@@ -12,7 +12,8 @@
     if (cerca([[74, 222], [150, 152], [222, 84]], 11)) return T("Línea del medio", "Mid lane"); if (cerca([[32, 205], [34, 110], [44, 52], [100, 40], [204, 43]], 12)) return T("Línea de arriba", "Top lane"); if (cerca([[90, 263], [230, 265], [262, 238], [266, 160], [264, 105]], 12)) return T("Línea de abajo", "Bottom lane");
     if (cerca([[62, 98], [100, 112], [150, 152], [190, 185], [236, 205]], 13)) return T("Río", "River"); return x + (300 - y) < 300 ? T("Jungla de Radiant", "Radiant jungle") : T("Jungla de Dire", "Dire jungle");
   }
-  const foto = s => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = s; });
+  // Steam no deja leer sus dibujos desde otra página: para mirar sirven así. Para hacer el video, jugadas.js los pide por /api/foto/.
+  const foto = s => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = s; });
   async function carga(d, base = CD, mapa = "/mapa-dota-g.webp") {
     const F = {mapa: await foto(mapa), h: await Promise.all(d.h.map(h => foto(`${base}heroes/${h[0]}.png`))), k: {}}; await Promise.all([...new Set(d.e.filter(e => e[1] === "h" || e[1] === "o").map(e => e[1] + e[4]))].map(async k => { F.k[k] = await foto(`${base}${k[0] === "h" ? "abilities" : "items"}/${k.slice(1)}.png`); })); return F;
   }

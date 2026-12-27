@@ -11,7 +11,7 @@ import {gsi} from "./juego.js";
 import {app, exe} from "./app.js";
 import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
-import {Contra} from "./contra.js";
+import {Repe} from "./repe.js";
 import {stripe} from "./stripe.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
@@ -21,7 +21,7 @@ const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
 export {Vivo, Clips};
-export class Lista extends Contra {
+export class Lista extends Repe {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -97,6 +97,11 @@ const atiende = {
         return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Maz": u.pathname === "/api/mazmorra" ? "1" : "0"}});
       }
       if (u.pathname === "/api/partidas" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0, x = idBien(id) && !(await afuera()).includes(id) && await lista.partidas(id); return x ? da(x) : da({error: "no existe"}, 404); }   // copia propia, ver limpio.js
+      // Los dibujos de Steam desde nuestro sitio, solo para poder hacer el video de una pelea en el navegador.
+      { const f = /^\/api\/foto\/((?:heroes|abilities|items)\/[a-z0-9_]{1,60}\.png)$/.exec(u.pathname); if (f && req.method === "GET") { const r = await fetch("https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/" + f[1], {cf: {cacheTtl: 604800, cacheEverything: true}, signal: AbortSignal.timeout(8000)}); return r.ok ? new Response(r.body, {headers: {"Content-Type": "image/png", "Cache-Control": "public, max-age=2592000", "X-Content-Type-Options": "nosniff"}}) : da({error: "no existe"}, 404); } }
+      // La pelea de una jugada, sacada de la repetición. Se guarda comprimida y así viaja; ver repe.js.
+      if (u.pathname === "/api/escena" && req.method === "GET") { const d = await lista.escena((u.searchParams.get("j") || "").slice(0, 40)); if (!d) return da({error: "no existe"}, 404); const z = Uint8Array.from(atob(d), c => c.charCodeAt(0)); return new Response(new Response(z).body.pipeThrough(new DecompressionStream("gzip")), {headers: {...cab, "Cache-Control": "public, max-age=86400"}}); }
+      if (u.pathname === "/api/leccion" && req.method === "GET") { const yo = await sesion(req, lista); return yo ? da(await lista.leccion(Math.floor(+u.searchParams.get("m")) || 0, yo)) : da({error: "sesion"}, 401); }
       if (u.pathname === "/api/medallas" && req.method === "GET") { cab["Cache-Control"] = "public, max-age=1800"; return da(await lista.medallas()); }   // lo normal en cada medalla, ver normal.js
       if (u.pathname === "/api/jugadas" && req.method === "GET" && u.searchParams.has("c")) return da({l: await lista.comenta(u.searchParams.get("c").slice(0, 40))});
       if (u.pathname === "/api/jugadas" && req.method === "GET") { cab["Cache-Control"] = "public, max-age=60"; return da(await lista.jugadas((u.searchParams.get("j") || "").slice(0, 40), await afuera())); }   // ver jugadas.js
