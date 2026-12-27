@@ -44,7 +44,7 @@ html.quieto .vv>img[data-arte],html.quieto #kdg[open] .tcg{animation:none}</styl
   }
   const mira = () => document.querySelectorAll("img[data-arte][data-ya]").forEach(pon);
   let pide = 0; new MutationObserver(l => { if (l.some(m => m.addedNodes.length)) { clearTimeout(pide); pide = setTimeout(mira, 60); } }).observe(document.documentElement, {childList: true, subtree: true}); mira();
-  let antes = 0, lento = 0, cada = 40;
+  let antes = 0, lento = 0, cada = 40, freno = 0;
   function ciclo(a) {
     requestAnimationFrame(ciclo); if (document.hidden || quieta() || a - antes < cada) return; const d = Math.min(.1, (a - antes) / 1000); antes = a; const t = (a - T0) / 1000, ini = performance.now(); let n = 0;
     for (const [c, m] of vivas) {
@@ -52,7 +52,7 @@ html.quieto .vv>img[data-arte],html.quieto #kdg[open] .tcg{animation:none}</styl
       f.mas?.(g, t + m.d, m); while (m.p.length < f.n) { const p = f.nace(); if (!m.ini && p.y > .9) p.y = R(); m.p.push(p); } m.ini = 1; m.p = m.p.filter(p => f.paso(p, d, t)); for (const p of m.p) f.pinta(g, p, t); if (f.tapa) { g.globalCompositeOperation = "source-over"; f.tapa(g, t + m.d); }
     }
     // En un equipo lento, menos cuadros por segundo.
-    lento = performance.now() - ini > 14 ? lento + 1 : Math.max(0, lento - .2); if (lento > 12) { cada = Math.min(120, cada * 1.4); lento = 0; }
+    lento = performance.now() - ini > 14 ? lento + 1 : Math.max(0, lento - .2); if (lento > 12) { cada = Math.min(120, cada * 1.4); lento = 0; freno = a; } else if (cada > 40 && !lento && a - freno > 2e4) { cada = Math.max(40, cada / 1.4); freno = a; }
   }
   requestAnimationFrame(ciclo);
 

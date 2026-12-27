@@ -21,14 +21,14 @@
   const CALMA = "#jug li:not(:first-child) .jcar,.npe .n:not(.port),.pmo .pm:not(:first-child)";
   const ojo = new IntersectionObserver(l => l.forEach(x => { const m = vivos.get(x.target); if (m) m.ve = x.isIntersecting; }), {rootMargin: "30px"});
   function pon(caja, tipo, k = 1) { const f = FX[tipo]; if (!f || caja.querySelector(":scope>canvas.chi")) return; const c = document.createElement("canvas"); c.className = "chi" + (f.nor ? " nor" : ""); caja.append(c); vivos.set(c, {f, k, p: [], g: c.getContext("2d"), ve: false}); ojo.observe(c); }
-  let antes = 0, cada = 30, lento = 0;
+  let antes = 0, cada = 30, lento = 0, freno = 0;
   (function ciclo(a) {
     requestAnimationFrame(ciclo); if (document.hidden || quieta() || a - antes < cada) return; const d = Math.min(.08, (a - antes) / 1000), t = a / 1000, ini = performance.now(); antes = a;
     for (const [c, m] of vivos) {
       if (!c.isConnected) { if ((m.fue = (m.fue || 0) + 1) > 60) { ojo.unobserve(c); vivos.delete(c); } continue; } m.fue = 0; if (!m.ve) continue; const caja = c.parentElement; if (m.ya && caja.matches(CALMA) && !caja.matches(":hover,:focus-visible")) continue; const w = c.clientWidth, h = c.clientHeight; if (!w) continue; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       const g = m.g, f = m.f, n = Math.round(f.n * m.k * Math.max(.35, Math.min(1.6, w * h / 2.2e5))); g.clearRect(0, 0, w, h); g.globalCompositeOperation = f.nor ? "source-over" : "lighter"; f.mas?.(g, t, w, h, m); while (m.p.length < n) m.p.push(f.nace(w, h, !m.ya)); m.ya = 1; m.p = m.p.filter(p => f.paso(p, d, t, w, h)); for (const p of m.p) f.pinta(g, p, t, w, h);
     }
-    lento = performance.now() - ini > 11 ? lento + 1 : Math.max(0, lento - .2); if (lento > 12) { cada = Math.min(100, cada * 1.4); lento = 0; }
+    lento = performance.now() - ini > 11 ? lento + 1 : Math.max(0, lento - .2); if (lento > 12) { cada = Math.min(100, cada * 1.4); lento = 0; freno = a; } else if (cada > 30 && !lento && a - freno > 2e4) { cada = Math.max(30, cada / 1.4); freno = a; }   // al desahogarse el equipo, vuelve a su ritmo
   })(0);
   window.chispas = {pon, hay: k => !!FX[k], CALMA};
 })();
