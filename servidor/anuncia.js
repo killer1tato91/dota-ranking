@@ -33,7 +33,10 @@ Repe.prototype.cartelPon = function (yo, t, b) {
   if (!this.nivel(yo) || this.torneo(t)) return false; const a = Date.now(), m = this.carteles ||= new Map(); for (const [k, x] of m) if (a - x.at > 3e5) m.delete(k); if (m.size >= 5) m.delete(m.keys().next().value);
   m.set(yo + ":" + t, {b, at: a}); return true;
 };
+// El número del próximo cartel. Cada uno se da una sola vez, aunque después se borre el torneo.
+Repe.prototype.cartelN = function (yo) { if (!this.nivel(yo)) return -1; const n = this.lee("cartelN", 0); this.pone("cartelN", n + 1); return n; };
 export async function cartel(req, u, lista, da, propio) {
+  if (req.method === "GET" && u.searchParams.has("n")) { const yo = await sesion(req, lista), n = yo ? await lista.cartelN(yo) : -1; return n < 0 ? da({error: "permiso"}, 403) : da({n}); }
   if (req.method !== "POST" || !propio) return da({error: "origen"}, 403); const yo = await sesion(req, lista), t = u.searchParams.get("t") || ""; if (!yo) return da({error: "sesion"}, 401);
   if (!/^[\w-]{1,12}$/.test(t) || +(req.headers.get("Content-Length") || 1e9) > 15e5) return da({error: "datos"}, 400);
   const b = await req.arrayBuffer(), c = new Uint8Array(b); if (c.length > 15e5 || c[0] !== 255 || c[1] !== 216 || c[2] !== 255) return da({error: "imagen"}, 400);

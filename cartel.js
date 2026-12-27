@@ -5,18 +5,26 @@
   const L = window.lobby; if (!L?.manda) return;
   const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, W = 1600, H = 900, F = "Grenze, Georgia, serif", G = '"Grenze Gotisch", Grenze, serif';
   document.head.insertAdjacentHTML("beforeend", `<style>#cart{border:0;border-radius:16px;background:var(--panel);color:var(--text);padding:14px;width:min(1000px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}#cart::backdrop{background:#0b0412dd}#cart img{display:block;width:100%;height:auto;border-radius:8px;aspect-ratio:16/9;background:#160d18}#cart .bar{margin:12px 0 0}</style>`);
-  // Parejas que se ven bien frente a frente: el de la izquierda y el de la derecha, con su color.
-  const PAR = [["juggernaut", "axe", "#ff7a3c", "#8a1f14"], ["phantom_assassin", "sven", "#5fb8ff", "#173a80"], ["drow_ranger", "legion_commander", "#ffc94d", "#7a3a0c"], ["templar_assassin", "dragon_knight", "#ff6a8c", "#6d1440"], ["windrunner", "antimage", "#b07aff", "#3d1a80"], ["crystal_maiden", "lina", "#ff8a4a", "#1d3c86"], ["mirana", "skeleton_king", "#6fe0a8", "#0f4a4a"], ["invoker", "queenofpain", "#ffb347", "#5a1660"]];
+  // Cada torneo lleva un número que da el servidor y no se repite. De ahí salen los dos héroes, los colores y el fondo: 400 parejas, y los héroes tardan unos 20 torneos en volver a salir.
+  const IZQ = ["juggernaut", "phantom_assassin", "crystal_maiden", "windrunner", "ember_spirit", "drow_ranger", "invoker", "sniper", "mirana", "monkey_king", "templar_assassin", "legion_commander", "storm_spirit", "luna", "lina", "void_spirit", "hoodwink", "vengefulspirit", "marci", "pudge"];
+  const DER = ["axe", "sven", "queenofpain", "antimage", "dragon_knight", "nevermore", "skeleton_king", "earthshaker", "rubick", "terrorblade", "mars", "tiny", "slark", "omniknight", "spectre", "huskar", "medusa", "kunkka", "ursa", "troll_warlord"];
+  const COL = [["#ff7a3c", "#8a1f14"], ["#5fb8ff", "#173a80"], ["#ffc94d", "#7a3a0c"], ["#b07aff", "#3d1a80"], ["#6fe0a8", "#0f4a4a"], ["#ff6a8c", "#6d1440"], ["#ffb347", "#5a1660"], ["#7fe3f0", "#134a6b"], ["#ff8a4a", "#1d3c86"], ["#d6e86a", "#3f4d10"], ["#f08cff", "#5b1470"]];
+  const reparte = n => { const q = Math.floor(n / 20) % 20, v = Math.floor(n / 400); return [IZQ[n % 20], DER[(n + q) % 20], ...COL[(n + q + v) % COL.length], (n + q + v) % 4]; };
   const foto = s => new Promise(si => { const i = new Image(), t = setTimeout(() => si(null), 7000); i.onload = () => { clearTimeout(t); si(i); }; i.onerror = () => { clearTimeout(t); si(null); }; i.src = "/api/heroe/" + s; });
   const premios5 = v => { if (!v.ins && !v.pase) return null; const n = v.ins || v.parts.length, q = Math.floor(n * 5 * (window.monedas?.E?.pase || 100) * (100 - (v.pct ?? 10)) / 100); return (v.rep || [50, 30, 20]).map(p => Math.floor(Math.floor(q * p / 100) / 5)); };
 
   async function dibuja(id, v) {
     await Promise.all([`900 100px ${G}`, `700 40px ${F}`, `500 40px ${F}`].map(f => document.fonts.load(f, "Copa á 0"))).catch(() => {});
-    let az = mix("cartel" + id) % 2147483646 + 1; if (az < 1) az += 2147483646; const [h1, h2, a, b] = PAR[az % PAR.length], R = () => (az = az * 16807 % 2147483647) / 2147483647, [f1, f2] = await Promise.all([foto(h1), foto(h2)]);
+    const num = Number.isInteger(v.car) && v.car >= 0 ? v.car : Math.abs(mix("cartel" + id)) % 400, [h1, h2, a, b, tipo] = reparte(num); let az = (num + 1) * 48271 % 2147483646 + 1; const R = () => (az = az * 16807 % 2147483647) / 2147483647, [f1, f2] = await Promise.all([foto(h1), foto(h2)]);
     const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = W; c.height = H;
     const lin = (x0, y0, x1, y1, ...p) => { const q = x.createLinearGradient(x0, y0, x1, y1); p.forEach(([t, k]) => q.addColorStop(t, k)); return q; }, rad = (X, Y, r, ...p) => { const q = x.createRadialGradient(X, Y, 0, X, Y, r); p.forEach(([t, k]) => q.addColorStop(t, k)); return q; };
     x.fillStyle = lin(0, 0, W, H, [0, "#160a1e"], [.5, b], [1, "#160a1e"]); x.fillRect(0, 0, W, H);
-    x.save(); x.translate(W / 2, 380); x.globalAlpha = .13; x.fillStyle = a; for (let i = 0; i < 26; i++) { const t = i / 26 * Math.PI * 2, w = .04 + R() * .06; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(t - w) * 1400, Math.sin(t - w) * 1400); x.lineTo(Math.cos(t + w) * 1400, Math.sin(t + w) * 1400); x.fill(); } x.restore();
+    // Cuatro fondos: rayos, luna, haces de luz y escudos.
+    x.save(); if (tipo === 0) { x.translate(W / 2, 380); x.globalAlpha = .13; x.fillStyle = a; for (let i = 0; i < 26; i++) { const t = i / 26 * Math.PI * 2, w = .04 + R() * .06; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(t - w) * 1400, Math.sin(t - w) * 1400); x.lineTo(Math.cos(t + w) * 1400, Math.sin(t + w) * 1400); x.fill(); } }
+    if (tipo === 1) { x.globalAlpha = .5; x.fillStyle = rad(W / 2, 330, 420, [0, a], [.93, a + "66"], [1, a + "00"]); x.beginPath(); x.arc(W / 2, 330, 420, 0, 7); x.fill(); x.globalAlpha = .7; x.fillStyle = "#160a1e"; for (const [y0, h] of [[560, 190], [640, 130]]) { x.beginPath(); x.moveTo(0, H); for (let X = 0; X <= W; X += 80) x.lineTo(X, y0 + 90 - R() * h); x.lineTo(W, H); x.fill(); } }
+    if (tipo === 2) for (let i = 0; i < 11; i++) { const X = R() * W * 1.2 - 100, w = 30 + R() * 120; x.globalAlpha = .1 + R() * .16; x.fillStyle = lin(0, 0, 0, H, [0, a], [1, a + "00"]); x.beginPath(); x.moveTo(X, 0); x.lineTo(X + w, 0); x.lineTo(X + w - 260, H); x.lineTo(X - 340, H); x.fill(); }
+    if (tipo === 3) { x.strokeStyle = a; const e = new Path2D("M0 -70L62 -48Q62 34 0 72Q-62 34 -62 -48Z"); for (let i = 7; i > 0; i--) { x.save(); x.translate(W / 2, 400); x.scale(i * 1.9, i * 1.9); x.lineWidth = 3 / i; x.globalAlpha = .5 - i * .05; x.stroke(e); x.restore(); } }
+    x.restore();
     x.fillStyle = rad(W / 2, 380, 700, [0, a + "aa"], [.4, a + "44"], [1, a + "00"]); x.fillRect(0, 0, W, H);
     // Cada héroe a su lado y mirando al centro. Se quita el borde vacío para que todos salgan igual de grandes.
     const pon = (f, izq) => {
@@ -50,15 +58,16 @@
   // Un torneo recién creado espera a su cartel, como mucho 12 segundos. Si algo falla se crea igual, y el anuncio sale sin él.
   const nuevo = (k, v) => /^t:[\w-]{1,12}$/.test(k) && v && !v.pase && (v.ins || v.real) && Date.now() - v.at < 8000, van = new Set();
   const sube = (id, v) => Promise.race([dibuja(id, v).then(b => b && fetch("/api/cartel?t=" + id, {method: "POST", headers: {"Content-Type": "image/jpeg"}, body: b, signal: AbortSignal.timeout(9000)})), new Promise(f => setTimeout(f, 12000))]).catch(() => {});
-  const con = (k, v, sigue) => { const id = k.slice(2); if (!nuevo(k, v) || van.has(id)) return sigue(); van.add(id); sube(id, v).then(sigue); };
-  const manda0 = L.manda, put0 = put; L.manda = o => o?.k === "tor" ? con(String(o.c), o.v, () => manda0(o)) : manda0(o); put = function (k, v) {
+  const numero = () => fetch("/api/cartel?n=1", {cache: "no-store", signal: AbortSignal.timeout(5000)}).then(r => r.ok ? r.json() : {}).then(d => Number.isInteger(d.n) ? d.n : undefined).catch(() => undefined);
+  const con = async (k, v, sigue) => { const id = k.slice(2); if (!nuevo(k, v) || van.has(id)) return sigue(v); van.add(id); const n = await numero(), w = n === undefined ? v : {...v, car: n}; await sube(id, w); sigue(w); };
+  const manda0 = L.manda, put0 = put; L.manda = o => o?.k === "tor" ? con(String(o.c), o.v, v => manda0({...o, v})) : manda0(o); put = function (k, v) {
     if (nuevo(k, v) && !van.has(k.slice(2)) && !shared[k] && formulario) v = {...v, parts: sortea(v.parts, v.f, !!formulario.elements.s?.value)};   // el sorteo mira el formulario, que ya no estará cuando llegue el cartel
-    con(k, v, () => { put0(k, v); if (van.has(k.slice(2)) && v) draw(); }); };
+    con(k, v, w => { put0(k, w); if (van.has(k.slice(2)) && w) draw(); }); };
 
   // ---- verlo en la página ----
   let url = ""; const d = document.createElement("dialog"); d.id = "cart"; d.dataset.es = "1"; d.setAttribute("aria-label", T("Cartel del torneo", "Tournament poster")); document.body.append(d); d.addEventListener("close", () => { URL.revokeObjectURL(url); url = ""; d.textContent = ""; }); d.addEventListener("click", e => { if (e.target === d) d.close(); });
   async function abre(id, v) { const b = await dibuja(id, v); if (!b) return; url = URL.createObjectURL(b); d.innerHTML = `<img src="${url}" alt="${T("Cartel de", "Poster for")} ${esc(censor(v.n))}"><div class="bar"><a class="go2" download="torneo-${id}.jpg" href="${url}" style="text-decoration:none">${T("Guardar la imagen", "Save the image")}</a><button data-cartx="1">${T("Cerrar", "Close")}</button></div>`; if (!d.open) d.showModal(); }
   const draw0 = draw; draw = function () { draw0(); if (view !== "cup" || !abierto) return; const t = listaTorneos().find(x => x.id === abierto), c = t && (t.ins || t.real) && document.querySelector("#view .tor .cab"); if (c && !c.querySelector("[data-cartel]")) c.insertAdjacentHTML("beforeend", `<button data-cartel="${t.id}" data-es="1">${T("Ver el cartel", "See the poster")}</button>`); };
   document.addEventListener("click", e => { const b = e.target.closest?.("button")?.dataset; if (b?.cartx) d.close(); if (b?.cartel) { const t = listaTorneos().find(x => x.id === b.cartel); if (t) abre(t.id, t); } });
-  window.cartel = {dibuja, abre};
+  window.cartel = {dibuja, abre, reparte};
 })();
