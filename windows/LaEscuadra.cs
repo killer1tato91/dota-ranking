@@ -45,6 +45,7 @@ static class App {
   public static readonly Color Fondo = Color.FromArgb(26, 16, 36), Panel = Color.FromArgb(42, 28, 54), Oro = Color.FromArgb(243, 184, 63), Verde = Color.FromArgb(143, 214, 180), Rojo = Color.FromArgb(255, 157, 128), Letra = Color.FromArgb(245, 236, 248), Suave = Color.FromArgb(185, 169, 196);
   // Escala de la pantalla (1 = 100 %, 1.5 = 150 %). Sin esto Windows estira la ventana y se ve borrosa.
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr c);
   public static float Esc = 1; public static int E(int n) { return (int)Math.Round(n * Esc); }
   static Dictionary<string, string> cfg = new Dictionary<string, string>();
   static string Archivo { get { return Path.Combine(Dir, "ajustes.txt"); } }
@@ -105,7 +106,7 @@ static class App {
   public static void Suelta(string c) {
     string f = Path.Combine(Dir, c + ".pid"); try { if (!File.Exists(f)) return; var l = File.ReadAllText(f).Split(' '); File.Delete(f); using (var p = Process.GetProcessById(int.Parse(l[0]))) if (p.ProcessName.Equals("msedgewebview2", StringComparison.OrdinalIgnoreCase) && p.StartTime.Ticks == long.Parse(l[1])) { p.Kill(); p.WaitForExit(4000); } } catch { }
   }
-  static bool preparada; public static void Prepara() { if (preparada) return; preparada = true; Cargador(); string cl = Environment.GetEnvironmentVariable("ESCUADRA_CAPAS"); if (!string.IsNullOrEmpty(cl)) Environment.SetEnvironmentVariable("__COMPAT_LAYER", cl); try { CoreWebView2Environment.SetLoaderDllFolderPath(Dir); } catch (InvalidOperationException) { } }
+  static bool preparada; public static void Prepara() { if (preparada) return; preparada = true; Cargador(); try { CoreWebView2Environment.SetLoaderDllFolderPath(Dir); } catch (InvalidOperationException) { } }
   public static void Cargador() { string f = Path.Combine(Dir, "WebView2Loader.dll"); byte[] b = Pieza("WebView2Loader.dll"); if (b == null) return; try { if (!File.Exists(f) || new FileInfo(f).Length != b.Length) { Directory.CreateDirectory(Dir); File.WriteAllBytes(f, b); } } catch { } }
   // El icono en el escritorio y en el menú Inicio, una sola vez: si lo borras, no vuelve a salir.
   static void Iconos() {
@@ -136,7 +137,7 @@ static class App {
       // Se copia a su carpeta para que borrar la descarga no la rompa.
       if (!Tienda) { try { string yo = Application.ExecutablePath, d = Path.Combine(Dir, "LaEscuadra.exe"); if (!string.Equals(yo, d, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(Dir); File.Copy(yo, d, true); } } catch { } Iconos(); }
       if (Lee("inicio", "") == "") { Pon("inicio", "1"); try { Arranque = true; } catch { } }
-      try { SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
+      string dp = Environment.GetEnvironmentVariable("ESCUADRA_DPI") ?? ""; try { if (dp == "pm2" || dp == "pm1") SetProcessDpiAwarenessContext(new IntPtr(dp == "pm2" ? -4 : -3)); else if (dp != "no") SetProcessDPIAware(); } catch { } try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) Esc = Math.Max(1f, g.DpiX / 96f); } catch { }
       foreach (string c in new[] { "web", "web-2", "web-graba" }) Suelta(c);
       Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
       var v = new Ventana(); if (Array.IndexOf(a, "--actualiza") >= 0) v.BeginInvoke((Action)(() => v.Actualiza(true))); if (Array.IndexOf(a, "--oculta") < 0 && !ConWindows()) v.BeginInvoke((Action)v.Muestra); var h = new Thread(() => { while (true) { ev.WaitOne(); try { v.BeginInvoke((Action)v.Muestra); } catch { } } }); h.IsBackground = true; h.Start();
@@ -331,7 +332,7 @@ class Pagina : Marco {
   }
   async System.Threading.Tasks.Task Prepara() {
       App.Prepara();
-      var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, carpeta), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
+      var e = await CoreWebView2Environment.CreateAsync(Environment.GetEnvironmentVariable("ESCUADRA_MOTOR"), Path.Combine(App.Dir, carpeta), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
       c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION + (App.Tienda ? " Tienda" : "");
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
       c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };
