@@ -15,9 +15,5 @@ jobs:
           function Prueba($n) { Get-Process p, LaEscuadra, msedgewebview2 -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Remove-Item $d -Recurse -Force -EA SilentlyContinue; $q = Start-Process .\p.exe -PassThru; Start-Sleep 25; "== $n : visor $(Ver); error $(Test-Path "$d\error.txt"); web-2 $(Test-Path "$d\web-2"); pid $(Test-Path "$d\web.pid")"; Get-Content "$d\error.txt" -TotalCount 2 -EA SilentlyContinue }
           Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile s.exe -UseBasicParsing; "firma: $((Get-AuthenticodeSignature .\s.exe).Status)"; $z = Start-Process .\s.exe -ArgumentList '/silent /install' -PassThru; $z.WaitForExit(120000) | Out-Null; "codigo $($z.ExitCode)"
           Prueba 'visor al dia'
-          Get-Process p, LaEscuadra, msedgewebview2 -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 2; $dir = "$env:LOCALAPPDATA\LaEscuadra"
-          Set-Content linea.cmd ('taskkill /f /im LaEscuadra.exe & cd /d "%LOCALAPPDATA%\LaEscuadra" & (set WEBVIEW2 & reg query "HKCU\Software\Policies\Microsoft\Edge" /s & reg query "HKLM\Software\Policies\Microsoft\Edge" /s & reg query "HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers") > diag.txt 2>&1 & set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--enable-logging --v=1& start "" LaEscuadra.exe')
-          cmd /c linea.cmd; Start-Sleep 25; "== diag"; Get-Content "$dir\diag.txt"; "== log"; Get-ChildItem $dir -Recurse -Filter *debug*.log | % { "$($_.FullName) $($_.Length)"; Get-Content $_.FullName -TotalCount 15 }
-          Get-Process LaEscuadra, msedgewebview2 -EA SilentlyContinue | Stop-Process -Force
-          "== pantalla"; Get-CimInstance Win32_VideoController | select Name, CurrentHorizontalResolution | fl
+          Get-Process p, LaEscuadra -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 2; .\diag.ps1; "== diag"; Get-Content "$env:LOCALAPPDATA\LaEscuadra\diag.txt"; "== fin"
           exit 0

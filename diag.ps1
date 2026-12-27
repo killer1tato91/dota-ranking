@@ -1,0 +1,9 @@
+$d="$env:LOCALAPPDATA\LaEscuadra"; $o="$d\diag.txt"; "== $(Get-Date)" | Set-Content $o -Encoding UTF8
+function D($t){ $t | Out-String -Width 300 | Add-Content $o -Encoding UTF8 }
+D (Get-ChildItem env: | ? Name -match 'WEBVIEW2|COMPAT' | ft -HideTableHeaders)
+foreach($k in 'HKCU:\Software\Policies\Microsoft\Edge','HKLM:\Software\Policies\Microsoft\Edge','HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers','HKLM:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers','HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\msedgewebview2.exe'){ if(Test-Path $k){ D $k; D (Get-ChildItem $k -Recurse -EA 0 | % Name); (Get-Item $k).Property | ? { $_ -match 'escuadra|webview' -or $k -match 'Policies|Image' } | % { D "$_ = $((Get-ItemProperty $k).$_)" } } }
+function Va($n,$a,$c){ Get-Process LaEscuadra -EA 0 | Stop-Process -Force; Start-Sleep 3; Remove-Item "$d\error.txt" -EA 0; $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="$a --enable-logging=file --log-file=`"$d\visor-$n.log`" --v=0"; $env:__COMPAT_LAYER=$c; Start-Process "$d\LaEscuadra.exe"; Start-Sleep 16; D "$n -> $(if(Test-Path "$d\error.txt"){'falla'}else{'abre'})"; D (Get-Content "$d\visor-$n.log" -Tail 25 -EA 0) }
+Va 'normal' '' $null; Va 'singpu' '--disable-gpu' $null; Va 'dpi' '' 'HIGHDPIAWARE'; Va 'sindpi' '' 'DPIUNAWARE'
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=$null; $env:__COMPAT_LAYER=$null
+foreach($l in 'Application','Microsoft-Windows-CodeIntegrity/Operational','Microsoft-Windows-Windows Defender/Operational'){ D $l; D (Get-WinEvent -FilterHashtable @{LogName=$l;StartTime=(Get-Date).AddMinutes(-20)} -EA 0 | ? Message -match 'webview|escuadra' | select -First 8 | % { "$($_.TimeCreated) $($_.Id) $($_.Message -replace '\s+',' ')" }) }
+Write-Host 'LISTO' -ForegroundColor Green
