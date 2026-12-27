@@ -20,9 +20,9 @@ public class Repe {
   static String r(double v) { return String.format(Locale.ROOT, "%.2f", v); }
   @OnTickEnd public void f(boolean s) {
     int t = ctx.getTick(); if (t % 3 != 0 || aS < 0) return;
-    if (t % 90 == 0) { Entity pr = ents.getByDtName("CDOTA_PlayerResource"); if (pr != null) for (int i = 0; i < 10; i++) { String k = "m_vecPlayerTeamData." + Util.arrayIdxToString(i); Object h = p(pr, k + ".m_hSelectedHero"); if (h != null) H[i] = ents.getByHandle(((Number) h).intValue()); hid[i] = (int) n(p(pr, k + ".m_nSelectedHeroID")); } }
+    if (t % 90 == 0) { Entity pr = ents.stream().filter(Entities.byDtName("CDOTA_PlayerResource")).findFirst().orElse(null); if (pr != null) for (int i = 0; i < 10; i++) { String k = "m_vecPlayerTeamData." + Util.arrayIdxToString(i); Object h = p(pr, k + ".m_hSelectedHero"); if (h != null) H[i] = ents.getByHandle(((Number) h).intValue()); hid[i] = (int) n(p(pr, k + ".m_nSelectedHeroID")); } }
     for (int i = 0; i < 10; i++) if (H[i] != null) { double[] q = pos(H[i]); if (q == null) continue; S.add(new int[]{(int) Math.round(ahora() * 100), i, (int) Math.round(q[0] * 100), (int) Math.round(q[1] * 100), (int) n(p(H[i], "m_iHealth")), (int) n(p(H[i], "m_iMaxHealth")), (int) n(p(H[i], "m_lifeState"))}); suma(q, he); }
-    if (t % 15 == 0) { Iterator<Entity> it = ents.getAllByPredicate(x -> true); while (it.hasNext()) { Entity e = it.next(); String c = e.getDtClass().getDtName(); if (!c.startsWith("CDOTA")) continue;
+    if (t % 15 == 0) { Iterator<Entity> it = ents.stream().iterator(); while (it.hasNext()) { Entity e = it.next(); String c = e.getDtClass().getDtName(); if (!c.startsWith("CDOTA")) continue;
       if (c.equals("CDOTA_BaseNPC_Creep_Lane")) { double[] q = pos(e); if (q != null) suma(q, cr); }
       else if (c.equals("CDOTA_BaseNPC_Creep_Neutral")) { double[] q = pos(e); if (q != null) { suma(q, null); neu.add(Math.round(q[0]) + "," + Math.round(q[1])); } }
       else if (visto.add(c + e.getIndex())) { clases.add(c); double[] q = pos(e); if (q != null && c.matches(".*(Tower|Barrack|Fort|Fountain|Healer|Watch|Outpost|Roshan|Rune|Miniboss|Lantern|Portal|Gate|Building|Filler|Shop|Lotus|Effigy|Tree|Unit_Twin).*")) fijo.add("[\"" + c + "\"," + r(q[0]) + "," + r(q[1]) + "," + r(q[2]) + "," + (int) n(p(e, "m_iTeamNum")) + "," + r(ahora()) + "]"); } } }
