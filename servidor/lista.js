@@ -13,7 +13,7 @@ import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
 import {Repe} from "./repe.js";
 import {stripe} from "./stripe.js";
-import "./anuncia.js";   // va después de Repe: envuelve lo que ya hicieron los demás
+import {cartel} from "./anuncia.js";   // va después de Repe: envuelve lo que ya hicieron los demás
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
 const TOPE = 50000, POR_DIA = 15;
@@ -142,6 +142,7 @@ const atiende = {
         if (!Number.isInteger(d?.t) || !Array.isArray(d.l)) return da({error: "datos"}, 400);
         return da({vale: await lista.recibe(yo, d.t, d.l.slice(0, 5), (await fijos(env)).has(yo))});
       }
+      if (u.pathname === "/api/cartel") return await cartel(req, u, lista, da, de === ORIGENES[0]);   // la imagen de un torneo nuevo, ver anuncia.js
       if (u.pathname === "/api/gsi") return await gsi(req, u, lista, da, de === ORIGENES[0]);   // Dota 2 en vivo, ver juego.js
       if (["/api/vivo", "/api/vivo/pase", "/api/ver"].includes(u.pathname)) return await emision(req, u, env, lista, da, de === ORIGENES[0]);   // ver partidas en vivo, ver emision.js
       if (/^\/api\/videos?(\/|$)/.test(u.pathname)) return await videos(req, u, env, lista, da, de === ORIGENES[0], afuera);   // videos de las jugadas, ver clips.js
