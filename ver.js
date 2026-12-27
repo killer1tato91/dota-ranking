@@ -40,6 +40,11 @@
     document.body.append(d); d.addEventListener("close", () => { if (v?.d === d) cierra(); }); d.showModal(); d.focus({preventScroll: true}); v = {id, d, e: d.querySelector("video"), q: [], sb: null, n: 0, van: 0, int: 0, t: 0}; const e = v.e; if (window.ManagedMediaSource) e.disableRemotePlayback = true;
     let to = 0; const ve = () => { d.classList.remove("solo"); clearTimeout(to); to = setTimeout(() => d.classList.add("solo"), 3000); }; d.addEventListener("pointermove", ve); d.addEventListener("pointerdown", ve); ve(); une(); v.t = setInterval(vigila, 1000);
   }
+  // La app puede anunciar sonido y mandar solo imagen (Windows viejo, o el sonido apagado). Se abre con las pistas que de verdad trae la cabecera: si no cuadran, el navegador corta el video.
+  function real(mime, b) {
+    const hay = q => { for (let i = 0, z = Math.min(b.length, 8192) - 3; i < z; i++) if (b[i] === q.charCodeAt(0) && b[i + 1] === q.charCodeAt(1) && b[i + 2] === q.charCodeAt(2) && b[i + 3] === q.charCodeAt(3)) return true; return false; };
+    const v = /codecs=([^,]+)/.exec(mime)?.[1], a = hay("mp4a") ? "mp4a.40.2" : hay("Opus") ? "opus" : ""; return v ? "video/mp4;codecs=" + v + (a ? "," + a : "") : mime;
+  }
   function monta(mime) {
     const m = v; m.sb = null; m.q = []; m.ini = false; m.puesto = false; if (m.url) URL.revokeObjectURL(m.url); const ms = m.ms = new MS(); m.e.src = m.url = URL.createObjectURL(ms); if (!MS.isTypeSupported(mime)) { mime = mime.replace("opus", "mp4a.40.2"); }
     ms.addEventListener("sourceopen", () => { if (v !== m || m.ms !== ms || m.sb) return; try { m.sb = ms.addSourceBuffer(mime); } catch (e) { return dice(T("Tu navegador no puede con este video. Prueba con Chrome.", "Your browser can't play this video. Try Chrome.")); } m.sb.addEventListener("updateend", echa); m.sb.addEventListener("error", () => { m.roto = true; }); echa(); }, {once: true});
@@ -50,11 +55,12 @@
     w.onopen = () => { m.abrio = true; dice(T("Esperando el video…", "Waiting for the video…")); };
     w.onmessage = x => {
       if (v !== m || m.w !== w) return;
-      if (typeof x.data === "string") { let d; try { d = JSON.parse(x.data); } catch (e) { return; } if (d.k === "mime") { monta(String(d.m)); } if (d.k === "falta") dice(T(`Empieza en ${num(+d.s || 1)}`, `Starts in ${num(+d.s || 1)}`)); if (d.k === "ven") { const i = m.d.querySelector("[data-vinf]"); i.textContent = T(`80 segundos de retraso. ${d.n === 1 ? "Solo miras tú" : `Miran ${d.n}`}`, `80 seconds behind. ${d.n === 1 ? "Only you are watching" : `${d.n} watching`}`); } if (d.k === "fin" || d.k === "tope") m.fin = true; if (d.k === "tope") { m.e.pause(); m.pau = true; m.puesto = false; clearInterval(m.t); dice(T("Por hoy se acabaron las horas de ver partidas. Vuelven mañana.", "Match watching has used up its hours for today. It is back tomorrow.")); } return; }
-      const t = new DataView(x.data).getUint8(0), b = new Uint8Array(x.data, 9); if (!m.ms) return; m.q.push(b); m.ult = Date.now(); if (t === 1 && ++m.van % 10 === 0) try { w.send("a"); } catch (e) {} if (m.q.length > 60) m.roto = true; echa();
+      if (typeof x.data === "string") { let d; try { d = JSON.parse(x.data); } catch (e) { return; } if (d.k === "mime") { m.mime = String(d.m); m.ms = null; m.sb = null; m.q = []; } if (d.k === "falta") dice(T(`Empieza en ${num(+d.s || 1)}`, `Starts in ${num(+d.s || 1)}`)); if (d.k === "ven") { const i = m.d.querySelector("[data-vinf]"); i.textContent = T(`80 segundos de retraso. ${d.n === 1 ? "Solo miras tú" : `Miran ${d.n}`}`, `80 seconds behind. ${d.n === 1 ? "Only you are watching" : `${d.n} watching`}`); } if (d.k === "fin" || d.k === "tope") m.fin = true; if (d.k === "tope") { m.e.pause(); m.pau = true; m.puesto = false; clearInterval(m.t); dice(T("Por hoy se acabaron las horas de ver partidas. Vuelven mañana.", "Match watching has used up its hours for today. It is back tomorrow.")); } return; }
+      const t = new DataView(x.data).getUint8(0), b = new Uint8Array(x.data, 9); if (t === 0 && m.mime) monta(real(m.mime, b)); if (!m.ms) return; m.q.push(b); m.ult = Date.now(); if (t === 1 && ++m.van % 10 === 0) try { w.send("a"); } catch (e) {} if (m.q.length > 60) m.roto = true; echa();
     };
     w.onclose = async () => {
       if (v !== m || m.w !== w || m.fin) return; if (!m.abrio) { let q = ""; try { const r = await fetch(`/api/ver?id=${m.id}`, {cache: "no-store"}); q = (await r.json()).error; } catch (e) {} if (v !== m) return; if (q === "sesion") return dice(T("Entra con Steam para ver partidas.", "Sign in with Steam to watch matches.")); if (q === "tope") return dice(T("Por hoy se acabaron las horas de ver partidas. Vuelven mañana.", "Match watching has used up its hours for today. It is back tomorrow.")); if (q === "no") return dice(T("Solo la ven sus amigos, los que sigue y su clan.", "Only their friends, people they follow and their clan can watch.")); if (q === "fin" || m.int > 3) return dice(T("Esta partida ya no se puede ver.", "This match can't be watched any more.")); }
+      if (m.int > 7) return dice(T("No se pudo abrir el video. Cierra y prueba otra vez en un rato.", "The video could not be opened. Close this and try again in a while."));
       dice(T("Reconectando…", "Reconnecting…")); m.int++; m.ms = null; setTimeout(() => { if (v === m) une(); }, Math.min(12000, 1500 * m.int));
     };
   }

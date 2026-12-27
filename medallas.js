@@ -57,6 +57,8 @@ details.p.cmed summary{grid-template-columns:26px 28px minmax(0,1fr) 56px auto}#
   }
   const lista = () => { if (view !== "rank" || mode !== "lista") return; document.querySelectorAll("#list details.p:not(.cmed)").forEach(d => { const p = rankAll().find(x => x.id === +d.dataset.id), h = p && chica(p.tier, p.lb), b = d.querySelector("summary>.big"); if (h && b) { b.insertAdjacentHTML("beforebegin", h); d.classList.add("cmed"); } }); };
   window.medallas = {chica, dibujo, deMMR, E};
+  // La lista también se redibuja sola, sin el resto de la página: por ejemplo cuando cambia la moneda.
+  const lista0 = drawList; drawList = function () { lista0(); lista(); };
   const draw0 = draw; draw = function () { draw0(); if (view !== "medallas") foco = 0; if (view === "medallas") { $("range").hidden = true; const n = $("note"); if (n) n.innerHTML = ""; pinta(); } else lista(); };
   document.addEventListener("click", e => { const a = e.target.closest?.("[data-mda]"), b = e.target.closest?.("[data-vmed]"); if (a) { if (e.pointerType !== "mouse") abre(ab === +a.dataset.mda ? 0 : +a.dataset.mda); } else if (ab && caja?.isConnected && !e.target.closest?.("#med .lis, #med .cal")) abre(0); if (b) { e.preventDefault(); e.stopPropagation(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); view = "medallas"; draw(); scrollTo(0, 0); } }, true);
   if (data) draw();
