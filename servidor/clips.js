@@ -1,29 +1,38 @@
 // Los videos de las jugadas. Se graban en la PC de cada quien y solo llegan aquí si los publica o si dejó puesto que se publiquen solos.
 // POST /api/video?f=archivo (con sesión, cuerpo mp4) → {k}. POST /api/video?x=k → lo quita. GET /api/video/k.mp4 → el video.
 // GET /api/videos?m=partida → los de esa partida. GET /api/videos?mios=1 → los míos.
-// Se guardan en 16 cajones y, al pasar de 4 GB en total, se van borrando los más viejos.
+// Se reparten entre los sitios que haya (ver sitios.js): cada uno va al que tenga más hueco. Con todos llenos se borran los más viejos.
 import {DurableObject} from "cloudflare:workers";
 import {Emision} from "./emision.js";
 import {sesion} from "./personas.js";
+import {sitios, s3} from "./sitios.js";
 
-const TOPE = 4e9, UNO = 25e6, AL_DIA = 15, CADA_UNO = 60, TROZO = 19e5, F = /^(\d{8})-(\d{6})_(3|4|5|as|mf)_(\d{1,3})_(\d{1,12})\.mp4$/, seg = () => Math.floor(Date.now() / 1000);
+const UNO = 25e6, AL_DIA = 15, CADA_UNO = 60, TROZO = 19e5, F = /^(\d{8})-(\d{6})_(3|4|5|as|mf)_(\d{1,3})_(\d{1,12})\.mp4$/, seg = () => Math.floor(Date.now() / 1000);
 
 export class Videos extends Emision {
-  constructor(ctx, env) { super(ctx, env); const q = ctx.storage.sql; q.exec("CREATE TABLE IF NOT EXISTS videos (k INTEGER PRIMARY KEY AUTOINCREMENT, m INTEGER NOT NULL, id INTEGER NOT NULL, c TEXT NOT NULL, h INTEGER NOT NULL, f TEXT NOT NULL, cu INTEGER NOT NULL, tam INTEGER NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (id, f))"); q.exec("CREATE INDEX IF NOT EXISTS videos_m ON videos (m, id)"); }
+  constructor(ctx, env) { super(ctx, env); const q = ctx.storage.sql; q.exec("CREATE TABLE IF NOT EXISTS videos (k INTEGER PRIMARY KEY AUTOINCREMENT, m INTEGER NOT NULL, id INTEGER NOT NULL, c TEXT NOT NULL, h INTEGER NOT NULL, f TEXT NOT NULL, cu INTEGER NOT NULL, tam INTEGER NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (id, f))"); q.exec("CREATE INDEX IF NOT EXISTS videos_m ON videos (m, id)"); for (const c of ["s", "ver"]) if (!q.exec("PRAGMA table_info(videos)").toArray().some(x => x.name === c)) q.exec(`ALTER TABLE videos ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`); q.exec("CREATE TABLE IF NOT EXISTS porborrar (k INTEGER NOT NULL, s TEXT NOT NULL, ver TEXT NOT NULL, van INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, s))"); }
   fv(x) { return {k: x.k, m: x.m, id: x.id, n: this.apodo(x.id), c: x.c, h: x.h, cu: x.cu, tam: x.tam, f: x.f}; }
   // Aparta el sitio. Devuelve {k, fuera: [los que hay que borrar]} o {error}.
-  videoAbre(id, f, cu, tam) {
+  videoAbre(id, f, cu, tam, no) {
     const x = F.exec(f); if (!x || !+x[5] || !this.persona(id)) return {error: "datos"}; if (this.callado(id)) return {error: "callado"};
     const ya = this.q("SELECT k, ok FROM videos WHERE id = ? AND f = ?", id, f)[0]; if (ya?.ok) return {k: ya.k, ya: 1};
     if (this.q("SELECT COUNT(*) AS n FROM videos WHERE id = ? AND at > ? AND ok = 1", id, seg() - 86400)[0].n >= AL_DIA) return {error: "muchos"};
-    const fuera = this.q("SELECT k FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT -1 OFFSET ?", id, CADA_UNO - 1).map(y => y.k); for (const y of this.q("SELECT k FROM videos WHERE ok = 0 AND at < ?", seg() - 3600)) fuera.push(y.k);
-    let hay = this.q("SELECT COALESCE(SUM(tam), 0) AS n FROM videos")[0].n + tam; if (hay > TOPE) for (const y of this.q("SELECT k, tam FROM videos ORDER BY k LIMIT 200")) { if (hay <= TOPE) break; hay -= y.tam; if (!fuera.includes(y.k)) fuera.push(y.k); }
-    for (const k of fuera) this.q("DELETE FROM videos WHERE k = ?", k); const a = seg(), t = Number.isInteger(cu) && Math.abs(a - cu) < 90 * 86400 ? cu : a;
-    if (ya) this.q("UPDATE videos SET tam = ?, at = ? WHERE k = ?", tam, a, ya.k); else this.q("INSERT INTO videos (m, id, c, h, f, cu, tam, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", +x[5], id, x[3], +x[4], f, t, tam, a);
-    return {k: this.q("SELECT k FROM videos WHERE id = ? AND f = ?", id, f)[0].k, fuera};
+    const fuera = [], echa = l => { for (const y of l) { this.q("DELETE FROM videos WHERE k = ?", y.k); fuera.push([y.k, y.s, y.ver]); } };
+    echa(this.q("SELECT k, s, ver FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT -1 OFFSET ?", id, CADA_UNO - 1)); echa(this.q("SELECT k, s, ver FROM videos WHERE ok = 0 AND at < ?", seg() - 3600));
+    const L = sitios(this.env).filter(x => x[0] !== no), usa = new Map(this.q("SELECT s, SUM(tam) AS n FROM videos GROUP BY s").map(y => [y.s, y.n])), queda = x => x[1] - (usa.get(x[0]) || 0) - tam; let S = L.filter(x => queda(x) >= 0).sort((a, b) => queda(b) - queda(a))[0];
+    // Todo lleno: se hace sitio donde esté el video más viejo.
+    if (!S) { const v = this.q("SELECT s FROM videos ORDER BY k").find(y => L.some(x => x[0] === y.s)); S = L.find(x => x[0] === v?.s); if (!S) return {error: "peso"}; let q = queda(S); for (const y of this.q("SELECT k, s, ver, tam FROM videos WHERE s = ? ORDER BY k LIMIT 200", S[0])) { if (q >= 0) break; q += y.tam; echa([y]); } if (q < 0) return {error: "peso"}; }
+    const a = seg(), t = Number.isInteger(cu) && Math.abs(a - cu) < 90 * 86400 ? cu : a; echa(this.q("SELECT k, s, ver FROM videos WHERE id = ? AND f = ?", id, f));
+    this.q("INSERT INTO videos (m, id, c, h, f, cu, tam, at, s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", +x[5], id, x[3], +x[4], f, t, tam, a, S[0]);
+    return {k: this.q("SELECT k FROM videos WHERE id = ? AND f = ?", id, f)[0].k, s: S[0], fuera};
   }
-  videoListo(k) { this.q("UPDATE videos SET ok = 1 WHERE k = ?", k); this.jugC = null; }
-  videoQuita(yo, k) { const x = this.q("SELECT id FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return 0; this.q("DELETE FROM videos WHERE k = ?", k); this.jugC = null; return 1; }
+  // Lo que no se pudo borrar fuera se guarda y se intenta otra vez con la siguiente subida.
+  videoPend(l) { for (const [k, s, ver] of l) this.q("INSERT INTO porborrar (k, s, ver) VALUES (?, ?, ?) ON CONFLICT(k, s) DO UPDATE SET van = van + 1", k, s, ver); this.q("DELETE FROM porborrar WHERE van > 30"); }
+  videoPorBorrar() { const l = this.q("SELECT k, s, ver, van FROM porborrar ORDER BY van LIMIT 5"); return l.map(x => [x.k, x.s, x.ver]); }
+  videoBorrado(l) { for (const [k, s] of l) this.q("DELETE FROM porborrar WHERE k = ? AND s = ?", k, s); }
+  videoListo(k, ver) { this.q("UPDATE videos SET ok = 1, ver = ? WHERE k = ?", ver || "", k); this.jugC = null; }
+  videoDonde(k) { return this.q("SELECT s FROM videos WHERE k = ? AND ok = 1", k)[0]?.s ?? null; }
+  videoQuita(yo, k) { const x = this.q("SELECT id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.q("DELETE FROM videos WHERE k = ?", k); this.jugC = null; return [k, x.s, x.ver]; }
   videosDe(m, no) { const s = new Set(no); return this.q("SELECT * FROM videos WHERE m = ? AND ok = 1 ORDER BY cu LIMIT 60", m).filter(x => !s.has(x.id)).map(x => this.fv(x)); }
   videosMios(id) { return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 60", id).map(x => this.fv(x)); }
   // Cada jugada lleva su video, si lo hay: el de la misma clase más cercano en el tiempo.
@@ -38,7 +47,9 @@ export class Clips extends DurableObject {
 }
 
 const cajon = (env, k) => env.CLIPS.get(env.CLIPS.idFromName("v" + k % 16));
-const borra = async (env, l) => { const c = globalThis.caches?.default, g = new Map(); for (const k of l) { g.set(k % 16, [...(g.get(k % 16) || []), k]); await c?.delete(`https://miescuadra.com/api/video/${k}.mp4`); } for (const [i, x] of g) await env.CLIPS.get(env.CLIPS.idFromName("v" + i)).quita(x); };
+const borra = async (env, lista, l) => { const mal = [], bien = [], c = globalThis.caches?.default, g = new Map(); for (const [k, s, ver] of l) { await c?.delete(`https://miescuadra.com/api/video/${k}.mp4`); if (s) { const r = await s3(env, s, "DELETE", k, null, ver).catch(e => console.error(e)); (r?.ok || r?.status === 404 ? bien : mal).push([k, s, ver]); } else g.set(k % 16, [...(g.get(k % 16) || []), k]); } for (const [i, x] of g) await env.CLIPS.get(env.CLIPS.idFromName("v" + i)).quita(x); if (mal.length) await lista.videoPend(mal); if (bien.length) await lista.videoBorrado(bien); };
+const lee = async (env, lista, k) => { const s = await lista.videoDonde(k); if (s === null) return null; if (!s) return cajon(env, k).da(k); const r = await s3(env, s, "GET", k); if (r.status === 404) return null; if (!r.ok) throw Error(`video ${s} ${r.status}`); return r.arrayBuffer(); };
+const pon = async (env, s, k, b) => { if (!s) { await cajon(env, k).pon(k, b); return ""; } const r = await s3(env, s, "PUT", k, b); if (!r.ok) throw Error(`subir ${s} ${r.status} ${(await r.text()).slice(0, 200)}`); return r.headers.get("x-amz-version-id") || ""; };
 export async function videos(req, u, env, lista, da, propio, afuera) {
   const s = u.searchParams;
   if (u.pathname === "/api/videos") { if (s.has("mios")) { const yo = await sesion(req, lista); return yo ? da({l: await lista.videosMios(yo)}) : da({error: "sesion"}, 401); } const m = +s.get("m"); return Number.isInteger(m) && m > 0 && m < 1e12 ? da({l: await lista.videosDe(m, await afuera())}) : da({error: "datos"}, 400); }
@@ -46,14 +57,18 @@ export async function videos(req, u, env, lista, da, propio, afuera) {
   if (v) {
     // Del cajón se lee una sola vez; después sale de la copia más cercana a quien mira. La copia dura una hora.
     if (req.method !== "GET" && req.method !== "HEAD") return da({error: "metodo"}, 405); const k = +v[1], c = globalThis.caches?.default, url = `https://miescuadra.com/api/video/${k}.mp4`, ran = req.headers.get("Range"), ped = new Request(url, ran ? {headers: {Range: ran}} : {}); const ya = await c?.match(ped); if (ya) return ya;
-    const b = await cajon(env, k).da(k); if (!b) return da({error: "no existe"}, 404); const h = {"Content-Type": "video/mp4", "Content-Length": String(b.byteLength), "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"}; await c?.put(url, new Response(b, {headers: h}));
+    const b = await lee(env, lista, k); if (!b) return da({error: "no existe"}, 404); const h = {"Content-Type": "video/mp4", "Content-Length": String(b.byteLength), "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"}; await c?.put(url, new Response(b, {headers: h}));
     const r = /^bytes=(\d*)-(\d*)$/.exec(ran || ""); if (!r || !r[1] && !r[2]) return new Response(b, {headers: h}); const n = b.byteLength, a = r[1] ? +r[1] : Math.max(0, n - +r[2]), z = r[1] && r[2] ? Math.min(+r[2], n - 1) : n - 1; if (a > z) return new Response(null, {status: 416, headers: {"Content-Range": `bytes */${n}`}});
     return new Response(b.slice(a, z + 1), {status: 206, headers: {...h, "Content-Length": String(z - a + 1), "Content-Range": `bytes ${a}-${z}/${n}`}});
   }
   if (req.method !== "POST" || !propio) return da({error: "origen"}, 403); const yo = await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
-  if (s.has("x")) { const k = +s.get("x"); if (!Number.isInteger(k) || !await lista.videoQuita(yo, k)) return da({error: "permiso"}, 403); await borra(env, [k]); return da({vale: 1}); }
+  if (s.has("x")) { const k = +s.get("x"), x = Number.isInteger(k) && await lista.videoQuita(yo, k); if (!x) return da({error: "permiso"}, 403); await borra(env, lista, [x]); return da({vale: 1}); }
   const t = +(req.headers.get("Content-Length") || 0); if (!(t > 2e4 && t <= UNO)) return da({error: "peso"}, 413); if (!F.test(s.get("f") || "")) return da({error: "datos"}, 400);
   const b = await req.arrayBuffer(), y = new Uint8Array(b, 0, 12); if (b.byteLength > UNO || String.fromCharCode(...y.slice(4, 8)) !== "ftyp") return da({error: "datos"}, 400);
-  const r = await lista.videoAbre(yo, s.get("f"), Math.floor(+s.get("cu")), b.byteLength); if (r.error) return da(r, 409); if (r.ya) return da({k: r.k}); if (r.fuera.length) await borra(env, r.fuera);
-  await cajon(env, r.k).pon(r.k, b); await lista.videoListo(r.k); return da({k: r.k}, 201);
+  // Si el sitio de fuera falla, se prueba una vez en otro.
+  let no; for (let i = 0; i < 2; i++) {
+    const r = await lista.videoAbre(yo, s.get("f"), Math.floor(+s.get("cu")), b.byteLength, no); if (r.error) return da(r, 409); if (r.ya) return da({k: r.k}); if (r.fuera.length) await borra(env, lista, r.fuera);
+    try { await lista.videoListo(r.k, await pon(env, r.s, r.k, b)); const p = r.s && await lista.videoPorBorrar(); if (p?.length) await borra(env, lista, p); return da({k: r.k}, 201); } catch (e) { console.error(e); no = r.s; }
+  }
+  return da({error: "sitio"}, 503);
 }
