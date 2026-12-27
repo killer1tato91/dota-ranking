@@ -52,7 +52,7 @@
   }
   const cerrado = () => `<div class="cie"><h3>${T("Estadísticas completas con la suscripción", "Full statistics with the subscription")}</h3><ul>${[T("Consejos con tus propias partidas", "Tips from your own matches"), T("Tu forma, partida a partida", "Your form, match by match"), T("A qué hora y qué día ganas más", "Your best hours and days"), T("Cuántas seguidas te conviene jugar", "How many in a row suit you"), T("Qué cambia cuando ganas y cuando pierdes", "What changes when you win or lose"), T("Solo o en grupo", "Solo or in a group"), T("25 héroes a fondo", "25 heroes in depth"), T("Tus récords y rachas", "Your records and streaks")].map(x => `<li>${x}</li>`).join("")}</ul><button class="go2" data-hosus="1">${T("Ver la suscripción", "See the subscription")}</button></div>`;
   window.hondo = async (el, id, dias) => {
-    if (!el) return; const y = ++turno; if (!window.suscrito?.()) { el.innerHTML = cerrado(); return; }
+    if (!el) return; const y = ++turno; if (!window.completo?.()) { el.innerHTML = cerrado(); return; }
     const corta = l => dias ? l.filter(m => m.start_time > Date.now() / 1000 - dias * 86400) : l, v = guarda.get(id); if (v) { el.innerHTML = html(corta(v.l)); if (Date.now() - v.at < 30 * 6e4) return; } else el.innerHTML = `<p>${T("Cargando las estadísticas completas…", "Loading the full statistics…")}</p>`;
     try { const l = await trae(id); if (y === turno && el.isConnected) el.innerHTML = html(corta(l)); } catch (e) { if (y === turno && el.isConnected && !v) el.innerHTML = `<p>${T("No se pudieron traer ahora. Prueba en un minuto.", "Could not load them right now. Try in a minute.")}</p>`; }
   };

@@ -32,7 +32,8 @@ export class App extends Evento {
     const l = this.ctx.getWebSockets("ap" + id); for (const w of l.slice(0, Math.max(0, l.length - 2))) try { w.close(4000, "otra"); } catch (e) {}
     const [c, w] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(w, ["ap" + id]); w.serializeAttachment({mz: 1, ap: id}); return new Response(null, {status: 101, webSocket: c});
   }
-  juega(id, t, d) { const r = super.juega(id, t, d); if (r) { if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null}); else this.viva.delete(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }
+  // Mientras se eligen los héroes las tarjetas se quitan: tapan los nombres de arriba. Al cambiar de fase se le toca a la app para que lo sepa ya.
+  juega(id, t, d) { const r = super.juega(id, t, d); if (r) { const an = this.jugando(id)?.e || 0, ah = d.s === 1 ? 1 : 0; if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null, e: ah}); else this.viva.delete(id); if (an !== ah) this.toca(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }
   jugando(id) { const x = this.viva.get(id); return x && Date.now() - x.at < 9e4 ? x : null; }
   lineas(id, en, fuera) {
     const o = [], T = (a, b) => en ? b : a, pon = (p, c, x) => o.push([p, c, x]), no = new Set(fuera);
@@ -54,7 +55,7 @@ export class App extends Evento {
   async app(id, t, desde, en, fuera) {
     if (this.lee("gsi-" + id, null)?.t !== t) return null; await this.moneda(); const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
     this.q("DELETE FROM appav WHERE at < ?", a - 6048e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
-    const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 20 : 240, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera)};
+    const j = !!this.jugando(id); return {ver: VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 20 : 240, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera), ...(this.jugando(id)?.e ? {l: []} : {})};
   }
 }
 function falta(q, [k, d, a, u, o], T) {

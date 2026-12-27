@@ -10,7 +10,8 @@ import {recoge} from "./recoge.js";
 import {gsi} from "./juego.js";
 import {app, exe} from "./app.js";
 import {Vivo, emision} from "./emision.js";
-import {Videos, Clips, videos} from "./clips.js";
+import {Clips, videos} from "./clips.js";
+import {Plan} from "./plan.js";
 import {stripe} from "./stripe.js";
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
@@ -20,7 +21,7 @@ const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
 export {Vivo, Clips};
-export class Lista extends Videos {
+export class Lista extends Plan {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;

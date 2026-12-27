@@ -18,7 +18,7 @@
   let D = null, pid = 0, R = null, rPide = 0;
   const pide = () => { if (!sala || !miId() || Date.now() - pid < 6e4) return; pid = Date.now(); L.manda({k: "prog"}); };
   L.LLEGA.prog = d => { D = {...d, l: (d.l || []).map(x => ({m: x[0], at: x[1], h: x[2], g: x[3], s: x[4], n: x[5], k: x[6], d: x[7], a: x[8], lh: x[9], w: x[10], ap: x[11], du: x[12], oro: x[13], med: x[14]}))}; if (view === "estad") pinta(); };
-  const todo = () => !!(window.suscrito?.() || (window.primeros?.ana?.() || 0) > Date.now() / 1000), me = (l, f) => { const v = l.map(f).filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
+  const todo = () => !!window.completo?.(), me = (l, f) => { const v = l.map(f).filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
   const cierra = t => `<div class="cie4"><p>${t}</p><button class="go2" data-prosus="1">${T("Ver la suscripción", "See the subscription")}</button></div>`;
   // ---------- tu nota y si mejoras ----------
   const lunes = t => { const d = new Date(t * 1000); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime() / 1000; };
@@ -71,7 +71,7 @@
   function pinta() {
     if (view !== "estad" || !data) return; const id = miId(), c = $("view"); let h;
     if (!id) h = `<h2>${T("Tus estadísticas", "Your statistics")}</h2><p>${T("Entra con Steam y verás tu nota, si vas mejorando, con qué héroes te conviene jugar y con qué amigo ganas más.", "Sign in with Steam to see your score, whether you are improving, which heroes suit you and which friend you win with.")}</p><button class="go2" data-steam="1">${T("Entrar con Steam", "Sign in with Steam")}</button>`;
-    else { h = `<h2>${T("Tu nota", "Your score")}</h2>${tuya()}<h2>${T("Antes de jugar", "Before you play")}</h2>${antes(id)}<h2>${T("Tu grupo", "Your group")}</h2>${grupo(id)}<div class="bar" style="margin:26px 0 0"><button class="go2" data-avl="${id}">${T("Mis partidas anteriores", "My previous matches")}</button><button data-avz="${id}">${T("Todas mis estadísticas", "All my statistics")}</button></div>`; }
+    else { h = `<h2>${T("Tu nota", "Your score")}</h2>${tuya()}${window.primeros?.plan?.() || ""}<h2>${T("Antes de jugar", "Before you play")}</h2>${antes(id)}<h2>${T("Tu grupo", "Your group")}</h2>${grupo(id)}<div class="bar" style="margin:26px 0 0"><button class="go2" data-avl="${id}">${T("Mis partidas anteriores", "My previous matches")}</button><button data-avz="${id}">${T("Todas mis estadísticas", "All my statistics")}</button></div>`; }
     h = `<div id="pro" data-es="1">${h}</div>`; if (c.dataset.pro !== h || !$("pro")) { c.innerHTML = h; c.dataset.pro = h; }
   }
   // ---------- traer mis partidas ----------
