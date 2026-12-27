@@ -1,0 +1,18 @@
+name: Repeticion
+on:
+  push:
+    branches: [repeticion]
+permissions:
+  contents: write
+jobs:
+  lee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - run: cd repe && gradle -q installDist
+      - run: python3 repe/saca.py
+      - run: |
+          git config user.name escuadra; git config user.email escuadra@users.noreply.github.com; git add -f repe/sale; git commit -qm "Datos de la prueba [skip ci]"; git push -q
