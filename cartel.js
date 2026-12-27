@@ -6,7 +6,7 @@
   const EN = !!window.idioma?.en, T = (es, en) => EN ? en : es, W = 1600, H = 900, F = "Grenze, Georgia, serif", G = '"Grenze Gotisch", Grenze, serif';
   document.head.insertAdjacentHTML("beforeend", `<style>#cart{border:0;border-radius:16px;background:var(--panel);color:var(--text);padding:14px;width:min(1000px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}#cart::backdrop{background:#0b0412dd}#cart img{display:block;width:100%;height:auto;border-radius:8px;aspect-ratio:16/9;background:#160d18}#cart .bar{margin:12px 0 0}</style>`);
   // Parejas que se ven bien frente a frente: el de la izquierda y el de la derecha, con su color.
-  const PAR = [["juggernaut", "axe", "#ff7a3c", "#8a1f14"], ["phantom_assassin", "sven", "#5fb8ff", "#173a80"], ["drow_ranger", "legion_commander", "#ffc94d", "#7a3a0c"], ["templar_assassin", "dragon_knight", "#ff6a8c", "#6d1440"], ["windrunner", "antimage", "#b07aff", "#3d1a80"], ["crystal_maiden", "lina", "#ff8a4a", "#1d3c86"], ["mirana", "wraith_king", "#6fe0a8", "#0f4a4a"], ["invoker", "queenofpain", "#ffb347", "#5a1660"]];
+  const PAR = [["juggernaut", "axe", "#ff7a3c", "#8a1f14"], ["phantom_assassin", "sven", "#5fb8ff", "#173a80"], ["drow_ranger", "legion_commander", "#ffc94d", "#7a3a0c"], ["templar_assassin", "dragon_knight", "#ff6a8c", "#6d1440"], ["windrunner", "antimage", "#b07aff", "#3d1a80"], ["crystal_maiden", "lina", "#ff8a4a", "#1d3c86"], ["mirana", "skeleton_king", "#6fe0a8", "#0f4a4a"], ["invoker", "queenofpain", "#ffb347", "#5a1660"]];
   const foto = s => new Promise(si => { const i = new Image(), t = setTimeout(() => si(null), 7000); i.onload = () => { clearTimeout(t); si(i); }; i.onerror = () => { clearTimeout(t); si(null); }; i.src = "/api/heroe/" + s; });
   const premios5 = v => { if (!v.ins && !v.pase) return null; const n = v.ins || v.parts.length, q = Math.floor(n * 5 * (window.monedas?.E?.pase || 100) * (100 - (v.pct ?? 10)) / 100); return (v.rep || [50, 30, 20]).map(p => Math.floor(Math.floor(q * p / 100) / 5)); };
 
@@ -22,7 +22,7 @@
     const pon = (f, izq) => {
       if (!f) return; const q = 120, z = document.createElement("canvas"), y = z.getContext("2d", {willReadFrequently: true}); z.width = z.height = q; y.drawImage(f, 0, 0, q, q); const d = y.getImageData(0, 0, q, q).data; let x0 = q, y0 = q, x1 = 0, y1 = 0;
       for (let i = 0; i < q * q; i++) if (d[i * 4 + 3] > 40) { const X = i % q, Y = i / q | 0; x0 = Math.min(x0, X); x1 = Math.max(x1, X + 1); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y + 1); } if (x1 <= x0) { x0 = y0 = 0; x1 = y1 = q; }
-      const fx = x0 / q * f.width, fy = y0 / q * f.height, fw = (x1 - x0) / q * f.width, fh = (y1 - y0) / q * f.height, e = Math.min(840 / fh, 760 / fw), w = fw * e, h = fh * e, cx = izq ? 265 : W - 265;
+      const fx = x0 / q * f.width, fy = y0 / q * f.height, fw = (x1 - x0) / q * f.width, fh = (y1 - y0) / q * f.height, e = Math.min(840 / fh, 960 / fw), w = fw * e, h = fh * e, cx = izq ? 265 : W - 265;
       x.save(); x.shadowColor = "#000d"; x.shadowBlur = 50; x.shadowOffsetY = 20; x.drawImage(f, fx, fy, fw, fh, cx - w / 2, 890 - h, w, h); x.restore();
     }; pon(f1, true); pon(f2, false);
     // Sombra en el centro y abajo, para que las letras se lean en un teléfono.
