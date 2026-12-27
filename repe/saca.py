@@ -16,6 +16,7 @@ for m in l:
     if b[:3] == b"BZh": open("r.dem", "wb").write(bz2.decompress(b))
     elif b[:4] == b"\x28\xb5\x2f\xfd": subprocess.run(["zstd", "-q", "-d", "-f", "r.x", "-o", "r.dem"])
     elif b[:8] == b"PBDEMS2\0": open("r.dem", "wb").write(b)
-    else: print(b[:300]); continue t2 = time.time(); print("MB", len(b) >> 20, "baja", round(t1 - t), "abre", round(t2 - t1), flush=True)
+    else: print(b[:300]); continue
+    t2 = time.time(); print("MB", len(b) >> 20, "baja", round(t1 - t), "abre", round(t2 - t1), flush=True)
     r = subprocess.run(["repe/build/install/repe/bin/repe", os.path.abspath("r.dem"), os.path.abspath("repe/sale/%d" % m), "3299" if m == 9172023528 else "600", "0"], capture_output=True, text=True); print(r.stdout[-600:], r.stderr[-1800:], "lee", round(time.time() - t2), flush=True); van += r.returncode == 0
     if van >= 5: break
