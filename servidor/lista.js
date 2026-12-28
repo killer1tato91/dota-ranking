@@ -13,6 +13,7 @@ import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
 import {Repe} from "./repe.js";
 import {stripe} from "./stripe.js";
+import {Luces} from "./luces.js";
 import {cartel} from "./anuncia.js";   // va después de Repe: envuelve lo que ya hicieron los demás
 
 const ORIGENES = ["https://miescuadra.com", "https://killer1tato91.github.io"];
@@ -21,7 +22,7 @@ const TOPE = 50000, POR_DIA = 15;
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
-export {Vivo, Clips};
+export {Vivo, Clips, Luces};
 export class Lista extends Repe {
   constructor(ctx, env) {
     super(ctx, env);
@@ -107,6 +108,10 @@ const atiende = {
         const yo = de === ORIGENES[0] && req.headers.get("Upgrade") === "websocket" ? await sesion(req, lista) : 0, p = yo && await lista.persona(yo);
         if (!p) return da({error: "sesion"}, 401);
         return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Dif": u.searchParams.has("dif") ? "1" : "0", "X-Maz": u.pathname === "/api/mazmorra" ? "1" : "0"}});
+      }
+      if (u.pathname === "/api/luces") {   // el juego Cinco Luces con amigos, ver luces.js
+        const c = u.searchParams.get("s") || "", yo = /^[a-z0-9]{6}$/.test(c) && de === ORIGENES[0] && req.headers.get("Upgrade") === "websocket" ? await sesion(req, lista) : 0, p = yo && await lista.persona(yo);
+        return p ? env.LUCES.get(env.LUCES.idFromName(c)).fetch("https://luces/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Nueva": u.searchParams.has("n") ? "1" : "0"}}) : da({error: "sesion"}, 401);
       }
       if (u.pathname === "/api/partidas" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0, x = idBien(id) && !(await afuera()).includes(id) && await lista.partidas(id); return x ? da(x) : da({error: "no existe"}, 404); }   // copia propia, ver limpio.js
       // Los dibujos de Steam desde nuestro sitio, solo para poder hacer el video de una pelea en el navegador.
