@@ -25,7 +25,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("22.0.0.0")]
 
 static class App {
-  public const int VERSION = 22;
+  public const int VERSION = 23;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -156,27 +156,36 @@ class Capa : Form {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr d, int x, int y, int w, int a, uint f);
-  public List<string[]> L = new List<string[]>(); public string Clave = "esquina", Def = "1"; Font f; int tam = -1; IntPtr juego; string huella = ""; DateTime arriba;
-  public Capa() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = App.Fondo; DoubleBuffered = true; Ajusta(); }
+  public List<string[]> L = new List<string[]>(); public string Clave = "esquina", Def = "1"; public bool Fija; Font f; int tam = -1, baja; static IntPtr juego; string huella = ""; public static bool Delante;
+  // El color que no se ve: así la ventana puede quedarse quieta sobre el juego sin tapar nada donde no hay tarjeta.
+  static readonly Color Nada = Color.FromArgb(1, 2, 3); [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int e);
+  // Con Dota en pantalla completa exclusiva, cualquier ventana encima hace parpadear la pantalla: ahí no se pone nada.
+  static bool Exclusiva() { try { int e; return SHQueryUserNotificationState(out e) == 0 && e == 3; } catch { return false; } }
+  // Mientras juegas con dos pantallas, todo sale en la que no tiene Dota.
+  public static Screen Otra() { if (!Delante || juego == IntPtr.Zero) return null; string n = Screen.FromHandle(juego).DeviceName; foreach (var x in Screen.AllScreens) if (x.DeviceName != n) return x; return null; }
+  void Anota(string t) { try { string p = Path.Combine(App.Dir, "tarjetas.txt"); if (File.Exists(p) && new FileInfo(p).Length > 100000) File.Delete(p); File.AppendAllText(p, DateTime.Now.ToString("dd HH:mm:ss ") + Clave + " " + t + "\r\n"); } catch { } }
+  public Capa() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Nada; TransparencyKey = Nada; DoubleBuffered = true; Ajusta(); }
   // Tamaño y transparencia, a gusto de cada uno. De fábrica: chicas y al 65 %.
   public static int Num(string k, int d, int a, int b) { int n; return int.TryParse(App.Lee(k, ""), out n) ? Math.Max(a, Math.Min(b, n)) : d; }
   public void Ajusta() { Opacity = Num("ver", 65, 20, 100) / 100.0; int t = Num("tam", 0, 0, 2); if (t == tam) return; tam = t; if (f != null) f.Dispose(); f = new Font("Segoe UI", t == 0 ? 8.5f : t == 1 ? 10f : 11.5f, FontStyle.Bold); Width = App.E(t == 0 ? 215 : t == 1 ? 270 : 330); }
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x20 | 0x80 | 0x8 | 0x80000 | 0x8000000; return c; } }
   public static bool HayDota() { var l = Process.GetProcessesByName("dota2"); foreach (var x in l) x.Dispose(); return l.Length > 0; }
-  public bool DotaDelante() { try { juego = GetForegroundWindow(); uint p; GetWindowThreadProcessId(juego, out p); using (var x = Process.GetProcessById((int)p)) return x.ProcessName.Equals("dota2", StringComparison.OrdinalIgnoreCase); } catch { return false; } }
+  public bool DotaDelante() { return Delante = EsDota(); }
+  static bool EsDota() { try { juego = GetForegroundWindow(); uint p; GetWindowThreadProcessId(juego, out p); using (var x = Process.GetProcessById((int)p)) return x.ProcessName.Equals("dota2", StringComparison.OrdinalIgnoreCase); } catch { return false; } }
+  // Poner, quitar o mover una ventana encima del juego hace que Windows cambie la forma de pintarlo, y en algunas tarjetas de video la pantalla parpadea.
+  // Por eso, con una sola pantalla, la ventana se pone una vez al entrar a Dota y se queda quieta: solo cambia lo que tiene dibujado.
   public void Pon(List<string[]> l, bool ver) {
-    if (!ver || l.Count == 0) { if (Visible) Hide(); huella = ""; return; }
-    // Tocar esta ventana cada segundo puede hacer parpadear el juego en algunas tarjetas de video: si no cambió nada, no se toca. Cada diez segundos se confirma que sigue encima.
-    Rectangle do1 = (juego != IntPtr.Zero ? Screen.FromHandle(juego) : Screen.PrimaryScreen).Bounds; var hu = new StringBuilder(); foreach (var x in l) hu.Append(x[0]).Append(x[1]).Append('\n'); hu.Append(do1).Append(App.Lee(Clave, Def)).Append(Num("ver", 65, 20, 100)).Append(Num("tam", 0, 0, 2)); string h1 = hu.ToString();
-    if (Visible && h1 == huella && DateTime.Now < arriba) return; bool igual = Visible && h1 == huella; huella = h1; arriba = DateTime.Now.AddSeconds(10); if (igual) { try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } return; }
-    Ajusta(); L = l; int h = 0; using (var g = CreateGraphics()) foreach (var x in L) h += Alto(g, x[1]) + 4; Rectangle s = (juego != IntPtr.Zero ? Screen.FromHandle(juego) : Screen.PrimaryScreen).Bounds;
-    string e = App.Lee(Clave, Def); int y = e == "2" || e == "3" ? s.Bottom - h - (int)(s.Height * .3) : s.Top + (int)(s.Height * .08), xx = e == "0" || e == "3" ? s.Left + 14 : s.Right - Width - 14;
-    Bounds = new Rectangle(xx, y, Width, Math.Max(16, h - 4)); if (!Visible) Show(); try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } Invalidate();
+    var otra = Otra(); bool sobre = Delante && otra == null; var pan = otra ?? (juego != IntPtr.Zero ? Screen.FromHandle(juego) : Screen.PrimaryScreen); Rectangle s = pan.Bounds;
+    if (!ver || l.Count == 0 && !(Fija && sobre) || sobre && Exclusiva()) { if (Visible) { Hide(); Anota("fuera"); } huella = ""; return; }
+    var hu = new StringBuilder(); foreach (var x in l) hu.Append(x[0]).Append(x[1]).Append('\n'); hu.Append(s).Append(App.Lee(Clave, Def)).Append(Num("ver", 65, 20, 100)).Append(Num("tam", 0, 0, 2)); string h1 = hu.ToString(); if (Visible && h1 == huella) return; huella = h1;
+    Ajusta(); L = l; int h = 0; using (var g = CreateGraphics()) foreach (var x in L) h += Alto(g, x[1]) + 4; h = Math.Max(16, h - 4); int al = h; if (Fija && sobre) al = Math.Max(h, Visible ? Math.Max(Height, App.E(150)) : App.E(150));
+    string e = App.Lee(Clave, Def); bool abajo = e == "2" || e == "3"; baja = abajo ? al - h : 0; int y = abajo ? s.Bottom - al - (int)(s.Height * .3) : s.Top + (int)(s.Height * .08), xx = e == "0" || e == "3" ? s.Left + 14 : s.Right - Width - 14; var b = new Rectangle(xx, y, Width, al);
+    if (Bounds != b) Bounds = b; if (!Visible) { Show(); try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } Anota("puesta en " + pan.DeviceName + (sobre ? ", encima de Dota" : Delante ? ", en la otra pantalla" : "")); } Invalidate();
   }
   int Alto(Graphics g, string t) { return (int)Math.Ceiling(g.MeasureString(t, f, Width - App.E(20)).Height) + App.E(tam == 0 ? 7 : 12); }
   protected override void OnPaint(PaintEventArgs e) {
-    var g = e.Graphics; int y = 0; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+    var g = e.Graphics; int y = baja; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
     foreach (var x in L) { int h = Alto(g, x[1]); using (var b = new SolidBrush(App.Panel)) g.FillRectangle(b, 0, y, Width, h); using (var b = new SolidBrush(x[0] == "2" ? App.Oro : x[0] == "1" ? App.Rojo : App.Verde)) g.FillRectangle(b, 0, y, App.E(3), h); using (var b = new SolidBrush(App.Letra)) g.DrawString(x[1], f, b, new RectangleF(App.E(11), y + App.E(tam == 0 ? 3 : 6), Width - App.E(18), h)); y += h + 4; }
   }
 }
@@ -187,12 +196,16 @@ class Tostada : Form {
   readonly string nom, txt, sub; readonly Action al; Image foto; readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 15 }; float k; int quedan; bool sale, encima, cruz; readonly Font f1 = new Font("Segoe UI", 11.5f, FontStyle.Bold), f2 = new Font("Segoe UI", 10f), f3 = new Font("Segoe UI", 8.5f);
   public Tostada(string nombre, string subt, string texto, string id, Action abre, int seg = 9) {
     nom = nombre; sub = subt; txt = texto; al = abre; quedan = seg * 1000; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None; BackColor = App.Fondo; DoubleBuffered = true; Cursor = Cursors.Hand; Size = new Size(App.E(350), App.E(104)); Text = "Aviso de La Escuadra";
-    while (todas.Count > 2) todas[0].Fin(); todas.Add(this); Pon(); t.Tick += delegate { Paso(); }; if (id != "") Foto(id);
+    t.Tick += delegate { Paso(); }; if (id != "") Foto(id);
   }
+  // Mientras juegas, un aviso sale en la otra pantalla. Si solo hay una, espera a que salgas de Dota.
+  static readonly List<Tostada> cola = new List<Tostada>(); Screen donde;
+  public void Sale() { donde = Capa.Otra(); if (Capa.Delante && donde == null) { while (cola.Count > 2) { cola[0].Dispose(); cola.RemoveAt(0); } cola.Add(this); return; } while (todas.Count > 2) todas[0].Fin(); todas.Add(this); Pon(); Show(); }
+  public static void Pendientes() { if (Capa.Delante || cola.Count == 0) return; var x = cola.ToArray(); cola.Clear(); foreach (var y in x) y.Sale(); }
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x80 | 0x8 | 0x8000000; c.ClassStyle |= 0x20000; return c; } }
   protected override void OnShown(EventArgs e) { base.OnShown(e); t.Start(); if (todas.Count > 0 && todas[todas.Count - 1] == this) Suena(); }
-  void Pon() { var a = Screen.PrimaryScreen.WorkingArea; int y = a.Bottom - App.E(12); for (int i = todas.Count - 1; i >= 0 && todas[i] != this; i--) y -= todas[i].Height + App.E(8); float s = 1 - (1 - k) * (1 - k) * (1 - k); Location = new Point(a.Right - Width - App.E(12), y - Height + (int)((1 - s) * (Height + App.E(30)))); Opacity = Math.Min(1, .15 + s); }
+  void Pon() { var a = (donde ?? Screen.PrimaryScreen).WorkingArea; int y = a.Bottom - App.E(12); for (int i = todas.Count - 1; i >= 0 && todas[i] != this; i--) y -= todas[i].Height + App.E(8); float s = 1 - (1 - k) * (1 - k) * (1 - k); Location = new Point(a.Right - Width - App.E(12), y - Height + (int)((1 - s) * (Height + App.E(30)))); Opacity = Math.Min(1, .15 + s); }
   void Paso() { if (sale) { k -= .09f; if (k <= 0) { Fin(); return; } } else { if (k < 1) k = Math.Min(1, k + .06f); if (!encima && (quedan -= 15) <= 0) sale = true; } Pon(); }
   void Fin() { t.Stop(); todas.Remove(this); if (!IsDisposed) { Close(); Dispose(); } }
   Rectangle X { get { return new Rectangle(Width - App.E(30), App.E(4), App.E(26), App.E(26)); } }
@@ -677,7 +690,7 @@ class Elige {
   public void Tic(Grabadora gr, bool delante) {
     if (Environment.GetEnvironmentVariable("ESCUADRA_ELIGE") != null) delante = true; string f = gr.Fase.Replace("DOTA_GAMERULES_STATE_", ""); bool vivo = Activo && (DateTime.Now - gr.Oido).TotalSeconds < 30, elige = vivo && f == "HERO_SELECTION", sala = vivo && (elige || f == "STRATEGY_TIME" || f == "TEAM_SHOWCASE" || f == "WAIT_FOR_MAP_TO_LOAD"), pre = vivo && (f == "PRE_GAME" || f == "GAME_IN_PROGRESS" && gr.Segundo < 45);
     if (!sala && !pre) { if (firma != "" || mano != null) { firma = ""; ya = new int[10]; antes = new int[10]; mano = null; l = new List<string[]>(); } bool mu = DateTime.Now < muestra; capa.Pon(mu ? new List<string[]> { new[] { "2", App.T("Aquí salen los héroes que te convienen", "Heroes that suit you show here") } } : l, mu); return; }
-    if (App.Llave == "") return; Trae(); if (sala && delante && T != null && !lee && DateTime.Now > otra) { otra = DateTime.Now.AddSeconds(1.8); Mira(); }
+    if (App.Llave == "") return; Trae(); if (sala && delante && T != null && !lee && DateTime.Now > otra) { otra = DateTime.Now.AddSeconds(3); Mira(); }
     bool ra = gr.Equipo == "radiant", di = gr.Equipo == "dire"; string e = mano != null ? string.Join(",", Array.ConvertAll(mano, x => x.ToString())) : ra ? Une(ya, 5) : di ? Une(ya, 0) : "", a = ra ? Une(ya, 0) : di ? Une(ya, 5) : ""; int yo = gr.Heroe; string q = e + "|" + a + "|" + yo;
     if (q != firma && !pide && e != "") {
       firma = q; pide = true; dice("heroes:" + e + "|" + yo); string ll = App.Llave, u = "/api/app/heroe?e=" + e + "&a=" + a + "&y=" + yo + "&r=" + App.Lee("rol", "0") + (App.En ? "&en=1" : "");
@@ -695,7 +708,7 @@ class Tinta : ProfessionalColorTable {
 }
 
 class Ventana : Marco {
-  readonly NotifyIcon icono = new NotifyIcon(); readonly Capa capa = new Capa(); readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 1000 };
+  readonly NotifyIcon icono = new NotifyIcon(); readonly Capa capa = new Capa { Fija = true }; readonly System.Windows.Forms.Timer reloj = new System.Windows.Forms.Timer { Interval = 1000 };
   readonly Label estado; readonly Button conecta, dota; readonly CheckBox inicio; readonly ComboBox esquina;
   bool oculta = true, salir, pidiendo; Pagina pag; string reloj1 = ""; DateTime finReloj; int seg, proxima, ult = -1, fallos; string codigo = "", cuenta = "", destino = "", version = ""; DateTime finCodigo; List<string[]> datos = new List<string[]>(), sueltos = new List<string[]>(); DateTime finSueltos, finNuevo, finPrueba; string firma = ""; bool dotaDelante;
   static string T(string a, string b) { return App.T(a, b); }
@@ -717,7 +730,7 @@ class Ventana : Marco {
     var _ = Handle; Pinta(null); reloj.Tick += delegate { Tic(); }; modalReloj.Tick += delegate { Empuja(); }; gr = new Grabadora(this, Guardado); el = new Elige(this, m1 => { if (pag != null && !pag.IsDisposed) pag.Di(m1); }); if (Grabadora.Oir || Environment.GetEnvironmentVariable("ESCUADRA_DOTA") != null) gr.Pon(true); reloj.Start(); Puente.Abre(); if (App.Llave != "") App.PonDota(); var oye = new Thread(Escucha); oye.IsBackground = true; oye.Start();
     if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ESCUADRA_ENTRA"))) BeginInvoke((Action)Entra);
     if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "1") BeginInvoke((Action)Ajustes); if (Environment.GetEnvironmentVariable("ESCUADRA_CARTEL") == "2") BeginInvoke((Action)Dota);
-    if (Environment.GetEnvironmentVariable("ESCUADRA_AVISO") == "1") BeginInvoke((Action)(() => { new Tostada("Killer", T("te escribió un mensaje", "sent you a message"), T("Entra, que nos falta uno para la ranked. Ya estamos en el canal de voz.", "Come in, we need one more for ranked. We are already in the voice channel."), "1103884583", null, 90).Show(); }));
+    if (Environment.GetEnvironmentVariable("ESCUADRA_AVISO") == "1") BeginInvoke((Action)(() => { new Tostada("Killer", T("te escribió un mensaje", "sent you a message"), T("Entra, que nos falta uno para la ranked. Ya estamos en el canal de voz.", "Come in, we need one more for ranked. We are already in the voice channel."), "1103884583", null, 90).Sale(); }));
   }
   // Una conexión abierta con la página: cuando hay algo nuevo para ti, avisa y se pide en ese momento.
   void Escucha() {
@@ -735,7 +748,7 @@ class Ventana : Marco {
   void Aviso(string[] x) {
     if (pag != null && !pag.IsDisposed && pag.Visible && Form.ActiveForm == pag) return;   // ya lo está viendo en la página
     var m = Regex.Match(x[2], "^pm(\\d{1,10})$"); string u = Regex.IsMatch(x[2], "^\\w{1,20}$") ? "#" + x[2] : ""; Action abre = delegate { Ve(u); };
-    if (m.Success) new Tostada(Regex.Replace(x[0], "^(Mensaje de|Message from) ", ""), T("te escribió un mensaje", "sent you a message"), x[1], m.Groups[1].Value, abre).Show(); else new Tostada(x[0], "La Escuadra", x[1], "", abre).Show();
+    if (m.Success) new Tostada(Regex.Replace(x[0], "^(Mensaje de|Message from) ", ""), T("te escribió un mensaje", "sent you a message"), x[1], m.Groups[1].Value, abre).Sale(); else new Tostada(x[0], "La Escuadra", x[1], "", abre).Sale();
   }
   static bool Seguro(Func<bool> f) { try { return f(); } catch { return false; } }
   X Pon<X>(X c, int x, int y, int w, int h) where X : Control { c.SetBounds(App.E(x), App.E(y) + Alto, App.E(w), App.E(h)); if (c is Label && c.BackColor == BackColor) c.BackColor = Color.Transparent; Controls.Add(c); return c; }
@@ -753,7 +766,7 @@ class Ventana : Marco {
     if (Regex.IsMatch(m, "^rival:(\\d{1,3}(,\\d{1,3}){0,4})?$")) { el.Corrige(m.Substring(6)); return; }
     if (m == "modal:ok") { modal = ""; return; } if (m == "dota") { Dota(); return; } var aj = Regex.Match(m, "^pon:(sobre|avisa|nuevo|inicio|esquina|tam|ver|graba|ven|cal|son|elige|esqh|rol)=(\\d{1,3})$"); if (aj.Success) { Cambia(aj.Groups[1].Value, int.Parse(aj.Groups[2].Value)); return; }
     if (m == "clips") { Clips(); return; } if (m == "clips:carpeta") { try { Directory.CreateDirectory(Grabadora.Carpeta); Process.Start("explorer.exe", "\"" + Grabadora.Carpeta + "\""); } catch { } return; } if (m.StartsWith("clips:borra:", StringComparison.Ordinal) && Grabadora.Nombre.IsMatch(m.Substring(12))) { try { File.Delete(Path.Combine(Grabadora.Carpeta, m.Substring(12))); } catch { } Clips(); return; }
-    if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza(false); else if (m == "reinicia") Reinicia(); else if (m == "entrar") Entra(); else if (m.StartsWith("bajado:", StringComparison.Ordinal)) { string f = m.Substring(7); if (File.Exists(f)) new Tostada(T("Descarga lista", "Download ready"), "La Escuadra", Path.GetFileName(f), "", delegate { try { Process.Start("explorer.exe", "/select,\"" + f + "\""); } catch { } }).Show(); } else if (Regex.IsMatch(m, "^quedan:\\d{1,2}$")) { libres = int.Parse(m.Substring(7)); pag.Quedan(libres); }
+    if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza(false); else if (m == "reinicia") Reinicia(); else if (m == "entrar") Entra(); else if (m.StartsWith("bajado:", StringComparison.Ordinal)) { string f = m.Substring(7); if (File.Exists(f)) new Tostada(T("Descarga lista", "Download ready"), "La Escuadra", Path.GetFileName(f), "", delegate { try { Process.Start("explorer.exe", "/select,\"" + f + "\""); } catch { } }).Sale(); } else if (Regex.IsMatch(m, "^quedan:\\d{1,2}$")) { libres = int.Parse(m.Substring(7)); pag.Quedan(libres); }
     else if (m == "cierra") { if (App.Lee("dicho", "") == "") { App.Pon("dicho", "1"); Globo(T("Sigo aquí", "Still here"), T("La Escuadra queda junto al reloj para avisarte.", "La Escuadra stays next to the clock to notify you."), ""); } }
     else if (Regex.IsMatch(m, "^enlaza:\\d{1,12}$")) { string id = m.Substring(7); if ((App.Llave == "" || App.Lee("cuenta", "") != id) && codigo == "") { var b = new byte[20]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); codigo = Hex(b); cuenta = id; finCodigo = DateTime.Now.AddMinutes(2); proxima = seg + 3; string h; using (var s = SHA256.Create()) h = Hex(s.ComputeHash(Encoding.UTF8.GetBytes(codigo))).Substring(0, 40); pag.Di("h:" + h); } }
     else if (m.StartsWith("reloj:", StringComparison.Ordinal)) { reloj1 = m.Substring(6); finReloj = DateTime.Now.AddSeconds(5); if (pag != null) pag.Reloj = DateTime.Now.AddMinutes(2); }
@@ -806,7 +819,7 @@ class Ventana : Marco {
   }
   // Un ajuste cambiado en el cartel. Solo se aceptan estos nombres y valores.
   Elige el; Grabadora gr; void Clips() { if (pag != null && !pag.IsDisposed) pag.Di("clips:" + Grabadora.Lista()); }
-  void Guardado(string n, string c) { Clips(); new Tostada(c == "as" ? T("Pelea de support", "Support fight") : c == "mf" ? T("Clip para reírse", "A clip to laugh at") : c == "5" ? "Rampage" : c == "4" ? "Ultra kill" : T("Triple baja", "Triple kill"), "La Escuadra", T("Tu jugada quedó grabada. Pulsa para verla.", "Your play was recorded. Press to watch it."), "", delegate { Ve("#clips"); }).Show(); }
+  void Guardado(string n, string c) { Clips(); new Tostada(c == "as" ? T("Pelea de support", "Support fight") : c == "mf" ? T("Clip para reírse", "A clip to laugh at") : c == "5" ? "Rampage" : c == "4" ? "Ultra kill" : T("Triple baja", "Triple kill"), "La Escuadra", T("Tu jugada quedó grabada. Pulsa para verla.", "Your play was recorded. Press to watch it."), "", delegate { Ve("#clips"); }).Sale(); }
   void Cambia(string k, int v) {
     if (k == "graba") { if (v > 1) return; App.Pon("graba", v.ToString()); gr.Pon(Grabadora.Oir); Clips(); return; }
     if (k == "son") { if (v > 1) return; App.Pon("son", v.ToString()); if (v == 0) gr.Calla(); return; }
@@ -820,12 +833,12 @@ class Ventana : Marco {
   }
   void Dota() {
     bool si = App.PonDota(); if (si) try { Clipboard.SetText("-gamestateintegration"); } catch { }
-    string q = si ? "ok" : App.Llave == "" ? "sin" : "no"; Modal("dota:" + q, delegate { new Tostada("Dota 2", "La Escuadra", si ? T("En Steam, propiedades de Dota 2, opciones de lanzamiento: -gamestateintegration", "In Steam, Dota 2 properties, launch options: -gamestateintegration") : q == "sin" ? T("Primero entra con Steam en la app.", "Sign in with Steam in the app first.") : T("No encontré Dota 2 en esta PC.", "Dota 2 was not found on this PC."), "", delegate { Muestra(); }).Show(); });
+    string q = si ? "ok" : App.Llave == "" ? "sin" : "no"; Modal("dota:" + q, delegate { new Tostada("Dota 2", "La Escuadra", si ? T("En Steam, propiedades de Dota 2, opciones de lanzamiento: -gamestateintegration", "In Steam, Dota 2 properties, launch options: -gamestateintegration") : q == "sin" ? T("Primero entra con Steam en la app.", "Sign in with Steam in the app first.") : T("No encontré Dota 2 en esta PC.", "Dota 2 was not found on this PC."), "", delegate { Muestra(); }).Sale(); });
   }
 
   void Tic() {
     seg++; if (codigo != "" && DateTime.Now > finCodigo) { codigo = ""; Pinta(null); }
-    bool d = Seguro(() => capa.DotaDelante()); if (d && !dotaDelante && proxima > seg + 12) proxima = seg; dotaDelante = d;
+    bool d = Seguro(() => capa.DotaDelante()); if (d && !dotaDelante && proxima > seg + 12) proxima = seg; dotaDelante = d; Tostada.Pendientes();
     Capas(); el.Tic(gr, dotaDelante);
     if (seg >= proxima && !pidiendo && (codigo != "" || App.Llave != "")) { pidiendo = true; string co = codigo, ll = App.Llave; int n = ult; ThreadPool.QueueUserWorkItem(delegate { string r = null; int mal = 0; try { r = co != "" ? App.Pide("/api/app", "X-Codigo", co) : App.Pide("/api/app?n=" + n + (App.En ? "&en=1" : ""), "X-Llave", ll); } catch (WebException e) { var h = e.Response as HttpWebResponse; mal = h == null ? 1 : (int)h.StatusCode; } catch { mal = 1; } try { BeginInvoke((Action)(() => Llega(co != "", r, mal))); } catch { } }); }
   }
@@ -851,7 +864,7 @@ class Ventana : Marco {
     var nuevos = new List<string[]>(); if (d.TryGetValue("av", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; nuevos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]), Convert.ToString(y[2]) }); }
     ult = N(d, "ult"); Pinta(d);
     if (nuevos.Count > 0 && App.Lee("avisa", "1") == "1") { if (dotaDelante) { sueltos.Clear(); foreach (var x in nuevos) sueltos.Add(new[] { "2", x[0] + "\n" + x[1] }); finSueltos = DateTime.Now.AddSeconds(14); } else foreach (var x in nuevos) Aviso(x); } if (otra) { otra = false; proxima = seg + 1; }
-    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); new Tostada(T("Hay una actualización", "Update available"), "La Escuadra", T("Pulsa aquí para descargarla dentro de la app.", "Press here to download it inside the app."), "", delegate { Muestra(); }).Show(); }
+    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); new Tostada(T("Hay una actualización", "Update available"), "La Escuadra", T("Pulsa aquí para descargarla dentro de la app.", "Press here to download it inside the app."), "", delegate { Muestra(); }).Sale(); }
   }
   void Pinta(Dictionary<string, object> d) {
     bool si = App.Llave != ""; conecta.Visible = !si; dota.Visible = si;
