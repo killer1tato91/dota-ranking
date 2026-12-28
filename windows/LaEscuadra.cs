@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("24.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("25.0.0.0")]
 
 static class App {
-  public const int VERSION = 24;
+  public const int VERSION = 25;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -198,10 +198,10 @@ class Tostada : Form {
     nom = nombre; sub = subt; txt = texto; al = abre; quedan = seg * 1000; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None; BackColor = App.Fondo; DoubleBuffered = true; Cursor = Cursors.Hand; Size = new Size(App.E(350), App.E(104)); Text = "Aviso de La Escuadra";
     t.Tick += delegate { Paso(); }; if (id != "") Foto(id);
   }
-  // Mientras juegas, un aviso sale en la otra pantalla. Si solo hay una, espera a que salgas de Dota.
+  // Mientras juegas, un aviso sale en la otra pantalla y cuando la pelea ya pasó. Si solo hay una, espera a que salgas de Dota.
   static readonly List<Tostada> cola = new List<Tostada>(); Screen donde;
-  public void Sale(bool espera = false) { donde = Capa.Otra(); if (Capa.Delante && (espera || donde == null)) { while (cola.Count > 2) { cola[0].Dispose(); cola.RemoveAt(0); } cola.Add(this); return; } while (todas.Count > 2) todas[0].Fin(); todas.Add(this); Pon(); Show(); }
-  public static void Pendientes() { if (Capa.Delante || cola.Count == 0) return; var x = cola.ToArray(); cola.Clear(); foreach (var y in x) y.Sale(); }
+  public void Sale() { donde = Capa.Otra(); if (Capa.Delante && (donde == null || !Grabadora.Calma)) { while (cola.Count > 2) { cola[0].Dispose(); cola.RemoveAt(0); } cola.Add(this); return; } while (todas.Count > 2) todas[0].Fin(); todas.Add(this); Pon(); Show(); }
+  public static void Pendientes() { if (cola.Count == 0 || Capa.Delante && (!Grabadora.Calma || Capa.Otra() == null)) return; var x = cola.ToArray(); cola.Clear(); foreach (var y in x) y.Sale(); }
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x80 | 0x8 | 0x8000000; c.ClassStyle |= 0x20000; return c; } }
   protected override void OnShown(EventArgs e) { base.OnShown(e); t.Start(); if (todas.Count > 0 && todas[todas.Count - 1] == this) Suena(); }
@@ -433,6 +433,8 @@ class Grabadora {
   readonly List<DateTime> B = new List<DateTime>(), M = new List<DateTime>(), S = new List<DateTime>();
   public string Dice = "", Fase = "", Equipo = ""; public int Heroe, Segundo = int.MinValue; public DateTime Oido = DateTime.MinValue;
   // Se oye a Dota para grabar, para que te vean o para recomendar héroe. Grabar solo se graba con las dos primeras.
+  // Hay calma cuando llevas 20 segundos sin matar, morir ni asistir.
+  static DateTime pelea = DateTime.MinValue; public static bool Calma { get { return (DateTime.Now - pelea).TotalSeconds > 20; } }
   public static bool Oir { get { return App.Lee("graba", "0") == "1" || Ven || Elige.Activo; } } static bool Quiere { get { return App.Lee("graba", "0") == "1" || Ven || Environment.GetEnvironmentVariable("ESCUADRA_DOTA") != null && Environment.GetEnvironmentVariable("ESCUADRA_ELIGE") == null; } }
   public Grabadora(Control c, Action<string, string> a) { ui = c; hecho = a; reloj.Tick += delegate { Tic(); }; }
   static string Cfg() { string c = App.Dota(); return c == null ? null : Path.Combine(c, "gamestate_integration", "gamestate_integration_escuadra_clips.cfg"); }
@@ -462,7 +464,7 @@ class Grabadora {
     antes = !ju && p != null && p.ContainsKey("steamid") && Regex.IsMatch(Convert.ToString(e), "_(WAIT_FOR_MAP_TO_LOAD|WAIT_FOR_PLAYERS_TO_LOAD|HERO_SELECTION|STRATEGY_TIME|TEAM_SHOWCASE|PRE_GAME)$");   // se empieza a grabar mientras carga: así, si la pantalla salta, no es jugando
     if (!ju) { if (jugando) Apunta("fin de partida"); jugando = false; return; } bool entra = !jugando;
     object id; string pa = m.TryGetValue("matchid", out id) ? Regex.Replace(Convert.ToString(id), "\\D", "") : "0"; if (pa == "" || pa.Length > 12) pa = "0"; if (pa != partida || !jugando) { if (pa != partida) { bajas = muertes = asist = -1; B.Clear(); M.Clear(); S.Clear(); } partida = pa; } jugando = true; if (entra && va) Emite(); int h = N(D(d, "hero"), "id"); if (h > 0 && h < 1000) heroe = h;
-    int k = N(p, "kills"), q = N(p, "deaths"); if (bajas >= 0 && k > bajas) for (int i = bajas; i < k; i++) B.Add(DateTime.Now); if (muertes >= 0 && q > muertes) M.Add(DateTime.Now); int z = N(p, "assists"); if (asist >= 0 && z > asist) for (int i = asist; i < z; i++) S.Add(DateTime.Now); if (z >= 0) asist = z; if (k >= 0) bajas = k; if (q >= 0) muertes = q;
+    int k = N(p, "kills"), q = N(p, "deaths"); if (bajas >= 0 && k != bajas || muertes >= 0 && q != muertes || asist >= 0 && N(p, "assists") != asist) pelea = DateTime.Now; if (bajas >= 0 && k > bajas) for (int i = bajas; i < k; i++) B.Add(DateTime.Now); if (muertes >= 0 && q > muertes) M.Add(DateTime.Now); int z = N(p, "assists"); if (asist >= 0 && z > asist) for (int i = asist; i < z; i++) S.Add(DateTime.Now); if (z >= 0) asist = z; if (k >= 0) bajas = k; if (q >= 0) muertes = q;
   }
   void Tic() {
     Oculta(); var a = DateTime.Now; if (jugando && (a - visto).TotalSeconds > 40) jugando = antes = false;
@@ -828,7 +830,7 @@ class Ventana : Marco {
   }
   // Un ajuste cambiado en el cartel. Solo se aceptan estos nombres y valores.
   Elige el; Grabadora gr; void Clips() { if (pag != null && !pag.IsDisposed) pag.Di("clips:" + Grabadora.Lista()); }
-  void Guardado(string n, string c) { Clips(); new Tostada(c == "as" ? T("Pelea de support", "Support fight") : c == "mf" ? T("Clip para reírse", "A clip to laugh at") : c == "5" ? "Rampage" : c == "4" ? "Ultra kill" : T("Triple baja", "Triple kill"), "La Escuadra", T("Tu jugada quedó grabada. Pulsa para verla.", "Your play was recorded. Press to watch it."), "", delegate { Ve("#clips"); }).Sale(true); }
+  void Guardado(string n, string c) { Clips(); new Tostada(c == "as" ? T("Pelea de support", "Support fight") : c == "mf" ? T("Clip para reírse", "A clip to laugh at") : c == "5" ? "Rampage" : c == "4" ? "Ultra kill" : T("Triple baja", "Triple kill"), "La Escuadra", T("Tu jugada quedó grabada. Pulsa para verla.", "Your play was recorded. Press to watch it."), "", delegate { Ve("#clips"); }).Sale(); }
   void Cambia(string k, int v) {
     if (k == "graba") { if (v > 1) return; App.Pon("graba", v.ToString()); gr.Pon(Grabadora.Oir); Clips(); return; }
     if (k == "son") { if (v > 1) return; App.Pon("son", v.ToString()); if (v == 0) gr.Calla(); return; }
