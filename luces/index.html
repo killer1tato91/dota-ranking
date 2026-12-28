@@ -234,7 +234,7 @@ function caido(dt){const p=S.p;S.td+=dt;p.vy+=G*dt;if(p.y<1500){p.x+=p.vx*dt;p.y
   const l=VV.filter(q=>q.g&&!q.agua),c=S.td>1.5&&(VV.includes(S.mira)?S.mira:VV[0]);S.mira=c||null;
   if(S.td>2&&VV.length)di(`Un amigo puede encenderte. Vuelves en ${Math.max(1,Math.ceil(6.5-S.td))}`,.3);
   if(S.td>6.5&&l.length){const q=l.reduce((a,b)=>Math.abs(b.x-p.x)<Math.abs(a.x-p.x)?b:a);revive(q.x,q.y)}}
-function revive(x,y){const p=S.p;S.muerto=0;S.td=0;S.mira=null;S.inv=1.6;Object.assign(p,{x,y,vx:0,vy:0,g:true,rope:null,agua:0,so:null,dj:1,flare:0,ag:null});p.aire=aireM();S.vis=0;A.n(420,880,.4,.22);if(Math.abs(S.cam.x-x)>900){S.cam.x=x;S.cam.y=y-105}luces();RED.pos(1)}
+function revive(x,y){const p=S.p;S.muerto=0;S.td=0;S.mira=null;S.inv=1.6;p.fz=fuerM();Object.assign(p,{x,y,vx:0,vy:0,g:true,rope:null,agua:0,so:null,dj:1,flare:0,ag:null});p.aire=aireM();S.vis=0;A.n(420,880,.4,.22);if(Math.abs(S.cam.x-x)>900){S.cam.x=x;S.cam.y=y-105}luces();RED.pos(1)}
 function tumba(b,vx=0){if(b.down||S.fin)return;const s=S.tr[Math.floor(b.i)];b.down=1;b.x=s.x;b.y=s.y;b.vx=vx;b.vy=-240;b.up=0;b.lost=0;luces();A.n(260,90,.5,.16,"triangle")}
 
 function paso(dt){
@@ -271,8 +271,11 @@ function mueve(p,dt){
   // correr
   const vm=nada?150:p.ag?105:p.push>0?120:V, ac=p.g?(dir?1900:2500):(nada?700:1250), ob=(tira||p.tira||S.lib&&S.lib.t<1||S.pasa>.3||S.fina?0:dir*vm)-(S.vi>0&&!S.cu?S.vi*345:0);
   p.vx+=cl(ob-p.vx,-ac*dt,ac*dt);
-  if(nada){p.vy+=(-(p.y-34-ay)*9-p.vy*3.2)*dt+(p.y-34-ay>50?-300*dt:0);if(S.ag)p.vx+=55*dt;if(p.jb>0&&p.y-34-ay<44){p.vy=-560;p.jb=0;A.r(1500,.25,.25)}p.g=false;
-    if(p.y-58>ay)p.aire-=dt;else p.aire=Math.min(aireM(),p.aire+dt*2);if(p.aire<=0)muere("Te quedaste sin aire")}
+  // Nadar cansa. Sin fuerzas ya no flota: se hunde y se le acaba el aire. En tierra, en una caja o en una liana se recupera.
+  p.fz=Math.min(fuerM(),p.fz??fuerM());if(p.g&&!nada)p.fz=Math.min(fuerM(),p.fz+dt*7);
+  if(nada){const an=p.fz;p.fz=Math.max(0,p.fz-dt);const ago=!p.fz;if(an>4&&p.fz<=4)di("Te estás cansando. Sal del agua",2.6);if(an>0&&ago){di("Sin fuerzas",1.6);A.r(300,.5,.3)}
+    if(ago){p.vy+=(95-p.vy)*Math.min(1,dt*2.6);p.vx*=1-1.6*dt;if(Math.random()<dt*14)polvo(p.x+rnd(-8,8),p.y-60,1,"#cfeff0",26,2)}else p.vy+=(-(p.y-34-ay)*9-p.vy*3.2)*dt+(p.y-34-ay>50?-300*dt:0);if(S.ag)p.vx+=55*dt;if(!ago&&p.jb>0&&p.y-34-ay<44){p.vy=-560;p.jb=0;A.r(1500,.25,.25)}p.g=false;
+    if(p.y-58>ay)p.aire-=dt;else p.aire=Math.min(aireM(),p.aire+dt*2);if(p.aire<=0)muere(p.fz>0?"Te quedaste sin aire":"Te ahogaste")}
   else{p.aire=aireM();p.vy+=G*(p.vy<0&&!K.j?2:1)*dt;if(p.vy>1100)p.vy=1100;
     if(p.g)p.dj=1;if(p.jb>0&&p.co<=0&&p.dj&&S.hab>2&&!p.g){p.jb=0;p.dj=0;p.vy=-590;polvo(p.x,p.y,8,CH[yo].c,90,4);A.n(500,900,.18,.12)}
     if(p.jb>0&&p.co>0&&!tira){p.vy=-SALTO;p.jb=0;p.co=0;p.g=false;polvo(p.x,p.y,4);A.r(700,.1,.1)}}
@@ -586,7 +589,7 @@ const X={
  vie:[{x0:W3+240,x1:W3+1780}],
  rec:[{x:-4880,y:470},{x:-3560,y:270},{x:-1160,y:60},{x:2330,y:330},{x:6130,y:215},{x:14965,y:20},{x:19240,y:80},...de(W2,[{x:1100,y:600},{x:3480,y:470},{x:4400,y:170},{x:5910,y:-90},{x:9120,y:-60}]),...de(W3,[{x:970,y:360},{x:4590,y:-190},{x:6110,y:-640},{x:7900,y:-340},{x:9705,y:-500}])],
  mur:[{x:-3680,k:0},{x:-2520,k:1},{x:21750,k:1},...de(W2,[{x:250,k:2},{x:6350-3650,k:3},{x:4900,k:1}]),...de(W3,[{x:60,k:4},{x:5480,k:5},{x:12300,k:4}])],
- avi:[{x:-4120,t:()=>'Muy alto para un salto'},{x:-3420,t:()=>tA()+' para usar la palanca'},{x:-2150,t:()=>'Algo pesado tendría que quedarse en la losa'},{x:20900,t:()=>"Pon algo pesado sobre la losa. Con "+tA()+" agarras la caja y la halas"},{x:W2+720,t:()=>"Busca la palanca. "+tA()+" para usarla"},{x:W2+1720,t:()=>"La caja flota"},{x:W2+2620,t:()=>"Algo nada ahí abajo. Y le molesta el ruido"},{x:W2+4070,t:()=>"La losa sube el piso mientras tenga peso"},{x:W2+5150,t:()=>"Tu luz despierta los puentes. Duran poco"},{x:W2+6500,t:()=>"Que no te vea. Escóndete detrás de las columnas"},{x:W2+8870,t:()=>"La reja se cierra rápido"},{x:W3+180,t:()=>"Cuando sople, cúbrete"},{x:W3+1880,t:()=>"Mira la sombra del puño"},{x:W3+3170,t:()=>"Salta otra vez en el aire"},{x:W3+5620,t:()=>"Tres cristales, y no esperan"},{x:W3+8980,t:()=>"Dos losas"}],
+ avi:[{x:-4120,t:()=>'Muy alto para un salto'},{x:-3420,t:()=>tA()+' para usar la palanca'},{x:-2150,t:()=>'Algo pesado tendría que quedarse en la losa'},{x:20900,t:()=>"Pon algo pesado sobre la losa. Con "+tA()+" agarras la caja y la halas"},{x:W2+420,t:()=>'Nadar cansa. No te quedes flotando'},{x:W2+720,t:()=>"Busca la palanca. "+tA()+" para usarla"},{x:W2+1720,t:()=>"La caja flota"},{x:W2+2620,t:()=>"Algo nada ahí abajo. Y le molesta el ruido"},{x:W2+4070,t:()=>"La losa sube el piso mientras tenga peso"},{x:W2+5150,t:()=>"Tu luz despierta los puentes. Duran poco"},{x:W2+6500,t:()=>"Que no te vea. Escóndete detrás de las columnas"},{x:W2+8870,t:()=>"La reja se cierra rápido"},{x:W3+180,t:()=>"Cuando sople, cúbrete"},{x:W3+1880,t:()=>"Mira la sombra del puño"},{x:W3+3170,t:()=>"Salta otra vez en el aire"},{x:W3+5620,t:()=>"Tres cristales, y no esperan"},{x:W3+8980,t:()=>"Dos losas"}],
  ziA:[[10640,12880],[W3+3760,W3+5250]], ziG:[[13330,14330],[W3+7060,W3+7430]], ziP:[W3+1930,W3+2880]
 };
 const CUEVAS=[[12960,15470,0],[W3+7010,W3+9960,-450]];
@@ -599,7 +602,7 @@ function montaX(i,x){
   S.pz={x:W2+3500,y:520,vx:0,vy:0,lu:0,lx:0,f:-1};S.sal={st:0,t:2.4,x:0};S.vis=0;S.pu={st:0,t:1.4,x:0,h:1};S.som=null;S.cor=0;S.fina=0;S.gol=0;
   S.hab=LIBRES.filter(q=>q<x).length;S.lib=null;S.ya={};for(const a of X.avi)if(a.x<x-60)S.ya[a.x]=1;S.p.dj=1;S.p.aire=aireM();S.pn=0;
 }
-const aireM=()=>S.hab>1?9:3;
+const aireM=()=>S.hab>1?9:3, fuerM=()=>S.ag?20:S.hab>1?16:10;   // segundos que aguanta bajo el agua, y nadando antes de cansarse
 let rec=new Set();
 function dice(t,s=5.5){const e=$("#frase");e.textContent=t;e.classList.add("on");clearTimeout(dice.q);dice.q=setTimeout(()=>e.classList.remove("on"),s*1000)}
 function rotulo(k){const e=$("#rotulo");e.innerHTML=`<b>${["El bosque","La ciudad hundida","El gigante"][k]}</b>`;e.classList.add("on");clearTimeout(rotulo.q);rotulo.q=setTimeout(()=>e.classList.remove("on"),3600)}
@@ -843,7 +846,8 @@ function pinta(){
   for(const b of S.bots)if(b.down&&!b.lost&&b.x>x0){g.fillStyle="#fff";g.strokeText(CH[b.c].n,b.x,b.y-44);g.fillText(CH[b.c].n,b.x,b.y-44)}
   if(enL()){const l=[];for(const o of OT)if(o.vis&&o.x>x0&&o.x<x1){const t=o.n.length>16?o.n.slice(0,15)+'…':o.n;let y=o.y-(o.down?44:106);while(l.some(q=>Math.abs(q[0]-o.x)<118&&Math.abs(q[1]-y)<17))y-=18;l.push([o.x,y]);g.fillStyle=CH[o.c].c;g.strokeText(t,o.x,y);g.fillText(t,o.x,y)}}
   if(!S.muerto){const y=S.p.y-98;g.fillStyle="#fff";g.beginPath();g.moveTo(S.p.x-6,y);g.lineTo(S.p.x+6,y);g.lineTo(S.p.x,y+8);g.fill();
-    if(S.p.aire<aireM()-.1){g.fillStyle="rgba(4,7,9,.7)";g.fillRect(S.p.x-32,y-15,64,8);g.fillStyle="#9fe0ff";g.fillRect(S.p.x-30,y-13,60*S.p.aire/aireM(),4)}
+    if(S.p.agua&&S.p.fz<fuerM()-1.5&&S.p.fz>0){const k=S.p.fz/fuerM(),t=S.p.fz<4&&Math.sin(S.t*14)>0;g.fillStyle="rgba(4,7,9,.7)";g.fillRect(S.p.x-32,y-15,64,8);g.fillStyle=S.p.fz<4?t?"#ff6a4a":"#ffb08a":"#ffd76a";g.fillRect(S.p.x-30,y-13,60*k,4)}
+    else if(S.p.aire<aireM()-.1){g.fillStyle="rgba(4,7,9,.7)";g.fillRect(S.p.x-32,y-15,64,8);g.fillStyle="#9fe0ff";g.fillRect(S.p.x-30,y-13,60*S.p.aire/aireM(),4)}
     if(S.cu2>0&&S.cu2<1){g.fillStyle='rgba(4,7,9,.7)';g.fillRect(S.p.x-42,y-15,84,9);g.fillStyle='#ffd76a';g.fillRect(S.p.x-40,y-13,80*S.cu2,5)}
     const ba=S.gol||S.cor;if(ba>0&&!S.fina){g.fillStyle='rgba(4,7,9,.7)';g.fillRect(S.p.x-42,y-15,84,9);g.fillStyle='#ffd76a';g.fillRect(S.p.x-40,y-13,80*Math.min(1,ba),5)}
     if(!S.puente.ok&&S.puente.a<1){g.fillStyle="rgba(4,7,9,.7)";g.fillRect(S.p.x-42,y-15,84,9);g.fillStyle="#ffd76a";g.fillRect(S.p.x-40,y-13,80*(1-S.puente.a),5)}}
