@@ -333,6 +333,8 @@ function mundo(dt){
   // la bestia
   if(HO()&&!S.m&&!S.mh&&ad>2790&&ad<5000){const y=suelo(tras(500));EV("bes",tras(730),y>1e8?430:y,0)}
   const m=S.m;
+  // Si adelantó a todos los que siguen en pie, vuelve a ponerse detrás: nunca se va solo.
+  if(m&&HO()&&enL()&&!m.cae&&VV.length&&VV.every(q=>q.x<m.x-260))m.x=Math.min(...VV.map(q=>q.x))-760;
   if(m){const hx=m.x+225,fr=enL()?Math.min(ad,...VV.map(q=>q.x).filter(x=>x>hx-30)):p.x,gap=fr-hx,mio=p.x-hx;
     if(m.cae===2){if(S.tronco&&S.tronco.dio){m.y+=(m.y<suelo(m.x)+260?150:0)*dt;m.j=1;m.t=(m.t||0)+dt;if(m.t>2.4)S.m=null}}
     else if(m.cae){m.vy+=1500*dt;m.y+=m.vy*dt;m.x+=70*dt;if(m.y>1500){S.m=null;S.mh=true;tiembla(18);A.r(90,1.4,.9);di("Se cayó. Respira, pero sigue",2.6)}}
@@ -660,7 +662,8 @@ function pasoX(p,dt){
     else{u.h=1-cl(u.t/.5,0,1);if(u.t<=0){u.st=0;u.t=rnd(.35,.7)}}
     if(pm>P1+10&&u.st!==3&&u.st!==2){u.st=2;u.t=.16;u.x=W3+3088}}if(S.hab<4&&p.x>W3+2976&&u.st)p.x=W3+2976
   // la sombra del final
-  if(HO()&&!S.som&&ad>W3+10170&&ad<W3+13000&&!S.fina)EV('som',tras(640));
+  if(HO()&&!S.som&&ad>W3+10170&&ad<W3+14000&&!S.fina)EV('som',ad>W3+13100?ad-640:tras(640));
+  if(S.som&&HO()&&enL()&&!S.fina&&VV.length&&VV.every(q=>q.x<S.som.x-260))S.som.x=Math.min(...VV.map(q=>q.x))-640;
   if(S.som&&!S.fina){const m=S.som;m.q=Math.max(0,m.q-dt);const fr=enL()?Math.min(ad,...VV.map(q=>q.x).filter(x=>x>m.x)):p.x,g2=fr-m.x,gm=p.x-m.x;if(VV.some(q=>q.flare>.5&&q.x-m.x<430)&&m.q<=0){m.q=1.1;A.n(300,120,.6,.25,"sawtooth")}
     if(ad>W3+13250&&(!enL()||fr>W3+13050))m.x+=(fr-430-m.x)*dt*1.2;else m.x+=(!hayV()?90:m.q>0?60:g2>620?345:g2<190?238:272)*dt;A.pon("m",.55);if(gm<34&&!S.muerto)muere("La sombra te alcanzó");for(const b of S.bots)if(!b.down&&S.tr[Math.floor(b.i)].x<m.x)tumba(b,120)}
   // se libera uno
