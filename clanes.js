@@ -28,8 +28,8 @@
   };
   const hoja0 = drawSheet; drawSheet = function () { hoja0(); const s = $("sheet"), m = s.querySelector("[data-set=m]"); m?.closest("label")?.remove(); const c = de.get(+sheetId), h = s.querySelector(".hd h2"); if (c && h && !h.querySelector(".tg")) h.insertAdjacentHTML("afterbegin", `<span class="tg">[${nom(c.t)}]</span>`); };
   $("openg").textContent = T("Clanes", "Clans"); $("openg").dataset.es = "1"; $("openg").dataset.v = "clanes"; $("openg").removeAttribute("id"); $("addg").remove();
-  VIEWS.clanes = T("Clanes", "Clans"); VIEWS.mazm = T("Mazmorra", "Dungeon");
-  document.addEventListener("click", e => { if (e.target.closest?.("[data-v=mazm]")) { e.preventDefault(); e.stopPropagation(); location.href = "/mazmorra/"; } }, true);
+  VIEWS.clanes = T("Clanes", "Clans"); VIEWS.mazm = T("Mazmorra", "Dungeon"); VIEWS.luces = "Cinco Luces";
+  document.addEventListener("click", e => { const v = e.target.closest?.("[data-v=mazm],[data-v=luces]"); if (v) { e.preventDefault(); e.stopPropagation(); location.href = v.dataset.v === "luces" ? "/luces/" : "/combate/"; } }, true);
   // ---------- la pantalla ----------
   const queda = f => { const h = Math.max(0, f - Date.now()) / 36e5; return h < 48 ? `${Math.ceil(h)} h` : T(`${Math.round(h / 24)} días`, `${Math.round(h / 24)} days`); };
   const filaC = (c, i) => `<li class="${mio?.id === c.id ? "yo" : ""}"><span class="q">${i + 1}</span>${img(c.id)}<span><b><span class="tg">[${nom(c.t)}]</span>${nom(c.n)}</b><span class="dim">${T(`${c.m.length} de ${D.tope}. ${c.c} de 4 contratos. ${c.a ? "Abierto" : "Con permiso del jefe"}`, `${c.m.length} of ${D.tope}. ${c.c} of 4 contracts. ${c.a ? "Open" : "Leader approves"}`)}</span></span><span class="d"><b>${num(c.p)}</b>${mio || !miId() ? "" : pido.includes(c.id) ? `<span class="dim">${T("Pedido", "Requested")}</span>` : c.m.length >= D.tope ? "" : `<button class="go2" data-cle="${c.id}">${c.a ? T("Entrar", "Join") : T("Pedir entrar", "Ask to join")}</button>`}${L.nivel() ? `<button data-clb="${c.id}">${seguro === "b" + c.id ? T("¿Seguro?", "Sure?") : T("Cerrar", "Close")}</button>` : ""}</span></li>`;

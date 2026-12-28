@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex,nofollow"><title>Prueba de combate, La Escuadra</title><link rel="icon" href="../icono.svg"><link rel="stylesheet" href="../mazmorra/letras.css">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex,nofollow"><title>La Mazmorra, La Escuadra</title><link rel="icon" href="../icono.svg"><link rel="stylesheet" href="../mazmorra/letras.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#050308;color:#f3eaf6;font:500 19px/1.4 Grenze,Georgia,serif;touch-action:none;user-select:none;-webkit-user-select:none}canvas{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}[hidden]{display:none!important}
 button{font:700 19px/1.2 Grenze,Georgia,serif;color:#331a3c;background:#f3b83f;border:0;border-radius:10px;min-height:46px;padding:10px 24px;cursor:pointer}button:hover{background:#ffcf66}button:focus-visible{outline:3px solid #fff;outline-offset:2px}.sec{background:#2a1838;color:#f3eaf6;box-shadow:inset 0 0 0 1px #a57cb5}.sec:hover{background:#3d2450}
@@ -11,12 +11,12 @@ h1{margin:0 0 8px;font:900 clamp(44px,6vw,62px)/.95 "Grenze Gotisch",Grenze,seri
 #fps{position:absolute;right:16px;top:14px;font-size:15px;color:#d9cbe2;text-shadow:0 1px 3px #000}#let{position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transform:scale(1.15);transition:opacity .25s,transform .4s}#let.si{opacity:1;transform:none}#let b{display:block;font:900 clamp(44px,8vw,76px)/1 "Grenze Gotisch",Grenze,serif;color:#ffd97a;text-shadow:0 4px 20px #000}#let span{font-size:22px;text-shadow:0 1px 5px #000}
 #dano{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#a30d0dcc 115%)}#palo{position:fixed;left:0;top:0;z-index:4;width:120px;height:120px;border-radius:50%;background:#ffffff14;box-shadow:inset 0 0 0 2px #ffffff40;pointer-events:none;display:grid;place-items:center}#bola{width:50px;height:50px;border-radius:50%;background:#f3b83fcc}#bat{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));width:96px;height:96px;padding:0;border-radius:50%;pointer-events:auto;touch-action:none}
 @media(max-width:700px){#panel{top:auto;bottom:12px;left:12px;right:12px;width:auto;transform:none;padding:18px 20px}h1{font-size:40px}}
-</style></head><body>
+.irs{display:flex;flex-wrap:wrap;gap:10px 22px;margin:14px 0}.irs a{color:#ffd97a;font-size:18px;padding:8px 0;text-underline-offset:4px}</style></head><body>
 <div id="dano"></div>
 <div id="hud" hidden><div id="vb"><div id="vida"></div><span id="vn">100</span></div><div id="ene" hidden>Caído<div><div id="ev"></div></div></div><div id="fps"></div><div id="let"></div><button id="bat" class="to" aria-label="Pegar">Pegar</button></div>
 <div id="palo" hidden><div id="bola"></div></div>
-<section id="panel"><h1>Prueba de combate</h1><p>Una sala y cuatro oleadas de enemigos, para probar los golpes y las caídas de la mazmorra nueva.</p>
+<section id="panel"><h1>La Mazmorra</h1><p>Adelanto de la mazmorra nueva: una sala y cuatro oleadas de enemigos. Los diez pisos, los jefes y tu clan siguen en la versión anterior mientras la terminamos.</p>
 <dl class="pc"><dt>W A S D</dt><dd>moverte</dd><dt>Clic</dt><dd>pegar. Mantenlo para encadenar golpes</dd><dt>Rueda</dt><dd>acercar o alejar</dd><dt>P</dt><dd>pausa</dd><dt>M</dt><dd>sonido</dd></dl><p class="to">Arrastra el dedo para moverte y mantén «Pegar» para encadenar golpes.</p>
-<p id="cart" role="status">Cargando</p><div id="carb"><div id="car"></div></div><p class="ops"><button id="ju" hidden>Jugar</button><button id="comp" class="sec">Pantalla completa</button></p>
+<p id="cart" role="status">Cargando</p><div id="carb"><div id="car"></div></div><p class="ops"><button id="ju" hidden>Jugar</button><button id="comp" class="sec">Pantalla completa</button></p><p class="irs"><a href="/mazmorra/">Diez pisos con tu clan</a><a href="/">Volver a La Escuadra</a></p>
 <small>Cuerpos: MakeHuman. Movimientos: mocap.cs.cmu.edu, base creada con fondos de la NSF EIA-0196217.</small></section>
 <script>const PUNTA=[0.1695, 1.7523, 0.7021],BASE=[-0.4501, 1.2102, 0.2791]</script><script src="juego.min.js?v=2"></script></body></html>
