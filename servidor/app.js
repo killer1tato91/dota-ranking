@@ -7,7 +7,7 @@ import {Evento} from "./evento.js";
 import {resume} from "./juego.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 19, NUEVO = ["Con la app minimizada, la página deja de dibujar y casi no gasta. Al volver sigue donde estaba.", "While the app is minimized the page stops drawing and uses almost nothing. When you come back it continues where it was."];
+export const VERSION = 21, NUEVO = ["Cerrada o minimizada ya casi no gasta, a la vista las animaciones pesan menos, y al grabar ya no queda el cartel de Windows debajo del juego.", "Closed or minimized it uses almost nothing, animations are lighter while you look at it, and the Windows sharing bar no longer stays below the game while recording."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
