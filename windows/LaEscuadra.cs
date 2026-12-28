@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("21.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("22.0.0.0")]
 
 static class App {
-  public const int VERSION = 21;
+  public const int VERSION = 22;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -156,7 +156,7 @@ class Capa : Form {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr d, int x, int y, int w, int a, uint f);
-  public List<string[]> L = new List<string[]>(); public string Clave = "esquina", Def = "1"; Font f; int tam = -1; IntPtr juego;
+  public List<string[]> L = new List<string[]>(); public string Clave = "esquina", Def = "1"; Font f; int tam = -1; IntPtr juego; string huella = ""; DateTime arriba;
   public Capa() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = App.Fondo; DoubleBuffered = true; Ajusta(); }
   // Tamaño y transparencia, a gusto de cada uno. De fábrica: chicas y al 65 %.
   public static int Num(string k, int d, int a, int b) { int n; return int.TryParse(App.Lee(k, ""), out n) ? Math.Max(a, Math.Min(b, n)) : d; }
@@ -166,7 +166,10 @@ class Capa : Form {
   public static bool HayDota() { var l = Process.GetProcessesByName("dota2"); foreach (var x in l) x.Dispose(); return l.Length > 0; }
   public bool DotaDelante() { try { juego = GetForegroundWindow(); uint p; GetWindowThreadProcessId(juego, out p); using (var x = Process.GetProcessById((int)p)) return x.ProcessName.Equals("dota2", StringComparison.OrdinalIgnoreCase); } catch { return false; } }
   public void Pon(List<string[]> l, bool ver) {
-    if (!ver || l.Count == 0) { if (Visible) Hide(); return; }
+    if (!ver || l.Count == 0) { if (Visible) Hide(); huella = ""; return; }
+    // Tocar esta ventana cada segundo puede hacer parpadear el juego en algunas tarjetas de video: si no cambió nada, no se toca. Cada diez segundos se confirma que sigue encima.
+    Rectangle do1 = (juego != IntPtr.Zero ? Screen.FromHandle(juego) : Screen.PrimaryScreen).Bounds; var hu = new StringBuilder(); foreach (var x in l) hu.Append(x[0]).Append(x[1]).Append('\n'); hu.Append(do1).Append(App.Lee(Clave, Def)).Append(Num("ver", 65, 20, 100)).Append(Num("tam", 0, 0, 2)); string h1 = hu.ToString();
+    if (Visible && h1 == huella && DateTime.Now < arriba) return; bool igual = Visible && h1 == huella; huella = h1; arriba = DateTime.Now.AddSeconds(10); if (igual) { try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } return; }
     Ajusta(); L = l; int h = 0; using (var g = CreateGraphics()) foreach (var x in L) h += Alto(g, x[1]) + 4; Rectangle s = (juego != IntPtr.Zero ? Screen.FromHandle(juego) : Screen.PrimaryScreen).Bounds;
     string e = App.Lee(Clave, Def); int y = e == "2" || e == "3" ? s.Bottom - h - (int)(s.Height * .3) : s.Top + (int)(s.Height * .08), xx = e == "0" || e == "3" ? s.Left + 14 : s.Right - Width - 14;
     Bounds = new Rectangle(xx, y, Width, Math.Max(16, h - 4)); if (!Visible) Show(); try { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } catch { } Invalidate();
