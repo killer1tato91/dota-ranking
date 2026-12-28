@@ -13,7 +13,7 @@
 .top #camb{margin-left:auto}.top #camb:not([hidden])~*,.top #bsusc{margin-left:0!important}@media(min-width:701px){.top{column-gap:12px}.top #tabs{order:5;flex:1 1 100%}}@media(min-width:1000px){.top #dscb~*{margin-left:0!important}}
 #cam{position:fixed;inset:auto;margin:0;padding:0;border:0;width:min(410px,calc(100vw - 20px));max-height:min(620px,calc(100dvh - 90px));border-radius:6px 20px 6px 20px;background:#22162c;color:var(--text);box-shadow:0 20px 60px #000c,inset 0 0 0 1px #f3b83f55;overflow:hidden}#cam:popover-open{display:flex;flex-direction:column}
 #cam header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px 10px}#cam h2{flex:1 0 100%;margin:0;font-size:27px}#cam header button{white-space:nowrap;min-height:36px;padding:4px 12px;font-size:16px;border-radius:99px}#cam ul{list-style:none;margin:0;padding:0 8px 8px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:4px;align-content:start}
-#cam li button{display:grid;grid-template-columns:40px minmax(0,1fr) 10px;gap:12px;align-items:center;width:100%;min-height:56px;padding:9px 10px;border:0;border-radius:12px;background:none;text-align:left;font:500 16px/1.25 Grenze,serif;color:var(--text)}#cam li button:hover{background:#ffffff14}#cam li.nue button{background:#4a2a5a}#cam li i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#120918;color:var(--gold)}#cam li i svg{width:20px;height:20px}#cam li b{display:block;font-weight:700;font-size:17px;overflow-wrap:anywhere}#cam li span span{display:block;color:var(--dim);overflow-wrap:anywhere}#cam li small{color:var(--dim);font-size:14px}#cam li.nue::marker{content:""}#cam li u{width:10px;height:10px;border-radius:50%}#cam li.nue u{background:var(--gold)}#cam .nada{margin:0;padding:6px 18px 24px;color:var(--dim)}
+#cam li button{display:grid;grid-template-columns:40px minmax(0,1fr) 10px;gap:12px;align-items:center;width:100%;min-height:56px;padding:9px 10px;border:0;border-radius:12px;background:none;text-align:left;font:500 16px/1.25 Grenze,serif;color:var(--text)}#cam li button:hover{background:#ffffff14}#cam li.nue button{background:#4a2a5a}#cam li i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#120918;color:var(--gold)}#cam li i svg{width:20px;height:20px}#cam li b{display:block;font-weight:700;font-size:17px;overflow-wrap:anywhere}#cam li span span{display:block;color:var(--dim);overflow-wrap:anywhere}#cam li small{color:var(--dim);font-size:14px}#cam li.nue::marker{content:""}#cam li u{width:10px;height:10px;border-radius:50%}#cam li.nue u{background:var(--gold)}.cam1{outline:3px solid var(--gold)!important;outline-offset:4px;border-radius:8px}#cam .nada{margin:0;padding:6px 18px 24px;color:var(--dim)}
 </style>`);
   const b = document.createElement("button"); b.type = "button"; b.id = "camb"; b.hidden = true; b.dataset.es = "1"; b.innerHTML = dib("") + "<b hidden></b>"; { const m = document.getElementById("micuenta") || document.getElementById("idioma"); m ? m.before(b) : top.append(b); }
   // A la izquierda, los escudos y Suscribirme; a la derecha, Discord, la campana, la cuenta y el idioma.
@@ -31,9 +31,19 @@
   b.addEventListener("pointerdown", e => { if (abierta()) { e.preventDefault(); p.hidePopover(); b.addEventListener("click", x => x.stopImmediatePropagation(), {once: true, capture: true}); } });
   addEventListener("resize", () => { if (abierta()) sitio(); });
   const jugada = k => { const x = document.createElement("button"); x.dataset.jver = k; x.hidden = true; document.body.append(x); x.click(); x.remove(); };
+  // Dentro de la sección, lleva justo a lo que dice el aviso (el contrato, la persona, el premio) y lo ilumina un momento.
+  const llano = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); let busca = 0;
+  function lleva(x) {
+    const [t, s] = x[EN ? 3 : 2], q = [...String(s || "").split(/\.(?:\s|$)/), String(t || "").split(/ (?:quiere|aceptó|te |entró|comentó|wants|accepted|joined|commented|is )/)[0], t].map(llano).filter(y => y.length > 2); let n = 0; clearInterval(busca);
+    busca = setInterval(() => {
+      if (view !== x[4] || ++n > 12) return clearInterval(busca); const l = [...document.querySelectorAll("main :is(li,article,tr,details,h2,h3,b,strong,span,p)")].filter(z => z.offsetParent && !z.closest("#tabs,#news,#cam")); let o = null;
+      for (const f of q) { o = l.filter(z => llano(z.textContent).includes(f)).sort((a, c) => a.textContent.length - c.textContent.length)[0]; if (o) break; }
+      if (o) o = o.closest("li,article,tr,details") || (/^(H2|H3|P)$/.test(o.tagName) ? o : o.parentElement); else if (n > 8) o = [...document.querySelectorAll("main h2")].find(z => z.offsetParent && !z.closest("#news")); if (!o) return; clearInterval(busca); o.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); o.classList.add("cam1"); setTimeout(() => o.classList.remove("cam1"), 3200);
+    }, 300);
+  }
   function va(x) {
     p.hidePopover(); const d = x[4], pm = /^pm(\d{1,10})$/.exec(d); document.querySelectorAll("dialog[open]").forEach(q => q.close()); if (x[5]) return jugada(x[5]);
-    if (pm) return window.privado?.abre(+pm[1], String(x[EN ? 3 : 2][0]).replace(/^(Mensaje de|Message from) /, "")); if (VIEWS[d]) { view = d; draw(); scrollTo(0, 0); }
+    if (pm) return window.privado?.abre(+pm[1], String(x[EN ? 3 : 2][0]).replace(/^(Mensaje de|Message from) /, "")); if (VIEWS[d]) { view = d; draw(); scrollTo(0, 0); lleva(x); }
   }
   p.addEventListener("click", e => { const c = e.target.closest("[data-cam]"), i = e.target.closest("[data-cai]"); if (c) { cual = c.dataset.cam; lista(); } if (i) { const x = l.find(q => q[0] === +i.dataset.cai); if (x) va(x); } });
   const bien = x => Array.isArray(x) && Number.isInteger(x[0]) && Array.isArray(x[2]) && Array.isArray(x[3]);

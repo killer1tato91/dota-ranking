@@ -7,7 +7,7 @@ import {Evento} from "./evento.js";
 import {resume} from "./juego.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 23, NUEVO = ["Las tarjetas y los avisos ya no se ponen y se quitan encima de Dota, para que la pantalla no parpadee. Con dos pantallas salen en la que no tiene el juego.", "Cards and alerts no longer pop on and off over Dota, so the screen should not flicker. With two screens they show on the one without the game."];
+export const VERSION = 24, NUEVO = ["Mientras juegas ya no sale nada encima de Dota: ni avisos de actualización, ni el de jugada grabada, ni el cartel de Windows al grabar. Todo espera a que termines, para que la pantalla no parpadee.", "Nothing pops up over Dota while you play anymore: no update notices, no saved-play notice, no Windows banner when recording. It all waits until you are done, so the screen does not flicker."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
@@ -68,7 +68,7 @@ export class App extends Evento {
   async app(id, t, desde, en, fuera) {
     if (this.lee("gsi-" + id, null)?.t !== t) return null; await this.moneda(); const a = Date.now(); if (a - this.lee("app-" + id, 0) > 864e5) this.pone("app-" + id, a);
     this.q("DELETE FROM appav WHERE at < ?", a - 12096e5); const u = this.q("SELECT COALESCE(MAX(i), 0) AS i FROM appav WHERE id = ?", id)[0].i, l = desde < 0 ? [] : this.q("SELECT v FROM appav WHERE id = ? AND i > ? ORDER BY i DESC LIMIT 4", id, desde).reverse().map(x => JSON.parse(x.v));
-    const j = !!this.jugando(id); return {ver: j ? 0 : VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 45 : 900, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera), ...(this.jugando(id)?.e ? {l: []} : {})};
+    const j = !!this.jugando(id); this.nace ||= Date.now(); return {ver: j || Date.now() - this.nace < 12e4 ? 0 : VERSION, nombre: this.carga().get(id)?.n || String(id), juega: j ? 1 : 0, dota: this.vistosJ?.get(id) ? 1 : 0, cada: j ? 45 : 900, ult: u, av: l.map(x => [...x[en ? 1 : 0], x[2]]), ...this.lineas(id, en, fuera), ...(this.jugando(id)?.e ? {l: []} : {})};
   }
 }
 function falta(q, [k, d, a, u, o], T) {

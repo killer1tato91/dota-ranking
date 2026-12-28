@@ -72,6 +72,10 @@ const C = {
   xt11: {n: 2, g: "c", q: {w: 1, t: 11000}, t: ["Gana con 11,000 de daño a torres", "Win with 11,000 tower damage"]},
   xs8: {n: 2, g: "s", q: {w: 1, s: 8000}, t: ["Gana curando 8,000 a tu equipo", "Win healing your team for 8,000"]}
 };
+// Todos los contratos piden ganar la partida. Los que se eligieron antes del cambio se cumplen como decían entonces.
+const CAMBIO = 1798486150, VIEJO = {}, baja = t => t[0].toLowerCase() + t.slice(1);
+for (const [k, x] of Object.entries(C)) if (!x.q.w) { VIEJO[k] = {...x}; x.q = {w: 1, ...x.q}; x.t = ["Gana y " + baja(x.t[0]), "Win and " + baja(x.t[1])]; }
+const como = (c, at) => at && at < CAMBIO && VIEJO[c] || C[c];
 // Misiones de la semana: una de cada fila. f cuenta lo que llevas con las partidas de la semana.
 export const gano = m => (m.player_slot < 128) === m.radiant_win;
 const suma = k => l => l.reduce((a, m) => a + (m[k] || 0), 0);
@@ -121,7 +125,7 @@ export class Misiones extends Canje {
   evalua(id, l) {
     const a = seg(), v = l.filter(sirve).sort((x, y) => x.start_time - y.start_time);
     for (const x of this.q("SELECT dia, c, at FROM contratos WHERE quien = ? AND est = 'activo'", id)) {
-      const c = C[x.c], m = c && v.find(y => y.start_time >= x.at && y.start_time <= x.at + DURA && pasa(c.q, y));
+      const c = como(x.c, x.at), m = c && v.find(y => y.start_time >= x.at && y.start_time <= x.at + DURA && pasa(c.q, y));
       if (m) { this.q("UPDATE contratos SET est = 'cumplido', m = ?, fin = ? WHERE quien = ? AND dia = ? AND c = ?", m.match_id, a, id, x.dia, x.c); this.paga(`c-${x.dia}-${id}-${x.c}`, id, PAGO[c.n], ["Contrato cumplido", c.t[0]], ["Contract completed", c.t[1]]); }
       else if (!c || a > x.at + DURA + ESPERA) this.q("UPDATE contratos SET est = 'vencido', fin = ? WHERE quien = ? AND dia = ? AND c = ?", a, id, x.dia, x.c);
     }
@@ -144,8 +148,8 @@ export class Misiones extends Canje {
     const sus = this.susc(id);
     const a = seg(), d = diaDe(a), s = semanaDe(a), va = new Map(this.q("SELECT c, va FROM semana WHERE quien = ? AND s = ?", id, s).map(x => [x.c, x.va]));
     this.q("UPDATE contratos SET est = 'vencido', fin = ? WHERE quien = ? AND est = 'activo' AND at < ?", a, id, a - DURA - ESPERA);
-    const f = c => ({c, n: PAGO[C[c].n], v: C[c].n, g: C[c].g, q: C[c].q, t: C[c].t});
-    return {k: "mis", max: sus ? TOMA : GRATIS, sus: sus ? 1 : 0, sin: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: this.ofertaDe(id, d).map(f), clan: this.clanDe?.(id) ? this.delClan(id, d).map(x => [x.c, this.apodo(x.quien), x.est]) : 0, mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
+    const f = (c, at) => { const x = como(c, at); return {c, n: PAGO[x.n], v: x.n, g: x.g, q: x.q, t: x.t}; }, hoy = new Map(this.q("SELECT c, at FROM contratos WHERE quien = ? AND dia = ?", id, d).map(x => [x.c, x.at]));
+    return {k: "mis", max: sus ? TOMA : GRATIS, sus: sus ? 1 : 0, sin: TOMA, dia: d, cierra: (d + 1) * DIA + 18000, of: this.ofertaDe(id, d).map(c => f(c, hoy.get(c))), clan: this.clanDe?.(id) ? this.delClan(id, d).map(x => [x.c, this.apodo(x.quien), x.est]) : 0, mios: this.q("SELECT dia, c, at, est, fin FROM contratos WHERE quien = ? AND (est = 'activo' OR dia >= ?) ORDER BY at", id, d - 2).filter(x => C[x.c]).map(x => ({...f(x.c, x.at), dia: x.dia, at: x.at, vence: x.at + DURA, est: x.est})),
       sem: semanales(s).map(x => ({c: x.c, n: x.n, x: x.x, t: x.t, cof: x.cof || 0, va: va.get(x.c) || 0})), semfin: empieza(s + 1), tot: this.q("SELECT COALESCE(SUM(n), 0) AS n FROM pagosm WHERE quien = ?", id)[0].n};
   }
   monedero() { return {...super.monedero(), misiones: this.q("SELECT k, quien, n FROM pagosm WHERE at > ? ORDER BY at LIMIT 5000", seg() - 45 * DIA).map(x => [x.k, x.quien, x.n]), suscriptores: this.q("SELECT id, hasta FROM suscr WHERE hasta > ?", Date.now()).map(x => [x.id, Math.floor(x.hasta / 1000)])}; }
