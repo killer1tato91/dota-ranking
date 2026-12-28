@@ -2,7 +2,7 @@
 document.head.insertAdjacentHTML("beforeend", `<style>
 :root{--bg:#120b18;--panel:#24162d;--line:#57406a}
 #fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 45%,#3a1c3f 0,#1d1026 42%,#0d0812 78%)}
-#fondo .esc{position:absolute;left:50%;top:50%;width:min(118vmin,1100px);height:min(118vmin,1100px);margin:calc(min(118vmin,1100px)/-2) 0 0 calc(min(118vmin,1100px)/-2);opacity:.28}#fondo svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}#fondo .ojo{will-change:opacity}
+#fondo .fesc{position:absolute;left:50%;top:50%;width:min(118vmin,1100px);height:min(118vmin,1100px);margin:calc(min(118vmin,1100px)/-2) 0 0 calc(min(118vmin,1100px)/-2);opacity:.28}#fondo svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}#fondo .ojo{will-change:opacity}
 #fondo canvas{position:absolute;inset:0;width:100%;height:100%}
 #fondo .r1{animation:gira 90s steps(1800) infinite}
 #fondo .r2{animation:gira 60s steps(1200) infinite reverse}
@@ -16,7 +16,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 {
   const spin = (n, f) => Array.from({length: n}, (_, i) => `<g transform="rotate(${i * 360 / n} 300 300)">${f(i)}</g>`).join("");
   const sword = `<path d="M292 96L300 70L308 96V392H292Z" fill="#8d7aa6"/><path d="M300 70L308 96V392H300Z" fill="#6a5884"/><path d="M256 392H344V408H256Z" fill="#c98f2c"/><path d="M293 408H307V462H293Z" fill="#5a2f4c"/><circle cx="300" cy="472" r="12" fill="#c98f2c"/>`;
-  document.body.insertAdjacentHTML("afterbegin", `<div id="fondo" aria-hidden="true"><div class="esc"><svg viewBox="0 0 600 600" class="r1"><g><circle cx="300" cy="300" r="284" fill="none" stroke="#7d5c8a" stroke-width="3"/>${spin(36, i => `<path d="M300 ${i % 3 ? 20 : 12}V34" stroke="#c98f2c" stroke-width="${i % 3 ? 3 : 6}"/>`)}</g></svg>
+  document.body.insertAdjacentHTML("afterbegin", `<div id="fondo" aria-hidden="true"><div class="fesc"><svg viewBox="0 0 600 600" class="r1"><g><circle cx="300" cy="300" r="284" fill="none" stroke="#7d5c8a" stroke-width="3"/>${spin(36, i => `<path d="M300 ${i % 3 ? 20 : 12}V34" stroke="#c98f2c" stroke-width="${i % 3 ? 3 : 6}"/>`)}</g></svg>
 <svg viewBox="0 0 600 600" class="r2"><g><circle cx="300" cy="300" r="246" fill="none" stroke="#57406a" stroke-width="2"/>${spin(8, () => `<path d="M300 40L312 54L300 68L288 54Z" fill="#7a3f8c" stroke="#b884c9" stroke-width="3"/>`)}</g></svg>
 <svg viewBox="0 0 600 600" class="cr"><g><g transform="rotate(45 300 300) translate(0 28)">${sword}</g><g transform="rotate(-45 300 300) translate(0 28)">${sword}</g>
 <path d="M300 150Q360 178 424 180V300Q418 400 300 462Q182 400 176 300V180Q240 178 300 150Z" fill="#c98f2c"/>
