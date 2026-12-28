@@ -22,7 +22,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("22.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("24.0.0.0")]
 
 static class App {
   public const int VERSION = 24;

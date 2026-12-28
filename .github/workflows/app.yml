@@ -38,6 +38,7 @@ jobs:
       - name: Comprobar que abre
         shell: powershell
         run: |
+          $vc = [int][regex]::Match([IO.File]::ReadAllText("$pwd\windows\LaEscuadra.cs"), 'const int VERSION = (\d+)').Groups[1].Value; $ve = (Get-Item .\LaEscuadra.exe).VersionInfo; "Sello: $($ve.ProductName) $($ve.FileMajorPart)"; if ($ve.FileMajorPart -ne $vc -or $ve.ProductName -ne 'La Escuadra') { throw "El programa dice $($ve.FileMajorPart) y es la $vc" }
           $env:ESCUADRA_AVISO = '1'; $p = Start-Process .\LaEscuadra.exe -PassThru; $env:ESCUADRA_AVISO = ''; Start-Sleep 40; $p.Refresh()
           if ($p.HasExited -or $p.MainWindowTitle -ne 'La Escuadra') { throw "No abre: $($p.MainWindowTitle)" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $r.Width, $r.Height
