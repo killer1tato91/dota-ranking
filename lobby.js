@@ -17,39 +17,54 @@ body #col #sala.esq:not(.min){width:min(350px,100vw)!important}#sala.esq:not(.mi
 </style>`);
   const CASA = "miescuadra.com", ROL = {dueno: "Dueño", admin: "Administrador", mod: "Moderador"}, CUPO = {user: 12, torneo: 30, clan: 40};
   const AVISO = {rapido: "Vas muy rápido. Espera un momento.", "no-canal": "Ese canal ya no existe.", lleno: "Ese canal está lleno.", callado: "Un moderador te silenció. Por ahora no puedes escribir ni crear canales.", permiso: "No tienes permiso para eso.", "ya-tienes": "Ya tienes un canal. Bórralo para crear otro.", muchos: "Ya hay demasiados. Borra alguno primero.", cerrado: "Cerraron el canal.", sacado: "Te sacaron del canal."};
-  let ws = null, listo = false, espera = 3000, rol = "", callado = 0, canal = "lobby", clave = "", canales = [], gente = [], cuantos = {}, total = 0, equipo = null, voz = null, vozNo = 0, abreCrear = false, clips = readJson("dota-clips", []);
+  let ws = null, listo = false, entro = 0, espera = 3000, rol = "", callado = 0, canal = "lobby", clave = "", canales = [], gente = [], cuantos = {}, total = 0, equipo = null, voz = null, vozNo = 0, abreCrear = false, clips = readJson("dota-clips", []);
   const nivel = () => ({dueno: 3, admin: 2, mod: 1})[rol] || 0, miId = () => yo?.id || 0;
-  const manda = o => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); else say("Se está conectando. Prueba en unos segundos."); };
+  // Lo que se pide casi a la vez sale en un solo mensaje: al entrar son unas veinte cosas.
+  let cola = [], sale = 0;
+  const vacia = () => { clearTimeout(sale); sale = 0; const l = cola; cola = []; if (l.length && ws?.readyState === 1) ws.send(JSON.stringify(l.length > 1 ? l : l[0])); };
+  const manda = o => { if (ws?.readyState !== 1) return say("Se está conectando. Prueba en unos segundos."); cola.push(o); if (cola.length > 29 || JSON.stringify(o).length > 4000) vacia(); else sale ||= setTimeout(vacia, listo && performance.now() - entro > 8000 ? 15 : 120); };
   const este = () => canales.find(c => c[0] === canal);
 
   // Conexión. Hace de «sala» para el resto de la página, que ya sabía hablar con una.
   function conecta() {
     if (location.hostname !== CASA || !window.perfil?.mio?.() || ws && ws.readyState < 2) return;
-    const w = ws = new WebSocket(`wss://${CASA}/api/sala`);
+    const w = ws = new WebSocket(`wss://${CASA}/api/sala?dif=1`);
     const late = setInterval(() => { if (w.readyState === 1) w.send("ping"); }, 40000);
     w.onmessage = e => { if (w !== ws || e.data === "pong") return; let d; try { d = JSON.parse(e.data); } catch (x) { return; } LLEGA[d.k]?.(d); };
     w.onclose = e => {
-      clearInterval(late); if (w !== ws) return;
+      clearInterval(late); if (w !== ws) return; cola = [];
       const antes = canal; ws = null; listo = false; sala = null; people = {}; sendShared = () => {}; saleVoz(); canal = "lobby"; pinta();
       if (e.code === 4001 || !window.perfil?.mio?.()) return;
       vuelve = antes; setTimeout(conecta, espera); espera = Math.min(60000, espera * 1.7);
     };
   }
-  let vuelve = "lobby";
+  let vuelve = "lobby", lista = null;
+  // Con la página abierta en varios sitios, cada una se ve a sí misma y no a la otra.
+  function propia(d) {
+    const g = d.gente || [], i = g.findIndex(x => x[1] === miId()); if (i < 0 || g.some(x => x[0] === salaUser)) return;
+    const p = presence(); d.gente = [[salaUser, miId(), g[i][2], canal, (voice ? 1 : 0) | (muted ? 2 : 0) | (playing ? 4 : 0), p?.tv || null], ...g.filter(x => x[1] !== miId())];
+  }
   const LLEGA = {
     hola(d) {
-      listo = true; espera = 3000; salaUser = d.u; rol = d.rol || ""; callado = d.callado || 0; chat = [];
+      listo = true; entro = performance.now(); espera = 3000; salaUser = d.u; lista = null; rol = d.rol || ""; callado = d.callado || 0; chat = [];
       sala = {addStream: async () => {}, removeStream() {}, leave() { const w = ws; ws = null; w?.close(); }};
       act = {send: async m => manda({k: "msg", m})}; hist = {send: async () => {}};
       est = {send: async o => manda({k: "est", o})}; sendShared = o => { est.send(o); };
-      mine = {set: async p => { if (ws?.readyState === 1) ws.send(JSON.stringify({k: "yo", voice: !!voice, muted, playing, tv: p?.tv || null})); }, getAll: () => Object.fromEntries(gente.map(g => [g[0], {id: g[1], name: g[2], voice: !!(g[4] & 1), muted: !!(g[4] & 2), playing: !!(g[4] & 4), tv: g[5]}]))};
+      mine = {set: async p => { if (ws?.readyState === 1) manda({k: "yo", voice: !!voice, muted, playing, tv: p?.tv || null}); }, getAll: () => Object.fromEntries(gente.map(g => [g[0], {id: g[1], name: g[2], voice: !!(g[4] & 1), muted: !!(g[4] & 2), playing: !!(g[4] & 4), tv: g[5]}]))};
       const mios = Object.fromEntries(Object.entries(shared).filter(([k, e]) => /^[gmrc]:/.test(k) && (k[0] === "g" || +k.slice(2) === miId()) && !(d.est?.[k]?.at >= e.at)).slice(0, 40));
       if (d.est && take(d.est)) sharedChanged();
       if (Object.keys(mios).length) est.send(mios);
       mine.set(presence()); drawSala(); vistas();
       if (vuelve !== "lobby") { manda({k: "ir", c: vuelve}); vuelve = "lobby"; }
     },
-    sala(d) { canales = d.canales || []; gente = (d.gente || []).filter(g => typeof g[2] === "string").map(g => [g[0], g[1], censor(g[2]), g[3], g[4], g[5]]); cuantos = d.n || {}; total = d.total || 0; sync(); },
+    // La lista llega entera una vez (sala) y después solo lo que cambia (sd).
+    sd(d) {
+      if (!lista) return; const l = lista, pon = (v, q, m, alante) => { const f = new Map((m || []).map(e => [e[0], e])), s = new Set(q || []), r = v.filter(e => !s.has(e[0])).map(e => { const y = f.get(e[0]); f.delete(e[0]); return y || e; }); return alante ? [...f.values(), ...r] : [...r, ...f.values()]; };
+      const n = {...l.n, ...d.n}; for (const k in n) if (!n[k]) delete n[k];
+      let ca = pon(l.canales, d.cx, d.ca, true); if ("cl" in d) ca = [...d.cl ? [d.cl] : [], ...ca.filter(c => c[2] !== "clan")];
+      window.lobby.LLEGA.sala({k: "sala", total: d.t ?? l.total, n, gente: pon(l.gente, d.x, d.g), canales: ca, busca: d.b || l.busca});
+    },
+    sala(d) { lista = {...d}; propia(d); canales = d.canales || []; gente = (d.gente || []).filter(g => typeof g[2] === "string").map(g => [g[0], g[1], censor(g[2]), g[3], g[4], g[5]]); cuantos = d.n || {}; total = d.total || 0; sync(); },
     canal(d) { saleVoz(); canal = d.c; clave = d.clave || ""; chat = []; recibe(d.hist || []); drawSala(); entraVoz(); say(AVISO[d.aviso] || ""); sync(); if (canal !== "lobby" && d.aviso !== "clan" && matchMedia("(hover:hover)").matches) $("txt")?.focus(); $("log").scrollTop = $("log").scrollHeight; },
     clave(d) { if (d.c !== canal) return; const hablaba = voice; clave = d.clave; saleVoz(true); entraVoz(); if (hablaba && voz) voz.addStream?.(hablaba); },
     msg(d) { const n = chat.length; recibe([d.m]); if (chat.length > n && document.hidden) document.title = `(${++unread}) La Escuadra`; },

@@ -2,13 +2,12 @@
 document.head.insertAdjacentHTML("beforeend", `<style>
 :root{--bg:#120b18;--panel:#24162d;--line:#57406a}
 #fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 45%,#3a1c3f 0,#1d1026 42%,#0d0812 78%)}
-#fondo svg{position:absolute;left:50%;top:50%;width:min(118vmin,1100px);height:min(118vmin,1100px);margin:calc(min(118vmin,1100px)/-2) 0 0 calc(min(118vmin,1100px)/-2);opacity:.28}
+#fondo .esc{position:absolute;left:50%;top:50%;width:min(118vmin,1100px);height:min(118vmin,1100px);margin:calc(min(118vmin,1100px)/-2) 0 0 calc(min(118vmin,1100px)/-2);opacity:.28}#fondo svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}#fondo .ojo{will-change:opacity}
 #fondo canvas{position:absolute;inset:0;width:100%;height:100%}
-#fondo g{transform-origin:300px 300px}
-#fondo .r1{animation:gira 90s linear infinite}
-#fondo .r2{animation:gira 60s linear infinite reverse}
-#fondo .cr{animation:late 6s ease-in-out infinite}
-#fondo .ojo{animation:brilla 3.5s ease-in-out infinite}
+#fondo .r1{animation:gira 90s steps(1800) infinite}
+#fondo .r2{animation:gira 60s steps(1200) infinite reverse}
+#fondo .cr,#fondo .ojo{animation:late 6s ease-in-out infinite}
+#fondo .ojo{animation:late 6s ease-in-out infinite,brilla 3.5s ease-in-out infinite}
 #fondo.quieto *{animation-play-state:paused}
 @keyframes gira{to{transform:rotate(360deg)}}
 @keyframes late{50%{transform:scale(1.035)}}
@@ -17,16 +16,14 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 {
   const spin = (n, f) => Array.from({length: n}, (_, i) => `<g transform="rotate(${i * 360 / n} 300 300)">${f(i)}</g>`).join("");
   const sword = `<path d="M292 96L300 70L308 96V392H292Z" fill="#8d7aa6"/><path d="M300 70L308 96V392H300Z" fill="#6a5884"/><path d="M256 392H344V408H256Z" fill="#c98f2c"/><path d="M293 408H307V462H293Z" fill="#5a2f4c"/><circle cx="300" cy="472" r="12" fill="#c98f2c"/>`;
-  document.body.insertAdjacentHTML("afterbegin", `<div id="fondo" aria-hidden="true"><svg viewBox="0 0 600 600">
-<g class="r1"><circle cx="300" cy="300" r="284" fill="none" stroke="#7d5c8a" stroke-width="3"/>${spin(36, i => `<path d="M300 ${i % 3 ? 20 : 12}V34" stroke="#c98f2c" stroke-width="${i % 3 ? 3 : 6}"/>`)}</g>
-<g class="r2"><circle cx="300" cy="300" r="246" fill="none" stroke="#57406a" stroke-width="2"/>${spin(8, () => `<path d="M300 40L312 54L300 68L288 54Z" fill="#7a3f8c" stroke="#b884c9" stroke-width="3"/>`)}</g>
-<g class="cr"><g transform="rotate(45 300 300) translate(0 28)">${sword}</g><g transform="rotate(-45 300 300) translate(0 28)">${sword}</g>
+  document.body.insertAdjacentHTML("afterbegin", `<div id="fondo" aria-hidden="true"><div class="esc"><svg viewBox="0 0 600 600" class="r1"><g><circle cx="300" cy="300" r="284" fill="none" stroke="#7d5c8a" stroke-width="3"/>${spin(36, i => `<path d="M300 ${i % 3 ? 20 : 12}V34" stroke="#c98f2c" stroke-width="${i % 3 ? 3 : 6}"/>`)}</g></svg>
+<svg viewBox="0 0 600 600" class="r2"><g><circle cx="300" cy="300" r="246" fill="none" stroke="#57406a" stroke-width="2"/>${spin(8, () => `<path d="M300 40L312 54L300 68L288 54Z" fill="#7a3f8c" stroke="#b884c9" stroke-width="3"/>`)}</g></svg>
+<svg viewBox="0 0 600 600" class="cr"><g><g transform="rotate(45 300 300) translate(0 28)">${sword}</g><g transform="rotate(-45 300 300) translate(0 28)">${sword}</g>
 <path d="M300 150Q360 178 424 180V300Q418 400 300 462Q182 400 176 300V180Q240 178 300 150Z" fill="#c98f2c"/>
 <path d="M300 168Q358 194 410 196V300Q402 388 300 444Q198 388 190 300V196Q242 194 300 168Z" fill="#3b1f49"/><path d="M300 168Q358 194 410 196V300Q402 388 300 444Z" fill="#2c1638"/>
 <path d="M232 286Q236 214 300 212Q364 214 368 286V366L324 390V324H276V390L232 366Z" fill="#a897bf"/><path d="M300 212Q364 214 368 286V366L324 390V324H300Z" fill="#7f6d99"/>
 <path d="M300 212V324" stroke="#3b1f49" stroke-width="6"/><path d="M246 284H292V308H258ZM354 284H308V308H342Z" fill="#160b1e"/>
-<path class="ojo" d="M256 290H286V302H262ZM344 290H314V302H338Z" fill="#ffb52e"/>
-<path d="M294 212Q292 176 336 168Q322 184 340 196Q318 196 308 212Z" fill="#2f8f83"/></g></svg><canvas></canvas></div>`);
+<path d="M294 212Q292 176 336 168Q322 184 340 196Q318 196 308 212Z" fill="#2f8f83"/></g></svg><svg viewBox="0 0 600 600" class="ojo"><path d="M256 290H286V302H262ZM344 290H314V302H338Z" fill="#ffb52e"/></svg></div><canvas></canvas></div>`);
   const box = $("fondo"), cv = box.querySelector("canvas"), c = cv.getContext("2d");
   let w = 0, h = 0, last = 0, still = false;
   // Llave nueva: quien la tenía quieta de antes empieza otra vez con movimiento, y si la vuelve a dejar quieta se le avisa arriba cómo encenderla.
@@ -37,7 +34,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   const sparks = Array.from({length: 46}, () => fresh(Math.random()));
   function frame(t) {
     requestAnimationFrame(frame);
-    if (still || document.hidden || t - last < 32) return;
+    if (still || document.hidden || window.suave?.pausa || t - last < 32) return;
     const dt = Math.min(.1, (t - last) / 1000);
     last = t;
     c.clearRect(0, 0, w, h);

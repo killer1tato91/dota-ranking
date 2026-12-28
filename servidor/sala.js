@@ -8,6 +8,16 @@ const limpia = (t, n) => typeof t === "string" ? t.normalize("NFC").replace(/[\p
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("");
 const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 
+// Lo que va de una lista a la siguiente: g y ca, los que entran o cambian; x y cx, los que se van. null si todo sigue igual.
+function cambios(a, b) {
+  const d = {k: "sd"}, par = (x, y, si, no) => { const m = new Map(x.map(e => [e[0], JSON.stringify(e)])), f = y.filter(e => m.get(e[0]) !== JSON.stringify(e)), q = new Set(y.map(e => e[0])), z = x.filter(e => !q.has(e[0])).map(e => e[0]); if (f.length) d[si] = f; if (z.length) d[no] = z; };
+  par(a.gente, b.gente, "g", "x"); par(a.canales, b.canales, "ca", "cx");
+  if (a.total !== b.total) d.t = b.total;
+  const n = {}; for (const k of new Set([...Object.keys(a.n), ...Object.keys(b.n)])) if (a.n[k] !== b.n[k]) n[k] = b.n[k] || 0; if (Object.keys(n).length) d.n = n;
+  if (JSON.stringify(a.busca) !== JSON.stringify(b.busca)) d.b = b.busca;
+  return Object.keys(d).length > 1 ? d : null;
+}
+
 export class Sala extends Internacional {
   constructor(ctx, env) {
     super(ctx, env);
@@ -39,7 +49,7 @@ export class Sala extends Internacional {
     if (mias.length > 4) try { mias[0].close(4001, "otra pestaña"); } catch (e) {}
     const [c, w] = Object.values(new WebSocketPair()), u = azar(8);
     this.ctx.acceptWebSocket(w, [String(id)]);
-    w.serializeAttachment({u, id, n, c: "lobby", f: 0, tv: null, at: Date.now()});
+    w.serializeAttachment({u, id, n, c: "lobby", f: 0, tv: null, at: Date.now(), df: +req.headers.get("X-Dif") ? 1 : 0});
     this.da(w, {k: "hola", u, rol: this.rol(id), callado: this.callado(id), est: Object.fromEntries(this.q("SELECT k, v, at FROM estado ORDER BY at DESC LIMIT 500").map(x => [x.k, {v: JSON.parse(x.v), at: x.at}]))}); this.alEntrar?.(w, id);
     if (this.nivel(id)) this.da(w, this.admin());
     this.llega(w); this.cambia();
@@ -62,12 +72,28 @@ export class Sala extends Internacional {
     const t = [...mejor.values()]; for (const {s} of t) n[s.c] = (n[s.c] || 0) + 1;
     const viejos = this.q("SELECT id FROM canales WHERE tipo = 'user' AND visto < ?", Date.now() - SEMANA).filter(x => !n[x.id]);
     viejos.forEach(x => this.quita(x.id));
-    const gente = [...t.filter(x => x.s.c !== "lobby").slice(0, 1000), ...t.filter(x => x.s.c === "lobby").slice(0, 200)].map(({s}) => [s.u, s.id, s.n, s.c, s.f, s.tv]);
-    const o = {k: "sala", total: t.length, n, gente, canales: this.q("SELECT id, nombre, tipo, dueno FROM canales WHERE tipo <> 'clan' ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno]), busca: this.buscan(n)}, m = JSON.stringify(o);
-    // Cada pestaña de quien tiene varias se ve a sí misma, no a la otra.
+    const gente = [...t.filter(x => x.s.c !== "lobby").slice(0, 1000), ...t.filter(x => x.s.c === "lobby").sort((x, y) => (x.s.at || 0) - (y.s.at || 0)).slice(0, 200)].map(({s}) => [s.u, s.id, s.n, s.c, s.f, s.tv]);
+    const canales = this.q("SELECT id, nombre, tipo, dueno FROM canales WHERE tipo <> 'clan' ORDER BY tipo DESC, visto DESC").map(x => [x.id, x.nombre, x.tipo, x.dueno]), o = {k: "sala", total: t.length, n, gente, canales, busca: this.buscan(n)};
     // El canal de cada clan solo lo ven los suyos.
-    const cc = new Map(this.q("SELECT id, nombre, tipo, dueno FROM canales WHERE tipo = 'clan'").map(x => [x.id, [x.id, x.nombre, x.tipo, x.dueno]])), cm = new Map(), de = new Map(cc.size ? this.q("SELECT id, clan FROM clanm").map(x => [x.id, "c-" + x.clan]) : []);
-    for (const {w, s} of todo) { const k = cc.get(de.get(s.id)), p = k ? {...o, canales: [k, ...o.canales]} : o; if (dos.has(s.id) && mejor.get(s.id).s.u !== s.u) { this.da(w, {...p, gente: [[s.u, s.id, s.n, s.c, s.f, s.tv], ...gente.filter(g => g[1] !== s.id)]}); continue; } if (!k) { this.da(w, m); continue; } if (!cm.has(k[0])) cm.set(k[0], JSON.stringify(p)); this.da(w, cm.get(k[0])); }
+    const cc = new Map(this.q("SELECT id, nombre, tipo, dueno FROM canales WHERE tipo = 'clan'").map(x => [x.id, [x.id, x.nombre, x.tipo, x.dueno]])), cm = new Map(), de = cc.size ? this.memoD ||= new Map(this.q("SELECT id, clan FROM clanm").map(x => [x.id, "c-" + x.clan])) : new Map();
+    // A quien ya tiene la lista (df 2) le llega solo lo que cambió. La lista completa va una vez, al entrar; df 0 son páginas viejas, que la piden siempre entera.
+    const antes = this.ult ||= this.lee("lista-ult", null), c = antes && cambios(antes, o), dif = c && JSON.stringify(c); let m = "";
+    for (const {w, s} of todo) {
+      const k = cc.get(de.get(s.id));
+      if (s.df === 2 && antes) {
+        const cl = k ? JSON.stringify(k) : "";
+        if (cl !== (s.cl || "")) { s.cl = cl; w.serializeAttachment(s); this.da(w, {...c || {k: "sd"}, cl: k || 0}); } else if (dif) this.da(w, dif);
+        continue;
+      }
+      if (s.df) { s.df = 2; s.cl = k ? JSON.stringify(k) : ""; w.serializeAttachment(s); }
+      // En una página vieja con varias pestañas, cada una se ve a sí misma, no a la otra. Las nuevas lo hacen solas.
+      else if (dos.has(s.id) && mejor.get(s.id).s.u !== s.u) { this.da(w, {...o, canales: k ? [k, ...canales] : canales, gente: [[s.u, s.id, s.n, s.c, s.f, s.tv], ...gente.filter(g => g[1] !== s.id)]}); continue; }
+      if (!k) { this.da(w, m ||= JSON.stringify(o)); continue; }
+      if (!cm.has(k[0])) cm.set(k[0], JSON.stringify({...o, canales: [k, ...canales]})); this.da(w, cm.get(k[0]));
+    }
+    this.ult = o;
+    // Se guarda cuando hay calma, antes de que el servidor se duerma, para no volver a mandarla entera al despertar.
+    if (c || !antes) { clearTimeout(this.calma); this.calma = setTimeout(() => this.pone("lista-ult", this.ult), 4000); }
   }
   buscan() { return []; }   // ver equipo.js
   quita(c) { this.q("DELETE FROM canales WHERE id = ?", c); this.q("DELETE FROM textos WHERE canal = ?", c); }
@@ -85,9 +111,13 @@ export class Sala extends Internacional {
     const s = w.deserializeAttachment(); if (!s || typeof t !== "string" || t.length > 70000) return;
     // Cuarenta acciones de golpe, que al entrar cada parte de la página pide lo suyo, y luego dos por segundo.
     const a = Date.now(), r = this.ritmo.get(w) || {t: a, n: 40}; r.n = Math.min(40, r.n + (a - r.t) / 500); r.t = a; this.ritmo.set(w, r);
-    if (r.n < 1) return this.da(w, {k: "err", t: "rapido"}); r.n--;
-    let d; try { d = JSON.parse(t); } catch (e) { return; }
-    const f = d && typeof d === "object" && Object.hasOwn(ACCIONES, d.k) && ACCIONES[d.k]; if (f) return f.call(this, w, s, d);
+    let l; try { l = JSON.parse(t); } catch (e) { return; }
+    // Lo que la página pide junto llega en un solo mensaje. Cada cosa cuenta igual.
+    const e = []; for (const d of Array.isArray(l) ? l.slice(0, 60) : [l]) {
+      if (r.n < 1) { this.da(w, {k: "err", t: "rapido"}); break; } r.n--;
+      const f = d && typeof d === "object" && Object.hasOwn(ACCIONES, d.k) && ACCIONES[d.k]; if (f) e.push(f.call(this, w, e.length ? w.deserializeAttachment() || s : s, d));
+    }
+    if (e.length) return e.length > 1 ? Promise.all(e) : e[0];
   }
   webSocketClose(w) { try { w.close(); } catch (e) {} this.cambia(); }
   webSocketError() { this.cambia(); }

@@ -106,7 +106,7 @@ const atiende = {
       if (u.pathname === "/api/sala" || u.pathname === "/api/mazmorra") {
         const yo = de === ORIGENES[0] && req.headers.get("Upgrade") === "websocket" ? await sesion(req, lista) : 0, p = yo && await lista.persona(yo);
         if (!p) return da({error: "sesion"}, 401);
-        return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Maz": u.pathname === "/api/mazmorra" ? "1" : "0"}});
+        return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Dif": u.searchParams.has("dif") ? "1" : "0", "X-Maz": u.pathname === "/api/mazmorra" ? "1" : "0"}});
       }
       if (u.pathname === "/api/partidas" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0, x = idBien(id) && !(await afuera()).includes(id) && await lista.partidas(id); return x ? da(x) : da({error: "no existe"}, 404); }   // copia propia, ver limpio.js
       // Los dibujos de Steam desde nuestro sitio, solo para poder hacer el video de una pelea en el navegador.

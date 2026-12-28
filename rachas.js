@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   if (!window.fondos) return;
-  const T = (es, en) => window.idioma?.en ? en : es, R = Math.random, TAU = Math.PI * 2, quieta = () => document.documentElement.classList.contains("quieto"), azar = s => () => { s = Math.imul(s ^ s >>> 15, 2246822519) + 1; s = Math.imul(s ^ s >>> 13, 3266489917); return ((s ^= s >>> 16) >>> 0) / 4294967296; };
+  const T = (es, en) => window.idioma?.en ? en : es, R = Math.random, TAU = Math.PI * 2, quieta = () => /quieto|pausa/.test(document.documentElement.className), azar = s => () => { s = Math.imul(s ^ s >>> 15, 2246822519) + 1; s = Math.imul(s ^ s >>> 13, 3266489917); return ((s ^= s >>> 16) >>> 0) / 4294967296; };
   document.head.insertAdjacentHTML("beforeend", `<style>
 .efx canvas[data-fdo]{z-index:0;opacity:1;transition:none}
 .fuego>summary .efx,.fuego .face .efx{overflow:visible}.fuego .efx canvas{inset:auto 0 0 0;border-radius:0 0 12px 12px}.fuego.r5 .efx canvas{height:calc(100% + 18px)}.fuego.r7 .efx canvas{height:calc(100% + 34px)}

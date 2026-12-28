@@ -53,11 +53,11 @@ export class Clan extends Gemas {
     for (const x of this.q("SELECT id, nombre FROM clanes WHERE visto < ? AND aviso = 0 LIMIT 20", a - AVISO)) { this.q("UPDATE clanes SET aviso = 1 WHERE id = ?", x.id); this.manda(this.genteDe(x.id).map(y => y.id), ["Tu clan se va a cerrar", `Nadie de ${x.nombre} ha entrado en semanas. Entra a la página para conservarlo.`], ["Your clan is about to close", `Nobody from ${x.nombre} has visited in weeks. Open the page to keep it.`], "clanes"); }
     this.q("DELETE FROM clanp WHERE at < ?", a - FUERA); this.q("DELETE FROM clanj WHERE s < ?", semanaDe(seg()) - 2);
   }
-  borraClan(c) { for (const t of ["clanm", "clanp", "clanj", "clanc", "cland", "clanz"]) this.q(`DELETE FROM ${t} WHERE clan = ?`, c); this.q("DELETE FROM clanes WHERE id = ?", c); this.memoC = null; if (this.q("SELECT 1 FROM canales WHERE id = ?", "c-" + c).length) this.cierra("c-" + c, "cerrado"); }
-  mete2(id, c) { this.q("DELETE FROM clanp WHERE id = ?", id); this.q("INSERT INTO clanm VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET clan = excluded.clan, at = excluded.at", id, c, Date.now()); this.memoC = null; for (const x of this.todas()) if (x.s.id === id && x.s.c === "lobby") this.llega(x.w); }
+  borraClan(c) { for (const t of ["clanm", "clanp", "clanj", "clanc", "cland", "clanz"]) this.q(`DELETE FROM ${t} WHERE clan = ?`, c); this.q("DELETE FROM clanes WHERE id = ?", c); this.memoC = this.memoD = null; if (this.q("SELECT 1 FROM canales WHERE id = ?", "c-" + c).length) this.cierra("c-" + c, "cerrado"); }
+  mete2(id, c) { this.q("DELETE FROM clanp WHERE id = ?", id); this.q("INSERT INTO clanm VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET clan = excluded.clan, at = excluded.at", id, c, Date.now()); this.memoC = this.memoD = null; for (const x of this.todas()) if (x.s.id === id && x.s.c === "lobby") this.llega(x.w); }
   // Al irse el jefe manda el más antiguo. Sin nadie, el clan se borra.
   sale2(id) {
-    const c = this.clanDe(id); if (!c) return; this.q("DELETE FROM clanm WHERE id = ?", id); this.q("DELETE FROM clanj WHERE quien = ? AND clan = ?", id, c); this.memoC = null; const l = this.genteDe(c); if (!l.length) this.borraClan(c); else if (this.clan(c).jefe === id) { this.q("UPDATE clanes SET jefe = ? WHERE id = ?", l[0].id, c); this.q("UPDATE canales SET dueno = ? WHERE id = ?", l[0].id, "c-" + c); }
+    const c = this.clanDe(id); if (!c) return; this.q("DELETE FROM clanm WHERE id = ?", id); this.q("DELETE FROM clanj WHERE quien = ? AND clan = ?", id, c); this.memoC = this.memoD = null; const l = this.genteDe(c); if (!l.length) this.borraClan(c); else if (this.clan(c).jefe === id) { this.q("UPDATE clanes SET jefe = ? WHERE id = ?", l[0].id, c); this.q("UPDATE canales SET dueno = ? WHERE id = ?", l[0].id, "c-" + c); }
     for (const x of this.todas()) if (x.s.id === id && x.s.c === "c-" + c) this.mueve(x.w, x.s, "lobby"); this.cuenta(c); this.dice(c);
   }
   // Las partidas de un miembro, desde que entró al clan y dentro de esta semana.
@@ -84,7 +84,7 @@ export class Clan extends Gemas {
     return {l, j, p, n, con, z, dia, t: [...p.values()].sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0) + con * PUNTOS + dia * DIARIA + Math.min(3, z) * MAZ};
   }
   cuenta(c) {
-    if (!this.clan(c)) return; this.cuentaDia(c); const s = semanaDe(seg()), q = this.puntosClan(c, s), g = this.genteDe(c), n = Math.min(10, Math.max(2, g.length)); this.memoC = null;
+    if (!this.clan(c)) return; this.cuentaDia(c); const s = semanaDe(seg()), q = this.puntosClan(c, s), g = this.genteDe(c), n = Math.min(10, Math.max(2, g.length)); this.memoC = this.memoD = null;
     deSemana(s).forEach((k, i) => {
       let x = this.q("SELECT x, va, fin FROM clanc WHERE clan = ? AND s = ? AND i = ?", c, s, i)[0]; if (!x) { x = {x: k.x(n), va: 0, fin: 0}; this.q("INSERT INTO clanc VALUES (?, ?, ?, ?, 0, 0)", c, s, i, x.x); }
       if (x.fin) return; const va = Math.min(x.x, k.m ? q.z : k.f(q.l, q.j)); if (va !== x.va) this.q("UPDATE clanc SET va = ? WHERE clan = ? AND s = ? AND i = ?", va, c, s, i); if (va < x.x) return;
@@ -99,7 +99,7 @@ export class Clan extends Gemas {
     delDia(c, d).forEach((k, i) => {
       let x = this.q("SELECT x, va, fin FROM cland WHERE clan = ? AND dia = ? AND i = ?", c, d, i)[0]; if (!x) { x = {x: k.x(n), va: 0, fin: 0}; this.q("INSERT INTO cland VALUES (?, ?, ?, ?, 0, 0)", c, d, i, x.x); }
       if (x.fin) return; const va = Math.min(x.x, k.f(l, j, con)); if (va === x.va) return; this.q("UPDATE cland SET va = ?, fin = ? WHERE clan = ? AND dia = ? AND i = ?", va, va >= x.x ? seg() : 0, c, d, i); if (va < x.x) return;
-      this.memoC = null; const t = k.t(x.x); this.manda(this.genteDe(c).map(y => y.id), ["Misión del clan cumplida", `${t[0]}. ${DIARIA} puntos para el clan.`], ["Clan mission completed", `${t[1]}. ${DIARIA} points for the clan.`], "clanes");
+      this.memoC = this.memoD = null; const t = k.t(x.x); this.manda(this.genteDe(c).map(y => y.id), ["Misión del clan cumplida", `${t[0]}. ${DIARIA} puntos para el clan.`], ["Clan mission completed", `${t[1]}. ${DIARIA} points for the clan.`], "clanes");
     });
     this.q("DELETE FROM cland WHERE dia < ?", d - 21);
   }
@@ -137,8 +137,8 @@ Object.assign(ACCIONES, {
   },
   clsale(w, s) { this.sale2(s.id); this.aEl(s.id); },
   clsaca(w, s, d) { const c = this.clanDe(s.id), x = c && this.clan(c); if (!x || x.jefe !== s.id || +d.id === s.id || this.clanDe(+d.id) !== c) return err(this, w, "permiso"); this.sale2(+d.id); this.aEl(+d.id); },
-  cljefe(w, s, d) { const c = this.clanDe(s.id), x = c && this.clan(c); if (!x || x.jefe !== s.id || this.clanDe(+d.id) !== c) return err(this, w, "permiso"); this.q("UPDATE clanes SET jefe = ? WHERE id = ?", +d.id, c); this.q("UPDATE canales SET dueno = ? WHERE id = ?", +d.id, "c-" + c); this.memoC = null; this.dice(c); },
-  clabre(w, s, d) { const c = this.clanDe(s.id), x = c && this.clan(c); if (!x || x.jefe !== s.id) return err(this, w, "permiso"); this.q("UPDATE clanes SET abierto = ? WHERE id = ?", d.a ? 1 : 0, c); this.memoC = null; this.dice(c); },
+  cljefe(w, s, d) { const c = this.clanDe(s.id), x = c && this.clan(c); if (!x || x.jefe !== s.id || this.clanDe(+d.id) !== c) return err(this, w, "permiso"); this.q("UPDATE clanes SET jefe = ? WHERE id = ?", +d.id, c); this.q("UPDATE canales SET dueno = ? WHERE id = ?", +d.id, "c-" + c); this.memoC = this.memoD = null; this.dice(c); },
+  clabre(w, s, d) { const c = this.clanDe(s.id), x = c && this.clan(c); if (!x || x.jefe !== s.id) return err(this, w, "permiso"); this.q("UPDATE clanes SET abierto = ? WHERE id = ?", d.a ? 1 : 0, c); this.memoC = this.memoD = null; this.dice(c); },
   // Nombre ofensivo: el equipo de la página puede cerrarlo.
   clborra(w, s, d) { if (this.nivel(s.id) < 1 || !this.clan(d.c)) return err(this, w, "permiso"); const l = this.genteDe(d.c).map(x => x.id); this.borraClan(d.c); l.forEach(i => this.aEl(i)); this.aEl(s.id); }
 });

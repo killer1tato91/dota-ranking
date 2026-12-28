@@ -1,7 +1,7 @@
 // Partículas para la página: brasas, ceniza, polvo de oro, humo, estrellas y rayos. window.chispas.pon(caja, tipo, cuántas)
 (() => {
   "use strict";
-  const R = Math.random, TAU = Math.PI * 2, vivos = new Map(), sello = {}, quieta = () => document.documentElement.classList.contains("quieto");
+  const R = Math.random, TAU = Math.PI * 2, vivos = new Map(), sello = {}, quieta = () => /quieto|pausa/.test(document.documentElement.className);
   document.head.insertAdjacentHTML("beforeend", "<style>canvas.chi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}canvas.chi.nor{mix-blend-mode:normal}</style>");
   function luz(g, x, y, r, c, a) { let k = sello[c]; if (!k) { k = sello[c] = document.createElement("canvas"); k.width = k.height = 64; const q = k.getContext("2d"), z = q.createRadialGradient(32, 32, 0, 32, 32, 32); z.addColorStop(0, "#fff"); z.addColorStop(.16, c); z.addColorStop(.45, c + "55"); z.addColorStop(1, c + "00"); q.fillStyle = z; q.fillRect(0, 0, 64, 64); } if (a <= .01) return; g.globalAlpha = Math.min(1, a); g.drawImage(k, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
   const de = l => l[R() * l.length | 0];

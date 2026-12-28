@@ -1,7 +1,7 @@
 // Da vida a las cartas: cada dibujo respira y suelta lo suyo (brasas, rayos, burbujas, humo, estrellas). La que tocas se mueve de verdad, en 3D (arte.js).
 (() => {
   "use strict";
-  if (!window.arte) return; const quieta = () => document.documentElement.classList.contains("quieto");
+  if (!window.arte) return; const quieta = () => /quieto|pausa/.test(document.documentElement.className);
   const R = Math.random, TAU = Math.PI * 2, W = 150, H = 200, T0 = performance.now();
   document.head.insertAdjacentHTML("beforeend", `<style>
 .vv{overflow:hidden}.vv>img[data-arte]{animation:respira 7s ease-in-out infinite alternate;animation-delay:var(--d,0s);will-change:transform}@keyframes respira{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-1.2%)}}
