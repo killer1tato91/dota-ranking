@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("19.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("20.0.0.0")]
 
 static class App {
-  public const int VERSION = 19;
+  public const int VERSION = 20;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -445,7 +445,7 @@ class Grabadora {
     int k = N(p, "kills"), q = N(p, "deaths"); if (bajas >= 0 && k > bajas) for (int i = bajas; i < k; i++) B.Add(DateTime.Now); if (muertes >= 0 && q > muertes) M.Add(DateTime.Now); int z = N(p, "assists"); if (asist >= 0 && z > asist) for (int i = asist; i < z; i++) S.Add(DateTime.Now); if (z >= 0) asist = z; if (k >= 0) bajas = k; if (q >= 0) muertes = q;
   }
   void Tic() {
-    var a = DateTime.Now; if (jugando && (a - visto).TotalSeconds > 40) jugando = false;
+    Oculta(); var a = DateTime.Now; if (jugando && (a - visto).TotalSeconds > 40) jugando = false;
     // Una baja más dentro de 18 segundos sigue la cuenta, como en Dota. Al pasar ese tiempo, o al acabar la partida, se cierra.
     if (B.Count > 0 && ((a - B[B.Count - 1]).TotalSeconds > 18.5 || !jugando)) { int n = 1, mejor = 1, ini = 0, mi = 0; for (int i = 1; i < B.Count; i++) { if ((B[i] - B[i - 1]).TotalSeconds > 18.5) { n = 1; ini = i; } else n++; if (n > mejor) { mejor = n; mi = ini; } } if (mejor > 2) Corta(Math.Min(mejor, 5).ToString(), B[mi], B[mi + mejor - 1]); if (mejor > 2) S.Clear(); B.Clear(); }
     // Un support ayuda sin dar la baja: tres asistencias seguidas también se graban, si en esa pelea no hubo ya una triple tuya.
@@ -486,10 +486,16 @@ class Grabadora {
   void Suena() { Calla(); uint pid; GetWindowThreadProcessId(new IntPtr(hwnd), out pid); if (pid == 0) return; Sonido yo = null; yo = new Sonido(pid, b => { string t = "s:" + Convert.ToBase64String(b); try { ui.BeginInvoke((Action)(() => { if (suena == yo && va) try { w.CoreWebView2.PostWebMessageAsString(t); } catch { } })); } catch { } }, t => { try { ui.BeginInvoke((Action)(() => Apunta(t))); } catch { } }); suena = yo; yo.Empieza(); }
   public void Calla() { var x = suena; suena = null; if (x != null) x.Para(); }
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
-  void Mensaje(string m) { Apunta(m); if (m == "pase") { Emite(); return; } if (m.StartsWith("vivo:", StringComparison.Ordinal)) return; if (m.StartsWith("va:", StringComparison.Ordinal)) { va = true; if (m.EndsWith("| 1", StringComparison.Ordinal)) Suena(); Emite(); } else if (m == "fin" || m.StartsWith("no:", StringComparison.Ordinal) || m.StartsWith("otra:", StringComparison.Ordinal)) { if (!m.StartsWith("no:vacio", StringComparison.Ordinal) && !m.StartsWith("no:sin", StringComparison.Ordinal)) { va = false; Calla(); } } }
+  void Mensaje(string m) { Apunta(m); if (m == "pase") { Emite(); return; } if (m.StartsWith("vivo:", StringComparison.Ordinal)) return; if (m.StartsWith("va:", StringComparison.Ordinal)) { va = true; dije = false; Oculta(); if (m.EndsWith("| 1", StringComparison.Ordinal)) Suena(); Emite(); } else if (m == "fin" || m.StartsWith("no:", StringComparison.Ordinal) || m.StartsWith("otra:", StringComparison.Ordinal)) { if (!m.StartsWith("no:vacio", StringComparison.Ordinal) && !m.StartsWith("no:sin", StringComparison.Ordinal)) { va = false; Calla(); } } }
   void Corta(string c, DateTime de, DateTime a) {
     if (!va || App.Lee("graba", "0") != "1" && Environment.GetEnvironmentVariable("ESCUADRA_DOTA") == null) return; var y = DateTime.Now; double A = Math.Min(92, (y - de).TotalSeconds + 9), Z = Math.Max(0, (y - a).TotalSeconds - 5); string n = y.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "_" + c + "_" + Math.Max(0, heroe) + "_" + partida + (minuto == int.MinValue ? "" : "_" + Math.Max(0, Math.Min(99999, (int)Math.Round(minuto + (a - minutoA).TotalSeconds)))) + ".mp4";   // al final, el segundo de la partida en que pasó
     var t = Corre("graba.saca('" + n + "'," + A.ToString("0.0", CultureInfo.InvariantCulture) + "," + Z.ToString("0.0", CultureInfo.InvariantCulture) + ")", true); t.ContinueWith(x => { if (x.Exception != null) Apunta("corta " + x.Exception.Message); });
+  }
+  // Mientras graba, el motor de Windows pone abajo «graba.local está compartiendo tu pantalla» y tapa el juego. Quien graba ya lo activó en los ajustes: se pulsa «Ocultar» por él.
+  delegate bool Cada(IntPtr h, IntPtr x); [DllImport("user32.dll")] static extern bool EnumWindows(Cada c, IntPtr x); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c); bool dije;
+  void Oculta() {
+    if (!va || w == null || w.CoreWebView2 == null) return; uint yo; try { yo = w.CoreWebView2.BrowserProcessId; } catch { return; } int n = 0;
+    EnumWindows((h, x) => { uint q; GetWindowThreadProcessId(h, out q); if (q == yo && IsWindowVisible(h)) { ShowWindow(h, 0); n++; } return true; }, IntPtr.Zero); if (n > 0 && !dije) { dije = true; Apunta("cartel oculto " + n); }
   }
   async void Para() { Calla(); if (!va) return; va = false; try { await Corre("graba.para()", false); } catch { } }
   // Lo grabado no pasa de 3 GB: se borra lo más viejo.
