@@ -1,6 +1,6 @@
 # Servidor de mentira para comprobar que la app pide el pase y manda la partida cuando alguien mira. Apunta en vivo.log lo que recibe.
 import base64, hashlib, http.server, struct
-L = open("vivo.log", "a", buffering=1)
+L = open("vivo.log", "a", buffering=1); N = 0
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *a): pass
@@ -20,6 +20,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if self.path == "/retratos.json" or self.path.startswith("/api/app/heroe"):
             if self.path != "/retratos.json": L.write("heroe %s\n" % self.path)
             b = open("retratos.json", "rb").read() if self.path == "/retratos.json" else '{"ab":1,"l":[["2","Contra Invoker y Axe"],["0","1. Skywrath Mage: gana el 54%. Tú, 12 de 20"],["0","2. Jakiro: gana el 53%. Tú, 9 de 14"],["0","3. Lion: gana el 52%"]]}'.encode()
+            self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); return self.wfile.write(b)
+        if self.path == "/api/app" or self.path.startswith("/api/app?"):   # datos que cambian y una versión nueva
+            global N; N += 1; b = ('{"ver":99,"nombre":"Prueba","juega":0,"cada":10,"ult":%d,"av":[["Aviso %d","Prueba",""]],"l":[["1","Dato %d"]]}' % (N, N, N)).encode()
             self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); return self.wfile.write(b)
         self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
 http.server.ThreadingHTTPServer(("127.0.0.1", 9926), H).serve_forever()

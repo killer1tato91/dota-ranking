@@ -25,7 +25,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("22.0.0.0")]
 
 static class App {
-  public const int VERSION = 23;
+  public const int VERSION = 24;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -163,7 +163,7 @@ class Capa : Form {
   static bool Exclusiva() { try { int e; return SHQueryUserNotificationState(out e) == 0 && e == 3; } catch { return false; } }
   // Mientras juegas con dos pantallas, todo sale en la que no tiene Dota.
   public static Screen Otra() { if (!Delante || juego == IntPtr.Zero) return null; string n = Screen.FromHandle(juego).DeviceName; foreach (var x in Screen.AllScreens) if (x.DeviceName != n) return x; return null; }
-  void Anota(string t) { try { string p = Path.Combine(App.Dir, "tarjetas.txt"); if (File.Exists(p) && new FileInfo(p).Length > 100000) File.Delete(p); File.AppendAllText(p, DateTime.Now.ToString("dd HH:mm:ss ") + Clave + " " + t + "\r\n"); } catch { } }
+  public void Anota(string t) { try { string p = Path.Combine(App.Dir, "tarjetas.txt"); if (File.Exists(p) && new FileInfo(p).Length > 100000) File.Delete(p); File.AppendAllText(p, DateTime.Now.ToString("dd HH:mm:ss ") + Clave + " " + t + "\r\n"); } catch { } }
   public Capa() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Nada; TransparencyKey = Nada; DoubleBuffered = true; Ajusta(); }
   // Tamaño y transparencia, a gusto de cada uno. De fábrica: chicas y al 65 %.
   public static int Num(string k, int d, int a, int b) { int n; return int.TryParse(App.Lee(k, ""), out n) ? Math.Max(a, Math.Min(b, n)) : d; }
@@ -744,7 +744,7 @@ class Ventana : Marco {
       } catch { } Puente.Con = null; mal = Math.Min(mal + 1, 6); Thread.Sleep(5000 * mal * mal);
     }
   }
-  bool otra; void Ya() { try { BeginInvoke((Action)(() => { proxima = seg; if (pidiendo) otra = true; })); } catch { } }
+  bool espera, otra; void Ya() { try { BeginInvoke((Action)(() => { proxima = seg; if (pidiendo) otra = true; })); } catch { } }
   void Aviso(string[] x) {
     if (pag != null && !pag.IsDisposed && pag.Visible && Form.ActiveForm == pag) return;   // ya lo está viendo en la página
     var m = Regex.Match(x[2], "^pm(\\d{1,10})$"); string u = Regex.IsMatch(x[2], "^\\w{1,20}$") ? "#" + x[2] : ""; Action abre = delegate { Ve(u); };
@@ -838,7 +838,7 @@ class Ventana : Marco {
 
   void Tic() {
     seg++; if (codigo != "" && DateTime.Now > finCodigo) { codigo = ""; Pinta(null); }
-    bool d = Seguro(() => capa.DotaDelante()); if (d && !dotaDelante && proxima > seg + 12) proxima = seg; dotaDelante = d; Tostada.Pendientes();
+    bool d = Seguro(() => capa.DotaDelante()); if (d && !dotaDelante && proxima > seg + 12) proxima = seg; dotaDelante = d; Tostada.Pendientes(); if (espera && seg % 5 == 0 && !Seguro(Capa.HayDota)) { espera = false; proxima = seg; }
     Capas(); el.Tic(gr, dotaDelante);
     if (seg >= proxima && !pidiendo && (codigo != "" || App.Llave != "")) { pidiendo = true; string co = codigo, ll = App.Llave; int n = ult; ThreadPool.QueueUserWorkItem(delegate { string r = null; int mal = 0; try { r = co != "" ? App.Pide("/api/app", "X-Codigo", co) : App.Pide("/api/app?n=" + n + (App.En ? "&en=1" : ""), "X-Llave", ll); } catch (WebException e) { var h = e.Response as HttpWebResponse; mal = h == null ? 1 : (int)h.StatusCode; } catch { mal = 1; } try { BeginInvoke((Action)(() => Llega(co != "", r, mal))); } catch { } }); }
   }
@@ -864,7 +864,8 @@ class Ventana : Marco {
     var nuevos = new List<string[]>(); if (d.TryGetValue("av", out o)) foreach (object x in (System.Collections.IEnumerable)o) { var y = (System.Collections.ArrayList)x; nuevos.Add(new[] { Convert.ToString(y[0]), Convert.ToString(y[1]), Convert.ToString(y[2]) }); }
     ult = N(d, "ult"); Pinta(d);
     if (nuevos.Count > 0 && App.Lee("avisa", "1") == "1") { if (dotaDelante) { sueltos.Clear(); foreach (var x in nuevos) sueltos.Add(new[] { "2", x[0] + "\n" + x[1] }); finSueltos = DateTime.Now.AddSeconds(14); } else foreach (var x in nuevos) Aviso(x); } if (otra) { otra = false; proxima = seg + 1; }
-    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) { version = S(d, "ver"); new Tostada(T("Hay una actualización", "Update available"), "La Escuadra", T("Pulsa aquí para descargarla dentro de la app.", "Press here to download it inside the app."), "", delegate { Muestra(); }).Sale(); }
+    // Con Dota abierto no se avisa de una versión nueva: se dice al cerrarlo.
+    if (N(d, "ver") > App.VERSION && version != S(d, "ver")) if (Seguro(Capa.HayDota)) { if (!espera) capa.Anota("version nueva en espera, Dota abierto"); espera = true; } else { espera = false; version = S(d, "ver"); new Tostada(T("Hay una actualización", "Update available"), "La Escuadra", T("Pulsa aquí para descargarla dentro de la app.", "Press here to download it inside the app."), "", delegate { Muestra(); }).Sale(); }
   }
   void Pinta(Dictionary<string, object> d) {
     bool si = App.Llave != ""; conecta.Visible = !si; dota.Visible = si;
