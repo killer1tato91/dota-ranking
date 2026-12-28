@@ -110,7 +110,7 @@ const atiende = {
         return lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Dif": u.searchParams.has("dif") ? "1" : "0", "X-Maz": u.pathname === "/api/mazmorra" ? "1" : "0"}});
       }
       if (u.pathname === "/api/luces") {   // el juego Cinco Luces con amigos, ver luces.js
-        const c = u.searchParams.get("s") || "", yo = /^[a-z0-9]{6}$/.test(c) && de === ORIGENES[0] && req.headers.get("Upgrade") === "websocket" ? await sesion(req, lista) : 0, p = yo && await lista.persona(yo);
+        const c = u.searchParams.get("s") || "", yo = /^[a-z0-9]{6}$/.test(c) && de === ORIGENES[0] && req.headers.get("Upgrade") === "websocket" ? await sesion(req, lista) : 0, p = yo && (await lista.persona(yo) || {nombre: "Invitado " + String(yo).slice(-4)});   // el que entra por primera vez todavía no eligió nombre
         return p ? env.LUCES.get(env.LUCES.idFromName(c)).fetch("https://luces/", {headers: {Upgrade: "websocket", "X-Id": String(yo), "X-Nombre": encodeURIComponent(p.nombre), "X-Nueva": u.searchParams.has("n") ? "1" : "0"}}) : da({error: "sesion"}, 401);
       }
       if (u.pathname === "/api/partidas" && req.method === "GET") { const id = Math.floor(+u.searchParams.get("id")) || 0, x = idBien(id) && !(await afuera()).includes(id) && await lista.partidas(id); return x ? da(x) : da({error: "no existe"}, 404); }   // copia propia, ver limpio.js
