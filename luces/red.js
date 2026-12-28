@@ -63,7 +63,7 @@
   let tEst = 0, tardo = 0, junto = 0;
   const ponCajas = (l, d) => l.forEach((q, i) => { const c = S.cajas[i]; if (c && S.t - (c.mt ?? -9) > 1 && Math.hypot(c.x - q[0], c.y - q[1]) > d) { c.x = q[0]; c.y = q[1]; c.vy = 0; } });
   const recibe = (u, t) => { let m; try { m = JSON.parse(t); } catch (e) { return; } if (Array.isArray(m) && Object.hasOwn(LLEGAJ, m[0])) try { LLEGAJ[m[0]](u, m); } catch (e) { console.error(e); } };
-  function montar(gen, n, tit) { RED.gen = gen; tv = 0; monta(n); for (const o of OT) { o.gen = -1; o.down = false; } luces(); if (tit) { mejor(); rotulo(mu(CPS[n])); dice(n === I3 ? "El sol no se apagó. Se quedó dormido." : "El agua subió la noche en que se fue el sol.", 7); } }
+  function montar(gen, n, tit) { RED.gen = gen; tv = 0; monta(n); for (const o of OT) { o.gen = -1; o.down = false; } luces(); if (tit) { mejor(); cuenta(n); } }
 
   let lid = "", tL = 0;
   window.RED_ = RED = {
