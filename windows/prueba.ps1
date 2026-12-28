@@ -25,6 +25,9 @@ $b = Medida; "Antes $a despues $b"; if ($a -ne $b) { throw 'Cambia de medida al 
 function Gasto { $f = { (Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object CPU -Sum).Sum }; $a = & $f; Start-Sleep 10; [math]::Round(((& $f) - $a) / 10, 3) }
 Start-Sleep 5; $ve = Gasto; [void][U]::ShowWindow($h, 6); Start-Sleep 6; $mi = Gasto; [void][U]::ShowWindow($h, 9); Start-Sleep 5; $vu = Gasto; "Gasto: a la vista $ve, minimizada $mi, al volver $vu"; Foto 'captura-vuelve'
 if ($mi -gt 0.05 -and $mi -gt $ve * 0.35) { throw "Minimizada sigue gastando: $mi de $ve" }; if ($ve -gt 0.1 -and $vu -lt $ve * 0.25) { throw "Al volver no se mueve: $vu de $ve" }
+# Cerrada con la X queda junto al reloj y tampoco debe gastar. Al abrirla otra vez, vuelve a moverse.
+[void][U]::SendMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep 12; $ce = Gasto; Start-Process .\LaEscuadra.exe; Start-Sleep 8; $re = Gasto; "Gasto: cerrada $ce, abierta otra vez $re"; Foto 'captura-reabre'
+if ($ce -gt 0.05 -and $ce -gt $ve * 0.35) { throw "Cerrada sigue gastando: $ce de $ve" }; if ($ve -gt 0.1 -and $re -lt $ve * 0.25) { throw "Al reabrir no se mueve: $re de $ve" }
 # Pantalla completa: se abre la mazmorra y se pulsa su boton.
 $p.Kill(); Start-Sleep 2; $env:ESCUADRA_WEB = 'https://miescuadra.com/mazmorra'; $q = Start-Process .\LaEscuadra.exe -PassThru; Start-Sleep 45; $q.Refresh(); $h = $q.MainWindowHandle
 [void][U]::MoveWindow($h, 40, 30, 900, 640, $true); Start-Sleep 6; Foto 'captura4'; [void][U]::SetForegroundWindow($h); [void][U]::SetCursorPos(850, 105); Start-Sleep 1; [U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 5

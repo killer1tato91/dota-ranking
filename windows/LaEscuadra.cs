@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("20.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("21.0.0.0")]
 
 static class App {
-  public const int VERSION = 20;
+  public const int VERSION = 21;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -324,7 +324,7 @@ class Pagina : Marco {
     izq.Add(new Bot { g = "atras", t = T("Atrás", "Back"), a = () => { if (lista) try { if (w.CoreWebView2.CanGoBack) w.CoreWebView2.GoBack(); } catch { } } }); izq.Add(new Bot { g = "gira", t = T("Actualizar", "Refresh"), a = () => { if (lista) try { w.CoreWebView2.Reload(); } catch { } } }); izq.Add(new Bot { g = "ajuste", t = T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), a = () => dice("ajustes") });
     izq.Add(new Bot { x = T("Contratos", "Contracts"), t = T("Elegir los contratos de hoy", "Choose today's contracts"), a = () => Di("contratos") });
     Rectangle s = Screen.PrimaryScreen.WorkingArea; MinimumSize = new Size(App.E(420), App.E(520)); StartPosition = FormStartPosition.CenterScreen; Size = new Size(Math.Min(s.Width, Capa.Num("ancho", App.E(1280), 420, 9000)), Math.Min(s.Height, Capa.Num("alto", App.E(860), 520, 9000))); if (App.Lee("max", "") == "1") WindowState = FormWindowState.Maximized;
-    w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Arranca(); }; sueno.Tick += delegate { sueno.Stop(); if (WindowState == FormWindowState.Minimized) Duerme(); };
+    w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Arranca(); }; sueno.Tick += delegate { sueno.Stop(); if (!Visible || WindowState == FormWindowState.Minimized) Duerme(); };
   }
   // Si algo falla al abrir, prueba tres veces con una vista nueva antes de decirlo.
   string carpeta = App.Lee("carpeta", "") == "web-2" ? "web-2" : "web";   // la segunda es por si la primera sigue ocupada
@@ -367,19 +367,22 @@ class Pagina : Marco {
   public void Quedan(int n) { var o = izq[3]; string x = T("Contratos", "Contracts") + (n > 0 ? " (" + n + ")" : ""); if (o.x == x) return; o.x = x; izq[3] = o; Invalidate(new Rectangle(0, 0, Width, Alto)); }
   public void Ve(string u) { ir = u; if (lista) try { w.CoreWebView2.Navigate(u); } catch { } }
   public void Di(string m) { if (lista) try { w.CoreWebView2.PostWebMessageAsString(m); } catch { } }
-  public void Muestra() { if (!Visible) Show(); if (WindowState == FormWindowState.Minimized) WindowState = App.Lee("max", "") == "1" ? FormWindowState.Maximized : FormWindowState.Normal; Activate(); }
+  public void Muestra() { if (!Visible) Show(); if (WindowState == FormWindowState.Minimized) WindowState = App.Lee("max", "") == "1" ? FormWindowState.Maximized : FormWindowState.Normal; try { if (lista && !w.IsDisposed) { sueno.Stop(); w.Visible = true; } } catch { } Activate(); }
   protected override void OnFormClosing(FormClosingEventArgs e) {
     if (WindowState != FormWindowState.Minimized) { App.Pon("max", WindowState == FormWindowState.Maximized ? "1" : "0"); if (WindowState == FormWindowState.Normal) { App.Pon("ancho", Width.ToString()); App.Pon("alto", Height.ToString()); } }
     // Al cerrar queda junto al reloj. La página se duerme para no gastar, salvo que estés hablando por voz o con los relojes puestos.
-    if (!Salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); dice("cierra"); Duerme(); } base.OnFormClosing(e);
+    if (!Salir && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Esconde(); Hide(); dice("cierra"); } base.OnFormClosing(e);
   }
   // Minimizada no se ve nada: la página se esconde y deja de dibujar (fuego, héroes, videos). A los dos minutos, además, se duerme. Al volver sigue donde estaba.
   readonly System.Windows.Forms.Timer sueno = new System.Windows.Forms.Timer { Interval = 120000 };
   protected override void OnResize(EventArgs e) {
     base.OnResize(e); if (!lista || w.IsDisposed) return; bool ve = WindowState != FormWindowState.Minimized; if (w.Visible == ve && ve == !sueno.Enabled) return;
-    try { sueno.Stop(); w.Visible = ve; if (!ve) sueno.Start(); } catch { }
+    try { sueno.Stop(); w.Visible = ve; if (!ve) { sueno.Interval = 120000; sueno.Start(); } } catch { }
   }
-  async void Duerme() { try { if (lista && !w.CoreWebView2.IsDocumentPlayingAudio && DateTime.Now > Reloj) await w.CoreWebView2.TrySuspendAsync(); } catch { } }
+  // Cerrada, igual: primero se deja de dibujar y a los cinco segundos se duerme.
+  void Esconde() { if (!lista || w.IsDisposed) return; try { w.Visible = false; sueno.Stop(); sueno.Interval = 5000; sueno.Start(); } catch { } }
+  // Si no se pudo dormir (hablas por voz, relojes puestos o la página estaba ocupada), prueba otra vez cada medio minuto.
+  async void Duerme() { bool ya = false; try { if (lista && !w.CoreWebView2.IsDocumentPlayingAudio && DateTime.Now > Reloj) ya = await w.CoreWebView2.TrySuspendAsync(); } catch { } if (!ya && !IsDisposed && (!Visible || WindowState == FormWindowState.Minimized)) { sueno.Stop(); sueno.Interval = 30000; sueno.Start(); } }
 }
 
 // Dota puede avisar varias veces por segundo. Se queda en esta PC (127.0.0.1) y a la página solo sale lo justo, por la conexión que la app ya tiene abierta: uno cada 15 segundos en partida y uno cada 5 minutos en el menú.
