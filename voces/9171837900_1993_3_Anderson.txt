@@ -1,0 +1,24 @@
+en 0 bien=1.00 dura=4.1/5.6 vel=1.00 tarde=0.00 | Puck is on the hunt, and that's Anderson... Ringmaster uses WHEEL OF WONDER!
+en 1 bien=0.91 dura=5.5/6.1 vel=1.04 tarde=0.00 | Down goes Nature's Prophet, then only 590 health on Anderson, and Luna throws out ECLIPSE!
+en 2 bien=1.00 dura=2.0/2.5 vel=1.00 tarde=0.00 | Enchantress hits Ringmaster with Enchant.
+en 3 bien=1.00 dura=5.8/6.7 vel=1.04 tarde=0.00 | Enchantress goes down! That's two! And he has 500 health! Anderson is down to 520 health!
+en 4 bien=1.00 dura=4.0/4.7 vel=1.00 tarde=0.00 | Luna puts Lucent Beam on Slark, now Spirit Breaker is charging Slark.
+en 5 bien=1.00 dura=1.1/2.3 vel=1.04 tarde=0.00 | Slark is off the map!
+en 6 GRITO T en 28.46 dura 1.9
+en 7 bien=1.00 dura=1.9/1.7 vel=1.08 tarde=2.80 | HE HAD 400 HEALTH LEFT!
+en 8 bien=1.00 dura=5.7/6.2 vel=1.00 tarde=0.00 | Look at the start. Ringmaster lands Wheel of Wonder, and Nature's Prophet goes down first.
+en 9 bien=1.00 dura=5.0/5.4 vel=1.00 tarde=0.16 | See, he knows who to hit, too. Slark takes 1500 damage from him.
+en 10 bien=1.00 dura=3.4/3.3 vel=1.02 tarde=0.12 | With 400 health most players leave. He doesn't.
+en 11 bien=1.00 dura=3.5/5.0 vel=1.00 tarde=0.11 | Okay, look, they fall one by one. They never fought him together.
+es 0 bien=0.92 dura=6.1/6.0 vel=1.03 tarde=0.00 | Puck sale de cacería, y lo lleva Anderson... ¡Ringmaster responde con WHEEL OF WONDER!
+es 1 bien=1.00 dura=5.6/5.2 vel=1.07 tarde=0.20 | ¡Se lleva a Nature's Prophet, y enseguida a Anderson le quedan 590 de vida!
+es 2 bien=1.00 dura=3.0/2.9 vel=1.04 tarde=0.40 | Enchantress le mete Enchant a Ringmaster.
+es 3 bien=0.96 dura=7.7/7.8 vel=1.04 tarde=0.00 | ¡Fuera Enchantress! ¡Ya son dos! ¡Y le quedan 500 de vida! ¡520 de vida! ¡Está pendiendo de un hilo!
+es 4 bien=1.00 dura=4.0/3.6 vel=1.10 tarde=0.00 | ¡Un golpe más y se muere Anderson, 540 de vida!
+es 5 bien=0.76 dura=1.0/1.4 vel=1.04 tarde=0.21 | ¡MATA a Slark! || OÍ: ¡Mata Zlar
+es 6 GRITO T en 28.51 dura 2.4
+es 7 bien=1.00 dura=1.8/1.7 vel=1.08 tarde=3.30 | ¡CON 400 DE VIDA!
+es 8 bien=0.42 dura=5.4/6.2 vel=1.00 tarde=0.00 | Aquí se abre la pelea. Wheel of Wonder de Ringmaster, y pierden a Nature's Prophet. || OÍ: Aquí se abre la pelea.
+es 9 bien=1.00 dura=4.9/5.4 vel=1.00 tarde=0.27 | ¿Y sabes qué? Casi todo su daño va para Slark, 1500 en total.
+es 10 bien=1.00 dura=4.7/6.7 vel=1.00 tarde=0.23 | Aquí baja a 400 de vida, y en vez de irse, se queda en la pelea.
+es 11 bien=1.00 dura=4.1/4.2 vel=1.00 tarde=0.24 | A ver, van cayendo uno por uno. Nunca pelearon juntos.
