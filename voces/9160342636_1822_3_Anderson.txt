@@ -1,0 +1,10 @@
+en 0 bien=0.99 dura=6.8/6.9 vel=1.04 tarde=0.00 | Here we go! Anderson on Anti-Mage! Anderson with MANA VOID on Spirit Breaker! Scurry from Hoodwink!
+en 1 bien=1.00 dura=17.0/17.9 vel=1.04 tarde=0.00 | He KILLS Spirit Breaker! Magnus with Empower on Anderson! Lion with Hex on Ringmaster! Anderson with Blink! Magnus blinks in! Counterspell from Anderson! Death Prophet with Silence! Blink from Night Stalker! Night Stalker with Void on Ringmaster! There's SHARPSHOOTER from Hoodwink! Tame the Beasts from Ringmaster!
+en 2 bien=1.00 dura=6.1/6.3 vel=1.04 tarde=0.00 | He KILLS Ringmaster! That's two! Crystal Maiden with Crystal Nova! Hurricane Pike from Muerta!
+en 3 bien=1.00 dura=4.1/3.8 vel=1.08 tarde=0.00 | Down goes Hoodwink! TRIPLE KILL! Anderson, are you kidding me?!
+en 4 bien=1.00 dura=1.8/2.6 vel=1.04 tarde=0.08 | You cannot give him that much space!
+es 0 bien=0.94 dura=7.1/6.9 vel=1.04 tarde=0.00 | ¡Ojo con Anderson, que trae a Anti-Mage! ¡MANA VOID a Spirit Breaker! ¡Ahí está Scurry de Hoodwink!
+es 1 bien=0.68 dura=19.0/17.9 vel=1.06 tarde=0.00 | ¡Fuera Spirit Breaker! ¡Lion entra con la blink! ¡Hex a Ringmaster! ¡Anderson con Blink! ¡Dead Shot a Lion! ¡Magnus entra con la blink! ¡Ahí está Counterspell de Anderson! ¡Blink de Night Stalker! ¡Void a Ringmaster! ¡Hoodwink con SHARPSHOOTER! ¡Anderson con Counterspell! ¡Están todos encima! || OÍ: fuera spirit breaker. Leon entra con la blink. Hex a ringmaster. Anderson con blink. Ted shot a lion. Magnus entra con la blink. Ahí está counterspell de Anderson. Blink the night stalker. Void a ringmaster. Hoodwink con sharpshooter. Anderson con counterspell. Están todos encima.
+es 2 bien=0.96 dura=5.7/6.3 vel=1.04 tarde=0.07 | ¡Fuera Ringmaster! ¡Van dos! ¡Ahí está Crystal Nova de Crystal Maiden! ¡Ahí está Blink de Anderson!
+es 3 bien=0.96 dura=4.0/3.8 vel=1.08 tarde=0.00 | ¡Cae Hoodwink! ¡TRIPLE BAJA! ¡Anderson, por favor, qué es esto!
+es 4 bien=1.00 dura=1.7/2.6 vel=1.04 tarde=0.08 | ¡No le puedes dar tanto espacio!
