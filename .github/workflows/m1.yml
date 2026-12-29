@@ -1,0 +1,17 @@
+name: m1
+on: {push: {branches: [voz-m1]}}
+permissions: {contents: write}
+jobs:
+  dis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get install -y -q sox libsox-dev ffmpeg >/dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q qwen-tts soundfile
+      - run: mkdir -p r; python prueba/muestra1.py 2>&1 | tee r/log.txt
+      - run: |
+          for f in sale/*.wav; do ffmpeg -v error -y -i $f -b:a 160k r/$(basename $f .wav).mp3; done || true
+          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-m1; git add -f r; git commit -qm "resultado"; git push -q -f origin res-m1
+        if: always()
