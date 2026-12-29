@@ -1,0 +1,28 @@
+en 0 bien=0.96 dura=3.3/4.3 vel=1.00 tarde=0.00 | Anderson is in on Muerta, while Omniknight uses Repel.
+en 1 bien=1.00 dura=1.4/1.7 vel=1.00 tarde=0.00 | Anderson throws out The Calling.
+en 2 bien=0.91 dura=1.2/1.4 vel=1.04 tarde=0.00 | He finds Morphling!
+en 3 bien=1.00 dura=1.2/2.0 vel=1.04 tarde=0.00 | Sniper is off the map!
+en 4 bien=1.00 dura=1.1/1.4 vel=1.04 tarde=0.00 | Axe goes down!
+en 5 GRITO T en 11.56 dura 1.5
+en 6 bien=1.00 dura=3.7/4.8 vel=1.00 tarde=0.07 | There's Shallow Grave from Dazzle, now Anderson uses Dead Shot.
+en 7 bien=1.00 dura=1.4/1.9 vel=1.04 tarde=0.00 | Dazzle can't get away!
+en 8 GRITO U en 20.24 dura 2.0
+en 9 bien=1.00 dura=2.3/2.2 vel=1.08 tarde=3.14 | OH MY GOODNESS, ANDERSON!
+en 10 bien=1.00 dura=4.6/6.2 vel=1.00 tarde=0.00 | Look how it starts. Pudge blinks in, and Morphling is the first one to fall.
+en 11 bien=0.98 dura=5.8/6.7 vel=1.00 tarde=0.24 | And watch this, see how Pierce the Veil catches three? They were standing too close together.
+en 12 bien=1.00 dura=4.7/5.0 vel=1.00 tarde=0.20 | He knows who to hit, too. Dazzle takes 1600 damage from him.
+en 13 bien=0.93 dura=4.3/5.4 vel=1.00 tarde=0.28 | Okay, look, in the end, 64 percent of his team's damage is his.
+es 0 bien=0.98 dura=3.6/4.8 vel=1.00 tarde=0.00 | Entra Anderson con Muerta, y ahí está Repel de Omniknight.
+es 1 bien=0.90 dura=1.5/1.3 vel=1.14 tarde=0.00 | Anderson tira The Calling.
+es 2 bien=0.86 dura=1.0/1.4 vel=1.04 tarde=0.15 | ¡Liquida a Morphling!
+es 3 bien=0.94 dura=1.3/1.9 vel=1.04 tarde=0.00 | ¡Sniper no se escapa!
+es 4 bien=0.57 dura=0.7/1.0 vel=1.04 tarde=0.00 | ¡Cae Axe! || OÍ: ¡Caya ac
+es 5 GRITO T en 11.20 dura 1.5
+es 6 bien=0.97 dura=4.0/5.7 vel=1.00 tarde=0.00 | Dazzle está a un golpe, ahora ahí está Dead Shot de Anderson.
+es 7 bien=0.90 dura=0.9/1.9 vel=1.04 tarde=0.00 | ¡Se lleva a Dazzle!
+es 8 GRITO U en 19.72 dura 2.2
+es 9 bien=1.00 dura=1.4/1.3 vel=1.08 tarde=2.82 | ¡ANDERSON ES INCREÍBLE!
+es 10 bien=0.95 dura=4.6/6.2 vel=1.00 tarde=0.00 | Miren cómo empieza. Pudge entra con la blink, y Morphling es el primero en caer.
+es 11 bien=1.00 dura=4.7/5.0 vel=1.00 tarde=0.24 | Bueno, ¿Vieron cómo Pierce the Veil agarra a tres? Estaban demasiado juntos.
+es 12 bien=1.00 dura=3.3/4.2 vel=1.00 tarde=0.10 | Casi todo su daño va para Dazzle, 1600 en total.
+es 13 bien=1.00 dura=3.9/3.7 vel=1.04 tarde=0.14 | Fíjate, van cayendo uno por uno. Nunca pelearon juntos.
