@@ -1,0 +1,29 @@
+[0;93m2026-12-29 19:57:58.920480791 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.20it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.11s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.11s/it]
+{"n": "ref_lo", "seg": 4.3, "f0": 243, "var": 5.1, "mitad": [252, 227], "vol": [-23.3, -22.8], "igual": 0.994, "bien": 1.0, "oi": "He's walking slowly through the river, checking the map, all quiet for now."}
+{"n": "ref_hi", "seg": 6.5, "f0": 304, "var": 5.1, "mitad": [330, 296], "vol": [-20.3, -20.2], "igual": 0.997, "bien": 1.0, "oi": "He is not done! Underlord falls! That's a triple kill! They're trying to run, but there's "}
+{"n": "ref_top", "seg": 6.1, "f0": 360, "var": 4.8, "mitad": [326, 380], "vol": [-21.2, -20.3], "igual": 0.996, "bien": 1.0, "oi": "Can he get the last one? He gets it! Rampage! Oh my goodness! It's a rampage!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U0_10", "seg": 2.4, "f0": 308, "var": 4.8, "mitad": [304, 332], "vol": [-22.1, -20.2], "igual": 0.984, "bien": 1.0, "oi": "Ultra kill, ultra kill!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U1_10", "seg": 1.6, "f0": 310, "var": 6.1, "mitad": [373, 260], "vol": [-18.7, -21.2], "igual": 0.982, "bien": 0.8, "oi": "Ultra Kill"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U2_10", "seg": 1.5, "f0": 324, "var": 4.3, "mitad": [317, 366], "vol": [-24.1, -22.1], "igual": 0.984, "bien": 1.0, "oi": "It's an ultra kill!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U0_11", "seg": 2.2, "f0": 357, "var": 6.4, "mitad": [349, 371], "vol": [-21.3, -20.5], "igual": 0.985, "bien": 1.0, "oi": "Ultra kill, ultra kill."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U1_11", "seg": 1.7, "f0": 393, "var": 5.9, "mitad": [428, 317], "vol": [-18.6, -19.0], "igual": 0.974, "bien": 0.81, "oi": "4 Ultra Kill"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U2_11", "seg": 1.7, "f0": 304, "var": 5.3, "mitad": [309, 275], "vol": [-24.9, -22.0], "igual": 0.983, "bien": 1.0, "oi": "It's an Ultra Kill!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U0_12", "seg": 2.6, "f0": 236, "var": 5.9, "mitad": [228, 247], "vol": [-24.2, -24.5], "igual": 0.981, "bien": 0.65, "oi": "Ultra kill."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U1_12", "seg": 1.8, "f0": 239, "var": 5.5, "mitad": [230, 239], "vol": [-20.5, -23.0], "igual": 0.982, "bien": 0.77, "oi": "4. Ultrakill"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U2_12", "seg": 1.3, "f0": 289, "var": 6.2, "mitad": [362, 215], "vol": [-22.3, -22.4], "igual": 0.987, "bien": 1.0, "oi": "It's an ultra kill."}
+FIN
