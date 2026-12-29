@@ -1,0 +1,36 @@
+[0;93m2026-12-29 19:58:17.436035277 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.10s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.10s/it]
+{"n": "ref_lo", "seg": 5.7, "f0": 202, "var": 3.9, "mitad": [197, 210], "vol": [-20.9, -21.5], "igual": 0.993, "bien": 1.0, "oi": "va caminando despacio por el río, mirando el mapa, por ahora todo tranquilo."}
+{"n": "ref_hi", "seg": 7.0, "f0": 265, "var": 4.2, "mitad": [259, 269], "vol": [-18.3, -18.9], "igual": 0.997, "bien": 0.97, "oi": "Y no ha terminado, no ha terminado. Kye Underlord, tripla baja, quieren correr pero no hay"}
+{"n": "ref_top", "seg": 5.4, "f0": 357, "var": 4.8, "mitad": [361, 354], "vol": [-17.7, -17.9], "igual": 0.993, "bien": 0.98, "oi": "Se lleva al último, se lo lleva. Rampage. No puedo creer. Es un rampage."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R0_10", "seg": 2.9, "f0": 376, "var": 6.6, "mitad": [390, 356], "vol": [-18.4, -21.4], "igual": 0.98, "bien": 0.58, "oi": "¡Rompige! ¡Rompige! ¡Rompige!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R1_10", "seg": 1.9, "f0": 403, "var": 3.3, "mitad": [394, 407], "vol": [-17.5, -18.5], "igual": 0.98, "bien": 1.0, "oi": "¡Rampage! ¡Es un rampage!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R2_10", "seg": 2.6, "f0": 331, "var": 6.6, "mitad": [343, 311], "vol": [-18.6, -19.2], "igual": 0.984, "bien": 0.97, "oi": "Si, rampage, rampage."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R3_10", "seg": 0.7, "f0": 454, "var": 5.4, "mitad": [461, 439], "vol": [-15.8, -19.1], "igual": 0.94, "bien": 0.73, "oi": "¡Ramp!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R0_11", "seg": 3.0, "f0": 355, "var": 6.8, "mitad": [361, 354], "vol": [-18.2, -19.6], "igual": 0.981, "bien": 0.79, "oi": "¡Rampage! ¡Rampage! ¡Rampage!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R1_11", "seg": 2.0, "f0": 405, "var": 4.6, "mitad": [392, 420], "vol": [-19.5, -18.7], "igual": 0.978, "bien": 1.0, "oi": "¡Rampage! ¡Es un rampage!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R2_11", "seg": 2.5, "f0": 375, "var": 5.6, "mitad": [406, 290], "vol": [-19.1, -20.6], "igual": 0.981, "bien": 0.89, "oi": "C. Rampage. Rampage."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R3_11", "seg": 0.8, "f0": 366, "var": 1.7, "mitad": [369, 361], "vol": [-19.0, -20.5], "igual": 0.968, "bien": 0.71, "oi": "Rampach"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R0_12", "seg": 2.1, "f0": 326, "var": 6.2, "mitad": [263, 349], "vol": [-21.0, -18.3], "igual": 0.977, "bien": 0.97, "oi": "Rampage, Ra-ampage."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R1_12", "seg": 2.8, "f0": 359, "var": 4.7, "mitad": [298, 367], "vol": [-22.4, -20.8], "igual": 0.984, "bien": 0.9, "oi": "Rampaje Es un rampaje"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (17 tokens for 2.90 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "R2_12", "seg": 2.9, "f0": 282, "var": 5.0, "mitad": [276, 292], "vol": [-21.0, -20.9], "igual": 0.987, "bien": 0.51, "oi": "Sítere, rampa a'e'ch, rampa'e'"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R3_12", "seg": 1.1, "f0": 254, "var": 5.5, "mitad": [298, 156], "vol": [-17.4, -23.2], "igual": 0.98, "bien": 0.86, "oi": "¡Rampate!"}
+FIN
