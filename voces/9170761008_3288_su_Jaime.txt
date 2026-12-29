@@ -1,0 +1,12 @@
+en 0 bien=0.98 dura=6.9/6.8 vel=1.04 tarde=0.00 | Big fight! Jaime is there with Hoodwink! Blink from Death Prophet! Jaime with SHARPSHOOTER! Shrapnel from Sniper!
+en 1 bien=0.97 dura=5.4/5.5 vel=1.04 tarde=0.00 | Necrophos falls to Faceless Void! The Swarm from Weaver! There's Kraken Shell from Tidehunter!
+en 2 bien=0.88 dura=2.8/1.3 vel=1.24 tarde=0.00 | Sniper kills Weaver! It is 5 against 3 now!
+en 3 bien=0.91 dura=3.3/4.2 vel=1.04 tarde=0.96 | Witch Doctor is dead! Gush, straight onto Abaddon!
+en 4 bien=1.00 dura=3.1/3.4 vel=1.04 tarde=0.04 | Faceless Void kills Abaddon! AND THE FIGHT IS WON!
+en 5 bien=0.97 dura=3.0/5.1 vel=1.04 tarde=0.00 | He saved 2 lives in that fight, that's how supports win games!
+es 0 bien=0.98 dura=5.4/6.8 vel=1.04 tarde=0.00 | ¡Se viene la pelea, Jaime con Hoodwink! ¡Blink de Death Prophet! ¡SHARPSHOOTER de Jaime!
+es 1 bien=0.95 dura=5.2/5.5 vel=1.04 tarde=0.00 | ¡Faceless Void mata a Necrophos! ¡The Swarm de Weaver! ¡Kraken Shell de Tidehunter!
+es 2 bien=0.95 dura=3.4/1.3 vel=1.24 tarde=0.00 | ¡Cae Weaver, se lo lleva Sniper! ¡Son 5 contra 3!
+es 3 bien=0.92 dura=3.1/4.2 vel=1.04 tarde=1.44 | ¡MATA a Witch Doctor! ¡Tidehunter le mete Gush a Abaddon!
+es 4 bien=0.92 dura=4.3/4.5 vel=1.04 tarde=0.34 | ¡Cae Abaddon, se lo lleva Faceless Void! ¡Y LA PELEA ES SUYA!
+es 5 bien=0.95 dura=3.5/4.0 vel=1.04 tarde=0.05 | ¡Salvó 2 vidas, así es como un support gana partidas!
