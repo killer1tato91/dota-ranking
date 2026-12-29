@@ -16,8 +16,8 @@ def tono(w,sr):
 def mide(n,w,sr,txt):
     w=np.asarray(w,'f4'); sf.write(f'sale/{l}_{q}_{n}.wav',w,sr); t,_=librosa.effects.trim(w,top_db=38); x=librosa.resample(t,orig_sr=sr,target_sr=16000); s=rec.create_stream(); s.accept_waveform(16000,x); rec.decode_stream(s); o=s.result.text
     f=tono(t,sr); m=len(t)//2; a,b=tono(t[:m],sr),tono(t[m:],sr); md=lambda z:float(np.median(z)) if len(z) else 0; rms=lambda z:20*np.log10(np.sqrt((z**2).mean())+1e-6)
-    r={'n':n,'seg':round(len(t)/sr,1),'f0':round(md(f)),'var':round(12*float(np.std(np.log2(f))) if len(f) else 0,1),'mitad':[round(md(a)),round(md(b))],'vol':[round(rms(t[:m]),1),round(rms(t[m:]),1)],'igual':round(float(emb(f'sale/{l}_{q}_{n}.wav')[1]@C),3),'bien':round(difflib.SequenceMatcher(None,' '.join(lim(txt)),' '.join(lim(o))).ratio(),2),'oi':o[:90]}
-    print(json.dumps(r,ensure_ascii=False),flush=True)
+    r={'n':n,'seg':round(len(t)/sr,1),'f0':round(md(f)),'var':round(12*float(np.std(np.log2(f))) if len(f) else 0,1),'mitad':[round(md(a)),round(md(b))],'vol':[round(float(rms(t[:m])),1),round(float(rms(t[m:])),1)],'igual':round(float(emb(f'sale/{l}_{q}_{n}.wav')[1]@C),3),'bien':round(difflib.SequenceMatcher(None,' '.join(lim(txt)),' '.join(lim(o))).ratio(),2),'oi':o[:90]}
+    print(json.dumps(r,ensure_ascii=False,default=lambda o:o.item()),flush=True)
 def di(n,p,txt,s,**k):
     try: torch.manual_seed(s); w,sr=B.generate_voice_clone(text=txt,language=LEN,voice_clone_prompt=p,max_new_tokens=int(12.5*(len(txt.split())/1.5+5)),**k); mide(n,w[0],sr,txt)
     except Exception: print(n,traceback.format_exc()[-300:],flush=True)
