@@ -1,0 +1,19 @@
+en 0 bien=1.00 dura=1.4/2.4 vel=1.00 tarde=0.00 | Nobody wants to go first.
+en 1 bien=1.00 dura=2.5/3.5 vel=1.04 tarde=0.00 | Keeper of the Light answers with SPIRIT FORM!
+en 2 bien=0.99 dura=8.0/8.7 vel=1.00 tarde=0.00 | Jaime answers with Breathe Fire... Jaime blinks in, while Invoker goes down too! SHADOW DANCE! They can't even see Slark!
+en 3 bien=1.00 dura=1.7/1.9 vel=1.04 tarde=0.00 | BKB from Wraith King!
+en 4 bien=0.99 dura=4.1/7.4 vel=1.00 tarde=0.04 | Wraith King blinks right on top of them, and Jaime goes for Slark with Dragon Tail.
+en 5 bien=0.98 dura=2.6/4.3 vel=1.00 tarde=0.00 | Keeper of the Light uses Chakra Magic on Jaime.
+en 6 bien=1.00 dura=2.9/7.6 vel=1.04 tarde=0.00 | AND HE'S GONE! Invoker TAKES HIM DOWN AGAIN!
+en 7 bien=1.00 dura=3.3/4.6 vel=1.00 tarde=0.00 | Look at the moment he buys back. It's 4 against 4.
+en 8 bien=0.97 dura=5.8/6.3 vel=1.00 tarde=0.13 | Here's the thing, 2 enemies hit him at the same time, 3100 damage in seconds.
+en 9 bien=1.00 dura=2.7/5.0 vel=1.00 tarde=0.10 | The idea was fine, but he had to wait for his team.
+es 0 bien=1.00 dura=1.3/1.9 vel=1.00 tarde=0.00 | Por ahora está tranquilo.
+es 1 bien=0.97 dura=2.8/3.9 vel=1.04 tarde=0.00 | ¡Ahí está SPIRIT FORM de Keeper of the Light!
+es 2 bien=0.96 dura=4.7/6.1 vel=1.00 tarde=0.00 | Ahí está Breathe Fire de Jaime, ahora Disruptor se come el Dragon Tail.
+es 3 bien=0.97 dura=8.4/8.6 vel=1.04 tarde=0.00 | ¡SHADOW DANCE! ¡Ni siquiera ven a Slark! ¡BKB de Wraith King, y ahí mismo Templar Assassin prende la BKB, no lo pueden tocar!
+es 4 bien=1.00 dura=5.8/8.4 vel=1.00 tarde=0.00 | Jaime le tira Dragon Tail a Slark, y enseguida Keeper of the Light usa Chakra Magic en Jaime.
+es 5 bien=0.87 dura=3.3/7.6 vel=1.04 tarde=0.00 | ¡Jaime CAE ANTE Invoker! ¡OTRA VEZ NO!
+es 6 bien=0.90 dura=4.5/5.8 vel=1.00 tarde=0.00 | Cuando gasta ese oro, su equipo tiene 4 vivos y el rival tiene 4.
+es 7 bien=0.92 dura=5.1/5.4 vel=1.00 tarde=0.24 | Mira, en un momento tiene a 2 encima, y recibe 3100 de daño.
+es 8 bien=1.00 dura=3.2/4.2 vel=1.00 tarde=0.27 | El problema no fue comprar, fue cómo volvió a entrar.
