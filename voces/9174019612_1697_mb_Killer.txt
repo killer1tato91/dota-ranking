@@ -1,0 +1,8 @@
+en 0 bien=0.95 dura=6.9/6.8 vel=1.04 tarde=0.00 | Watch Killer here on Sniper! Killer is down! Mekansm from Undying! GUARDIAN ANGEL from Omniknight!
+en 1 bien=0.88 dura=15.1/16.1 vel=1.04 tarde=0.00 | BUYBACK! Killer buys back in! Medusa with STONE GAZE! Void Spirit with ASTRAL STEP! Killer takes aim at Wraith King! They lose Omniknight! He's got 360 HP left, he's in trouble! There's ASTRAL STEP from Void Spirit! Take Aim from Killer!
+en 2 bien=1.00 dura=4.4/4.5 vel=1.04 tarde=0.00 | OH NO! Wraith King KILLS HIM! Killer IS DEAD AGAIN!
+en 3 bien=1.00 dura=3.7/3.9 vel=1.04 tarde=0.00 | 17 seconds! He bought back for 17 seconds!
+es 0 bien=0.97 dura=6.9/6.8 vel=1.04 tarde=0.00 | ¡Ojo con Killer, que trae a Sniper! ¡Blink de Anti-Mage! ¡GUARDIAN ANGEL de Omniknight! ¡Están todos encima!
+es 1 bien=1.00 dura=14.2/16.1 vel=1.04 tarde=0.00 | ¡COMPRA LA VIDA! ¡Killer vuelve! ¡Ahí está STONE GAZE de Medusa! ¡Killer le apunta a Wraith King! ¡Silencer se vuelve fantasma! ¡Tiene 360 de vida, está en problemas! ¡Void Spirit con ASTRAL STEP! ¡Su equipo se lleva a Silencer!
+es 2 bien=0.97 dura=4.2/4.1 vel=1.04 tarde=0.00 | ¡AY, NO! ¡Wraith King LO MATA! ¡Killer MUERE OTRA VEZ!
+es 3 bien=1.00 dura=4.0/4.3 vel=1.04 tarde=0.01 | ¡17 segundos! ¡Compró la vida para durar 17 segundos!

@@ -1,0 +1,7 @@
+en 0 bien=1.00 dura=6.5/6.8 vel=1.04 tarde=0.00 | Eyes on Anderson, he's got Muerta! Ancient Apparition with Ice Vortex! Pudge throws the HOOK!
+en 1 bien=0.97 dura=8.5/10.1 vel=1.04 tarde=0.00 | He KILLS Ancient Apparition! MACROPYRE from Jakiro! It hits two of them! Anderson with The Calling! Dual Breath onto Underlord! Blink from Bex and Bogg!
+en 2 bien=1.00 dura=6.5/6.7 vel=1.04 tarde=0.00 | Spirit Breaker goes down, Underlord goes down! TRIPLE KILL! What a play by Anderson!
+es 0 bien=0.98 dura=5.7/6.8 vel=1.04 tarde=0.00 | ¡Miren a Anderson con Muerta! ¡Ahí está Ice Vortex de Ancient Apparition! ¡Pudge con Rot!
+es 1 bien=0.94 dura=9.4/10.1 vel=1.04 tarde=0.00 | ¡MATA a Ancient Apparition! ¡Ahí está MACROPYRE de Jakiro! ¡Agarra a dos! ¡The Calling de Anderson! ¡Dual Breath a Underlord! ¡Blink de Bex y Bogg!
+es 2 bien=0.93 dura=6.2/4.8 vel=1.24 tarde=0.00 | ¡Cae Spirit Breaker, cae Underlord! ¡TRIPLE BAJA! ¡Anderson, por favor, qué es esto!
+es 3 bien=1.00 dura=1.8/1.8 vel=1.04 tarde=0.22 | ¡No le puedes dar tanto espacio!
