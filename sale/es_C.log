@@ -1,0 +1,11 @@
+[0;93m2026-12-29 18:36:47.772780106 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  50%|█████     | 2/4 [00:00<00:00, 17.07it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.36it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.36it/s]
+{"n": "ref_c", "seg": 6.3, "f0": 180, "var": 3.7, "mitad": [171, 191], "vol": [-20.4, -20.0], "igual": 1.0, "bien": 1.0, "oi": "Ay, eso es una falta de respeto. No le puedes dar tanto espacio. Acaba de borrar al equipo"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma1", "seg": 8.2, "f0": 219, "var": 4.2, "mitad": [227, 216], "vol": [-20.5, -20.1], "igual": 0.99, "bien": 1.0, "oi": "Mira, lo que pasa aquí es muy sencillo. Él espera, espera un poco más y entra justo cuando"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
