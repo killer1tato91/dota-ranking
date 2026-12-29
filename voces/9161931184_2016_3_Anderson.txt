@@ -1,0 +1,22 @@
+en 0 bien=1.00 dura=3.5/5.2 vel=1.00 tarde=0.00 | Eyes on Anderson, he's got Muerta, while Pudge throws the HOOK.
+en 1 bien=0.97 dura=1.0/1.4 vel=1.04 tarde=0.00 | Blink from Anderson!
+en 2 bien=0.95 dura=5.0/5.6 vel=1.04 tarde=0.00 | Down goes Ancient Apparition! There's MACROPYRE from Jakiro! It hits two of them!
+en 3 bien=0.98 dura=2.3/3.4 vel=1.00 tarde=0.00 | Jakiro goes for Underlord with Dual Breath.
+en 4 bien=1.00 dura=2.4/2.7 vel=1.04 tarde=0.00 | Spirit Breaker and Underlord, both dead!
+en 5 GRITO T en 19.55 dura 2.4
+en 6 bien=1.00 dura=1.2/1.1 vel=1.08 tarde=4.55 | Anderson takes three of them!
+en 7 bien=1.00 dura=5.5/6.7 vel=1.00 tarde=0.00 | Look how it starts. Anderson blinks in, and Ancient Apparition is the first one to fall.
+en 8 bien=0.94 dura=4.5/6.3 vel=1.00 tarde=0.21 | See, Pierce the Veil hits two of them at once, and that changes the fight.
+en 9 bien=1.00 dura=4.5/5.0 vel=1.00 tarde=0.23 | He knows who to hit, too. Underlord takes 1500 damage from him.
+en 10 bien=1.00 dura=3.3/4.2 vel=1.00 tarde=0.14 | Okay, look, they lose nobody. That is a perfect fight.
+es 0 bien=0.92 dura=4.2/4.8 vel=1.00 tarde=0.00 | Este es Anderson, jugando Muerta, y Pudge tira el HOOK.
+es 1 bien=0.90 dura=1.5/1.5 vel=1.05 tarde=0.00 | ¡Blink de Anderson!
+es 2 bien=0.87 dura=5.0/4.8 vel=1.04 tarde=0.08 | ¡Se lleva a Ancient Apparition! ¡Jakiro tira MACROPYRE! ¡Agarra a dos!
+es 3 bien=0.82 dura=3.9/5.1 vel=1.00 tarde=0.16 | Anderson responde con The Calling... ¡Bex y Bogg usa THE HOWLING MASS!
+es 4 bien=1.00 dura=2.4/3.1 vel=1.04 tarde=0.00 | ¡Spirit Breaker y Underlord, los dos fuera!
+es 5 GRITO T en 19.54 dura 2.4
+es 6 bien=1.00 dura=1.6/1.5 vel=1.08 tarde=4.50 | ¡Todo eso lo hizo Anderson!
+es 7 bien=1.00 dura=7.0/6.7 vel=1.05 tarde=0.00 | Miren cómo empieza. Anderson entra con la blink, y Ancient Apparition es el primero en caer.
+es 8 bien=0.97 dura=5.5/5.8 vel=1.00 tarde=0.19 | ¿Y sabes qué? ¿Vieron cómo Pierce the Veil agarra a dos? Estaban demasiado juntos.
+es 9 bien=1.00 dura=3.8/4.2 vel=1.00 tarde=0.15 | Casi todo su daño va para Underlord, 1500 en total.
+es 10 bien=1.00 dura=3.8/4.6 vel=1.00 tarde=0.15 | A ver, no pierden a nadie. Eso es una pelea perfecta.

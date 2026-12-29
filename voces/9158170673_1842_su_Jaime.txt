@@ -1,0 +1,25 @@
+en 0 bien=0.95 dura=5.1/6.1 vel=1.00 tarde=0.00 | Here comes the fight, Jaime on Ringmaster... Primal Beast goes for Lina with PULVERIZE!
+en 1 bien=0.96 dura=1.4/2.2 vel=1.04 tarde=0.00 | Lina falls to Primal Beast!
+en 2 bien=0.97 dura=4.8/7.5 vel=1.00 tarde=0.00 | Jaime throws out Tame the Beasts, and Primal Beast is about to die, he needs help.
+en 3 bien=0.90 dura=3.1/3.3 vel=1.04 tarde=0.00 | Primal Beast finishes Bristleback! 5 left against 3!
+en 4 bien=0.99 dura=4.5/6.1 vel=1.00 tarde=0.03 | Jaime uses Escape Act on Primal Beast, then there's Impalement Arts from Jaime.
+en 5 bien=0.97 dura=1.8/2.5 vel=1.00 tarde=0.00 | Clockwerk throws out Rocket Flare.
+en 6 bien=0.98 dura=3.3/3.6 vel=1.04 tarde=0.00 | Ogre Magi gets Clockwerk, now they lose Primal Beast!
+en 7 bien=0.93 dura=4.7/8.3 vel=1.04 tarde=0.00 | Muerta kills Drow Ranger! THEY WIN THE FIGHT! JAIME HOLDS IT TOGETHER!
+en 8 bien=0.98 dura=4.4/5.8 vel=1.00 tarde=0.00 | This is where it opens up. Shadow Step from Spectre, and they lose Lina.
+en 9 bien=0.93 dura=4.8/5.8 vel=1.00 tarde=0.23 | And watch this, the kills go to others, but Jaime makes 2 saves here.
+en 10 bien=0.93 dura=3.2/3.8 vel=1.00 tarde=0.23 | Count the spells from Jaime, 5 in one fight.
+en 11 bien=1.00 dura=4.5/5.4 vel=1.00 tarde=0.16 | Here's the thing, they fall one by one. They never fought him together.
+es 0 bien=0.99 dura=5.4/6.1 vel=1.00 tarde=0.00 | Entran, y Jaime va detrás con Ringmaster... ¡Primal Beast le mete PULVERIZE a Lina!
+es 1 bien=0.93 dura=1.8/2.2 vel=1.04 tarde=0.00 | ¡Primal Beast mata a Lina!
+es 2 bien=0.98 dura=4.7/5.7 vel=1.00 tarde=0.00 | Jaime usa Tame the Beasts, y enseguida Primal Beast se muere, necesita ayuda.
+es 3 bien=0.96 dura=1.9/2.0 vel=1.00 tarde=0.00 | Bristleback usa la varita.
+es 4 bien=0.93 dura=4.1/4.1 vel=1.04 tarde=0.00 | ¡Primal Beast remata a Bristleback! ¡Ahora es 5 contra 3!
+es 5 bien=0.89 dura=5.1/5.2 vel=1.00 tarde=0.12 | Jaime usa Escape Act en Primal Beast y tira Impalement Arts.
+es 6 bien=0.96 dura=2.3/2.0 vel=1.13 tarde=0.00 | Clockwerk usa Rocket Flare.
+es 7 bien=0.88 dura=2.8/3.1 vel=1.04 tarde=0.00 | ¡Cae Clockwerk, se lo lleva Ogre Magi!
+es 8 bien=0.94 dura=4.2/8.3 vel=1.04 tarde=0.00 | ¡Drow Ranger cae ante Muerta! ¡JAIME Y LOS SUYOS LA GANAN!
+es 9 bien=0.97 dura=4.2/5.0 vel=1.00 tarde=0.00 | La clave está aquí, Shadow Step de Spectre, y después cae Lina.
+es 10 bien=0.97 dura=4.3/5.0 vel=1.00 tarde=0.16 | Bueno, las bajas son de otros, pero Jaime hace 2 salvadas aquí.
+es 11 bien=0.94 dura=3.4/4.2 vel=1.00 tarde=0.12 | Cuenten los hechizos de Jaime, 5 en una sola pelea.
+es 12 bien=0.75 dura=2.6/2.9 vel=1.00 tarde=0.18 | Mira, cuatro por uno, un cambio buenísimo. || OÍ: Mira, 4x1, un cambio buenísimo.
