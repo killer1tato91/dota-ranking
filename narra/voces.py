@@ -62,21 +62,22 @@ def guion():
             except Exception as er: di("guion", b, l, repr(er))
     return G
 def pista(b, x, l, inf, e=None, GU={}):
-    L = GU.get((b, l)) or e and relato.lines(l, x, e, HE) or (casters if l == "en" else casters_es).lines(x, HE); dura = x["dura"]; pis = np.zeros(int(dura * SR)); G = []; libre = 0
+    L = GU.get((b, l)) or e and relato.lines(l, x, e, HE) or (casters if l == "en" else casters_es).lines(x, HE); dura = x["dura"]; tot = max([dura] + [y["end"] + 6 for y in L if "rep" in y]); pis = np.zeros(int(tot * SR)); G = []; libre = 0; rep = None
     for i, y in enumerate(L):
-        mejor = None
+        mejor = None; dura = tot if "rep" in y else x["dura"]
         for toma in range(3):
             w, sr = Boca.dice(l, y["mood"], y["txt"], 1000 * toma + i + int(x["t"])); n = nota(l, w, sr, y)
             if mejor is None or n[0] > mejor[0][0]: mejor = (n, w, sr)
             if mejor[0][0] > .86: break
         (pt, p, d, oy), w, sr = mejor; hu = y["end"] - y["t"]; vel = float(np.clip(d / hu, 1.04, 1.24)); q = dura - .05 - max(y["t"], libre); vel = min(1.36, d / q) if d / vel > q else vel
         a = pasa(w, sr, PULE + f",highpass=f=95,acompressor=threshold=-20dB:ratio=3.5:attack=4:release=110:makeup=2,equalizer=f=3000:t=q:w=1.3:g=2.5,atempo={vel:.3f},aecho=0.92:0.4:43|71:0.10|0.06,afade=t=in:d=0.02,areverse,afade=t=in:d=0.05,areverse", SR)
-        a *= (.135 if y["mood"] == "top" else .12 if y["who"] == "A" else .105) / max(np.sqrt((a ** 2).mean()), 1e-4); t = max(y["t"], libre); n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a; libre = t + len(a) / SR + .04
+        a *= (.135 if y["mood"] == "top" else .12 if y["who"] == "A" else .105) / max(np.sqrt((a ** 2).mean()), 1e-4); t = max(y["t"], libre); n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a; libre = t + len(a) / SR + (.3 if "rep" in y else .04)
+        if "rep" in y: rep = {"en": y["rep"], "dur": round(libre + .5 - x["dura"], 2)}
         if y["mood"] == "top": G.append([round(t, 2), .42 if x["c"] in "45" else .32])
         elif y["mood"] == "hi" and x["c"] != "mb": G.append([round(t, 2), .14])
         inf.append(f"{l} {i} bien={p:.2f} dura={d:.1f}/{hu:.1f} vel={vel:.2f} tarde={t - y['t']:.2f} | {y['txt']}" + (f" || OÍ: {oy}" if p < .8 else ""))
-    pis = np.tanh(pis * 1.15) / 1.05; w = os.path.join(TMP, f"voz_{os.getpid()}.wav"); sf.write(w, pis.astype("f4"), SR); sale = os.path.join(BASE, "voces", b + (".es" if l == "es" else "") + ".mp3")
-    subprocess.run([ff(), "-v", "error", "-y", "-i", w, "-b:a", "160k", sale], check=True); os.remove(w); return G
+    pis = pis[:int((x["dura"] + (rep["dur"] if rep else 0)) * SR)]; pis = np.tanh(pis * 1.15) / 1.05; w = os.path.join(TMP, f"voz_{os.getpid()}.wav"); sf.write(w, pis.astype("f4"), SR); sale = os.path.join(BASE, "voces", b + (".es" if l == "es" else "") + ".mp3")
+    subprocess.run([ff(), "-v", "error", "-y", "-i", w, "-b:a", "160k", sale], check=True); os.remove(w); return G, rep
 TIT = {"5": "RAMPAGE", "4": "ULTRA KILL", "3": "TRIPLE KILL", "su": "GUARDIAN ANGEL", "mb": "BUYBACK", "mf": "DEAD AGAIN"}; TITES = {"5": "RAMPAGE", "4": "ULTRA KILL", "3": "TRIPLE BAJA", "su": "ÁNGEL GUARDIÁN", "mb": "VIDA MAL GASTADA", "mf": "OTRA VEZ MUERTO"}
 def todo(parte=0, de=1):
     os.makedirs(os.path.join(BASE, "voces"), exist_ok=True); n = 0
@@ -89,9 +90,9 @@ def todo(parte=0, de=1):
         try:
             p = f[:-5] + ".pelea"; e = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
             if e is None and time.time() - os.path.getmtime(f) < 86400: continue   # espera un día a que se lea la pelea; si no llega, narra con lo que hay
-            g = pista(b, x, "en", inf, e, GU); ges = pista(b, x, "es", inf, e, GU); N = casters.name(x["n"]); H = HE.get(x["h"], "")
+            (g, rp) = pista(b, x, "en", inf, e, GU); (ges, rs) = pista(b, x, "es", inf, e, GU); N = casters.name(x["n"]); H = HE.get(x["h"], "")
             with open(os.path.join(BASE, "voces", b + ".txt"), "w", encoding="utf-8") as o: o.write("\n".join(inf))
-            with open(os.path.join(BASE, "voces", b + ".json"), "w", encoding="utf-8") as o: json.dump({"t1": TIT[x["c"]], "t2": f"{N} on {H}", "g": g, "es": {"t1": TITES[x["c"]], "t2": f"{N} con {H}", "g": ges}}, o, ensure_ascii=False)
+            with open(os.path.join(BASE, "voces", b + ".json"), "w", encoding="utf-8") as o: json.dump({"t1": TIT[x["c"]], "t2": f"{N} on {H}", "g": g, "rep": rp, "es": {"t1": TITES[x["c"]], "t2": f"{N} con {H}", "g": ges, "rep": rs}}, o, ensure_ascii=False)
             n += 1; di("narrada", b, f"{x['dura']:.0f} s de jugada en {time.time() - t:.0f} s")
         except Exception: di("falló", b, traceback.format_exc()[-600:])
     di("FIN voces:", n)
