@@ -1,0 +1,8 @@
+en 0 bien=0.98 dura=7.9/7.0 vel=1.12 tarde=0.00 | Eyes on Anderson, he's got Spirit Breaker! FINGER OF DEATH onto Jakiro! NETHER STRIKE, straight onto Lion!
+en 1 bien=1.00 dura=5.2/5.9 vel=1.04 tarde=0.07 | Lion goes down! Crystal Maiden with Crystal Nova! There's EARTH SPLITTER from Elder Titan!
+en 2 bien=1.00 dura=7.9/7.4 vel=1.06 tarde=0.00 | Juggernaut goes down! That's two! He is not backing down! And he's not done! Frostbite, straight onto Elder Titan!
+en 3 bien=1.00 dura=4.1/6.1 vel=1.04 tarde=0.06 | Elder Titan is dead! TRIPLE KILL! Anderson, are you kidding me?!
+es 0 bien=0.92 dura=7.1/7.0 vel=1.04 tarde=0.00 | ¡Entra Anderson con Spirit Breaker! ¡FINGER a Jakiro! ¡Cae Jakiro, de los suyos! ¡NETHER STRIKE directo a Lion!
+es 1 bien=0.96 dura=6.4/5.9 vel=1.08 tarde=0.00 | ¡Fuera Lion! ¡Crystal Maiden con Crystal Nova! ¡Elder Titan con EARTH SPLITTER! ¡Miren esta pelea!
+es 2 bien=0.92 dura=6.5/7.4 vel=1.04 tarde=0.07 | ¡Cae Juggernaut! ¡Van dos! ¡No deja de pegar! ¿Y ahora qué hace? ¡Astral Spirit de Elder Titan!
+es 3 bien=0.90 dura=5.1/6.1 vel=1.04 tarde=0.00 | ¡MATA a Elder Titan! ¡TRIPLE BAJA! ¡Anderson, por favor, qué es esto!
