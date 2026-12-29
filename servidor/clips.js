@@ -69,6 +69,7 @@ export async function videos(req, u, env, lista, da, propio, afuera) {
   }
   // La PC que graba las repeticiones (ver grabadora.js) sube con su propia llave, en nombre de quien hizo la jugada.
   const pc = s.has("pc") ? Math.floor(+s.get("pc")) : 0; if (pc ? req.method !== "POST" || !await lista.pcVale(req.headers.get("X-PC") || "") : req.method !== "POST" || !propio) return da({error: "origen"}, 403); if (pc && !await lista.pcPuede(pc, await afuera())) return da({error: "permiso"}, 403);
+  if (pc && s.has("x")) { const x = await lista.pcQuita(Math.floor(+s.get("x")), pc); if (!x) return da({error: "permiso"}, 403); await borra(env, lista, [x]); return da({vale: 1}); }   // para hacer uno de nuevo, solo los suyos
   const yo = pc || await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
   if (s.has("x") && !pc) { const k = +s.get("x"), x = Number.isInteger(k) && await lista.videoQuita(yo, k); if (!x) return da({error: "permiso"}, 403); await borra(env, lista, [x]); return da({vale: 1}); }
   const t = +(req.headers.get("Content-Length") || 0); if (!(t > 2e4 && t <= UNO)) return da({error: "peso"}, 413); if (!F.test(s.get("f") || "")) return da({error: "datos"}, 400);
@@ -76,7 +77,7 @@ export async function videos(req, u, env, lista, da, propio, afuera) {
   // Si el sitio de fuera falla, se prueba una vez en otro.
   let no, mal = ""; const solo = s.get("sitio") || ""; for (let i = 0; i < 2; i++) {
     const r = await lista.videoAbre(yo, s.get("f"), Math.floor(+s.get("cu")), b.byteLength, no, solo, !!pc); if (r.error) return da(mal ? {...r, mal} : r, 409); if (r.ya) return da({k: r.k}); if (r.fuera.length) await borra(env, lista, r.fuera);
-    try { await lista.videoListo(r.k, await pon(env, r.s, r.k, b)); const p = r.s && await lista.videoPorBorrar(); if (p?.length) await borra(env, lista, p); return da({k: r.k}, 201); } catch (e) { console.error(e); no = r.s; if (solo && await lista.nivel(yo) > 1) mal = String(e.message).slice(0, 300); }
+    try { await lista.videoListo(r.k, await pon(env, r.s, r.k, b)); const p = r.s && await lista.videoPorBorrar(); if (p?.length) await borra(env, lista, p); if (pc) await lista.pcMio(r.k); return da({k: r.k}, 201); } catch (e) { console.error(e); no = r.s; if (solo && await lista.nivel(yo) > 1) mal = String(e.message).slice(0, 300); }
   }
   return da({error: "sitio"}, 503);
 }

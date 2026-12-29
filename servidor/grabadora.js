@@ -7,7 +7,7 @@ import {ACCIONES} from "./sala.js";
 const DIA = 86400, SIRVE = ["5", "4", "3", "su", "mb", "mf"], seg = () => Math.floor(Date.now() / 1000), huella = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, "0")).join("");
 
 export class Grabadora extends Repe {
-  constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcno (m INTEGER NOT NULL, id INTEGER NOT NULL, t INTEGER NOT NULL, van INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (m, id, t))"); }
+  constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcno (m INTEGER NOT NULL, id INTEGER NOT NULL, t INTEGER NOT NULL, van INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (m, id, t))"); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcsub (k INTEGER PRIMARY KEY)"); }
   async pcVale(k) { const h = this.lee("grabadora", ""); return /^[0-9a-f]{48}$/.test(k) && !!h && await huella(k) === h; }
   // Quien se ocultó o no quiere salir en las jugadas no se graba.
   pcPuede(id, fuera) { return !!this.persona(id) && !fuera.includes(id) && !this.ocultos().includes(id) && !this.sinPeor(id); }
@@ -23,6 +23,9 @@ export class Grabadora extends Repe {
     }
     return {l: o};
   }
+  pcMio(k) { this.q("INSERT OR IGNORE INTO pcsub VALUES (?)", k); }
+  // Los 10 a 26 los subió la PC la primera noche, antes de llevar esta cuenta.
+  pcQuita(k, id) { if (!Number.isInteger(k) || !(k >= 10 && k <= 26 || this.q("SELECT 1 FROM pcsub WHERE k = ?", k).length)) return null; this.q("DELETE FROM pcsub WHERE k = ?", k); return this.videoQuita(id, k); }
   pcNo(m, id, t) { if (![m, id, t].every(Number.isInteger)) return 0; this.q("INSERT INTO pcno VALUES (?, ?, ?, 1, ?) ON CONFLICT(m, id, t) DO UPDATE SET van = van + 1, at = excluded.at", m, id, t, seg()); return 1; }
 }
 Object.assign(ACCIONES, {
