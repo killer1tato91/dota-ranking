@@ -1,0 +1,14 @@
+en 0 bien=0.99 dura=5.0/7.2 vel=1.04 tarde=0.00 | Killer is keeping his team together with Skywrath Mage! Axe blinks right on top of them!
+en 1 bien=0.99 dura=7.0/7.6 vel=1.04 tarde=0.00 | Axe gets Queen of Pain! Force Staff from Killer! Pipe is up from Axe! OMNISLASH onto Axe! They lose Oracle!
+en 2 bien=1.00 dura=9.6/9.2 vel=1.04 tarde=0.00 | Sniper finishes Legion Commander! It is 4 against 3 now! Rubick with Concussive Shot! Manta from Juggernaut! Who blinks first? Hex on Sniper!
+en 3 bien=0.99 dura=4.5/4.8 vel=1.04 tarde=0.07 | There's Concussive Shot from Killer! Blink from Rubick! Hurricane Pike from Sniper!
+en 4 bien=0.97 dura=3.3/7.6 vel=1.04 tarde=0.00 | Riki is dead! THEY WIN THE FIGHT! KILLER HOLDS IT TOGETHER!
+en 5 bien=1.00 dura=11.5/14.4 vel=1.04 tarde=0.00 | Look how it starts. Axe blinks in, and Queen of Pain is the first one to fall. That lets Sniper hit freely, 5200 damage. The kills go to others, but Killer makes the save they needed.
+en 6 bien=1.00 dura=3.6/6.4 vel=1.04 tarde=0.00 | Notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=0.90 dura=4.6/6.7 vel=1.04 tarde=0.00 | ¡Fíjense en el support, Killer con Skywrath Mage! ¡Axe les cae encima con la blink!
+es 1 bien=0.94 dura=7.6/7.6 vel=1.04 tarde=0.00 | ¡Queen of Pain cae ante Axe! ¡Force Staff de Killer! ¡Juggernaut entra con la blink! ¡OMNISLASH sobre Axe!
+es 2 bien=0.99 dura=7.7/8.0 vel=1.04 tarde=0.00 | ¡Sniper remata a Legion Commander! ¡Quedan 4 contra 3! ¡Rubick con Concussive Shot! ¡Manta de Juggernaut! ¡Nadie retrocede!
+es 3 bien=0.75 dura=5.3/5.9 vel=1.04 tarde=0.00 | ¡Hex a Sniper! ¡Concussive Shot de Killer! ¡Blink de Rubick! ¡Hurricane Pike de Sniper! || OÍ: Hexa Sniper, concursivo, asesor, blinque el rubico, Horrican, pica el sniper.
+es 4 bien=0.96 dura=2.4/7.6 vel=1.04 tarde=0.00 | ¡MATA a Riki! ¡SE QUEDAN CON LA PELEA!
+es 5 bien=0.99 dura=12.3/15.6 vel=1.04 tarde=0.00 | Todo arranca con la blink de Axe, y el que lo paga es Queen of Pain. Eso deja a Sniper pegar tranquilo, 5200 de daño. Killer no está ahí para matar, está para salvar, y mantiene vivo a uno.
+es 6 bien=0.73 dura=2.1/2.4 vel=1.04 tarde=0.00 | Tres por uno, un cambio buenísimo. || OÍ: 3x1, un cambio buenísimo.
