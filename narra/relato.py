@@ -135,7 +135,7 @@ def lines(l, x, e, he, M=None):
             n = de(q)
             if cu and nx < 2:
                 if n and n == su: cu += (" and " if EN else " y ") + q[len(n) + 1:]
-                else: cu += R.choice(T_([", and {}", ", now {}", ", and then {}", ", while {}" if n else ", then {}"], [", y {}", ", ahora {}", ", y ahí mismo {}", ", y enseguida {}"])).format(baja(q))
+                else: cu += R.choice(T_([", and {}", ", now {}", ", and then {}", ", while {}" if n else ", then {}"], [", y {}", ", ahora {}", ", y ahí mismo {}", ", y enseguida {}"])).format(baja(q)).replace("y ahí mismo ahí está", "y ahí está").replace("y enseguida ahí está", "y ahí está")
                 nx += 1
             else: cierra(); cu = q
             su = n
@@ -197,8 +197,8 @@ def lines(l, x, e, he, M=None):
         else: s = T_(", ".join(V[:-1]) + f" and {V[-1]}, all dead!", "¡" + ", ".join(V[:-1]) + f" y {V[-1]}, todos fuera!")
         if c in "345" and ult_ and n >= 5: s = R.choice(T_(["HE GETS THE LAST ONE!", "AND THE LAST ONE FALLS!", "ALL OF THEM, HE KILLS THEM ALL!"], ["¡Y CAE EL ÚLTIMO!", "¡LOS MATA A TODOS!", "¡SE LLEVA AL ÚLTIMO!"]))
         if c in "345":
-            s += " " + {1: "", 2: R.choice(T_(["That's two!", "Double kill!", "Two down!", ""], ["¡Van dos!", "¡Doble baja!", "¡Ya son dos!", ""])) if n == 2 else "", 3: R.choice(T_(["TRIPLE KILL!"], ["¡TRIPLE KILL!"])) if n == 3 else "", 4: R.choice(T_(["ULTRA KILL!"], ["¡ULTRA KILL!"])) if n == 4 else ""}.get(n, T_("RAMPAGE!", "¡RAMPAGE!")); h, m, mu = hp(yo, q[-1][0] + .1)
-            if not mu and m and h / m < .3 and not ult_ and not vida and (words(s) + 5) / WPS < nx - t + .6: vida = 1; s += " " + T_(f"And he has {int(round(h, -1))} health!", f"¡Y le quedan {int(round(h, -1))} de vida!")
+            s += " " + {1: "", 2: R.choice(T_(["That's two!", "Double kill!", "Two down!", ""], ["¡Van dos!", "¡Doble baja!", "¡Ya son dos!", ""])) if n == 2 and nx - t > 3 else "", 3: R.choice(T_(["TRIPLE KILL!"], ["¡TRIPLE KILL!"])) if n == 3 else "", 4: R.choice(T_(["ULTRA KILL!"], ["¡ULTRA KILL!"])) if n == 4 else ""}.get(n, T_("RAMPAGE!", "¡RAMPAGE!")); h, m, mu = hp(yo, q[-1][0] + .1)
+            if not mu and m and h / m < .3 and not ult_ and not vida and (words(s) + 5) / 2 < nx - t: vida = 1; s += " " + T_(f"And he has {int(round(h, -1))} health!", f"¡Y le quedan {int(round(h, -1))} de vida!")
         elif not ult_ and len(G) > 2 and g % 2 and cuenta(t + .3): s += " " + cuenta(t + .3)
         if not ult_: tramo(t, nx - .05, s, T_(["He wants more!", "And he's not done!", "Who's next?!", "He's looking for another one!"], ["¡Quiere más!", "¡Y no ha terminado!", "¿Quién sigue?", "¡Ya busca al otro!"]) + GEN if c in "345" else GEN); continue
         if c in "345" and minimo[0] < .3 and tot >= 3 and minimo[2] < t: h = int(round(minimo[1], -1)); s += " " + {3: T_(f"HE HAD {h} HEALTH LEFT!", f"¡CON {h} DE VIDA!"), 4: T_(f"WITH {h} HEALTH! {N.upper()} IS UNBELIEVABLE!", f"¡CON {h} DE VIDA! ¡{N.upper()} ES INCREÍBLE!")}.get(min(5, tot), T_(f"{N.upper()} KILLS THE ENTIRE TEAM!", f"¡{N.upper()} MATÓ AL EQUIPO ENTERO!"))

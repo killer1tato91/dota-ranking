@@ -99,9 +99,10 @@ def pista(b, x, l, inf, e=None, GU={}):
             a = grita(l, y["g"], "A", rng)
             if a is None: y = {**y, "txt": {"R": "¡RAMPAGE!", "U": "¡ULTRA KILL!", "T": "¡TRIPLE KILL!"}[y["g"]]}
             else:
-                t = max(y["t"], libre); vo, es_ = PESO[y["g"]]; a *= vo / max(np.sqrt((a ** 2).mean()), 1e-4); n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a; G.append([round(t + .1, 2), es_]); c2 = grita(l, "R", "C", rng) if y["g"] == "R" else None
+                t = max(y["t"] + .15, libre); vo, es_ = PESO[y["g"]]; a *= vo / max(np.sqrt((a ** 2).mean()), 1e-4); n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a; G.append([round(t + .1, 2), es_]); c2 = grita(l, "R", "C", rng) if y["g"] == "R" else None
                 if c2 is not None: c2 *= vo * .5 / max(np.sqrt((c2 ** 2).mean()), 1e-4); m0 = int((t + .22) * SR); c2 = c2[:max(0, len(pis) - m0)]; pis[m0:m0 + len(c2)] += c2; RE = [z for z in RE if "tras" in z or not t - 1 < z["t"] < t + 4]
                 libre = t + max(.8, len(a) / SR - .45); fines[i] = libre; antes = "top"; inf.append(f"{l} {i} GRITO {y['g']} en {t:.2f} dura {len(a) / SR:.1f}"); continue
+        if i + 1 < len(L) and L[i + 1].get("g") in ("R", "U") and max(y["t"], libre) > y["t"] + (.15 if L[i + 1]["g"] == "R" else .6): fines[i] = libre; continue   # viene tarde: directo al grito
         mejor = None; dura = tot if "rep" in y else x["dura"]
         if rep: y = {**y, "t": libre + .12, "end": libre + .12 + y["end"] - y["t"]}   # en la repetición sigue hablando sin huecos largos
         for toma in range(3):
