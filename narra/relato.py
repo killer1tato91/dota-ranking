@@ -5,6 +5,7 @@ import json, os, random, re
 AQUI = os.path.dirname(os.path.abspath(__file__)); NOM = json.load(open(os.path.join(AQUI, "nombres.json"), encoding="utf-8")); WPS = 2.75
 words = lambda t: len(t.split())
 def name(n): return re.sub(r"\s+", " ", re.sub(r"[^\w .'-]", " ", n)).strip()[:22] or "our player"
+HNOM = {f[0] for f in NOM["a"].values()}
 CALLA = re.compile(r"_stop$|_end$|_release$|_return$|cancel|special_bonus|^ability_|generic|invoker_(quas|wex|exort)|morph_(agi|str)|toss_up|lamp_use|_eject|_detonate|_land$|invoker_invoke|empty")
 # Los objetos que de verdad cambian una pelea. {A} quien lo usa, {T} a quién.
 OBJ = {
@@ -34,8 +35,33 @@ class Azar(random.Random):
     def usa(s, w): s.M[s.clave(w)] = len(s.M) and max(s.M.values()) + 1
     def choice(s, l):
         l = list(l); s.shuffle(l); w = min(l, key=lambda w: s.M.get(s.clave(w), -1)); s.usa(w); return w
+class Par(str):
+    """Un título en inglés con su pareja en español."""
+    def __new__(c, a, b): o = str.__new__(c, a); o.es = b; return o
 def lines(l, x, e, he, M=None):
-    EN = l == "en"; R = Azar(f"{l}{x['m']}.{x['id']}.{x['t']}"); R.M = {} if M is None else M; N = name(x["n"]); va, dura = x["va"], x["dura"]; yo = e["yo"]; mio = e["h"][yo][2]; T_ = lambda a, b: a if EN else b
+    EN = l == "en"; R = Azar(f"{l}{x['m']}.{x['id']}.{x['t']}"); R.M = {} if M is None else M; N = name(x["n"]); va, dura = x["va"], x["dura"]; yo = e["yo"]; mio = e["h"][yo][2]; TRD = {}
+    def T_(a, b):
+        """La frase en el idioma que toca. En inglés se guarda también la pareja en español, para los subtítulos."""
+        if EN:
+            for u, w in zip(a, b) if isinstance(a, list) else [(a, b)]:
+                if not (u and w): continue
+                u, w = u.strip(), w.strip(); TRD[u] = w; p, q = ([z.strip() for z in re.findall(r"[^!?.]+(?:\.{3}|[!?.])+", k)] for k in (u, w))
+                if len(p) == len(q): [TRD.setdefault(a_, b_) for a_, b_ in zip(p, q)]
+                for k, z in list({u: w, **(dict(zip(p, q)) if len(p) == len(q) else {})}.items()):
+                    if k.startswith("And ") and z.startswith("Y "): TRD.setdefault(k[4:], z[2].upper() + z[3:])
+        return a if EN else b
+    def tr(t):
+        """De lo dicho en inglés a su pareja en español, trozo a trozo."""
+        o = []; t = t.strip(); K = sorted((k for k in TRD if len(k) > 3), key=len, reverse=True)
+        while t:
+            k = next((k for k in K if t.lower().startswith(k.lower())), None)
+            if k is None: q = re.match(r"[^!?.]*[!?.,]*\s*", t)[0] or t; o.append("<" + q.strip() + ">"); t = t[len(q):]; continue
+            o.append(TRD[k]); t = t[len(k):].strip()
+        t = " ".join(o)
+        for a, b in (("one", "uno"), ("two", "dos"), ("three", "tres"), ("four", "cuatro"), ("five", "cinco"), ("the enemy", "el enemigo")): t = re.sub(rf"\b{a}\b", b, t); t = re.sub(rf"\b{a.capitalize()}\b", b.capitalize(), t); t = re.sub(rf"\b{a.upper()}\b", b.upper(), t)
+        t = re.sub(r"^((?:Bueno|Mira|A ver|Fíjate|Y ojo con esto), )(?:Y )?(\w)", lambda q: q[1] + (q[2].lower() if not any(t[q.start(2):].startswith(n) for n in [N, *(hn(i) for i in range(10)), *HNOM]) else q[2]), t)
+        for i in range(10): n = hn(i); t = t.replace(n, n.replace(" and ", " y "))
+        return re.sub(r"(, )(¡?)([A-ZÁÉÍÓÚ])(?=[a-záéíóú]+ )", lambda q: q[1] + q[2] + (q[3] if any(n.startswith(q[3]) and t[q.start(3):].startswith(n) for n in [N, *(hn(i).replace(" and ", " y ") for i in range(10)), *HNOM]) else q[3].lower()), t)
     hn = lambda i: (he.get(e["h"][i][1], e["h"][i][0].replace("_", " ").title())).replace(" and ", " and " if EN else " y "); quien = lambda i: N if i == yo else hn(i); H = hn(yo); R.fuera = sorted({N.lower(), *(hn(i).lower() for i in range(10))}, key=len, reverse=True); off = e["de"] - va; ev = sorted([[q[0] + off, *q[1:]] for q in e["e"]], key=lambda q: q[0]); ev = [q for q in ev if -.5 <= q[0] < dura]
     def hp(i, t):
         k = max(0, min(len(e["p"][i]) // 5 - 1, int((t - off) * 10))) * 5; p = e["p"][i]; return p[k + 2], p[k + 3], p[k + 4]
@@ -61,20 +87,22 @@ def lines(l, x, e, he, M=None):
             visto[a, s] = t; obj = d >= 0 and d != s; pas = f[2] == "Passive"
             if pas or "Toggle" in str(f[2]): continue
             p = (7.5 if f[1] else 3) + (2 if s == yo else 0) + (1.5 if d == yo and s != yo else 0) + (.7 if obj else 0) + (.5 if e["h"][s][2] == mio else 0)
-            if a in HEC and ("{T}" not in HEC[a][0] or obj): tx = HEC[a][0 if EN else 1]; p += 2
+            es_ = ""
+            if a in HEC and ("{T}" not in HEC[a][0] or obj): tx = HEC[a][0 if EN else 1]; es_ = HEC[a][1]; p += 2
             elif obj and e["h"][s][2] == e["h"][d][2]: tx = R.choice(T_(["{A} puts {S} on {T}!", "{A} uses {S} on {T}!", "{T} gets {S} from {A}!"], ["¡{A} le pone {S} a {T}!", "¡{A} usa {S} en {T}!", "¡{T} recibe {S} de {A}!"]))
             elif obj: tx = R.choice(T_(["{A} hits {T} with {S}!", "{A} goes for {T} with {S}!", "{A} puts {S} on {T}!", "{S} lands on {T}!"], ["¡{A} le mete {S} a {T}!", "¡{A} busca a {T} con {S}!", "¡{A} le tira {S} a {T}!", "¡{T} se come el {S}!"]))
             else: tx = R.choice(T_(["{A} uses {S}!", "There's {S} from {A}!", "{A} throws out {S}!", "{A} answers with {S}!"], ["¡{A} tira {S}!", "¡Ahí está {S} de {A}!", "¡{A} usa {S}!", "¡{A} responde con {S}!"]))
-            S = f[0].upper() if f[1] else f[0]; tx = tx.format(S=S, A=quien(s), T=quien(d) if obj else "")
+            S = f[0].upper() if f[1] else f[0]; es_ = (es_ or TRD.get(tx, "")).format(S=S, A=quien(s), T=quien(d) if obj else ""); tx = tx.format(S=S, A=quien(s), T=quien(d) if obj else ""); t0_ = tx
             if f[1]:   # a cuántos agarró: los que reciben daño suyo justo después y no antes
                 antes = {z[3] for z in ev if z[1] == "d" and z[2] == s and t - 1.2 < z[0] < t}; da = {z[3] for z in ev if z[1] == "d" and z[2] == s and t <= z[0] < t + 1.3 and z[3] >= 0 and e["h"][z[3]][2] != e["h"][s][2]} - antes
                 if len(da) >= 2: n = len(da); tx += T_(f" It hits {['', '', 'two', 'three', 'four', 'all five'][n]} of them!", f" ¡Agarra a {['', '', 'dos', 'tres', 'cuatro', 'los cinco'][n]}!")
+            if EN: TRD[tx] = (es_ + " " + TRD.get(tx[len(t0_):].strip(), "")).strip()
             beat(t, p, tx, vale=lambda c, s=s: not hp(s, c)[2])
         elif k == "o":
             o = OBJ.get(q[4]); s, d = q[2], q[3]
             if not o or (q[4], s) in visto and t - visto[q[4], s] < 6: continue
             visto[q[4], s] = t; op = [w for w in o[1 if EN else 2] if "{T}" not in w or d >= 0 and d != s]
-            if op: beat(t, o[0] + (2 if s == yo else 0) + (1 if d == yo else 0), R.choice(op).format(A=quien(s), T=quien(d) if d >= 0 else ""), vale=lambda c, s=s: not hp(s, c)[2])
+            if op: w_ = R.choice(op); fm = dict(A=quien(s), T=quien(d) if d >= 0 else ""); TRD.update({w_.format(**fm): o[2][min(len(o[2]) - 1, o[1].index(w_))].format(**fm)} if EN else {}); beat(t, o[0] + (2 if s == yo else 0) + (1 if d == yo else 0), w_.format(**fm), vale=lambda c, s=s: not hp(s, c)[2])
         elif k == "m" and not any(q[0] == z[0] and q[3] == z[2] for z in A) and q[3] >= 0:
             v = q[3]
             if v == yo: beat(t, 9, R.choice(T_([f"{N} is down!", f"They get {N}!", f"And {N} falls!"], [f"¡Cae {N}!", f"¡Agarran a {N}!", f"¡Tumban a {N}!"])))
@@ -149,7 +177,9 @@ def lines(l, x, e, he, M=None):
             nonlocal TX
             if TX:
                 a = [w for w, g in TX if not g]; b = [w for w, g in TX if g]; tx = " ".join(q for q in (une_(a, bool(b), False) if a else "", une_(b, False, True) if b else "") if q); m = "gi" if a and b else "hi" if b else "lo"
-                if words(tx) > 1: put(b0, min(t1, b0 + words(tx) / (2.2 if m == "lo" else 2.4) + .2), tx, mood=m)
+                es = " ".join(tr(w) for w, _ in TX) if EN else None
+                if es and m == "lo": es = re.sub(r"!", ".", es.replace("¡", ""))
+                if words(tx) > 1: put(b0, min(t1, b0 + words(tx) / (2.2 if m == "lo" else 2.4) + .2), tx, mood=m, es=es)
             TX = []
         def habla(w, g):
             nonlocal cur, b0
@@ -180,7 +210,7 @@ def lines(l, x, e, he, M=None):
         "su": T_([f"Here comes the fight, {N} on {H}!", f"Big fight! {N} is there with {H}!", f"They're going in, {N} right behind on {H}!", f"{N} is keeping his team together with {H}!", f"Watch the support here, {N} on {H}!"], [f"¡Se viene la pelea, {N} con {H}!", f"¡Pelea grande! ¡Ahí está {N} con {H}!", f"¡Entran, y {N} va detrás con {H}!", f"¡{N} cuida a los suyos con {H}!", f"¡Fíjense en el support, {N} con {H}!"]),
         "mb": T_([f"{N} is dead, but he has buyback!", f"{N} is watching this from the grave!", f"{N} is out, and his team is fighting without him!"], [f"¡{N} está muerto, pero tiene para volver!", f"¡{N} mira la pelea desde la tumba!", f"¡{N} está fuera y los suyos pelean sin él!"]), "mf": T_([f"{N} is back out on the map with {H}.", f"Here's {N} on {H}, and he needs a quiet moment.", f"{N} is alive again, {H} back in action.", f"Let's follow {N} on {H} for a bit."], [f"Ahí va {N} otra vez con {H}.", f"Aquí está {N} con {H}, necesita un respiro.", f"{N} revivió, {H} vuelve a la acción.", f"Vamos a seguir un rato a {N} con {H}."])}["345" if c in "345" else c]
     if c == "mf": GEN = T_(["Careful, careful!", "I don't like where this is going!", "Where is he going?", "Somebody tell him to turn around!", "This smells like trouble!", "They know where he is!"], ["¡Cuidado, cuidado!", "¡No me gusta nada esto!", "¿Pero a dónde va?", "¡Que alguien le diga que se devuelva!", "¡Esto huele a problema!", "¡Ya saben dónde está!"])
-    put = lambda t, end, txt, who="A", mood="hi": L.append({"t": round(max(.15, t), 2), "end": round(min(end, dura - .2), 2), "txt": re.sub(r"\s+", " ", txt), "who": who, "mood": mood})
+    put = lambda t, end, txt, who="A", mood="hi", es=None: L.append({**({"es": es or tr(txt)} if EN else {}), "t": round(max(.15, t), 2), "end": round(min(end, dura - .2), 2), "txt": re.sub(r"\s+", " ", txt), "who": who, "mood": mood})
     t1 = G[0][0][0]
     if c == "mb":
         tb = x["t"] - va; tramo(.2, tb, R.choice(INI if hp(yo, .3)[2] else T_([f"{N} is in trouble here on {H}!", f"Watch {N} here on {H}!"], [f"¡{N} está en problemas con {H}!", f"¡Ojo con {N}, que trae a {H}!"])), GEN[1:5], "lo"); tramo(tb + .2, t1 - .1, R.choice(T_([f"BUYBACK! {N} buys back in!", f"HE BUYS BACK! {N} is in again!", f"{N} PAYS UP! He's back!", f"THERE IT IS, THE BUYBACK! {N} returns!"], [f"¡BUYBACK! ¡{N} compra la vida!", f"¡COMPRA LA VIDA! ¡{N} vuelve!", f"¡{N} PAGA Y VUELVE A LA PELEA!", f"¡AHÍ ESTÁ EL BUYBACK! ¡Regresa {N}!"])), T_(["It's all or nothing!", "Can he turn this around?", "He runs straight back in!", "That gold has to pay off!"], ["¡Es todo o nada!", "¿Podrá darle la vuelta?", "¡Va directo otra vez!", "¡Ese oro tiene que rendir!"]))
@@ -290,11 +320,18 @@ def lines(l, x, e, he, M=None):
     t = dura + .45; mu_ = T_(["Okay, look,", "See,", "And watch this,", "Here's the thing,", "Now,", "And you know what?"], ["Mira,", "A ver,", "Y ojo con esto,", "Fíjate,", "Bueno,", "¿Y sabes qué?"]); PA = [(P1[0], "cs")] + [(w, "cs" if k == 0 else "cg") for k, w in enumerate(saca(P2, 2))] + [(w, "cg") for w in saca(P3, 1)]; X_ = []
     for k, (tx, m) in enumerate(PA):
         if k in (1, 3): p_ = R.choice(mu_); tx = re.sub(r"^(Y|And) (\w)", lambda q_: q_[2].upper(), tx) if not p_.startswith(("And", "Y ", "¿")) else re.sub(r"^(Y|And) ", "", tx); tx = p_ + " " + (tx if p_[-1] == "?" else baja(tx))
-        n_ = words(tx) / 2.4; L.append({"t": round(t, 2), "end": round(t + n_, 2), "txt": re.sub(r"\s+", " ", tx), "who": "C", "mood": m, "rep": round(A[-1][0], 2)}); t += n_ + .4
+        n_ = words(tx) / 2.4; L.append({**({"es": tr(tx)} if EN else {}), "t": round(t, 2), "end": round(t + n_, 2), "txt": re.sub(r"\s+", " ", tx), "who": "C", "mood": m, "rep": round(A[-1][0], 2)}); t += n_ + .4
     if len(PA) > 2: X_.append({"who": "A", "mood": "r", "tipo": "si", "tras": len(L) - len(PA) + R.randrange(1, len(PA) - 1)})
     # detrás, el otro reacciona a lo que ve
     for q in sorted(muertes, key=lambda q: (q[0] != A[-1][0], q[0])):
         su_ = e["h"][q[2]][2] == mio; t = round(q[0] + R.uniform(.75, 1.15), 2)
         if len([z_ for z_ in X_ if "t" in z_]) >= 3 or not cerca((q[0], "", q[1], q[2])) or any(abs(z_["t"] - t) < 4.5 for z_ in X_ if "t" in z_) or t > dura - .8 or any(y["who"] == "C" and y["t"] - 1.3 < t < y["end"] for y in L): continue
         X_.append({"t": t, "who": "C", "mood": "r", "tipo": "mal" if su_ else "bien"})
+    if EN:
+        num_ = {3: ("three", "tres"), 4: ("four", "cuatro"), 5: ("all five", "los cinco")}.get(min(5, len(x["k"]) if c in "345" else 0), ("", "")); z = x.get("z") or 0; sg = int(round(fin_ - ini)) if c in "345" and not prev else 0; h = int(round(minimo[1], -1))
+        if c in "345": tit = (f"{h} HP left... and he kills {num_[0]}", f"Con {h} de vida mató a {num_[1]}") if minimo[0] < .3 and not cayo else (f"{tot} kills in {sg} seconds", f"{tot} muertes en {sg} segundos") if 1 < sg < 10 else (f"They lost the game, but look at this", "Perdieron la partida, pero miren esto") if not x["g"] else R.choice([Par(*p) for p in [("Nobody could stop him", "Nadie lo pudo parar"), (f"This is how you play {H}", f"Así se juega {H}"), (f"Never let {H} get this close", f"Nunca dejes que {H} se te acerque así"), (f"Watch what {N} does here", f"Miren lo que hace {N} aquí")] + ([(f"{red(dan)} damage in one fight", f"{red(dan)} de daño en una sola pelea")] if dan > 3000 else []) + ([(f"Alone against {tot} of them", f"Solo contra {tot}")] if all(solo(q[0], 2600) for q in A) else []) + ([("He went in... and nobody came out", "Entró... y no salió nadie")] if vivos(min(dura, off + e["dura"]))[1] == 0 else [])])
+        elif c == "su": tit = (f"The support who saved {z} lives", f"El support que salvó {z} vidas") if z > 1 else ("Not one death on his team", "Ni una sola baja en su equipo") if not suyos else R.choice([Par(*p) for p in [("This is why you need a support", "Por esto necesitas un support"), ("The hero nobody talks about", "El héroe del que nadie habla"), (f"{hz} spells in one fight", f"{hz} hechizos en una sola pelea"), (f"His team wins because of {H}", f"Su equipo gana gracias a {H}")]])
+        elif c == "mb": tit = (f"He paid to come back... for {z} seconds", f"Pagó por volver... para durar {z} segundos") if 1 < z < 60 else ("The worst buyback of the week", "La peor compra de vida de la semana")
+        else: tit = (f"{len(x['k'])} deaths in a row, someone help him", f"{len(x['k'])} muertes seguidas, que alguien lo ayude") if len(x["k"]) > 1 else ("He had just come back...", "Acababa de volver...")
+        L[0]["tit"] = [str(tit), tit.es] if isinstance(tit, Par) else list(tit)
     return L + X_

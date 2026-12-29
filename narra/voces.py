@@ -28,7 +28,7 @@ class Boca:
     @classmethod
     def dice(c, l, animo, txt, semilla):
         c.abre(); torch.manual_seed(semilla); w, sr = c.m.generate_voice_clone(text=txt, language=IDI[l], voice_clone_prompt=c.P[l][animo], max_new_tokens=int(12.5 * (len(txt.split()) / 1.6 + 4))); return np.asarray(w[0], "f4"), sr
-USO = {}
+USO = {}; SOLOEN = os.environ.get("VOZ_SOLOEN")
 class Oido:
     """Escucha lo que salió y lo compara con lo escrito, para no publicar una frase mal dicha."""
     r = {}
@@ -82,9 +82,10 @@ def parte(L):
         mapa[i] = len(o); m = GRITO.search(y["txt"]) if y["mood"] in ("hi", "gi", "top") else None
         if not m: o.append(y); continue
         a, z, k = y["txt"][:m.start()].strip(), y["txt"][m.end():].strip(), m[1][0]
-        if a: o.append({**y, "txt": a, "end": min(y["end"], y["t"] + len(a.split()) / 2.4 + .2)})
-        o.append({**y, "txt": "", "g": k})
-        if z: o.append({**y, "txt": z, "sigue": 1})
+        e1, e2 = y.get("es", ""), ""; m2 = GRITO.search(e1); e1, e2 = (e1[:m2.start()].strip(), e1[m2.end():].strip()) if m2 else (e1, "")
+        if a: o.append({**y, "txt": a, "es": e1, "end": min(y["end"], y["t"] + len(a.split()) / 2.4 + .2)})
+        o.append({**y, "txt": "", "es": {"R": "¡RAMPAGE! ¡RAMPAGE!", "U": "¡ULTRA KILL!", "T": "¡TRIPLE KILL!"}[k], "g": k})
+        if z: o.append({**y, "txt": z, "es": e2, "sigue": 1})
     return o, mapa
 def grita(l, k, q, rng):
     F = sorted(glob.glob(os.path.join(AQUI, "gritos", l, f"{q}{k}_*.wav")))
@@ -93,7 +94,7 @@ def grita(l, k, q, rng):
     eco = {"R": ",aecho=0.9:0.6:70|140|260:0.22|0.15|0.09", "U": ",aecho=0.9:0.5:60|130:0.16|0.09", "T": ",aecho=0.92:0.4:43|71:0.10|0.06"}[k]
     return pasa(w, sr, PULE + ",highpass=f=95,acompressor=threshold=-22dB:ratio=4:attack=3:release=160:makeup=3,equalizer=f=2800:t=q:w=1.2:g=3,afade=t=in:d=0.01,areverse,afade=t=in:d=0.12,areverse,apad=pad_dur=0.25" + eco, SR)
 def pista(b, x, l, inf, e=None, GU={}):
-    L = GU.get((b, l)) or e and relato.lines(l, x, e, HE) or (casters if l == "en" else casters_es).lines(x, HE); dura = x["dura"]; tot = max([dura] + [y["end"] + 9 for y in L if "rep" in y]); pis = np.zeros(int(tot * SR)); G = []; libre = 0; rep = None; rng = np.random.default_rng(int(x["m"]) % 99991 + int(x["t"])); RE = [y for y in L if y["mood"] == "r"]; L = [y for y in L if y["mood"] != "r"]; fines = {}; antes = ""; L, mapa = parte(L)
+    L = GU.get((b, l)) or e and relato.lines(l, x, e, HE) or (casters if l == "en" else casters_es).lines(x, HE); dura = x["dura"]; tot = max([dura] + [y["end"] + 9 for y in L if "rep" in y]); pis = np.zeros(int(tot * SR)); G = []; libre = 0; rep = None; rng = np.random.default_rng(int(x["m"]) % 99991 + int(x["t"])); RE = [y for y in L if y["mood"] == "r"]; L = [y for y in L if y["mood"] != "r"]; fines = {}; antes = ""; L, mapa = parte(L); SUB = []
     for i, y in enumerate(L):
         if "g" in y:
             a = grita(l, y["g"], "A", rng)
@@ -101,7 +102,7 @@ def pista(b, x, l, inf, e=None, GU={}):
             else:
                 t = max(y["t"] + .15, y.get("kt", 0) + .1, libre); vo, es_ = PESO[y["g"]]; a *= vo / max(np.sqrt((a ** 2).mean()), 1e-4); n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a; G.append([round(t + .1, 2), es_]); c2 = grita(l, "R", "C", rng) if y["g"] == "R" else None
                 if c2 is not None: c2 *= vo * .5 / max(np.sqrt((c2 ** 2).mean()), 1e-4); m0 = int((t + .22) * SR); c2 = c2[:max(0, len(pis) - m0)]; pis[m0:m0 + len(c2)] += c2; RE = [z for z in RE if "tras" in z or not t - 1 < z["t"] < t + 4]
-                libre = t + max(.8, len(a) / SR - .45); fines[i] = libre; antes = "top"; inf.append(f"{l} {i} GRITO {y['g']} en {t:.2f} dura {len(a) / SR:.1f}"); continue
+                libre = t + max(.8, len(a) / SR - .45); fines[i] = libre; SUB.append([round(t, 2), round(libre, 2), y.get("es", "")]); antes = "top"; inf.append(f"{l} {i} GRITO {y['g']} en {t:.2f} dura {len(a) / SR:.1f}"); continue
         if i + 1 < len(L) and L[i + 1].get("g") in ("R", "U") and max(y["t"], libre) > y["t"] + (.15 if L[i + 1]["g"] == "R" else .6): fines[i] = libre; continue   # viene tarde: directo al grito
         mejor = None; dura = tot if "rep" in y else x["dura"]
         if rep: y = {**y, "t": libre + .12, "end": libre + .12 + y["end"] - y["t"]}   # en la repetición sigue hablando sin huecos largos
@@ -116,7 +117,7 @@ def pista(b, x, l, inf, e=None, GU={}):
         hueco = max(y["t"], libre) - libre if i else 0
         if antes and (hueco > .2 or "rep" in y or antes in ("hi", "gi", "top")):   # toma aire; más fuerte si venía gritando
             du = float(rng.uniform(.2, .3) if y["mood"] in ("hi", "top") else rng.uniform(.28, .42)); du = min(du, max(.16, hueco + .12)); s = aire(du, (.017 if antes in ("hi", "gi", "top") else .011) * float(rng.uniform(.8, 1.2)), rng); t = max(y["t"], libre + du * .75); m0 = max(0, int((t - du) * SR)); s = s[:max(0, len(pis) - m0)]; pis[m0:m0 + len(s)] += s; libre = t
-        t = max(y["t"], libre); n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a; libre = t + len(a) / SR + (.18 if "rep" in y else .04); fines[i] = t + len(a) / SR; antes = y["mood"]
+        t = max(y["t"], libre); n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a; libre = t + len(a) / SR + (.18 if "rep" in y else .04); fines[i] = t + len(a) / SR; SUB.append([round(t, 2), round(fines[i], 2), y.get("es", "")]); antes = y["mood"]
         if "rep" in y: rep = {"en": y["rep"], "dur": round(libre + .6 - x["dura"], 2)}
         if y["mood"] == "top" and not y.get("sigue"): G.append([round(t, 2), .42 if x["c"] in "45" else .32])
         elif y["mood"] == "hi" and x["c"] != "mb": G.append([round(t, 2), .14])
@@ -126,7 +127,7 @@ def pista(b, x, l, inf, e=None, GU={}):
         if a is None or "tras" in y and mapa.get(y["tras"]) not in fines: continue
         t = y.get("t") or fines[mapa[y["tras"]]] - .12; n0 = int(t * SR); a = a[:max(0, len(pis) - n0)]; pis[n0:n0 + len(a)] += a
     pis = pis[:int((x["dura"] + (rep["dur"] if rep else 0)) * SR)]; pis = np.tanh(pis * 1.15) / 1.05; w = os.path.join(TMP, f"voz_{os.getpid()}.wav"); sf.write(w, pis.astype("f4"), SR); sale = os.path.join(BASE, "voces", b + (".es" if l == "es" else "") + ".mp3")
-    subprocess.run([ff(), "-v", "error", "-y", "-i", w, "-b:a", "160k", sale], check=True); os.remove(w); return G, rep
+    subprocess.run([ff(), "-v", "error", "-y", "-i", w, "-b:a", "160k", sale], check=True); os.remove(w); return G, rep, SUB
 TIT = {"5": "RAMPAGE", "4": "ULTRA KILL", "3": "TRIPLE KILL", "su": "GUARDIAN ANGEL", "mb": "BUYBACK", "mf": "DEAD AGAIN"}; TITES = {"5": "RAMPAGE", "4": "ULTRA KILL", "3": "TRIPLE BAJA", "su": "ÁNGEL GUARDIÁN", "mb": "VIDA MAL GASTADA", "mf": "OTRA VEZ MUERTO"}
 def todo(parte=0, de=1):
     os.makedirs(os.path.join(BASE, "voces"), exist_ok=True); n = 0
@@ -139,9 +140,9 @@ def todo(parte=0, de=1):
         try:
             p = f[:-5] + ".pelea"; e = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
             if e is None and time.time() - os.path.getmtime(f) < 86400: continue   # espera un día a que se lea la pelea; si no llega, narra con lo que hay
-            (g, rp) = pista(b, x, "en", inf, e, GU); (ges, rs) = pista(b, x, "es", inf, e, GU); N = casters.name(x["n"]); H = HE.get(x["h"], "")
+            (g, rp, sub) = pista(b, x, "en", inf, e, GU); (ges, rs, _) = ("", None, 0) if SOLOEN else pista(b, x, "es", inf, e, GU); N = casters.name(x["n"]); H = HE.get(x["h"], "")
             with open(os.path.join(BASE, "voces", b + ".txt"), "w", encoding="utf-8") as o: o.write("\n".join(inf))
-            with open(os.path.join(BASE, "voces", b + ".json"), "w", encoding="utf-8") as o: json.dump({"t1": TIT[x["c"]], "t2": f"{N} on {H}", "g": g, "rep": rp, "es": {"t1": TITES[x["c"]], "t2": f"{N} con {H}", "g": ges, "rep": rs}}, o, ensure_ascii=False)
+            with open(os.path.join(BASE, "voces", b + ".json"), "w", encoding="utf-8") as o: json.dump({"t1": TIT[x["c"]], "t2": f"{N} on {H}", "g": g, "rep": rp, "sub": sub, "tit": next((y["tit"] for y in GU.get((b, "en")) or [] if "tit" in y), None), "es": {"t1": TITES[x["c"]], "t2": f"{N} con {H}", "g": ges, "rep": rs}}, o, ensure_ascii=False)
             n += 1; di("narrada", b, f"{x['dura']:.0f} s de jugada en {time.time() - t:.0f} s")
         except Exception: di("falló", b, traceback.format_exc()[-600:])
     di("FIN voces:", n)
