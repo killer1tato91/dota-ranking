@@ -1,0 +1,31 @@
+[0;93m2026-12-29 19:57:48.471240926 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  75%|███████▌  | 3/4 [00:00<00:00, 29.87it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.07s/it]
+{"n": "ref_lo", "seg": 5.7, "f0": 202, "var": 3.9, "mitad": [197, 210], "vol": [-20.9, -21.5], "igual": 0.993, "bien": 1.0, "oi": "va caminando despacio por el río, mirando el mapa, por ahora todo tranquilo."}
+{"n": "ref_hi", "seg": 7.0, "f0": 265, "var": 4.2, "mitad": [259, 269], "vol": [-18.3, -18.9], "igual": 0.997, "bien": 0.97, "oi": "Y no ha terminado, no ha terminado. Kye Underlord, tripla baja, quieren correr pero no hay"}
+{"n": "ref_top", "seg": 5.4, "f0": 357, "var": 4.8, "mitad": [361, 354], "vol": [-17.7, -17.9], "igual": 0.993, "bien": 0.98, "oi": "Se lleva al último, se lo lleva. Rampage. No puedo creer. Es un rampage."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (11 tokens for 1.88 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "U0_20", "seg": 1.9, "f0": 417, "var": 5.2, "mitad": [421, 401], "vol": [-17.8, -17.8], "igual": 0.972, "bien": 0.83, "oi": "¡Utrakil! ¡Utrakil"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U1_20", "seg": 1.8, "f0": 348, "var": 6.1, "mitad": [331, 349], "vol": [-18.2, -17.4], "igual": 0.98, "bien": 0.76, "oi": "4. Ultra Kill"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.13 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "U2_20", "seg": 1.1, "f0": 333, "var": 5.6, "mitad": [378, 244], "vol": [-17.4, -19.3], "igual": 0.982, "bien": 0.87, "oi": "Es un ultra-kio"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U0_21", "seg": 1.7, "f0": 361, "var": 6.4, "mitad": [366, 355], "vol": [-18.6, -17.5], "igual": 0.979, "bien": 0.98, "oi": "¡Utra kill, ultra kill!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U1_21", "seg": 1.7, "f0": 241, "var": 6.4, "mitad": [220, 241], "vol": [-21.0, -19.4], "igual": 0.982, "bien": 0.62, "oi": "4. Utrakil"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U2_21", "seg": 1.2, "f0": 343, "var": 6.3, "mitad": [370, 301], "vol": [-16.7, -19.5], "igual": 0.978, "bien": 1.0, "oi": "Es un ultra kill."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U0_22", "seg": 2.3, "f0": 338, "var": 6.4, "mitad": [341, 334], "vol": [-20.3, -20.5], "igual": 0.975, "bien": 1.0, "oi": "Ultra kill, ultra kill."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U1_22", "seg": 1.9, "f0": 313, "var": 5.6, "mitad": [356, 306], "vol": [-20.3, -19.3], "igual": 0.98, "bien": 0.76, "oi": "4. Ultra Kill"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U2_22", "seg": 1.3, "f0": 289, "var": 4.9, "mitad": [319, 235], "vol": [-18.6, -21.0], "igual": 0.982, "bien": 1.0, "oi": "Es un ultra kill."}
+FIN
