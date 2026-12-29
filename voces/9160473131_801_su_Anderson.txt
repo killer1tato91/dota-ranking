@@ -1,0 +1,19 @@
+en 0 bien=1.00 dura=2.7/3.7 vel=1.04 tarde=0.00 | Big fight! Anderson is there with Witch Doctor!
+en 1 bien=1.00 dura=1.6/1.5 vel=1.05 tarde=0.00 | Anderson with Maledict!
+en 2 bien=0.99 dura=4.0/4.8 vel=1.04 tarde=0.00 | Earthshaker falls to Bex and Bogg! There's Voodoo Restoration from Anderson!
+en 3 bien=0.98 dura=1.9/2.8 vel=1.04 tarde=0.00 | Rubick with Fade Bolt on Anderson!
+en 4 bien=1.00 dura=10.4/9.7 vel=1.08 tarde=0.00 | Sniper takes aim at Anderson! 140 HP! He is hanging by a thread! SPELL STEAL onto Void Spirit! He's got 260 HP left, he's in trouble!
+en 5 bien=0.96 dura=9.7/10.5 vel=1.04 tarde=0.08 | Shadow Shaman can't get away! The numbers say 4 to 3! Anderson pops the wand! He keeps hitting! Aether Remnant from Rubick! There's Tornado from Invoker!
+en 6 bien=0.93 dura=3.4/7.8 vel=1.04 tarde=0.00 | Invoker kills Rubick! THAT'S THE FIGHT, THEY TAKE IT!
+en 7 bien=0.98 dura=10.1/13.6 vel=1.04 tarde=0.00 | The key is right here, Death Ward from Anderson, and then Earthshaker falls. See how Paralyzing Cask catches two? They were standing too close together. Count the spells from Anderson, 7 in one fight.
+en 8 bien=0.79 dura=1.9/2.4 vel=1.04 tarde=0.00 | Three for one, a great trade. || OÍ: 3 for 1, a great trade.
+es 0 bien=1.00 dura=2.5/3.7 vel=1.04 tarde=0.00 | ¡Se viene la pelea, Anderson con Witch Doctor!
+es 1 bien=1.00 dura=1.4/1.5 vel=1.04 tarde=0.00 | ¡Anderson con Maledict!
+es 2 bien=0.87 dura=3.6/4.4 vel=1.04 tarde=0.00 | ¡Bex y Bogg mata a Earthshaker! ¡Voodoo Restoration de Anderson!
+es 3 bien=0.92 dura=1.5/1.9 vel=1.04 tarde=0.00 | ¡Fade Bolt a Anderson!
+es 4 bien=0.94 dura=10.0/9.7 vel=1.04 tarde=0.00 | ¡Sniper le apunta a Anderson! ¡Solo 140 de vida para Anderson! ¡SPELL STEAL directo a Void Spirit! ¡Tusk no aguanta! ¡Paralyzing Cask a Shadow Shaman!
+es 5 bien=0.92 dura=6.8/7.2 vel=1.04 tarde=0.03 | ¡Encuentra a Shadow Shaman! ¡Son 4 contra 3! ¡Anderson usa la varita! ¡Deafening Blast de Invoker!
+es 6 bien=0.94 dura=1.8/2.8 vel=1.04 tarde=0.00 | ¡Ahí está Aether Remnant de Rubick!
+es 7 bien=0.86 dura=3.4/7.8 vel=1.04 tarde=0.00 | ¡Cae Rubick, se lo lleva Invoker! ¡Y LA PELEA ES SUYA!
+es 8 bien=0.95 dura=12.3/15.2 vel=1.04 tarde=0.00 | Aquí se abre la pelea. Death Ward de Anderson, y pierden a Earthshaker. Anderson tira 7 hechizos, y nunca deja de ayudar desde atrás. Paralyzing Cask les pega a dos a la vez, y eso cambia la pelea.
+es 9 bien=1.00 dura=3.3/5.2 vel=1.04 tarde=0.00 | Se fijan que entran de a uno, y así se pierde una pelea.

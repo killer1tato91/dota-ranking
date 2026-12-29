@@ -1,0 +1,14 @@
+en 0 bien=0.99 dura=8.0/6.8 vel=1.18 tarde=0.00 | Big fight! Jaime is there with Hoodwink! Gush, straight onto Necrophos! SHARPSHOOTER from Jaime! There's Shrapnel from Sniper!
+en 1 bien=1.00 dura=5.2/5.4 vel=1.04 tarde=0.08 | Faceless Void kills Necrophos! Weaver with The Swarm! Kraken Shell from Tidehunter!
+en 2 bien=1.00 dura=2.5/1.4 vel=1.24 tarde=0.00 | Sniper gets Weaver! 5 left against 3!
+en 3 bien=1.00 dura=3.3/4.1 vel=1.04 tarde=0.70 | He finds Witch Doctor! Tidehunter with Gush on Abaddon!
+en 4 bien=0.96 dura=3.1/8.6 vel=1.04 tarde=0.00 | Faceless Void finishes Abaddon! JAIME AND HIS TEAM WIN IT!
+en 5 bien=0.99 dura=11.6/14.0 vel=1.04 tarde=0.00 | The key is right here, Gush from Tidehunter, and then Necrophos falls. That lets Sniper hit freely, 6900 damage. Jaime is not there to kill, he is there to save, and he keeps two alive.
+en 6 bien=1.00 dura=3.1/4.0 vel=1.04 tarde=0.00 | Zero deaths on his side, you can't ask for more.
+es 0 bien=1.00 dura=7.0/6.8 vel=1.04 tarde=0.00 | ¡Se viene la pelea, Jaime con Hoodwink! ¡Tidehunter le mete Gush a Necrophos! ¡Necrophos está en las últimas!
+es 1 bien=0.92 dura=5.0/5.6 vel=1.04 tarde=0.02 | ¡Cae Necrophos, se lo lleva Faceless Void! ¡Ahí está Anchor Smash de Tidehunter!
+es 2 bien=0.95 dura=3.2/1.4 vel=1.24 tarde=0.00 | ¡Weaver cae ante Sniper! ¡Ahora es 5 contra 3!
+es 3 bien=0.93 dura=3.7/4.2 vel=1.04 tarde=1.32 | ¡Fuera Witch Doctor! ¡Gush a Abaddon! ¡Sniper con Take Aim!
+es 4 bien=0.94 dura=3.9/8.6 vel=1.04 tarde=0.81 | ¡Faceless Void remata a Abaddon! ¡JAIME Y LOS SUYOS LA GANAN!
+es 5 bien=0.95 dura=12.5/14.0 vel=1.04 tarde=0.00 | Aquí se abre la pelea. Gush de Tidehunter, y pierden a Necrophos. Eso deja a Sniper pegar tranquilo, 6900 de daño. Jaime no está ahí para matar, está para salvar, y mantiene vivos a 2.
+es 6 bien=1.00 dura=3.6/3.2 vel=1.12 tarde=0.00 | Van cayendo uno por uno. Nunca pelearon juntos.
