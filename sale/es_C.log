@@ -1,0 +1,78 @@
+[0;93m2026-12-29 18:36:28.829732566 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.19s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.19s/it]
+{"n": "ref_c", "seg": 6.3, "f0": 180, "var": 3.7, "mitad": [171, 191], "vol": [-20.4, -20.0], "igual": 1.0, "bien": 1.0, "oi": "Ay, eso es una falta de respeto. No le puedes dar tanto espacio. Acaba de borrar al equipo"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma1", "seg": 7.2, "f0": 203, "var": 3.8, "mitad": [193, 205], "vol": [-21.9, -19.4], "igual": 0.989, "bien": 1.0, "oi": "Mira, lo que pasa aquí es muy sencillo. Él espera, espera un poco más, y entra justo cuand"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma2", "seg": 7.3, "f0": 200, "var": 4.2, "mitad": [199, 201], "vol": [-21.2, -19.8], "igual": 0.99, "bien": 1.0, "oi": "Mira, lo que pasa aquí es muy sencillo. Él espera, espera un poco más y entra justo cuando"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma3", "seg": 4.8, "f0": 211, "var": 4.7, "mitad": [208, 228], "vol": [-22.2, -21.0], "igual": 0.988, "bien": 1.0, "oi": "A ver, fíjate en la posición, está lejos, tiene vida y no se desespera."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma4", "seg": 4.9, "f0": 179, "var": 4.8, "mitad": [177, 183], "vol": [-21.4, -21.3], "igual": 0.989, "bien": 1.0, "oi": "A ver, fíjate en la posición. Está lejos. Tiene vida y no se desespera."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro1", "seg": 5.8, "f0": 171, "var": 5.0, "mitad": [186, 162], "vol": [-22.6, -21.7], "igual": 0.989, "bien": 1.0, "oi": "Aquí parece que se va, ¿no? Tiene poca vida, pero no, se queda. Y eso es lo que les gana l"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro2", "seg": 6.4, "f0": 181, "var": 4.0, "mitad": [180, 182], "vol": [-22.3, -20.8], "igual": 0.989, "bien": 1.0, "oi": "Aquí parece que se va, ¿no? Tiene poca vida, pero no, se queda. Y eso es lo que les gana l"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro3", "seg": 4.5, "f0": 180, "var": 5.4, "mitad": [165, 205], "vol": [-21.7, -20.5], "igual": 0.988, "bien": 1.0, "oi": "Yo pensé que se moría, de verdad. Y mira lo que hace. ¡Qué bárbaro!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro4", "seg": 5.2, "f0": 154, "var": 4.3, "mitad": [144, 166], "vol": [-22.6, -21.1], "igual": 0.986, "bien": 1.0, "oi": "Yo pensé que se moría, de verdad, y mira lo que hace. ¡Qué bárbaro!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r0_1", "seg": 0.6, "f0": 219, "var": 4.4, "mitad": [240, 170], "vol": [-18.9, -22.0], "igual": 0.941, "bien": 0.67, "oi": "Oh..."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (2 tokens for 0.41 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r0_2", "seg": 0.4, "f0": 285, "var": 2.1, "mitad": [292, 266], "vol": [-15.8, -18.2], "igual": 0.921, "bien": 0.33, "oi": "¡Ah"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (4 tokens for 0.68 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r1_1", "seg": 0.7, "f0": 278, "var": 5.4, "mitad": [275, 299], "vol": [-18.3, -17.8], "igual": 0.954, "bien": 0.77, "oi": "No, no,"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (5 tokens for 0.87 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r1_2", "seg": 0.9, "f0": 267, "var": 2.8, "mitad": [277, 191], "vol": [-16.1, -24.2], "igual": 0.963, "bien": 1.0, "oi": "No, no, no"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (2 tokens for 0.36 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r2_1", "seg": 0.4, "f0": 280, "var": 4.1, "mitad": [298, 148], "vol": [-19.4, -32.5], "igual": 0.916, "bien": 0.67, "oi": "¡U"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (2 tokens for 0.36 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r2_2", "seg": 0.4, "f0": 252, "var": 2.2, "mitad": [259, 0], "vol": [-20.0, -37.4], "igual": 0.915, "bien": 0.0, "oi": "¡O"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r3_1", "seg": 0.7, "f0": 119, "var": 2.7, "mitad": [132, 103], "vol": [-23.2, -27.1], "igual": 0.924, "bien": 1.0, "oi": "¡Wow!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r3_2", "seg": 0.6, "f0": 146, "var": 6.4, "mitad": [140, 105], "vol": [-18.1, -18.9], "igual": 0.94, "bien": 1.0, "oi": "wow"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (5 tokens for 0.85 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r4_1", "seg": 0.9, "f0": 183, "var": 4.0, "mitad": [207, 178], "vol": [-17.8, -20.3], "igual": 0.955, "bien": 1.0, "oi": "Ay, ay, ay"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (5 tokens for 0.94 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r4_2", "seg": 0.9, "f0": 179, "var": 2.9, "mitad": [191, 171], "vol": [-17.7, -19.1], "igual": 0.955, "bien": 1.0, "oi": "Ay, ay, ay"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (4 tokens for 0.73 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r5_1", "seg": 0.7, "f0": 161, "var": 5.7, "mitad": [183, 98], "vol": [-20.4, -26.5], "igual": 0.967, "bien": 0.78, "oi": "¡Que bár"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (4 tokens for 0.79 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r5_2", "seg": 0.8, "f0": 194, "var": 5.0, "mitad": [229, 152], "vol": [-17.6, -23.2], "igual": 0.971, "bien": 1.0, "oi": "¡Que barbaro"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r6_1", "seg": 0.9, "f0": 292, "var": 4.5, "mitad": [282, 322], "vol": [-18.2, -20.8], "igual": 0.974, "bien": 1.0, "oi": "No puede ser."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r6_2", "seg": 1.0, "f0": 252, "var": 4.4, "mitad": [240, 316], "vol": [-17.1, -18.6], "igual": 0.977, "bien": 1.0, "oi": "No puede ser."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r7_1", "seg": 1.1, "f0": 261, "var": 8.3, "mitad": [243, 279], "vol": [-21.9, -21.2], "igual": 0.963, "bien": 1.0, "oi": "Eso, eso."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r7_2", "seg": 1.0, "f0": 271, "var": 6.1, "mitad": [212, 301], "vol": [-20.7, -20.0], "igual": 0.96, "bien": 1.0, "oi": "Eso, eso."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.15 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r8_1", "seg": 1.2, "f0": 222, "var": 5.9, "mitad": [324, 212], "vol": [-21.6, -17.5], "igual": 0.96, "bien": 0.8, "oi": "¡Jajaja! ¡"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.07 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r8_2", "seg": 1.1, "f0": 270, "var": 4.1, "mitad": [280, 266], "vol": [-16.7, -18.8], "igual": 0.959, "bien": 0.62, "oi": "¡Haha! ¡No"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.24 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r9_1", "seg": 1.2, "f0": 183, "var": 7.7, "mitad": [180, 204], "vol": [-19.5, -19.8], "igual": 0.958, "bien": 0.96, "oi": "Míralo, míral"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.13 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "r9_2", "seg": 1.1, "f0": 152, "var": 6.0, "mitad": [150, 174], "vol": [-19.6, -19.2], "igual": 0.967, "bien": 0.82, "oi": "Míralo, mí"}
+FIN
