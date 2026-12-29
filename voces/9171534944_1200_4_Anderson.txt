@@ -1,0 +1,15 @@
+en 0 bien=1.00 dura=6.3/6.7 vel=1.04 tarde=0.00 | Meepo is on the hunt, and that's Anderson! Earthbind from Anderson! Spirit Siphon, straight onto Void Spirit!
+en 1 bien=0.91 dura=2.8/3.7 vel=1.04 tarde=0.00 | Pudge goes down! There's Dissimilate from Void Spirit!
+en 2 bien=1.00 dura=7.4/8.2 vel=1.04 tarde=0.00 | Void Spirit with Aether Remnant! Soul Rip, straight onto Lycan! Dazzle with Shadow Wave on Void Spirit! Blink from Ursa!
+en 3 bien=0.99 dura=6.4/6.3 vel=1.04 tarde=0.00 | Void Spirit is off the map! Two down! There's Poof from Anderson! MYSTIC FLARE from Skywrath Mage!
+en 4 bien=1.00 dura=4.7/5.4 vel=1.04 tarde=0.00 | Down goes Vengeful Spirit! THAT'S A TRIPLE KILL! Dazzle with Shadow Wave!
+en 5 bien=0.97 dura=4.5/5.9 vel=1.04 tarde=0.00 | He finds Dazzle! ULTRA KILL! OH MY GOODNESS, ANDERSON!
+en 6 bien=1.00 dura=11.0/14.0 vel=1.04 tarde=0.00 | Let's see it again. Pudge is the first one they lose. He knows who to hit, too. Void Spirit takes 1000 damage from him. See how Poof catches two? They were standing too close together.
+en 7 bien=1.00 dura=3.0/5.2 vel=1.04 tarde=0.00 | They lose one and take five. That is how you win a game.
+es 0 bien=0.97 dura=7.3/6.7 vel=1.09 tarde=0.00 | ¡Entra Anderson con Meepo! ¡Ahí está ASTRAL STEP de Void Spirit! ¡Undying con Decay! ¡Death Prophet no aguanta!
+es 1 bien=0.86 dura=10.7/11.9 vel=1.04 tarde=0.08 | ¡Pudge no se escapa! ¡Dazzle usa la varita! ¡Ahí está Earthbind de Anderson! ¡Undying le mete Soul Rip a Lycan! ¡Shadow Wave a Void Spirit! ¡Earthbind de Anderson! ¡Blink de Ursa!
+es 2 bien=0.96 dura=7.4/6.3 vel=1.18 tarde=0.00 | ¡Liquida a Void Spirit! ¡Ya son dos! ¡Poof de Anderson! ¡Rod of Atos, Vengeful Spirit queda clavado!
+es 3 bien=0.97 dura=4.9/5.4 vel=1.04 tarde=0.08 | ¡Se lleva a Vengeful Spirit! ¡TRES! ¡TRIPLE BAJA! ¡Dazzle con Shadow Wave!
+es 4 bien=0.94 dura=4.4/5.9 vel=1.04 tarde=0.00 | ¡Fuera Dazzle! ¡CUATRO! ¡ULTRA KILL! ¡NO LO PUEDO CREER, ANDERSON!
+es 5 bien=0.94 dura=11.0/15.2 vel=1.04 tarde=0.00 | Fíjense en el orden. Primero Pudge, y ahí se les cae todo. Y sabe a quién pegarle. Void Spirit se lleva 1000 de daño suyo. Poof les pega a dos a la vez, y eso cambia la pelea.
+es 6 bien=0.71 dura=2.1/2.4 vel=1.04 tarde=0.00 | Cinco por uno, un cambio buenísimo. || OÍ: 5x1 un cambio buenísimo.
