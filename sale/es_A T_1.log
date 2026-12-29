@@ -1,0 +1,17 @@
+[0;93m2026-12-29 19:58:36.331749187 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.28it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.28it/s]
+{"n": "ref_lo", "seg": 5.7, "f0": 202, "var": 3.9, "mitad": [197, 210], "vol": [-20.9, -21.5], "igual": 0.993, "bien": 1.0, "oi": "va caminando despacio por el río, mirando el mapa, por ahora todo tranquilo."}
+{"n": "ref_hi", "seg": 7.0, "f0": 265, "var": 4.2, "mitad": [259, 269], "vol": [-18.3, -18.9], "igual": 0.997, "bien": 0.97, "oi": "Y no ha terminado, no ha terminado. Kye Underlord, tripla baja, quieren correr pero no hay"}
+{"n": "ref_top", "seg": 5.4, "f0": 357, "var": 4.8, "mitad": [361, 354], "vol": [-17.7, -17.9], "igual": 0.993, "bien": 0.98, "oi": "Se lleva al último, se lo lleva. Rampage. No puedo creer. Es un rampage."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "T0_10", "seg": 1.9, "f0": 346, "var": 6.2, "mitad": [307, 369], "vol": [-20.1, -18.1], "igual": 0.98, "bien": 1.0, "oi": "Triple kill, triple kill!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "T1_10", "seg": 1.5, "f0": 378, "var": 5.9, "mitad": [407, 357], "vol": [-19.3, -18.2], "igual": 0.983, "bien": 1.0, "oi": "Tres, triple kill."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "T2_10", "seg": 0.8, "f0": 306, "var": 6.2, "mitad": [333, 224], "vol": [-16.7, -18.3], "igual": 0.979, "bien": 1.0, "oi": "Triple kill"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
