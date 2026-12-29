@@ -81,7 +81,7 @@ export async function videos(req, u, env, lista, da, propio, afuera) {
   // Si el sitio de fuera falla, se prueba una vez en otro.
   let no, mal = ""; const de = pc ? Math.floor(+s.get("de")) || 0 : 0, solo = s.get("sitio") || ""; for (let i = 0; i < 2; i++) {
     const r = await lista.videoAbre(yo, s.get("f"), Math.floor(+s.get("cu")), b.byteLength, no, solo, !!pc, de); if (r.error) return da(mal ? {...r, mal} : r, 409); if (r.ya) return da({k: r.k}); if (r.fuera.length) await borra(env, lista, r.fuera);
-    try { await lista.videoListo(r.k, await pon(env, r.s, r.k, b), de); const p = r.s && await lista.videoPorBorrar(); if (p?.length) await borra(env, lista, p); if (pc) await lista.pcMio(r.k, de ? 0 : pc); return da({k: r.k}, 201); } catch (e) { console.error(e); no = r.s; if (solo && await lista.nivel(yo) > 1) mal = String(e.message).slice(0, 300); }
+    try { await lista.videoListo(r.k, await pon(env, r.s, r.k, b), de); const p = r.s && await lista.videoPorBorrar(); if (p?.length) await borra(env, lista, p); if (pc) await lista.pcMio(r.k, de || s.has("re") ? 0 : pc); return da({k: r.k}, 201); } catch (e) { console.error(e); no = r.s; if (solo && await lista.nivel(yo) > 1) mal = String(e.message).slice(0, 300); }
   }
   return da({error: "sitio"}, 503);
 }
