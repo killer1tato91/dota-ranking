@@ -1,0 +1,14 @@
+en 0 bien=0.99 dura=3.4/5.2 vel=1.00 tarde=0.00 | Here's Killer on Skywrath Mage, and he needs a quiet moment.
+en 1 bien=0.98 dura=5.5/7.0 vel=1.00 tarde=0.00 | There's Concussive Shot from Killer... His team picks up Rubick, and there's FALSE PROMISE from Oracle!
+en 2 bien=1.00 dura=1.4/1.0 vel=1.14 tarde=0.00 | Sniper uses Shrapnel.
+en 3 bien=1.00 dura=2.6/7.2 vel=1.04 tarde=0.32 | Killer FALLS TO Queen of Pain! NOT AGAIN!
+en 4 bien=1.00 dura=3.6/5.0 vel=1.00 tarde=0.00 | Let's look at it again. He walks right into Queen of Pain.
+en 5 bien=0.95 dura=4.5/6.2 vel=1.00 tarde=0.17 | Now, in a moment he has 3 of them on top, and takes 600 damage.
+en 6 bien=1.00 dura=4.3/7.5 vel=1.00 tarde=0.12 | This is when you look at the map first. If you don't see them, they're coming for you.
+es 0 bien=0.93 dura=5.8/7.4 vel=1.00 tarde=0.00 | Killer revivió, Skywrath Mage vuelve a la acción, y Oracle le mete Purifying Flames a Rubick.
+es 1 bien=0.97 dura=1.2/1.5 vel=1.04 tarde=0.00 | ¡Cae también Rubick!
+es 2 bien=1.00 dura=2.2/2.7 vel=1.04 tarde=0.00 | ¡Solo 290 de vida para Killer!
+es 3 bien=0.87 dura=3.5/7.2 vel=1.04 tarde=0.00 | ¡LO AGARRA Queen of Pain! ¡CAE Killer DE NUEVO!
+es 4 bien=0.98 dura=4.9/5.8 vel=1.00 tarde=0.00 | Miren dónde está. Acaba de volver, y ya tiene a Queen of Pain encima.
+es 5 bien=0.96 dura=5.2/6.2 vel=1.00 tarde=0.14 | Y ojo con esto, le pegan 3 al mismo tiempo, 600 de daño en segundos.
+es 6 bien=1.00 dura=3.5/4.6 vel=1.00 tarde=0.12 | Cuando te están matando mucho, juega detrás de alguien unos minutos.
