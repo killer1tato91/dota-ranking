@@ -1,0 +1,13 @@
+en 0 bien=0.99 dura=5.3/6.5 vel=1.00 tarde=0.00 | Killer is in trouble here on Skywrath Mage... SHADOW DANCE! They can't even see Slark!
+en 1 bien=0.98 dura=4.8/5.6 vel=1.04 tarde=0.00 | HE BUYS BACK! Killer is in again! Viper hits Ursa with VIPER STRIKE!
+en 2 bien=1.00 dura=0.9/1.1 vel=1.00 tarde=0.00 | Pounce from Slark.
+en 3 bien=1.00 dura=2.5/7.9 vel=1.04 tarde=0.00 | AND HE'S GONE! Slark TAKES HIM DOWN AGAIN!
+en 4 bien=0.93 dura=4.4/6.2 vel=1.00 tarde=0.00 | When he spends that gold, his team has 2 alive and the enemy has 4.
+en 5 bien=1.00 dura=5.0/5.4 vel=1.00 tarde=0.23 | Okay, look, Slark alone deals 1900 damage to him in a few seconds.
+en 6 bien=1.00 dura=3.3/3.8 vel=1.00 tarde=0.27 | Outnumbered like that, it's better to wait and defend.
+es 0 bien=0.99 dura=4.9/6.1 vel=1.00 tarde=0.00 | Killer está en problemas con Skywrath Mage... ¡Su equipo se lleva a Night Stalker!
+es 1 bien=0.99 dura=4.7/6.5 vel=1.04 tarde=0.00 | ¡Killer PAGA Y VUELVE A LA PELEA, ahora Viper le mete VIPER STRIKE a Ursa!
+es 2 bien=0.91 dura=3.2/7.9 vel=1.04 tarde=0.00 | ¡Killer CAE ANTE Slark! ¡OTRA VEZ NO!
+es 3 bien=0.90 dura=3.7/5.0 vel=1.00 tarde=0.00 | Miren el momento en que compra la vida. Son 2 contra 4.
+es 4 bien=1.00 dura=4.2/5.0 vel=1.00 tarde=0.19 | A ver, Slark solo le mete 1900 de daño en unos segundos.
+es 5 bien=1.00 dura=2.8/2.9 vel=1.00 tarde=0.13 | En desventaja, es mejor esperar y defender.
