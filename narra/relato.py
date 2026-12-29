@@ -207,6 +207,7 @@ def lines(l, x, e, he, M=None):
         # A gritos se tarda más: si no cabe entero, se queda lo principal.
         while (tot < 5 or c not in "345") and words(s) / 2.3 > dura - .3 - t and len(re.findall(r"[^!?]+[!?]+", s)) > 2: q = re.findall(r"[^!?]+[!?]+", s); q.pop(-2 if len(q) > 3 else -1); s = "".join(q).strip()
         put(t, dura - 2.8, s, mood="top")
+        L[-1]["kt"] = round(q[-1][0], 2) if isinstance(q[-1], tuple) else round(G[g][-1][0], 2)
     # ---- el analista: datos de verdad de esa pelea, cada vez uno distinto; si no hay nada que contar, se calla ----
     f, h, _ = minimo; h = int(round(h, -1)); z = x.get("z") or 0; O = []; ini = G[0][0][0]; fin_ = G[-1][-1][0]; red = lambda n: int(round(n, -2)); D = [q for q in ev if q[1] == "d" and dif(q[2], q[3])]
     hizo = {}; [hizo.__setitem__(q[2], hizo.get(q[2], 0) + q[4]) for q in D]; dan = hizo.get(yo, 0); eqd = sum(v for i, v in hizo.items() if e["h"][i][2] == mio); reci = sum(q[4] for q in D if q[3] == yo); aqui = {}; [aqui.__setitem__(q[3], aqui.get(q[3], 0) + q[4]) for q in D if q[2] == yo]
