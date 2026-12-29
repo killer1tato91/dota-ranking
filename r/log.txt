@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/runner/work/dota-ranking/dota-ranking/prueba/dis.py", line 1, in <module>
+    import time, torch, soundfile as sf, os, traceback
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/__init__.py", line 16, in <module>
+    import inspect
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/inspect.py", line 138, in <module>
+    import dis
+  File "/home/runner/work/dota-ranking/dota-ranking/prueba/dis.py", line 1, in <module>
+    import time, torch, soundfile as sf, os, traceback
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/soundfile.py", line 21, in <module>
+    import numpy
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/__init__.py", line 112, in <module>
+    from numpy.__config__ import show_config
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/__config__.py", line 4, in <module>
+    from numpy._core._multiarray_umath import (
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/_core/__init__.py", line 24, in <module>
+    from . import multiarray
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/_core/multiarray.py", line 115, in <module>
+    @array_function_from_c_func_and_dispatcher(_multiarray_umath.empty_like)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/_core/overrides.py", line 185, in decorator
+    return array_function_dispatch(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/_core/overrides.py", line 161, in decorator
+    doc = inspect.cleandoc(dispatcher.__doc__)
+          ^^^^^^^^^^^^^^^^
+AttributeError: partially initialized module 'inspect' has no attribute 'cleandoc' (most likely due to a circular import)
