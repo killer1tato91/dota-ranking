@@ -1,0 +1,32 @@
+en 0 bien=1.00 dura=0.9/0.9 vel=1.04 tarde=0.00 | He finds Razor!
+en 1 bien=0.98 dura=8.7/9.9 vel=1.00 tarde=0.19 | Rod of Atos, Anderson is rooted... Anderson throws out PSIONIC TRAP, and then REAPER'S SCYTHE on Hoodwink, while Pudge is chewing on Drow Ranger!
+en 2 bien=0.98 dura=1.4/1.8 vel=1.00 tarde=0.00 | Anderson answers with Meld.
+en 3 bien=0.99 dura=6.1/7.5 vel=1.04 tarde=0.00 | He KILLS Drow Ranger! Double kill! Anderson answers with PSIONIC TRAP, and Pudge is dead on his side!
+en 4 bien=0.99 dura=2.9/3.8 vel=1.04 tarde=0.00 | Blink from Anderson, now Spirit Breaker is charging Anderson!
+en 5 bien=0.99 dura=4.1/5.4 vel=1.00 tarde=0.00 | Necrophos goes for Ursa with Death Seeker, and then Anderson answers with Trap.
+en 6 bien=1.00 dura=1.2/1.4 vel=1.04 tarde=0.00 | Down goes Ursa!
+en 7 GRITO T en 31.08 dura 1.9
+en 8 bien=1.00 dura=2.5/2.3 vel=1.08 tarde=2.92 | Hurricane Pike from Anderson, while Anderson blinks in!
+en 9 bien=1.00 dura=1.7/1.9 vel=1.04 tarde=0.00 | Spirit Breaker goes down!
+en 10 GRITO U en 37.78 dura 2.5
+en 11 bien=1.00 dura=1.5/1.4 vel=1.08 tarde=3.99 | FOUR OF THEM! ANDERSON!
+en 12 bien=1.00 dura=3.6/4.6 vel=1.00 tarde=0.00 | Watch the order here. First Razor, and then it falls apart.
+en 13 bien=1.00 dura=5.5/5.8 vel=1.00 tarde=0.20 | And watch this, most of his damage goes into Spirit Breaker, 2100 in total.
+en 14 bien=1.00 dura=2.8/5.0 vel=1.00 tarde=0.17 | Trap hits two of them at once, and that changes the fight.
+en 15 bien=1.00 dura=4.2/7.9 vel=1.00 tarde=0.23 | Here's the thing, notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=0.89 dura=1.3/0.9 vel=1.24 tarde=0.00 | ¡Liquida a Razor!
+es 1 bien=0.94 dura=10.8/9.9 vel=1.09 tarde=0.42 | Rod of Atos, Anderson queda clavado... ¡Anderson usa PSIONIC TRAP, y REAPER'S SCYTHE a Hoodwink, ahora Pudge se está comiendo a Drow Ranger!
+es 2 bien=0.98 dura=2.0/1.8 vel=1.05 tarde=0.62 | Ahí está Meld de Anderson.
+es 3 bien=0.93 dura=5.5/5.6 vel=1.04 tarde=0.69 | ¡Drow Ranger no se escapa! ¡Van dos! ¡Ahí está PSIONIC TRAP de Anderson!
+es 4 bien=0.95 dura=5.3/4.8 vel=1.11 tarde=0.59 | Ahí está Ghost Shroud de Necrophos... ¡Spirit Breaker carga contra Anderson!
+es 5 bien=1.00 dura=5.4/5.8 vel=1.00 tarde=0.25 | Necrophos le tira Death Seeker a Ursa, y ahí mismo Anderson tira Refraction.
+es 6 bien=1.00 dura=1.1/1.9 vel=1.04 tarde=0.00 | ¡Se lleva a Ursa!
+es 7 GRITO T en 30.93 dura 2.4
+es 8 bien=0.96 dura=3.5/3.2 vel=1.08 tarde=3.23 | ¡Hurricane Pike de Anderson, y enseguida Anderson entra con la blink!
+es 9 bien=0.95 dura=1.5/1.5 vel=1.05 tarde=0.49 | ¡Fuera Spirit Breaker!
+es 10 GRITO U en 38.05 dura 2.4
+es 11 bien=1.00 dura=2.5/2.3 vel=1.25 tarde=4.09 | ¡NO LO PUEDO CREER, ANDERSON!
+es 12 bien=1.00 dura=3.7/4.6 vel=1.00 tarde=0.09 | Vamos a verla otra vez. El primero que pierden es Razor.
+es 13 bien=1.00 dura=4.9/5.4 vel=1.00 tarde=0.27 | Bueno, sabe a quién pegarle. Spirit Breaker se lleva 2100 de daño suyo.
+es 14 bien=1.00 dura=3.4/5.4 vel=1.00 tarde=0.24 | Trap les pega a dos a la vez, y eso cambia la pelea.
+es 15 bien=1.00 dura=3.2/4.6 vel=1.00 tarde=0.13 | Mira, entran de a uno, y así se pierde una pelea.
