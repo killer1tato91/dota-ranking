@@ -16,7 +16,7 @@ export class Repe extends Contra {
   pideRepes() {
     const a = seg(), M = new Map(), pon = (m, f) => { const x = M.get(m) || {m, pel: [], gente: []}; M.set(m, x); f(x); }, no = new Set(this.ocultos()); this.q("DELETE FROM repeva WHERE toca < ?", a - 20 * DIA);
     const listo = m => { const x = this.q("SELECT van, toca FROM repeva WHERE m = ?", m)[0]; return !x || x.van < 3 && x.toca <= a; };
-    const J = this.jugadas(""), l = [J.s, J.sp, ...J.l, ...J.p, ...(this.pcFalta?.([...no], 1).l.map(x => ({...x, x: {k: x.k}})) || [])].filter(x => x && x.at > a - 9 * DIA && x.t > 0 && x.x?.k?.length && x.x.k.every(k => k[1] > 0));
+    const J = this.jugadas("", [], 1), l = [J.s, J.sp, ...J.l, ...J.p, ...(this.pcFalta?.([...no], 1).l.map(x => ({...x, x: {k: x.k}})) || [])].filter(x => x && x.at > a - 9 * DIA && x.t > 0 && x.x?.k?.length && x.x.k.every(k => k[1] > 0));
     for (const x of l) if (M.size < POR_VUELTA && listo(x.m) && !this.q("SELECT 1 FROM escenas WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t).length) pon(x.m, y => { if (y.pel.length < 8 && !y.pel.some(z => z[1] === x.id && z[2] === x.t)) y.pel.push([x.m, x.id, x.t, Math.max(x.t, x.x.k.at(-1)[1])]); });
     for (const x of this.q("SELECT n.m, n.id, n.at FROM notas n WHERE n.at > ? AND NOT EXISTS (SELECT 1 FROM lecciones l WHERE l.m = n.m AND l.id = n.id) ORDER BY n.at DESC LIMIT 400", a - 3 * DIA)) { if (M.size >= POR_VUELTA && !M.has(x.m)) continue; if (!no.has(x.id) && this.conTodo(x.id) && listo(x.m)) pon(x.m, y => y.gente.push(x.id)); }
     return {repes: [...M.values()]};

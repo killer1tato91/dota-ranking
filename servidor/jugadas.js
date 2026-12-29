@@ -36,16 +36,18 @@ export class Jugadas extends Normal {
     this.aUno(id, {k: "jfn", j, n: s.n, t, c}); this.manda([id], [`A ${s.n} le gustó tu jugada`, t === 1 ? "Es su primer fuego." : `Ya tiene ${t} fuegos.`], [`${s.n} liked your play`, t === 1 ? "Its first fire." : `It has ${t} fires.`], "jugadas", j);
   }
   // La de la semana: la mejor de los últimos 7 días. Una mejor la quita al momento. Si en 7 días no sale ninguna, se queda la última que hubo.
-  reina(no, mal) {
-    const l = this.q(`SELECT j.* FROM jugadas j JOIN marcas k ON k.id = j.id WHERE substr(j.c, 1, 1) ${mal ? "=" : "<>"} 'm' ORDER BY j.at DESC LIMIT 300`).filter(x => !no.has(x.id) && !this.sinPeor(x.id)); if (!l.length) return null;
+  reina(no, mal, todas) {
+    let l = this.q(`SELECT j.* FROM jugadas j JOIN marcas k ON k.id = j.id WHERE substr(j.c, 1, 1) ${mal ? "=" : "<>"} 'm' ORDER BY j.at DESC LIMIT 300`).filter(x => !no.has(x.id) && !this.sinPeor(x.id)); if (!todas) l = this.soloReal(l); if (!l.length) return null;
     const de = Math.min(l[0].at, seg()) > seg() - 7 * DIA ? seg() - 7 * DIA : l[0].at - 7 * DIA, p = x => x.v + Math.min(60, this.q("SELECT COUNT(*) AS n FROM fuegos WHERE j = ?", `${x.m}.${x.id}.${x.t}`)[0].n * 4); let y = null, yp = -1; for (const x of l) { if (x.at < de) break; const q = p(x); if (q > yp) { y = x; yp = q; } } return this.fila(y);
   }
-  jugadas(j, fuera = []) {
+  // Desde que hay 12 videos, en las listas solo salen las jugadas con su video de verdad (servidor/grabadora.js).
+  soloReal(l) { const v = new Set(this.q("SELECT DISTINCT m, id FROM videos WHERE ok = 1").map(x => x.m + "." + x.id)); return this.q("SELECT COUNT(*) AS n FROM videos WHERE ok = 1")[0].n < 12 ? l : l.filter(x => v.has(x.m + "." + x.id) && this.fila(x).ve); }
+  jugadas(j, fuera = [], todas = 0) {
     const no = new Set([...fuera, ...this.ocultos()]), c = CLAVE.exec(j); if (c) { const x = this.q("SELECT * FROM jugadas WHERE m = ? AND id = ? AND t = ?", +c[1], +c[2], +c[3])[0]; return {l: x && !no.has(x.id) && !this.sinPeor(x.id) ? [this.fila(x)] : []}; }
-    if (this.jugC && Date.now() - this.jugC.at < 6e4) return this.jugC.d;
-    const de = (d, mal) => this.q(`SELECT j.* FROM jugadas j JOIN marcas k ON k.id = j.id WHERE j.at > ? AND substr(j.c, 1, 1) ${mal ? "=" : "<>"} 'm' ORDER BY j.v DESC, j.at DESC LIMIT 120`, seg() - d * DIA).filter(x => !no.has(x.id) && !this.sinPeor(x.id)); let d = 7, l = de(7), p = de(7, 1); if (l.length < 6) { d = 30; l = de(30); } if (p.length < 6) p = de(30, 1);
+    if (!todas && this.jugC && Date.now() - this.jugC.at < 6e4) return this.jugC.d;
+    const de1 = (d, mal) => this.q(`SELECT j.* FROM jugadas j JOIN marcas k ON k.id = j.id WHERE j.at > ? AND substr(j.c, 1, 1) ${mal ? "=" : "<>"} 'm' ORDER BY j.v DESC, j.at DESC LIMIT ${todas ? 120 : 600}`, seg() - d * DIA).filter(x => !no.has(x.id) && !this.sinPeor(x.id)), de = (d, mal) => todas ? de1(d, mal) : this.soloReal(de1(d, mal)).slice(0, 120); let d = 7, l = de(7), p = de(7, 1); if (l.length < 6) { d = 30; l = de(30); } if (p.length < 6) p = de(30, 1);
     // Cada fuego suma 4 puntos, hasta 60. De la misma persona salen como mucho 4, para que no sea la página de uno solo.
-    const elige = l => { const y = new Map(); return l.map(x => ({...this.fila(x), v: x.v})).sort((a, b) => b.v + Math.min(60, b.f * 4) - a.v - Math.min(60, a.f * 4)).filter((x, i, l) => { if (l.findIndex(z => z.m === x.m && z.id === x.id) !== i) return false; const n = y.get(x.id) || 0; y.set(x.id, n + 1); return n < 4; }).slice(0, 24); }; const r = {l: elige(l), p: elige(p), d, s: this.reina(no, 0), sp: this.reina(no, 1)}; this.jugC = {at: Date.now(), d: r}; return r;
+    const elige = l => { const y = new Map(); return l.map(x => ({...this.fila(x), v: x.v})).sort((a, b) => b.v + Math.min(60, b.f * 4) - a.v - Math.min(60, a.f * 4)).filter((x, i, l) => { if (l.findIndex(z => z.m === x.m && z.id === x.id) !== i) return false; const n = y.get(x.id) || 0; y.set(x.id, n + 1); return n < 4; }).slice(0, 24); }; const r = {l: elige(l), p: elige(p), d, s: this.reina(no, 0, todas), sp: this.reina(no, 1, todas)}; if (!todas) this.jugC = {at: Date.now(), d: r}; return r;
   }
 }
 
