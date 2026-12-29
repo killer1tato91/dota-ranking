@@ -1,11 +1,11 @@
 name: voz
-on: {push: {branches: [voz-e2]}}
+on: {push: {branches: [voz-g1]}}
 permissions: {contents: write}
 jobs:
   ensaya:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy: {fail-fast: false, matrix: {n: [1, 2, 3]}}
+    timeout-minutes: 45
+    strategy: {fail-fast: false, matrix: {l: [es, en], k: ["A R", "A U", "A T", "C R"], n: [1, 2]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,8 +14,7 @@ jobs:
         with: {path: "~/.cache/huggingface", key: qwen-base-17b}
       - run: sudo apt-get install -y -q sox libsox-dev ffmpeg >/dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q qwen-tts soundfile sherpa-onnx praat-parselmouth librosa
       - run: mkdir oido; curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj; mv sherpa-onnx-whisper-small/*int8.onnx sherpa-onnx-whisper-small/*tokens.txt oido/
-      - run: mkdir -p sale voces; python ensaya.py es C 2>&1 | tee sale/es_C.log; python elige.py | tee sale/elige.log
-      - run: VOZ_NUBE=1 VOZ_NUCLEOS=4 python narra/voces.py 0 1 2>&1 | tee voces/log.log
+      - run: mkdir -p sale; python gritos.py ${{matrix.l}} ${{matrix.k}} ${{matrix.n}} 2>&1 | tee "sale/${{matrix.l}}_${{matrix.k}}_${{matrix.n}}.log"
       - run: |
-          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-e2-${{matrix.n}}; git add -f sale voces narra; git commit -qm "muestra"; git push -q -f origin res-e2-${{matrix.n}}
+          r=$(echo "res-g1-${{matrix.l}}${{matrix.k}}${{matrix.n}}" | tr -d ' '); git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b $r; git add -f sale; git commit -qm "gritos"; git push -q -f origin $r
         if: always()
