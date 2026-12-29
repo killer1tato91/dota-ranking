@@ -1,0 +1,7 @@
+en 0 bien=0.99 dura=3.2/5.2 vel=1.00 tarde=0.00 | Here's Killer on Skywrath Mage, and he needs a quiet moment.
+en 1 bien=0.99 dura=5.0/7.0 vel=1.00 tarde=0.00 | There's Concussive Shot from Killer... His team picks up Rubick, and there's FALSE PROMISE from Oracle!
+en 2 bien=1.00 dura=1.4/1.0 vel=1.14 tarde=0.00 | Sniper uses Shrapnel.
+en 3 bien=1.00 dura=2.4/7.2 vel=1.04 tarde=0.33 | Killer FALLS TO Queen of Pain! NOT AGAIN!
+en 4 bien=1.00 dura=4.0/5.0 vel=1.00 tarde=0.00 | Let's look at it again. He walks right into Queen of Pain.
+en 5 bien=0.95 dura=4.3/6.2 vel=1.00 tarde=0.17 | Now, in a moment he has 3 of them on top, and takes 600 damage.
+en 6 bien=1.00 dura=4.1/7.5 vel=1.00 tarde=0.12 | This is when you look at the map first. If you don't see them, they're coming for you.
