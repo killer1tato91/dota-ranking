@@ -1,0 +1,10 @@
+en 0 bien=0.92 dura=7.4/7.2 vel=1.04 tarde=0.00 | Here comes the fight, Jaime on Ringmaster! There's ASTRAL STEP from Void Spirit! Jaime with Impalement Arts!
+en 1 bien=0.99 dura=8.5/10.3 vel=1.04 tarde=0.00 | He KILLS Omniknight! MYSTIC FLARE from Skywrath Mage! Void Spirit is dead on his side! Jaime with Tame the Beasts! Wraith King is one hit away!
+en 2 bien=0.99 dura=3.4/1.6 vel=1.24 tarde=0.00 | Skywrath Mage falls to Dawnbreaker! It is 4 against 1 now!
+en 3 bien=0.92 dura=4.8/5.6 vel=1.04 tarde=1.22 | Wraith King falls to Bex and Bogg! THEY WIN THE FIGHT! JAIME HOLDS IT TOGETHER!
+en 4 bien=1.00 dura=1.6/1.7 vel=1.04 tarde=0.35 | That does not happen without Jaime!
+es 0 bien=0.98 dura=6.8/7.2 vel=1.04 tarde=0.00 | ¡Pelea grande! ¡Ahí está Jaime con Ringmaster! ¡Void Spirit con ASTRAL STEP! ¡Ahí está Impalement Arts de Jaime!
+es 1 bien=0.93 dura=11.1/10.3 vel=1.08 tarde=0.00 | ¡Fuera Omniknight! ¡MYSTIC FLARE de Skywrath Mage! ¡Cae Void Spirit, de los suyos! ¡Skywrath Mage está a un golpe! ¿Y ahora qué hace? ¡Wraithfire Blast a Dawnbreaker!
+es 2 bien=0.96 dura=3.5/1.6 vel=1.24 tarde=0.06 | ¡Dawnbreaker mata a Skywrath Mage! ¡Son 4 contra 1!
+es 3 bien=0.92 dura=4.1/5.2 vel=1.04 tarde=1.39 | ¡Cae Wraith King, se lo lleva Bex y Bogg! ¡Y LA PELEA ES SUYA!
+es 4 bien=1.00 dura=1.3/2.1 vel=1.04 tarde=0.23 | ¡Eso no pasa sin Jaime!
