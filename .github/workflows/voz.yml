@@ -1,5 +1,5 @@
 name: voz
-on: {push: {branches: [voz-t2]}}
+on: {push: {branches: [voz-t3]}}
 permissions: {contents: write}
 jobs:
   narra:
@@ -16,5 +16,5 @@ jobs:
       - run: mkdir oido; curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj; mv sherpa-onnx-whisper-small/*int8.onnx sherpa-onnx-whisper-small/*tokens.txt oido/
       - run: mkdir -p voces; VOZ_NUBE=1 VOZ_NUCLEOS=4 python narra/voces.py ${{matrix.q}} 18 2>&1 | tee voces/log_${{matrix.q}}.log
       - run: |
-          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-t2-${{matrix.q}}; git add -f voces; git commit -qm "voces"; git push -q -f origin res-t2-${{matrix.q}}
+          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-t3-${{matrix.q}}; git add -f voces; git commit -qm "voces"; git push -q -f origin res-t3-${{matrix.q}}
         if: always()
