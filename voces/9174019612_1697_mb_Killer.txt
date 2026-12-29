@@ -1,0 +1,11 @@
+en 0 bien=0.96 dura=6.5/6.7 vel=1.04 tarde=0.00 | Watch Killer here on Sniper! Killer is down! Mekansm from Undying! GUARDIAN ANGEL from Omniknight!
+en 1 bien=0.99 dura=12.6/14.2 vel=1.04 tarde=0.00 | BUYBACK! Killer buys back in! STONE GAZE from Medusa! Void Spirit with ASTRAL STEP! Killer takes aim at Wraith King! They lose Omniknight! One more hit and Killer is dead, 360 health! ASTRAL STEP from Void Spirit!
+en 2 bien=1.00 dura=1.8/1.8 vel=1.04 tarde=0.00 | Only 30 health on Killer!
+en 3 bien=1.00 dura=2.9/8.5 vel=1.04 tarde=0.00 | Wraith King WAS WAITING FOR HIM! Killer IS DEAD!
+en 4 bien=1.00 dura=6.5/10.0 vel=1.04 tarde=0.00 | Look at the moment he buys back. It's 4 against 4. In a moment he has 3 of them on top, and takes 300 damage.
+en 5 bien=1.00 dura=2.4/4.8 vel=1.04 tarde=0.00 | The idea was fine, but he had to wait for his team.
+es 0 bien=0.97 dura=7.2/7.0 vel=1.04 tarde=0.00 | ¡Ojo con Killer, que trae a Sniper! ¡Blink de Anti-Mage! ¡GUARDIAN ANGEL de Omniknight! ¡Cae también Lion!
+es 1 bien=0.95 dura=15.3/16.1 vel=1.04 tarde=0.02 | ¡Killer PAGA Y VUELVE A LA PELEA! ¡Void Spirit con ASTRAL STEP! ¡Killer le apunta a Wraith King! ¡Silencer se vuelve fantasma! ¡360 de vida! ¡Está pendiendo de un hilo! ¡Ahí está ASTRAL STEP de Void Spirit! ¡Take Aim de Killer!
+es 2 bien=1.00 dura=2.6/8.5 vel=1.04 tarde=0.00 | ¡SE ACABÓ! ¡Wraith King LO TUMBA OTRA VEZ!
+es 3 bien=1.00 dura=8.1/10.4 vel=1.04 tarde=0.00 | Cuando gasta ese oro, su equipo tiene 4 vivos y el rival tiene 4. En un momento tiene a 3 encima, y recibe 300 de daño.
+es 4 bien=1.00 dura=3.1/4.4 vel=1.04 tarde=0.00 | La idea era buena, pero tenía que esperar a su equipo.

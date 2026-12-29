@@ -1,0 +1,11 @@
+en 0 bien=1.00 dura=8.1/7.0 vel=1.16 tarde=0.00 | This is Anderson, playing Anti-Mage! Anderson with Counterspell! STATIC STORM from Disruptor! It hits four of them!
+en 1 bien=0.99 dura=11.9/12.0 vel=1.04 tarde=0.08 | He KILLS Disruptor! MYSTIC FLARE from Skywrath Mage! Anderson with Blink! Skywrath Mage goes ghost form! BKB from Wraith King! REVERSE POLARITY from Magnus! Earthshaker pops BKB, they can't touch him!
+en 2 bien=1.00 dura=4.3/6.6 vel=1.04 tarde=0.00 | Shadow Shaman goes down, Wraith King goes down! THAT'S A TRIPLE KILL!
+en 3 bien=0.99 dura=11.4/13.6 vel=1.04 tarde=0.00 | It all begins with Jakiro's blink, and Disruptor pays for it. Most of his damage goes into Disruptor, 1700 in total. Mana Void hits two of them at once, and that changes the fight.
+en 4 bien=1.00 dura=3.2/4.0 vel=1.04 tarde=0.00 | Zero deaths on his side, you can't ask for more.
+es 0 bien=0.95 dura=7.9/7.0 vel=1.12 tarde=0.00 | ¡Ojo con Anderson, que trae a Anti-Mage! ¡Anderson con Counterspell! ¡Ahí está STATIC STORM de Disruptor! ¡Agarra a cuatro!
+es 1 bien=0.97 dura=11.5/10.6 vel=1.09 tarde=0.08 | ¡Encuentra a Disruptor! ¡MYSTIC FLARE de Skywrath Mage! ¡Anderson con Blink! ¡Skywrath Mage se vuelve fantasma! ¡BKB de Wraith King! ¡REVERSE POLARITY de Magnus! ¡Skewer de Magnus!
+es 2 bien=0.94 dura=1.4/1.3 vel=1.06 tarde=0.16 | ¡Magnus se hace invisible!
+es 3 bien=1.00 dura=5.0/6.6 vel=1.04 tarde=0.24 | ¡Shadow Shaman y Wraith King, los dos fuera! ¡TRES! ¡Qué bien jugado, Anderson!
+es 4 bien=1.00 dura=12.8/15.6 vel=1.04 tarde=0.00 | Miren cómo empieza. Jakiro entra con la blink, y Disruptor es el primero en caer. Casi todo su daño va para Disruptor, 1700 en total. Mana Void les pega a dos a la vez, y eso cambia la pelea.
+es 5 bien=1.00 dura=3.0/4.0 vel=1.04 tarde=0.00 | Y no pierden a nadie. Eso es una pelea perfecta.
