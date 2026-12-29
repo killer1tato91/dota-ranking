@@ -1,0 +1,13 @@
+en 0 bien=0.96 dura=6.5/6.2 vel=1.05 tarde=0.00 | Here we go! Anderson on Puck! Telekinesis onto Anderson! SPELL STEAL, straight onto Anderson!
+en 1 bien=0.96 dura=6.3/8.1 vel=1.04 tarde=0.07 | He KILLS Rubick! And he has 300 health! Bex and Bogg goes down too! NETHER STRIKE onto Nature's Prophet!
+en 2 bien=0.90 dura=1.3/1.5 vel=1.04 tarde=0.00 | Dark Pact from Slark!
+en 3 bien=0.96 dura=10.4/10.5 vel=1.04 tarde=0.00 | Nature's Prophet can't get away! Double kill! There's WHEEL OF WONDER from Ringmaster! There's Impalement Arts from Ringmaster! 320 HP! He is hanging by a thread!
+en 4 bien=0.95 dura=4.1/6.1 vel=1.04 tarde=0.00 | Slark is dead! TRIPLE KILL! HE HAD 220 HEALTH LEFT!
+en 5 bien=1.00 dura=9.9/13.2 vel=1.04 tarde=0.00 | It all begins with Legion Commander's blink, and Rubick pays for it. With 220 health most players leave. He doesn't. Waning Rift hits three of them at once, and that changes the fight.
+en 6 bien=1.00 dura=3.7/6.4 vel=1.04 tarde=0.00 | Notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=0.92 dura=7.0/6.2 vel=1.13 tarde=0.00 | ¡Aquí vamos! ¡Anderson con Puck! ¡Telekinesis directo a Anderson! ¡DREAM COIL de Anderson! ¡Agarra a dos!
+es 1 bien=0.96 dura=9.0/9.7 vel=1.04 tarde=0.08 | ¡Encuentra a Rubick! ¡Y le quedan 300 de vida! ¡Bex y Bogg tampoco se salva! ¡NETHER STRIKE directo a Nature's Prophet! ¡Silencian a Legion Commander!
+es 2 bien=0.96 dura=9.2/10.2 vel=1.04 tarde=0.00 | ¡MATA a Nature's Prophet! ¡Doble baja! ¡WHEEL OF WONDER de Ringmaster! ¡Ahí está Phase Shift de Anderson! ¡Solo 320 de vida para Anderson!
+es 3 bien=0.95 dura=3.4/6.1 vel=1.04 tarde=0.00 | ¡Cae Slark! ¡TRIPLE BAJA! ¡CON 220 DE VIDA!
+es 4 bien=0.97 dura=13.4/14.4 vel=1.04 tarde=0.00 | Miren cómo empieza. Legion Commander entra con la blink, y Rubick es el primero en caer. Con 220 de vida casi todos se van. Él no. ¿Vieron cómo Waning Rift agarra a tres? Estaban demasiado juntos.
+es 5 bien=1.00 dura=3.1/3.2 vel=1.04 tarde=0.00 | Van cayendo uno por uno. Nunca pelearon juntos.

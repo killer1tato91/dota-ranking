@@ -1,0 +1,14 @@
+en 0 bien=1.00 dura=5.4/6.4 vel=1.04 tarde=0.00 | Anderson is in on Legion Commander! REVERSE POLARITY from Magnus! It hits three of them!
+en 1 bien=0.85 dura=12.5/14.8 vel=1.04 tarde=0.00 | Magnus is dead! STATIC STORM from Rubick! It hits three of them! Shukuchi from Weaver! Thunder Strike, straight onto Weaver! Viper doesn't make it! Rubick with SPELL STEAL on Dragon Knight! MASS SERPENT WARD from Shadow Shaman!
+en 2 bien=0.99 dura=5.7/6.2 vel=1.04 tarde=0.00 | Rubick goes down! Disruptor with Thunder Strike on Lone Druid! DUEL! Anderson against Invoker!
+en 3 bien=0.99 dura=5.2/5.7 vel=1.04 tarde=0.00 | Invoker is off the map! THAT'S A TRIPLE KILL! Dragon Knight with Dragon Tail on Weaver!
+en 4 bien=1.00 dura=3.4/6.3 vel=1.04 tarde=0.00 | Down goes Weaver! ULTRA KILL! OH MY GOODNESS, ANDERSON!
+en 5 bien=1.00 dura=10.4/13.2 vel=1.04 tarde=0.00 | It all begins with Dragon Knight's blink, and Magnus pays for it. That BKB is the difference. With it on, he takes one. Most of his damage goes into Invoker, 1800 in total.
+en 6 bien=1.00 dura=2.8/4.0 vel=1.04 tarde=0.00 | They fall one by one. They never fought him together.
+es 0 bien=0.95 dura=6.3/6.4 vel=1.04 tarde=0.00 | ¡Legion Commander sale de cacería, y lo lleva Anderson! ¡Rubick le mete SPELL STEAL a Disruptor!
+es 1 bien=0.95 dura=13.8/14.8 vel=1.04 tarde=0.00 | ¡MATA a Magnus! ¡Ahí está STATIC STORM de Rubick! ¡Agarra a tres! ¡Ahí está Shukuchi de Weaver! ¡Disruptor le mete Thunder Strike a Weaver! ¡SPELL STEAL a Dragon Knight! ¡TIME LAPSE de Weaver! ¡Fireball de Dragon Knight!
+es 2 bien=0.97 dura=6.2/6.2 vel=1.04 tarde=0.00 | ¡Cae Rubick! ¡Lone Druid con Entangle! ¡Les matan a Disruptor! ¡DUELO! ¡Anderson contra Invoker!
+es 3 bien=0.98 dura=5.9/5.7 vel=1.04 tarde=0.00 | ¡Invoker no se escapa! ¡TRES! ¡TRIPLE BAJA! ¡Dragon Knight prende la BKB, no lo pueden tocar!
+es 4 bien=0.88 dura=4.8/6.3 vel=1.04 tarde=0.02 | ¡Liquida a Weaver! ¡CUATRO! ¡ULTRA KILL! ¡NO LO PUEDO CREER, ANDERSON!
+es 5 bien=0.99 dura=13.5/15.2 vel=1.04 tarde=0.00 | Miren cómo empieza. Dragon Knight entra con la blink, y Magnus es el primero en caer. Esa BKB es la diferencia. Con ella puesta se lleva a uno. Casi todo su daño va para Invoker, 1800 en total.
+es 6 bien=1.00 dura=3.3/3.2 vel=1.05 tarde=0.00 | Van cayendo uno por uno. Nunca pelearon juntos.
