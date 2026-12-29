@@ -1,0 +1,151 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.58it/s]Fetching 4 files:  75%|███████▌  | 3/4 [00:00<00:00, 11.44it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.26it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/A_todo10.wav 17.1
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/A_todo11.wav 13.1
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/A_todo12.wav 14.6
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/A_todo13.wav 9.9
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/A_todo14.wav 10.9
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/A_todo15.wav 11.8
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/C_todo10.wav 15.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/C_todo11.wav 11.6
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/C_todo12.wav 10.6
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD sale/C_todo13.wav 10.5
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.77it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.17it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.17it/s]
+{"n": "ref_lo", "seg": 5.7, "f0": 202, "var": 3.9, "mitad": [197, 210], "vol": [-20.9, -21.5], "igual": 0.993, "bien": 1.0, "oi": "va caminando despacio por el río, mirando el mapa, por ahora todo tranquilo."}
+{"n": "ref_hi", "seg": 7.0, "f0": 265, "var": 4.2, "mitad": [259, 269], "vol": [-18.3, -18.9], "igual": 0.997, "bien": 0.97, "oi": "Y no ha terminado, no ha terminado. Kye Underlord, tripla baja, quieren correr pero no hay"}
+{"n": "ref_top", "seg": 5.4, "f0": 357, "var": 4.8, "mitad": [361, 354], "vol": [-17.7, -17.9], "igual": 0.993, "bien": 0.98, "oi": "Se lleva al último, se lo lleva. Rampage. No puedo creer. Es un rampage."}
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (59 tokens for 9.90 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (69 tokens for 11.52 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (41 tokens for 6.88 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (33 tokens for 5.64 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+TOMA sale/A_todo10.wav claro [15.9, 1.0, 11.9] grito [22.3, 0.7, 11.5] tono 353 300 pts 12.8
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (18 tokens for 3.00 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (15 tokens for 2.60 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+TOMA sale/A_todo11.wav claro [11.9, 1.6, 14.9] grito [21.1, 0.6, 13.9] tono 249 411 pts 22.6
+TOMA sale/A_todo12.wav claro [8.4, 1.9, 10.6] grito [13.4, 1.2, 9.1] tono 260 334 pts 14.3
+TOMA sale/A_todo13.wav claro [11.4, 2.1, 15.0] grito [16.6, 1.0, 13.0] tono 259 369 pts 20.3
+TOMA sale/A_todo14.wav claro [15.2, 2.1, 15.8] grito [15.0, 1.4, 16.0] tono 148 265 pts 22.3
+TOMA sale/A_todo15.wav claro [9.9, 1.9, 14.9] grito [19.8, 0.8, 15.3] tono 202 355 pts 22.3
+ELIJO A sale/A_todo11.wav
+TOMA sale/C_todo10.wav claro [-0.0, 6.5, 4.2] grito [-0.1, 6.4, 4.1] tono 374 402 pts -4.9
+TOMA sale/C_todo11.wav claro [10.7, 1.5, 12.2] grito [17.5, 0.9, 11.7] tono 289 379 pts 15.4
+TOMA sale/C_todo12.wav claro [6.8, 2.5, 11.5] grito [8.3, 2.2, 10.6] tono 218 278 pts 11.9
+TOMA sale/C_todo13.wav claro [11.6, 2.1, 12.1] grito [14.8, 1.9, 11.2] tono 278 310 pts 12.9
+ELIJO C sale/C_todo11.wav
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAMPAGE! ¡ES UN RAMPAGE! 2.6 342 0.9
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAMPAGE! ¡ES UN RAMPAGE! 1.8 303 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAMPAGE! ¡ES UN RAMPAGE! 2.4 329 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAMPAAAGE! ¡RAMPAGE! 2.2 350 0.87
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAMPAAAGE! ¡RAMPAGE! 2.0 369 0.53
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAMPAAAGE! ¡RAMPAGE! 2.2 283 0.73
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAAAMPAAAGE! 1.2 300 0.8
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAAAMPAAAGE! 1.0 346 0.5
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AR ¡RAAAMPAAAGE! 1.2 293 0.92
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AU ¡ULTRA KILL! ¡ULTRA KIIILL! 1.9 304 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AU ¡ULTRA KILL! ¡ULTRA KIIILL! 2.4 407 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AU ¡ES UN ULTRA KILL! 1.3 293 0.84
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AU ¡ES UN ULTRA KILL! 1.2 271 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AT ¡TRIPLE KILL! ¡TRIPLE KILL! 2.8 429 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AT ¡TRIPLE KILL! ¡TRIPLE KILL! 2.1 294 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AT ¡TRIPLE KILL! 1.0 365 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/AT ¡TRIPLE KILL! 0.7 191 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/CR ¡RAMPAGE! ¡RAMPAGE! 2.5 369 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/CR ¡RAMPAGE! ¡RAMPAGE! 2.1 376 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/CR ¡RAMPAAAGE! 1.0 252 0.86
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+gritos/es/CR ¡RAMPAAAGE! 0.9 132 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_0 ¡Oh, Dios mío! 1.5 329 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_0 ¡Oh, Dios mío! 1.4 396 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_1 ¡No lo puedo creer! 1.5 428 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_1 ¡No lo puedo creer! 1.5 418 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_2 ¡Pero qué es esto! 1.5 377 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_2 ¡Pero qué es esto! 2.8 408 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_3 ¡Qué locura! 1.0 407 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_3 ¡Qué locura! 1.2 404 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_4 ¡Mamá mía! 1.2 373 0.93
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_4 ¡Mamá mía! 1.5 394 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/bien_5 ¡Míralo, míralo! 1.9 359 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.30 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+reac/es/bien_5 ¡Míralo, míralo! 1.3 375 0.96
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/mal_0 ¡No, no, no! 1.0 379 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/mal_0 ¡No, no, no! 2.3 374 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/mal_1 ¡Uy, qué dolor! 1.2 327 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/mal_1 ¡Uy, qué dolor! 1.4 420 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/mal_2 ¡Ay, no, hermano! 1.6 364 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/mal_2 ¡Ay, no, hermano! 1.6 382 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/si_0 Claro. 0.5 343 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (3 tokens for 0.53 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+reac/es/si_0 Claro. 0.5 363 0.89
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/si_1 Sí, sí. 0.7 333 0.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/si_1 Sí, sí. 1.0 399 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/si_2 Exacto. 0.7 261 1.0
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+reac/es/si_2 Exacto. 0.9 215 1.0
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 2967.32it/s]
+21:30:21 voces listas en 7 s con 4 núcleos
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+FIN
