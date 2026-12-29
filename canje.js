@@ -56,10 +56,13 @@
   const hola0 = L.LLEGA.hola; L.LLEGA.hola = d => { hola0(d); if (guardada) setTimeout(avisaPago, 1500); if (view === "premios" || miId()) trae(); servidor(d.rol); };
 
   // El dueño conecta el programa de su servidor con un enlace «#servidor=llave pública».
-  let nuevo = /^#servidor=([0-9a-f]{64})$/.exec(location.hash)?.[1] || ""; if (nuevo) { history.replaceState(null, "", location.pathname); if (!miId()) setTimeout(() => { if (nuevo && !sala) dialogo.di("Entra con la cuenta de Steam del dueño y abre el enlace otra vez."); }, 6000); setTimeout(() => { if (sala) servidor(L.nivel() === 3 ? "dueno" : ""); }, 4000); }
+  // La PC que graba las repeticiones se conecta igual, con «#pc=huella de su llave» (servidor/grabadora.js).
+  let esPc = false, nuevo = /^#(?:servidor|pc)=([0-9a-f]{64})$/.exec(location.hash)?.[1] || ""; if (nuevo) { esPc = location.hash.startsWith("#pc="); history.replaceState(null, "", location.pathname); if (!miId()) setTimeout(() => { if (nuevo && !sala) dialogo.di("Entra con la cuenta de Steam del dueño y abre el enlace otra vez."); }, 6000); setTimeout(() => { if (sala) servidor(L.nivel() === 3 ? "dueno" : ""); }, 4000); }
+  L.LLEGA.pcok = () => dialogo.di("Listo. Esa PC ya puede grabar y publicar jugadas. Puedes cerrar esta ventana.");
   function servidor(rol) {
     if (!nuevo) return; const p = nuevo; nuevo = "";
     if (rol !== "dueno") return dialogo.di("Solo el dueño de la página puede conectar un servidor.");
+    if (esPc) return dialogo.si("¿Conectar esta PC para que grabe y publique las jugadas de todos? Hazlo solo si acabas de abrir tú el programa.").then(v => { if (v) L.manda({k: "pcv", p}); });
     dialogo.si("¿Conectar tu servidor para que traiga las partidas de todos? Hazlo solo si acabas de instalarlo tú.").then(v => { if (v) L.manda({k: "rec", p}); });
   }
 

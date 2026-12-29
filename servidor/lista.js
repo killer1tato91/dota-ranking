@@ -11,7 +11,7 @@ import {gsi} from "./juego.js";
 import {app, exe} from "./app.js";
 import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
-import {Repe} from "./repe.js";
+import {Grabadora, grabadora} from "./grabadora.js";
 import {stripe} from "./stripe.js";
 import {Luces} from "./luces.js";
 import {cartel} from "./anuncia.js";   // va después de Repe: envuelve lo que ya hicieron los demás
@@ -23,7 +23,7 @@ const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
 export {Vivo, Clips, Luces};
-export class Lista extends Repe {
+export class Lista extends Grabadora {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -154,6 +154,7 @@ const atiende = {
       if (u.pathname === "/api/aviso") return req.headers.get("Upgrade") === "websocket" && req.headers.get("X-Llave") ? lista.fetch("https://sala/", {headers: {Upgrade: "websocket", "X-Aviso": req.headers.get("X-Llave").slice(0, 60)}}) : da({error: "llave"}, 403);   // la app espera avisos, ver app.js
       if (u.pathname === "/api/app/exe" && req.method === "GET") return await exe();
       if (["/api/app", "/api/app/pase", "/api/app/entra", "/api/app/heroe"].includes(u.pathname)) return await app(req, u, lista, da, de === ORIGENES[0], afuera);   // app de Windows, ver app.js
+      if (u.pathname === "/api/pc") return await grabadora(req, lista, da, afuera);   // la PC que graba jugadas, ver grabadora.js
       if (u.pathname === "/api/recoge") return await recoge(req, env, lista, da, afuera, fijos);   // ver recoge.js
       if (u.pathname === "/api/international" && req.method === "GET") return da(await lista.international());
       if (u.pathname !== "/api/jugadores") return await personas(req, env, u, lista, da) || da({error: "no existe"}, 404);

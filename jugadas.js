@@ -175,7 +175,7 @@
   const d = document.createElement("dialog"); d.id = "jver"; d.dataset.es = "1"; d.setAttribute("aria-label", T("Jugada", "Play")); d.innerHTML = `<div class="pan"><button class="cruz" data-jx="1" aria-label="${T("Cerrar", "Close")}">×</button><canvas></canvas><div class="otra"><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l12-7z"/></svg></div><div class="lin"><i></i></div></div><div class="bar"></div><section class="com5"></section>`; document.body.append(d);
   // La misma cuenta que en servidor/clips.js. Qué video es el de una jugada. Con el segundo de la partida en el nombre (app 16) no hay duda. Sin él, el de la misma clase más cercano: del inicio de la partida al 0:00 del reloj pasan unos 4 minutos.
   const elige = (j, l) => {
-    if (j.c === "as") return l.filter(v => v.c === "as").at(-1)?.k || 0; if (!["3", "4", "5", "su", "mf"].includes(j.c)) return 0; const fin = Math.max(j.t, ...j.x.k.map(q => q[1])), cl = j.c === "su" ? "as" : j.c;
+    if (j.c === "as") return l.filter(v => v.c === "as").at(-1)?.k || 0; if (!["3", "4", "5", "su", "mf", "mb"].includes(j.c)) return 0; const fin = Math.max(j.t, ...j.x.k.map(q => q[1])), cl = j.c === "su" ? "as" : j.c === "mb" ? "mf" : j.c;
     return l.map(v => { const s = /_\d+_\d+_(\d+)\.mp4$/.exec(v.f); return s ? [+s[1] >= j.t - 8 && +s[1] <= fin + 25 ? Math.abs(s[1] - fin) : 1e9, v.k] : [v.c === cl && j.at ? Math.abs(v.cu - j.at - fin - 250) : 1e9, v.k]; }).filter(q => q[0] < 200).sort((a, b) => a[0] - b[0])[0]?.[1] || 0;
   };
   const vids = new Map(), real = j => j.ve || elige(j, vids.get(`${j.m}.${j.id}`) || []), quitaV = () => { const v = d.querySelector(".pan video"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } d.classList.remove("real"); };
