@@ -1,0 +1,13 @@
+[0;93m2026-12-29 19:58:40.573822461 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  6.79it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.93it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.93it/s]
+{"n": "ref_c", "seg": 7.6, "f0": 260, "var": 4.4, "mitad": [267, 252], "vol": [-17.4, -20.6], "igual": 1.0, "bien": 1.0, "oi": "Oh, that is absolutely disgusting! You cannot give him that much space! He just deleted th"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R0_10", "seg": 2.2, "f0": 187, "var": 4.7, "mitad": [180, 192], "vol": [-20.7, -19.8], "igual": 0.974, "bien": 1.0, "oi": "Rampage, Rampage!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R1_10", "seg": 2.0, "f0": 207, "var": 7.7, "mitad": [198, 212], "vol": [-20.7, -19.0], "igual": 0.975, "bien": 1.0, "oi": "Rampage! It's a rampage!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
