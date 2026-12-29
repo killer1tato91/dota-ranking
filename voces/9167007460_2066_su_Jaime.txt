@@ -1,0 +1,10 @@
+en 0 bien=0.94 dura=6.7/6.8 vel=1.04 tarde=0.00 | Here comes the fight, Jaime on Ringmaster! Blink from Ursa! Jaime hides Wraith King with the Glimmer Cape!
+en 1 bien=0.99 dura=6.3/6.3 vel=1.04 tarde=0.00 | Primal Beast kills Ursa! STATIC STORM from Disruptor! Wraith King is about to die, he needs help!
+en 2 bien=0.97 dura=4.7/3.2 vel=1.24 tarde=0.00 | Bex and Bogg goes down, Disruptor goes down! It is 5 against 2 now!
+en 3 bien=1.00 dura=5.1/5.6 vel=1.04 tarde=0.59 | Sniper goes down, Weaver goes down! THEY WIPE THEM OUT! THE WHOLE TEAM IS DEAD!
+en 4 bien=1.00 dura=2.5/2.5 vel=1.04 tarde=0.07 | Not a single death on his side, beautiful!
+es 0 bien=1.00 dura=6.4/6.8 vel=1.04 tarde=0.00 | ¡Entran, y Jaime va detrás con Ringmaster! ¡Ursa entra con la blink! ¡Ahí está Shukuchi de Weaver!
+es 1 bien=0.96 dura=6.3/6.3 vel=1.04 tarde=0.00 | ¡Cae Ursa, se lo lleva Primal Beast! ¡Disruptor con STATIC STORM! ¡Wraith King entra con la blink!
+es 2 bien=0.83 dura=3.8/3.2 vel=1.16 tarde=0.00 | ¡Cae Bex y Bogg, cae Disruptor! ¡Son 5 contra 2!
+es 3 bien=0.91 dura=3.5/3.8 vel=1.04 tarde=0.07 | ¡Cae Sniper, cae Weaver! ¡BORRARON AL EQUIPO ENTERO!
+es 4 bien=1.00 dura=2.2/4.3 vel=1.04 tarde=0.00 | ¡Ni una sola baja de su lado, qué belleza!
