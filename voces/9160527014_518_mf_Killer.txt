@@ -1,0 +1,9 @@
+en 0 bien=0.99 dura=8.2/10.0 vel=1.04 tarde=0.00 | Here's Killer on Skywrath Mage, and he needs a quiet moment. Killer with Concussive Shot! Blink Strike onto Oracle! Rubick drops as well!
+en 1 bien=1.00 dura=4.6/3.4 vel=1.24 tarde=0.00 | Only 290 health on Killer! Purifying Flames from Oracle!
+en 2 bien=1.00 dura=3.2/7.2 vel=1.04 tarde=0.45 | AND HE'S GONE! Queen of Pain TAKES HIM DOWN AGAIN!
+en 3 bien=0.97 dura=6.7/9.6 vel=1.04 tarde=0.00 | Let's look at it again. He walks right into Queen of Pain. 3 enemies hit him at the same time, 600 damage in seconds.
+en 4 bien=1.00 dura=3.0/5.2 vel=1.04 tarde=0.00 | After a death like that, you wait for your team before going out.
+es 0 bien=0.96 dura=11.0/13.4 vel=1.04 tarde=0.00 | Vamos a seguir un rato a Killer con Skywrath Mage. ¡Purifying Flames a Rubick! ¡Killer con Concussive Shot! ¡Ahí está Tricks of the Trade de Riki! ¡Tiene 290 de vida, está en problemas!
+es 1 bien=0.95 dura=3.2/7.2 vel=1.04 tarde=0.00 | ¡Killer CAE ANTE Queen of Pain! ¡OTRA VEZ NO!
+es 2 bien=0.98 dura=7.8/10.0 vel=1.04 tarde=0.00 | Miren dónde está. Acaba de volver, y ya tiene a Queen of Pain encima. Le pegan 3 al mismo tiempo, 600 de daño en segundos.
+es 3 bien=1.00 dura=3.7/6.0 vel=1.04 tarde=0.00 | Aquí es cuando se mira el mapa primero. Si no los ves, vienen por ti.
