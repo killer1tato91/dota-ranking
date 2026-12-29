@@ -1,0 +1,8 @@
+en 0 bien=0.99 dura=6.3/6.8 vel=1.04 tarde=0.00 | Watch Killer here on Jakiro! Killer is down! Blink from Legion Commander! They're all on top of each other!
+en 1 bien=0.97 dura=15.5/16.2 vel=1.04 tarde=0.00 | HE BUYS BACK! Killer is in again! Manta from Luna! Mekansm from Sand King! Luna is almost dead! Killer with Ice Path! ASTRAL STEP from Void Spirit! Windrun from Windranger! There's Lunar Orbit from Luna! Overwhelming Odds from Legion Commander!
+en 2 bien=1.00 dura=3.9/4.3 vel=1.04 tarde=0.00 | AND HE'S GONE! Legion Commander TAKES HIM DOWN AGAIN!
+en 3 bien=1.00 dura=3.5/3.9 vel=1.04 tarde=0.00 | 17 seconds! He bought back for 17 seconds!
+es 0 bien=0.96 dura=5.7/6.8 vel=1.04 tarde=0.00 | ¡Ojo con Killer, que trae a Jakiro! ¡Cae Killer! ¡Miren esta pelea! ¡Están todos encima!
+es 1 bien=0.04 dura=13.7/16.2 vel=1.04 tarde=0.00 | ¡BUYBACK! ¡Killer compra la vida! ¡Press The Attack de Legion Commander! ¡Mekansm de Sand King! ¡A Luna no le queda nada! ¡ASTRAL STEP de Void Spirit! ¡Ahí está Lunar Orbit de Luna! ¡Luna está a un golpe! ¡Blink de Legion Commander! || OÍ: ¡Voy de vuelta! ¡Killer compra la vida! ¡Pres de atar el comandante legion! ¡Macon's Medecine King! ¡A Luna no le queda nada! ¡Astrales, tep de Boyd Spirit! Ahí está Luna, el órbite de Luna. Luna está a un golpe. ¡Bling the Legion Commander!
+es 2 bien=0.91 dura=3.0/4.0 vel=1.04 tarde=0.00 | ¡LO AGARRA Legion Commander! ¡CAE Killer DE NUEVO!
+es 3 bien=1.00 dura=4.3/4.3 vel=1.04 tarde=0.00 | ¡17 segundos! ¡Compró la vida para durar 17 segundos!
