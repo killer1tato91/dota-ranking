@@ -5,7 +5,7 @@ import json, os, random, re
 AQUI = os.path.dirname(os.path.abspath(__file__)); NOM = json.load(open(os.path.join(AQUI, "nombres.json"), encoding="utf-8")); WPS = 2.75
 words = lambda t: len(t.split())
 def name(n): return re.sub(r"\s+", " ", re.sub(r"[^\w .'-]", " ", n)).strip()[:22] or "our player"
-CALLA = re.compile(r"_stop$|_end$|_release$|_return$|cancel|special_bonus|^ability_|generic|invoker_(quas|wex|exort)|morph_(agi|str)|toss_up|lamp_use|_eject|_detonate|empty")
+CALLA = re.compile(r"_stop$|_end$|_release$|_return$|cancel|special_bonus|^ability_|generic|invoker_(quas|wex|exort)|morph_(agi|str)|toss_up|lamp_use|_eject|_detonate|_land$|invoker_invoke|empty")
 # Los objetos que de verdad cambian una pelea. {A} quien lo usa, {T} a quién.
 OBJ = {
  "black_king_bar": (8, ["{A} pops BKB, they can't touch him!", "BKB from {A}!"], ["¡{A} prende la BKB, no lo pueden tocar!", "¡BKB de {A}!"]),
@@ -86,7 +86,7 @@ def lines(l, x, e, he):
             t = d10 / 10; h, m, mu = hp(i, t)
             if t < off or t > off + e["dura"] or mu or not m or h / m > .16 or t - u < 6 or t - ult < 0: continue
             if any(z[2] == i and 0 < z[0] - t < 1.6 for z in muertes): u = t; continue
-            u = t; ene = e["h"][i][2] != mio; beat(t, 5 if ene else 5.5, R.choice(T_([f"{hn(i)} is almost dead!", f"{hn(i)} is one hit away!"], [f"¡{hn(i)} está casi muerto!", f"¡{hn(i)} está a un golpe!"])) if ene else T_(f"{hn(i)} is about to die, he needs help!", f"¡{hn(i)} se muere, necesita ayuda!"), 1.4, lambda c, i=i: not hp(i, c)[2])
+            u = t; ene = e["h"][i][2] != mio; beat(t, 5 if ene else 5.5, R.choice(T_([f"{hn(i)} is almost dead!", f"{hn(i)} is one hit away!"], [f"¡A {hn(i)} no le queda nada!", f"¡{hn(i)} está a un golpe!"])) if ene else T_(f"{hn(i)} is about to die, he needs help!", f"¡{hn(i)} se muere, necesita ayuda!"), 1.4, lambda c, i=i: not hp(i, c)[2])
     # ---- se arma: un tramo corrido entre muerte y muerte ----
     L = []; usado = set(); dicho = set()
     def tramo(t0, t1, ini, color):
@@ -108,10 +108,11 @@ def lines(l, x, e, he):
     INI = {"345": T_([f"Here we go! {N} on {H}!", f"Watch {N} here on {H}!", f"{N} is in on {H}!", f"Eyes on {N}, he's got {H}!"], [f"¡Aquí vamos! ¡{N} con {H}!", f"¡Ojo con {N}, que trae a {H}!", f"¡Entra {N} con {H}!", f"¡Miren a {N} con {H}!"]),
         "su": T_([f"Here comes the fight, {N} on {H}!", f"Big fight! {N} is there with {H}!", f"They're going in, {N} right behind on {H}!"], [f"¡Se viene la pelea, {N} con {H}!", f"¡Pelea grande! ¡Ahí está {N} con {H}!", f"¡Entran, y {N} va detrás con {H}!"]),
         "mb": T_([f"{N} is dead, but he has buyback!", f"{N} is watching this from the grave!"], [f"¡{N} está muerto, pero tiene para volver!", f"¡{N} mira la pelea desde la tumba!"]), "mf": T_([f"{N} is back out on the map with {H}.", f"Here's {N} on {H}, and he needs a quiet moment."], [f"Ahí va {N} otra vez con {H}.", f"Aquí está {N} con {H}, necesita un respiro."])}["345" if c in "345" else c]
+    if c == "mf": GEN = T_(["Careful, careful!", "I don't like where this is going!", "Where is he going?", "Somebody tell him to turn around!"], ["¡Cuidado, cuidado!", "¡No me gusta nada esto!", "¿Pero a dónde va?", "¡Que alguien le diga que se devuelva!"])
     put = lambda t, end, txt, who="A", mood="hi": L.append({"t": round(max(.15, t), 2), "end": round(min(end, dura - .2), 2), "txt": re.sub(r"\s+", " ", txt), "who": who, "mood": mood})
     t1 = G[0][0][0]
     if c == "mb":
-        tb = x["t"] - va; put(.2, tb, tramo(.2, tb, R.choice(INI), GEN[1:3]), mood="lo"); put(tb + .2, t1 - .1, tramo(tb + .2, t1 - .1, R.choice(T_([f"BUYBACK! {N} buys back in!", f"HE BUYS BACK! {N} is in again!"], [f"¡BUYBACK! ¡{N} compra la vida!", f"¡COMPRA LA VIDA! ¡{N} vuelve!"])), T_(["It's all or nothing!", "Can he turn this around?"], ["¡Es todo o nada!", "¿Podrá darle la vuelta?"])))
+        tb = x["t"] - va; put(.2, tb, tramo(.2, tb, R.choice(INI if hp(yo, .3)[2] else T_([f"{N} is in trouble here on {H}!", f"Watch {N} here on {H}!"], [f"¡{N} está en problemas con {H}!", f"¡Ojo con {N}, que trae a {H}!"])), GEN[1:3]), mood="lo"); put(tb + .2, t1 - .1, tramo(tb + .2, t1 - .1, R.choice(T_([f"BUYBACK! {N} buys back in!", f"HE BUYS BACK! {N} is in again!"], [f"¡BUYBACK! ¡{N} compra la vida!", f"¡COMPRA LA VIDA! ¡{N} vuelve!"])), T_(["It's all or nothing!", "Can he turn this around?"], ["¡Es todo o nada!", "¿Podrá darle la vuelta?"])))
     else: put(.2, t1 - .05, tramo(.2, t1 - .05, R.choice(INI), GEN), mood="lo")
     n = prev; tot = len(A) + prev; vida = 0
     for g, q in enumerate(G):
