@@ -1,0 +1,6 @@
+en 0 bien=1.00 dura=12.9/12.9 vel=1.04 tarde=0.00 | Killer is back out on the map with Venomancer. Frostbite, straight onto Legion Commander! Killer with NOXIOUS PLAGUE on Legion Commander! Snakebite, straight onto Legion Commander! Shackleshot, straight onto Pudge!
+en 1 bien=1.00 dura=3.5/3.4 vel=1.04 tarde=0.00 | AND HE'S GONE! Legion Commander TAKES HIM DOWN AGAIN!
+en 2 bien=0.94 dura=3.0/4.2 vel=1.04 tarde=0.07 | That's 3 deaths in a row, somebody help this man!
+es 0 bien=1.00 dura=12.7/12.9 vel=1.04 tarde=0.00 | Aquí está Killer con Venomancer, necesita un respiro. ¡Frostbite a Legion Commander! ¡Pudge tira el HOOK! ¡Pudge se está comiendo a Legion Commander! ¡Shackleshot a Pudge! ¡DUELO! ¡Legion Commander contra Killer!
+es 1 bien=0.96 dura=3.3/3.0 vel=1.10 tarde=0.00 | ¡LO AGARRA Legion Commander! ¡CAE Killer DE NUEVO!
+es 2 bien=0.95 dura=3.1/4.6 vel=1.04 tarde=0.08 | ¡Van 3 muertes seguidas, que alguien ayude a este hombre!
