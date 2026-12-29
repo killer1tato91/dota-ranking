@@ -1,0 +1,6 @@
+en 0 bien=0.97 dura=10.4/12.2 vel=1.04 tarde=0.00 | Here's Killer on Skywrath Mage, and he needs a quiet moment. Look at this fight! It is chaos out there! Rod of Atos, Witch Doctor is rooted! Strafe from Clinkz!
+en 1 bien=1.00 dura=2.6/3.6 vel=1.04 tarde=0.00 | AND HE'S GONE! Clinkz TAKES HIM DOWN AGAIN!
+en 2 bien=0.94 dura=3.0/4.6 vel=1.04 tarde=0.00 | That's 3 deaths in a row, somebody help this man!
+es 0 bien=0.97 dura=10.4/12.2 vel=1.04 tarde=0.00 | Aquí está Killer con Skywrath Mage, necesita un respiro. ¡Miren esta pelea! ¡La pelea sigue sin él! ¡Rod of Atos, Witch Doctor queda clavado! ¡Ahí está Strafe de Clinkz!
+es 1 bien=0.89 dura=2.4/3.6 vel=1.04 tarde=0.00 | ¡LO AGARRA Clinkz! ¡CAE Killer DE NUEVO!
+es 2 bien=0.95 dura=2.6/4.6 vel=1.04 tarde=0.00 | ¡Van 3 muertes seguidas, que alguien ayude a este hombre!
