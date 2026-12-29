@@ -1,0 +1,23 @@
+en 0 bien=1.00 dura=4.1/4.8 vel=1.00 tarde=0.00 | Watch Anderson here on Anti-Mage, and then Anderson answers with Counterspell.
+en 1 bien=0.94 dura=1.2/1.6 vel=1.00 tarde=0.00 | Blink from Jakiro.
+en 2 bien=1.00 dura=1.4/1.9 vel=1.04 tarde=0.00 | Disruptor can't get away!
+en 3 bien=0.99 dura=7.2/8.7 vel=1.00 tarde=0.00 | Wraith King hits Skywrath Mage with Wraithfire Blast... BKB from Magnus, while Wraith King pops BKB, they can't touch him!
+en 4 bien=1.00 dura=1.3/1.2 vel=1.07 tarde=0.00 | Magnus goes invisible.
+en 5 bien=1.00 dura=3.1/3.5 vel=1.04 tarde=0.08 | Shadow Shaman falls, and Wraith King right after!
+en 6 GRITO T en 22.51 dura 2.1
+en 7 bien=1.00 dura=1.5/1.3 vel=1.08 tarde=5.02 | Beautifully done, Anderson!
+en 8 bien=0.98 dura=3.8/4.6 vel=1.00 tarde=0.00 | It all begins with Jakiro's blink, and Disruptor pays for it.
+en 9 bien=1.00 dura=5.8/6.2 vel=1.00 tarde=0.27 | And watch this, he knows who to hit, too. Disruptor takes 1700 damage from him.
+en 10 bien=0.97 dura=4.3/5.0 vel=1.00 tarde=0.21 | See how Mana Void catches two? They were standing too close together.
+en 11 bien=1.00 dura=4.6/6.2 vel=1.00 tarde=0.21 | Here's the thing, zero deaths on his side. That is as clean as it gets.
+es 0 bien=0.87 dura=6.9/6.1 vel=1.13 tarde=0.00 | Ojo con Anderson, que trae a Anti-Mage... ¡Disruptor tira STATIC STORM! ¡Agarra a cuatro!
+es 1 bien=0.95 dura=1.7/1.5 vel=1.19 tarde=0.00 | ¡Encuentra a Disruptor!
+es 2 bien=0.90 dura=5.5/5.5 vel=1.00 tarde=0.14 | Blink de Wraith King, y ahí mismo Anderson tira Blink... ¡BKB de Magnus!
+es 3 bien=0.98 dura=5.3/4.9 vel=1.08 tarde=0.23 | ¡Wraith King prende la BKB, no lo pueden tocar, y enseguida BKB de Earthshaker!
+es 4 bien=0.95 dura=2.5/3.1 vel=1.04 tarde=0.43 | ¡Cae Shadow Shaman, y enseguida Wraith King!
+es 5 GRITO T en 22.22 dura 1.0
+es 6 bien=1.00 dura=1.5/1.4 vel=1.08 tarde=3.84 | ¡Anderson se llevó a tres!
+es 7 bien=0.95 dura=3.9/5.8 vel=1.00 tarde=0.00 | Todo arranca con la blink de Jakiro, y el que lo paga es Disruptor.
+es 8 bien=1.00 dura=4.8/4.6 vel=1.04 tarde=0.16 | Bueno, casi todo su daño va para Disruptor, 1700 en total.
+es 9 bien=0.99 dura=3.5/5.8 vel=1.00 tarde=0.14 | Mana Void les pega a dos a la vez, y eso cambia la pelea.
+es 10 bien=1.00 dura=3.7/4.6 vel=1.00 tarde=0.11 | Mira, cero muertos de su lado, no se puede pedir más.
