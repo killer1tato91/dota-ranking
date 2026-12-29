@@ -1,0 +1,10 @@
+en 0 bien=0.97 dura=5.6/7.0 vel=1.04 tarde=0.00 | Anderson is in trouble here on Witch Doctor! Blink from Anderson! Rubick with SPELL STEAL on Anderson!
+en 1 bien=0.99 dura=11.6/10.1 vel=1.15 tarde=0.00 | Anderson PAYS UP! He's back! Sniper takes aim at Tusk! Force Staff from Rubick! Anderson with Voodoo Restoration! Tag Team from Tusk! Anderson with DEATH WARD!
+en 2 bien=1.00 dura=3.7/7.6 vel=1.04 tarde=0.07 | OH NO! Juggernaut KILLS HIM! Anderson IS DEAD AGAIN!
+en 3 bien=1.00 dura=7.7/10.0 vel=1.04 tarde=0.00 | Look at the moment he buys back. It's 4 against 5. In a moment he has 2 of them on top, and takes 1100 damage.
+en 4 bien=1.00 dura=2.9/3.6 vel=1.04 tarde=0.00 | Outnumbered like that, it's better to wait and defend.
+es 0 bien=0.95 dura=7.4/7.0 vel=1.07 tarde=0.00 | ¡Ojo con Anderson, que trae a Witch Doctor! ¡Blink de Anderson! ¡SPELL STEAL a Anderson! ¡Blink de Tusk!
+es 1 bien=0.92 dura=9.8/10.1 vel=1.04 tarde=0.07 | ¡BUYBACK! ¡Anderson compra la vida! ¡Sniper le apunta a Tusk! ¡Force Staff de Rubick! ¡Anderson con Voodoo Restoration! ¡Ahí está Tag Team de Tusk!
+es 2 bien=0.90 dura=3.0/7.6 vel=1.04 tarde=0.00 | ¡LO AGARRA Juggernaut! ¡CAE Anderson DE NUEVO!
+es 3 bien=1.00 dura=8.1/10.4 vel=1.04 tarde=0.00 | Cuando gasta ese oro, su equipo tiene 4 vivos y el rival tiene 5. En un momento tiene a 2 encima, y recibe 1100 de daño.
+es 4 bien=1.00 dura=2.6/4.0 vel=1.04 tarde=0.00 | Dura 10 segundos, y ya no puede volver a comprar.

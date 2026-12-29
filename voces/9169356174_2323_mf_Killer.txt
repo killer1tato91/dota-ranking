@@ -1,0 +1,12 @@
+en 0 bien=0.99 dura=3.6/3.6 vel=1.04 tarde=0.00 | Killer is alive again, Skywrath Mage back in action.
+en 1 bien=1.00 dura=2.0/2.4 vel=1.04 tarde=0.00 | Nothing yet. Everybody is waiting.
+en 2 bien=0.88 dura=3.8/4.4 vel=1.04 tarde=0.00 | Rod of Atos, Witch Doctor is rooted! Clinkz with Strafe!
+en 3 bien=0.99 dura=4.0/8.4 vel=1.04 tarde=0.00 | OH NO! Clinkz KILLS HIM! Killer IS DEAD AGAIN!
+en 4 bien=0.98 dura=6.8/8.4 vel=1.04 tarde=0.00 | Let's look at it again. He walks right into Clinkz. Clinkz alone deals 1500 damage to him in a few seconds.
+en 5 bien=1.00 dura=3.0/4.8 vel=1.04 tarde=0.00 | When you're dying a lot, play behind somebody for a few minutes.
+es 0 bien=0.92 dura=4.3/4.9 vel=1.04 tarde=0.00 | Ahí va Killer otra vez con Skywrath Mage. ¡SKELETON WALK de Clinkz!
+es 1 bien=1.00 dura=1.0/1.9 vel=1.04 tarde=0.00 | Por ahora está tranquilo.
+es 2 bien=0.87 dura=4.0/4.4 vel=1.04 tarde=0.00 | ¡Rod of Atos, Witch Doctor queda clavado! ¡Clinkz con Strafe!
+es 3 bien=0.94 dura=2.4/8.4 vel=1.04 tarde=0.00 | ¡LO AGARRA Clinkz! ¡CAE Killer DE NUEVO!
+es 4 bien=0.96 dura=7.1/8.8 vel=1.04 tarde=0.00 | Miren dónde está. Acaba de volver, y ya tiene a Clinkz encima. Clinkz solo le mete 1500 de daño en unos segundos.
+es 5 bien=0.96 dura=3.7/4.0 vel=1.04 tarde=0.00 | Con una ward ahí, o un compañero, seguramente se salva.

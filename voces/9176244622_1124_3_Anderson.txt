@@ -1,0 +1,14 @@
+en 0 bien=0.98 dura=7.3/7.1 vel=1.04 tarde=0.00 | This is Anderson, playing Spirit Breaker! FINGER OF DEATH onto Jakiro! Anderson with NETHER STRIKE on Lion!
+en 1 bien=0.99 dura=5.4/5.9 vel=1.04 tarde=0.03 | Down goes Lion! Crystal Maiden with Crystal Nova! There's EARTH SPLITTER from Elder Titan!
+en 2 bien=1.00 dura=3.5/4.8 vel=1.04 tarde=0.00 | He finds Juggernaut! Two down! Where does he go from here?
+en 3 bien=1.00 dura=2.0/2.4 vel=1.04 tarde=0.00 | Elder Titan with Astral Spirit!
+en 4 bien=1.00 dura=3.6/6.2 vel=1.04 tarde=0.00 | He KILLS Elder Titan! TRIPLE KILL! What a play by Anderson!
+en 5 bien=1.00 dura=8.3/9.6 vel=1.04 tarde=0.00 | Look at the start. Phantom Lancer lands Spirit Lance, and Lion goes down first. Most of his damage goes into Lion, 1300 in total.
+en 6 bien=0.92 dura=3.1/4.4 vel=1.04 tarde=0.00 | And 51 percent of the damage on his side is Anderson.
+es 0 bien=0.93 dura=6.6/7.1 vel=1.04 tarde=0.00 | ¡Anderson vio algo con Spirit Breaker! ¡FINGER a Jakiro! ¡Mekansm de Elder Titan! ¡NETHER STRIKE a Lion!
+es 1 bien=0.94 dura=5.9/5.9 vel=1.04 tarde=0.00 | ¡Se lleva a Lion! ¡EARTH SPLITTER de Elder Titan! ¡Crystal Maiden le mete Frostbite a Juggernaut!
+es 2 bien=0.98 dura=3.3/3.7 vel=1.04 tarde=0.00 | ¡Fuera Juggernaut! ¡Ya son dos! ¡Están todos encima!
+es 3 bien=1.00 dura=1.7/2.4 vel=1.04 tarde=0.00 | ¡Elder Titan con Astral Spirit!
+es 4 bien=0.98 dura=4.1/6.2 vel=1.04 tarde=0.00 | ¡Encuentra a Elder Titan! ¡TRIPLE BAJA! ¡Anderson se llevó a tres!
+es 5 bien=0.96 dura=8.5/9.2 vel=1.04 tarde=0.00 | La clave está aquí, Spirit Lance de Phantom Lancer, y después cae Lion. Casi todo su daño va para Lion, 1300 en total.
+es 6 bien=0.89 dura=3.3/5.2 vel=1.04 tarde=0.00 | Y el 51 por ciento del daño de su lado lo puso Anderson.
