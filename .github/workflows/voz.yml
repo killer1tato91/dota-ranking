@@ -1,11 +1,11 @@
 name: voz
-on: {push: {branches: [voz-e4]}}
+on: {push: {branches: [voz-l1]}}
 permissions: {contents: write}
 jobs:
   ensaya:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {q: [0, 1], n: [1, 2, 3]}}
+    strategy: {fail-fast: false, matrix: {q: [A, C], n: [1, 2, 3, 4]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,7 +14,7 @@ jobs:
         with: {path: "~/.cache/huggingface", key: qwen-base-17b}
       - run: sudo apt-get install -y -q sox libsox-dev ffmpeg >/dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q qwen-tts soundfile sherpa-onnx praat-parselmouth librosa
       - run: mkdir oido; curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj; mv sherpa-onnx-whisper-small/*int8.onnx sherpa-onnx-whisper-small/*tokens.txt oido/
-      - run: mkdir -p voces sale; (timeout 420 python gt.py es A T ${{matrix.n}} 2>&1 | tee sale/t.log) || true; python triple.py; VOZ_NUBE=1 VOZ_NUCLEOS=4 python narra/voces.py ${{matrix.q}} 2 2>&1 | tee voces/log.log
+      - run: mkdir -p sale; timeout 2000 python limpia.py ${{matrix.q}} ${{matrix.n}} 2>&1 | tee sale/log_${{matrix.q}}${{matrix.n}}.log
       - run: |
-          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-e4-${{matrix.q}}${{matrix.n}}; git add -f voces narra; git commit -qm "muestra"; git push -q -f origin res-e4-${{matrix.q}}${{matrix.n}}
+          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-l1-${{matrix.q}}${{matrix.n}}; git add -f sale; git commit -qm "limpia"; git push -q -f origin res-l1-${{matrix.q}}${{matrix.n}}
         if: always()
