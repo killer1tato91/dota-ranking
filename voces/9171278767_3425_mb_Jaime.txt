@@ -1,0 +1,14 @@
+en 0 bien=1.00 dura=1.1/2.4 vel=1.04 tarde=0.00 | It is quiet for now.
+en 1 bien=1.00 dura=2.2/3.2 vel=1.04 tarde=0.00 | Keeper of the Light with SPIRIT FORM!
+en 2 bien=0.99 dura=15.2/15.4 vel=1.04 tarde=0.00 | Breathe Fire from Jaime! FINGER OF DEATH onto Invoker! Jaime with Dragon Tail on Disruptor! SHADOW DANCE! They can't even see Slark! Thunder Strike, straight onto Jaime! Wraith King pops BKB, they can't touch him! PSIONIC TRAP from Templar Assassin!
+en 3 bien=0.99 dura=7.6/8.1 vel=1.04 tarde=0.00 | They lose Lion! Breathe Fire, straight onto Invoker! Keeper of the Light with Chakra Magic on Jaime! Sun Strike from Invoker!
+en 4 bien=1.00 dura=2.5/7.6 vel=1.04 tarde=0.00 | Jaime FALLS TO Invoker! NOT AGAIN!
+en 5 bien=0.98 dura=6.8/10.0 vel=1.04 tarde=0.00 | Look at the moment he buys back. It's 4 against 4. In a moment he has 2 of them on top, and takes 3100 damage.
+en 6 bien=1.00 dura=3.2/5.2 vel=1.04 tarde=0.00 | The buyback was not the problem. The way he came back in was.
+es 0 bien=1.00 dura=2.2/1.9 vel=1.15 tarde=0.00 | Todavía nada. Todos esperan.
+es 1 bien=0.99 dura=2.2/3.2 vel=1.04 tarde=0.00 | ¡Keeper of the Light con SPIRIT FORM!
+es 2 bien=0.95 dura=14.9/16.1 vel=1.04 tarde=0.00 | ¡Ahí está Breathe Fire de Jaime! ¡BKB de Jaime! ¡Dragon Tail a Disruptor! ¡Su equipo se lleva a Invoker! ¡SHADOW DANCE! ¡Ni siquiera ven a Slark! ¡Wraith King prende la BKB, no lo pueden tocar! ¡Ahí está PSIONIC TRAP de Templar Assassin!
+es 3 bien=0.98 dura=5.3/6.7 vel=1.04 tarde=0.00 | ¡Pierden a Lion! ¡Jaime le mete Breathe Fire a Invoker! ¡Ahí está Fireball de Jaime!
+es 4 bien=0.96 dura=2.5/7.6 vel=1.04 tarde=0.00 | ¡Invoker LO ESTABA ESPERANDO! ¡MUERTO Jaime!
+es 5 bien=0.99 dura=8.7/10.4 vel=1.04 tarde=0.00 | Cuando gasta ese oro, su equipo tiene 4 vivos y el rival tiene 4. En un momento tiene a 2 encima, y recibe 3100 de daño.
+es 6 bien=1.00 dura=2.8/4.0 vel=1.04 tarde=0.00 | El problema no fue comprar, fue cómo volvió a entrar.

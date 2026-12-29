@@ -1,0 +1,13 @@
+en 0 bien=0.96 dura=6.2/6.6 vel=1.04 tarde=0.00 | Watch Anderson here on Muerta! Primal Beast blinks in! PIERCE THE VEIL! Anderson is in the ult!
+en 1 bien=0.98 dura=4.4/4.9 vel=1.04 tarde=0.00 | Warlock goes down! Clockwerk drops as well! Dead Shot from Anderson!
+en 2 bien=0.99 dura=3.4/3.7 vel=1.04 tarde=0.00 | Fireblast onto Bristleback! Bristleback is one hit away!
+en 3 bien=1.00 dura=8.1/7.6 vel=1.06 tarde=0.00 | Bristleback is off the map! Double kill! Onslaught from Primal Beast! Ogre Magi with Bloodlust on Anderson! Blink from Anderson!
+en 4 bien=1.00 dura=3.4/6.2 vel=1.04 tarde=0.08 | Down goes Drow Ranger! TRIPLE KILL! That is all Anderson!
+en 5 bien=1.00 dura=10.2/15.6 vel=1.04 tarde=0.00 | Look how it starts. Anderson blinks in, and Warlock is the first one to fall. Most of his damage goes into Drow Ranger, 1200 in total. The Calling hits three of them at once, and that changes the fight.
+en 6 bien=0.91 dura=3.3/4.4 vel=1.04 tarde=0.00 | In the end, 55 percent of his team's damage is his.
+es 0 bien=1.00 dura=7.0/6.6 vel=1.07 tarde=0.00 | ¡Este es Anderson, jugando Muerta! ¡Primal Beast entra con la blink! ¡PIERCE THE VEIL! ¡Anderson prende la definitiva!
+es 1 bien=0.88 dura=9.6/9.1 vel=1.05 tarde=0.08 | ¡Cae Warlock! ¡Cae también Clockwerk! ¡Bristleback le mete Viscous Nasal Goo a Spectre! ¡Fireblast directo a Bristleback! ¡Bristleback está a un golpe!
+es 2 bien=0.91 dura=7.5/7.6 vel=1.04 tarde=0.16 | ¡Bristleback no se escapa! ¡Doble baja! ¡Ahí está Onslaught de Primal Beast! ¡Bloodlust a Anderson! ¡LAGUNA a Spectre!
+es 3 bien=0.92 dura=4.2/6.2 vel=1.04 tarde=0.00 | ¡Liquida a Drow Ranger! ¡TRIPLE BAJA! ¡Todo eso lo hizo Anderson!
+es 4 bien=0.98 dura=11.0/15.6 vel=1.04 tarde=0.00 | Todo arranca con la blink de Anderson, y el que lo paga es Warlock. Casi todo su daño va para Drow Ranger, 1200 en total. The Calling les pega a tres a la vez, y eso cambia la pelea.
+es 5 bien=0.89 dura=3.7/5.2 vel=1.04 tarde=0.00 | Al final, el 55 por ciento del daño de su equipo es suyo.
