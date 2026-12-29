@@ -1,0 +1,10 @@
+en 0 bien=0.99 dura=7.5/6.8 vel=1.10 tarde=0.00 | Here comes the fight, Killer on Skywrath Mage! FLESH GOLEM from Undying! There's PROXIMITY MINES from Techies!
+en 1 bien=0.99 dura=7.5/7.7 vel=1.04 tarde=0.08 | Undying goes down, Windranger goes down! Crimson Guard is up! Void onto Techies! They lose Techies! Axe is silenced!
+en 2 bien=0.88 dura=17.2/18.7 vel=1.04 tarde=0.00 | Windranger goes down, Clinkz goes down! Guardian Greaves from Killer! Concussive Shot from Killer! He keeps hitting! Sniper with Shrapnel! He is not backing down! Mask of Madness on Sniper! Rod of Atos, Night Stalker is rooted! Undying with Soul Rip on Axe! There's Concussive Shot from Killer!
+en 3 bien=1.00 dura=2.9/3.4 vel=1.04 tarde=0.00 | Night Stalker is dead! AND THE FIGHT IS WON!
+en 4 bien=0.97 dura=3.5/4.8 vel=1.04 tarde=0.00 | He saved 2 lives in that fight, that's how supports win games!
+es 0 bien=0.96 dura=7.7/6.8 vel=1.14 tarde=0.00 | ¡Pelea grande! ¡Ahí está Killer con Skywrath Mage! ¡FLESH GOLEM de Undying! ¡Ahí está PROXIMITY MINES de Techies!
+es 1 bien=0.92 dura=9.0/7.7 vel=1.17 tarde=0.07 | ¡Cae Undying, cae Windranger! ¡Force Staff de Killer! ¡Crimson Guard activada! ¡Killer usa la varita! ¡Cae Techies, de los suyos!
+es 2 bien=0.80 dura=18.3/18.7 vel=1.04 tarde=0.14 | ¡Cae Windranger, cae Clinkz! ¡Miren esta pelea! ¡Guardian Greaves de Killer! ¡Ahí está Concussive Shot de Killer! ¡Ahí está Shrapnel de Sniper! ¡Nadie retrocede! ¡Sniper prende la Mask of Madness! ¡Rod of Atos, Night Stalker queda clavado! ¡Soul Rip a Axe! ¡MYSTIC FLARE de Killer! ¿Y ahora qué hace? || OÍ: Kai Windranger, Kai Klinks, miren esta pelea, Guardian Greaves the Killer. Ahí está Concussive Shot the Killer, ahí está Shrapnel the Sniper, nadie retrocede. Sniper prende la Mask of Madness, Rod of Hathos, Night Stalker queda clavado, Sul Rip Axe, Mystic Flare the Killer, y ahora que hace?
+es 3 bien=0.96 dura=4.0/3.8 vel=1.06 tarde=0.00 | ¡Fuera Night Stalker! ¡GANAN LA PELEA! ¡KILLER LO SOSTUVO TODO!
+es 4 bien=0.95 dura=3.3/4.4 vel=1.04 tarde=0.08 | ¡Salvó 2 vidas, así es como un support gana partidas!
