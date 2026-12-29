@@ -1,0 +1,10 @@
+en 0 bien=0.98 dura=6.3/6.3 vel=1.04 tarde=0.00 | Anderson is in on Anti-Mage! FOCUS FIRE, straight onto Dragon Knight! Earthshaker blinks in!
+en 1 bien=0.95 dura=7.6/9.0 vel=1.04 tarde=0.00 | Witch Doctor is dead! There's Windrun from Windranger! Nyx Assassin with Mind Flare on Earthshaker! There's ELDER DRAGON FORM from Dragon Knight!
+en 2 bien=0.97 dura=5.5/6.5 vel=1.04 tarde=0.00 | Down goes Nyx Assassin! That's two! Spirit Breaker is charging Slark! There's Blink from Anderson!
+en 3 bien=0.95 dura=3.6/4.1 vel=1.04 tarde=0.00 | Down goes Dragon Knight! TRIPLE KILL! What a play by Anderson!
+en 4 bien=1.00 dura=1.8/2.4 vel=1.04 tarde=0.00 | You cannot give him that much space!
+es 0 bien=1.00 dura=5.7/6.3 vel=1.04 tarde=0.00 | ¡Miren a Anderson con Anti-Mage! ¡FOCUS FIRE a Dragon Knight! ¡Earthshaker entra con la blink!
+es 1 bien=0.94 dura=9.4/9.0 vel=1.04 tarde=0.00 | ¡Fuera Witch Doctor! ¡Windrun de Windranger! ¡Mind Flare directo a Earthshaker! ¡Powershot de Windranger! ¡Ahí está ELDER DRAGON FORM de Dragon Knight!
+es 2 bien=0.95 dura=7.6/6.5 vel=1.15 tarde=0.05 | ¡Cae Nyx Assassin! ¡Van dos! ¡Spirit Breaker carga contra Slark! ¡Anderson con Blink! ¡Slark usa la varita!
+es 3 bien=0.92 dura=3.4/3.4 vel=1.04 tarde=0.13 | ¡Cae Dragon Knight! ¡TRIPLE BAJA! ¡Qué jugada de Anderson!
+es 4 bien=1.00 dura=3.0/3.2 vel=1.04 tarde=0.11 | ¡3800 de daño en una sola pelea, qué barbaridad!
