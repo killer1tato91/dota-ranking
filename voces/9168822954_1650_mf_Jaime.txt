@@ -1,0 +1,8 @@
+en 0 bien=0.98 dura=12.1/12.0 vel=1.04 tarde=0.00 | Jaime is alive again, Kunkka back in action. This smells like trouble! Rupture on Faceless Void, he cannot move or he dies! Pudge is chewing on Jaime! Lightning Bolt, straight onto Jaime!
+en 1 bien=0.94 dura=2.5/8.7 vel=1.04 tarde=0.00 | Lion GETS HIM! Jaime GOES DOWN AGAIN!
+en 2 bien=0.98 dura=10.2/15.2 vel=1.04 tarde=0.00 | See where he is. He has just come back, and Lion is already on him. The one who starts it is Pudge, with Dismember. In a moment he has 3 of them on top, and takes 2100 damage.
+en 3 bien=0.99 dura=2.8/4.0 vel=1.04 tarde=0.00 | A ward there, or a teammate, and he probably lives.
+es 0 bien=0.94 dura=10.3/12.0 vel=1.04 tarde=0.00 | Jaime revivió, Kunkka vuelve a la acción. ¡Esto huele a problema! ¡Rupture a Faceless Void, si se mueve se muere! ¡Pudge se está comiendo a Jaime! ¡Pipe de Jakiro!
+es 1 bien=0.92 dura=3.9/8.7 vel=1.04 tarde=0.00 | ¡AY, NO! ¡Lion LO MATA! ¡Jaime MUERE OTRA VEZ!
+es 2 bien=0.93 dura=10.2/13.6 vel=1.04 tarde=0.00 | Vamos a verla otra vez. Se mete directo donde está Lion. Pudge lo agarra con Dismember, y de ahí ya no sale. En un momento tiene a 3 encima, y recibe 2100 de daño.
+es 3 bien=1.00 dura=3.6/4.4 vel=1.04 tarde=0.00 | Cuando te están matando mucho, juega detrás de alguien unos minutos.

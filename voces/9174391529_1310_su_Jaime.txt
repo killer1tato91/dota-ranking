@@ -1,0 +1,15 @@
+en 0 bien=1.00 dura=6.0/6.0 vel=1.04 tarde=0.00 | Big fight! Jaime is there with Io! DOOM on Windranger! He can't do anything!
+en 1 bien=1.00 dura=3.1/4.3 vel=1.04 tarde=0.00 | Ursa falls to Tinker! Dark Seer with WALL OF REPLICA!
+en 2 bien=0.96 dura=8.7/9.0 vel=1.04 tarde=0.00 | Doom goes down, Winter Wyvern goes down! 5 left against 2! Blink from Shadow Fiend! Tether onto Windranger! Dark Seer blinks in!
+en 3 bien=0.96 dura=4.4/4.0 vel=1.10 tarde=0.00 | Tinker kills Tiny! REARM from Tinker! Shackleshot onto Shadow Fiend!
+en 4 bien=1.00 dura=4.2/8.3 vel=1.04 tarde=0.07 | Windranger gets Shadow Fiend! THEY WIPE THEM OUT! THE WHOLE TEAM IS DEAD!
+en 5 bien=0.97 dura=10.2/11.6 vel=1.04 tarde=0.00 | It all begins with Tinker's blink, and Ursa pays for it. With that cover, Tinker deals 2600 damage. The kills go to others, but Jaime makes 2 saves here.
+en 6 bien=1.00 dura=2.5/3.6 vel=1.04 tarde=0.00 | And they lose nobody. That is a perfect fight.
+es 0 bien=0.93 dura=4.9/6.0 vel=1.04 tarde=0.00 | ¡Se viene la pelea, Jaime con Io! ¡DOOM a Windranger! ¡No puede hacer nada!
+es 1 bien=0.96 dura=3.4/4.3 vel=1.04 tarde=0.00 | ¡Tinker mata a Ursa! ¡Dark Seer con WALL OF REPLICA!
+es 2 bien=1.00 dura=5.8/6.3 vel=1.04 tarde=0.00 | ¡Doom y Winter Wyvern, los dos fuera! ¡Ahora es 5 contra 2! ¡Tether con Windranger!
+es 3 bien=0.96 dura=1.4/2.7 vel=1.04 tarde=0.00 | ¡Dark Seer entra con la blink!
+es 4 bien=0.93 dura=4.7/4.0 vel=1.18 tarde=0.00 | ¡Cae Tiny, se lo lleva Tinker! ¡Shackleshot directo a Shadow Fiend!
+es 5 bien=0.91 dura=3.7/8.3 vel=1.04 tarde=0.08 | ¡Shadow Fiend cae ante Windranger! ¡BORRARON AL EQUIPO ENTERO!
+es 6 bien=0.98 dura=13.2/13.6 vel=1.04 tarde=0.00 | Miren cómo empieza. Tinker entra con la blink, y Ursa es el primero en caer. Con esa ayuda, Tinker mete 2600 de daño. Las bajas son de otros, pero Jaime hace 2 salvadas aquí.
+es 7 bien=1.00 dura=2.9/4.0 vel=1.04 tarde=0.00 | Cero muertos de su lado, no se puede pedir más.
