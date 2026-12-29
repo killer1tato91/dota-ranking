@@ -7,16 +7,17 @@ import {Amigos} from "./amigos.js";
 import {ACCIONES} from "./sala.js";
 import {sesion} from "./personas.js";
 
-const MIRAN = 60, HORAS_DIA = 8, HORA = 36e5, idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
+const TRANSMITE = false, MIRAN = 60, HORAS_DIA = 8, HORA = 36e5, idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const da1 = (w, o) => { try { w.send(typeof o === "string" || o instanceof ArrayBuffer ? o : JSON.stringify(o)); return true; } catch (e) { return false; } };
 
 export class Emision extends Amigos {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS vivos (id INTEGER PRIMARY KEY, at INTEGER NOT NULL)"); this.pasesV = new Map(); }
-  vivoPase(id, t) { if (this.lee("gsi-" + id, null)?.t !== t) return ""; const a = Date.now(); for (const [k, x] of this.pasesV) if (a - x.at > 6e4) this.pasesV.delete(k); if (this.pasesV.size > 2000) return ""; const p = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); this.pasesV.set(p, {id, at: a}); return p; }
+  // Desde el 28 de diciembre de 2026 no se transmite desde la página: las partidas se ven en Dota 2. Las apps viejas piden su pase y no lo reciben.
+  vivoPase(id, t) { if (!TRANSMITE) return ""; if (this.lee("gsi-" + id, null)?.t !== t) return ""; const a = Date.now(); for (const [k, x] of this.pasesV) if (a - x.at > 6e4) this.pasesV.delete(k); if (this.pasesV.size > 2000) return ""; const p = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); this.pasesV.set(p, {id, at: a}); return p; }
   vivoUsa(p) { const x = this.pasesV.get(p); this.pasesV.delete(p); return x && Date.now() - x.at < 6e4 ? x.id : 0; }
   // Lo ven sus amigos, los que él sigue y los de su clan. Nadie más, ni quien esté bloqueado.
   puedeVer(yo, id) { if (yo === id) return true; if (this.bloqueo(id, yo)) return false; const c = this.clanDe(id); return this.sigo(id).includes(yo) || this.amigosDe(id).includes(yo) || !!c && this.clanDe(yo) === c; }
-  vivosPara(yo) { return {k: "viv", l: this.q("SELECT id, at FROM vivos WHERE at > ? ORDER BY at DESC LIMIT 200", Date.now() - 5 * HORA).filter(x => this.puedeVer(yo, x.id)).map(x => [x.id, this.apodo(x.id), x.at])}; }
+  vivosPara(yo) { if (!TRANSMITE) return {k: "viv", l: []}; return {k: "viv", l: this.q("SELECT id, at FROM vivos WHERE at > ? ORDER BY at DESC LIMIT 200", Date.now() - 5 * HORA).filter(x => this.puedeVer(yo, x.id)).map(x => [x.id, this.apodo(x.id), x.at])}; }
   vivoPon(id, si) { if (si) this.q("INSERT INTO vivos VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET at = excluded.at", id, Date.now()); else this.q("DELETE FROM vivos WHERE id = ?", id); for (const {w, s} of this.todas()) if (!s.mz && this.puedeVer(s.id, id)) this.da(w, this.vivosPara(s.id)); }
   // Tope diario, para que los videos nunca dejen sin servicio al resto de la página.
   vivoGasta(s) { const d = Math.floor(Date.now() / 864e5), g = this.lee("vivoGasto", null); this.pone("vivoGasto", {d, s: (g?.d === d ? g.s : 0) + Math.min(36000, Math.max(0, s))}); return this.lee("vivoGasto").s <= HORAS_DIA * 3600; }

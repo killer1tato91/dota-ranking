@@ -712,4 +712,8 @@ iobe Lost the connection and the pride.
 ejso Promised never to ask for mid again.
 puge Their courier asked for a transfer.
 pku2 Even the Hex chicken plays better.
+Ver en Dota 2|Watch in Dota 2
+Esta partida se ve en Dota 2, desde una PC.|This match is watched in Dota 2, on a PC.
+Tus amigos pueden ver tu partida dentro de Dota 2, sin que hagas nada: clic derecho en tu nombre y «Ver partida».|Your friends can watch your match inside Dota 2 without you doing anything: right-click your name and choose "Watch game".
+Si transmites en un canal, muéstralo aquí.|If you stream on a channel, show it here.
 `);

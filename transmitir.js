@@ -1,4 +1,4 @@
-// Transmitir la partida: de navegador a navegador para pocos, o con tus canales (Twitch, YouTube, Kick…) para muchos.
+// Mostrar tus canales (Twitch, YouTube, Kick…) cuando transmites. La página no comparte la pantalla de nadie: las partidas se ven en Dota 2.
 document.head.insertAdjacentHTML("beforeend", `<style>
 #envivo{margin:0 0 12px}
 #envivo:empty{display:none}
@@ -25,7 +25,6 @@ const MAX_VER = 5;
 {
   // Va justo encima de la noticia: es lo primero que se ve cuando alguien transmite.
   document.querySelector("main").insertAdjacentHTML("afterbegin", '<section id="envivo" aria-label="Transmisiones en vivo"><div id="tvmia"></div><div id="tvpan"></div><div id="tvlis"></div><div id="tvcin"></div><p id="tvmsg" role="status" style="margin:0"></p></section>');
-  const puedo = !!navigator.mediaDevices?.getDisplayMedia && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   // Cada plataforma: nombre, qué se acepta, dónde se ve, dónde se transmite y, si deja, cómo se ve dentro de la página.
   const PLAT = {
     tw: ["Twitch", /^[a-z0-9_]{3,25}$/i, c => "https://www.twitch.tv/" + c, "https://dashboard.twitch.tv/stream-manager", c => `https://player.twitch.tv/?channel=${c}&parent=${encodeURIComponent(location.hostname)}&autoplay=true`],
@@ -48,7 +47,6 @@ const MAX_VER = 5;
   };
   // Lo que anuncian los demás llega de otros navegadores: solo se acepta con esta forma exacta.
   const limpia = v => {
-    if (v?.k === "p") return /^[0-9a-f-]{36}$/.test(v.r) ? {k: "p", r: v.r} : null;
     const l = v?.k === "t" ? [["tw", v.c]] : v?.k === "c" && Array.isArray(v.l) ? v.l : [], ok = [], ya = new Set();
     for (const x of l.slice(0, 9)) if (Array.isArray(x) && Object.hasOwn(PLAT, x[0]) && !ya.has(x[0]) && typeof x[1] === "string" && PLAT[x[0]][1].test(x[1])) { ya.add(x[0]); ok.push([x[0], x[1]]); }
     return ok.length ? {k: "c", l: ok} : null;
@@ -74,8 +72,7 @@ const MAX_VER = 5;
     const g = guardados();
     $("ttr")?.setAttribute("aria-expanded", abierto);
     $("tvpan").innerHTML = !abierto || mia ? "" : `<div class="panel"><h2>Transmitir mi partida</h2>
-<h3>Solo para tus amigos, aquí mismo</h3>
-${puedo ? `<p>Pon Dota 2 en «Ventana sin bordes» y elige solo la ventana de Dota 2. Si eliges toda la pantalla, verán también tus mensajes y lo que abras. Pueden verte hasta ${MAX_VER} personas a la vez.</p><button data-tvpc="1">Compartir la ventana de Dota 2</button>` : "<p>Desde el teléfono no se puede compartir la pantalla. Hazlo desde la PC, o pon tus canales abajo.</p>"}
+<p>Tus amigos pueden ver tu partida dentro de Dota 2, sin que hagas nada: clic derecho en tu nombre y «Ver partida». Si transmites en un canal, muéstralo aquí.</p>
 <h3>En tus canales, para todo el mundo</h3>
 <p>Escribe tu nombre en las plataformas que uses. «Transmitir» abre la página de esa plataforma para empezar. Cuando estés en vivo, muéstralo aquí.</p>
 <form id="tvtw">${Object.entries(PLAT).map(([k, p]) => `<div class="can"><label for="can-${k}">${p[0]}</label><input id="can-${k}" name="${k}" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${k === "yt" ? "Canal o enlace del directo" : "Tu nombre o enlace"}" value="${esc(g[k]?.replace(/^v=.*/, "") || "")}"><a class="ir" href="${p[3]}" target="_blank" rel="noopener">Transmitir</a></div>`).join("")}<button>Ya estoy en vivo, mostrar mis canales</button></form>
@@ -89,43 +86,17 @@ ${puedo ? `<p>Pon Dota 2 en «Ventana sin bordes» y elige solo la ventana de Do
   const pintaLista = () => {
     const l = lista();
     if (viendo && !l.some(x => misma(x, viendo))) { const n = viendo.n; cierra(); aviso(`${n} dejó de transmitir.`); }
-    const h = l.map(x => `<div class="fila"><span class="luz"></span><p><b>${esc(x.n)}</b> está transmitiendo${x.tv.k === "c" ? " en " + juntos(x.tv.l) : ""}.</p>${viendo && misma(x, viendo) ? '<button data-tvgrande="1">Pantalla completa</button><button data-tvcierra="1">Cerrar</button>' : x.tv.k === "p" ? `<button data-tvver="${esc(x.id)}">Ver partida</button>` : ""}${x.tv.k !== "c" ? "" : x.tv.l.map(([k, c]) => PLAT[k][4]?.(c) ? viendo && misma(x, viendo) && viendo.p === k ? "" : `<button data-tvver="${esc(x.id)}" data-tvp="${k}">Ver en ${PLAT[k][0]}</button>` : `<a class="ir" href="${esc(PLAT[k][2](c))}" target="_blank" rel="noopener">Abrir ${PLAT[k][0]}</a>`).join("")}</div>`).join("");
+    const h = l.map(x => `<div class="fila"><span class="luz"></span><p><b>${esc(x.n)}</b> está transmitiendo${x.tv.k === "c" ? " en " + juntos(x.tv.l) : ""}.</p>${viendo && misma(x, viendo) ? '<button data-tvgrande="1">Pantalla completa</button><button data-tvcierra="1">Cerrar</button>' : ""}${x.tv.k !== "c" ? "" : x.tv.l.map(([k, c]) => PLAT[k][4]?.(c) ? viendo && misma(x, viendo) && viendo.p === k ? "" : `<button data-tvver="${esc(x.id)}" data-tvp="${k}">Ver en ${PLAT[k][0]}</button>` : `<a class="ir" href="${esc(PLAT[k][2](c))}" target="_blank" rel="noopener">Abrir ${PLAT[k][0]}</a>`).join("")}</div>`).join("");
     if (h !== listaAntes) $("tvlis").innerHTML = listaAntes = h;
   };
   const gente0 = drawPeople;
   drawPeople = function () { gente0(); pintaLista(); };
 
-  // Cada transmisión tiene su propia sala: solo recibe el video quien toca «Ver partida».
-  const salaDe = async r => { const lib = await import(LIB); return lib.joinRoom({appId: "killer1tato91-dota-ranking", password: cfg.key || OPEN}, "tv-" + r); };
   const listo = () => {
     if (!sala) return aviso(cfg.name ? "Todavía se está conectando. Prueba en unos segundos." : "Primero entra con Steam."), false;
     if (!presence().name) return aviso("Primero entra con Steam."), false;
     return true;
   };
-  async function comparte() {
-    if (mia || entrando || !listo()) return;
-    entrando = true; aviso("Elige la ventana de Dota 2…");
-    let s, r;
-    try { s = await navigator.mediaDevices.getDisplayMedia({video: {width: {max: 1280}, height: {max: 720}, frameRate: {ideal: 30, max: 30}}, audio: true, selfBrowserSurface: "exclude"}); }
-    catch (e) { entrando = false; return aviso("No se compartió nada. Vuelve a intentarlo y elige la ventana de Dota 2."); }
-    try {
-      s.getVideoTracks()[0].contentHint = "motion";
-      const id = crypto.randomUUID();
-      r = await salaDe(id);
-      const m = mia = {tv: {k: "p", r: id}, s, r, ven: new Set()}, dice = r.makeAction("tv");
-      r.onUserJoin(({userId}) => {
-        if (mia !== m) return;
-        if (m.ven.size >= MAX_VER) return dice.send({llena: true}, {target: userId}).catch(() => {});
-        m.ven.add(userId); pintaMia();
-        r.addStream(s, {target: userId}).catch(() => { m.ven.delete(userId); pintaMia(); });
-      });
-      r.onUserLeave(({userId}) => { m.ven.delete(userId); if (mia === m) pintaMia(); });
-      s.getVideoTracks()[0].addEventListener("ended", termina);
-      abierto = false; aviso(s.getAudioTracks().length ? "" : "Transmites sin sonido. Al elegir la ventana, activa el audio si el navegador te lo ofrece.");
-      pintaPanel(); pintaMia(); await anuncia();
-    } catch (e) { s.getTracks().forEach(t => t.stop()); r?.leave(); mia = null; pintaMia(); aviso("No se pudo empezar. Prueba otra vez en unos segundos."); }
-    finally { entrando = false; }
-  }
   async function termina() {
     const m = mia;
     if (!m) return;
@@ -152,22 +123,6 @@ ${puedo ? `<p>Pon Dota 2 en «Ventana sin bordes» y elige solo la ventana de Do
       $("tvcin").innerHTML = `<div class="cine"><iframe title="Canal de ${esc(x.n)} en ${PLAT[plat][0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${esc(u)}"></iframe></div>`;
       return pintaLista();
     }
-    $("tvcin").innerHTML = '<div class="cine"><video playsinline autoplay controls></video><p>Conectando…</p></div>';
-    pintaLista();
-    const dice = t => { if (viendo === v) $("tvcin").querySelector("p").textContent = t; };
-    v.t = setTimeout(() => dice("No se pudo conectar. Puede que el internet de uno de los dos bloquee la conexión directa. Con un canal de Twitch o Kick sí funcionaría."), 30000);
-    try {
-      const r = await salaDe(x.tv.r);
-      if (viendo !== v) return r.leave();
-      v.r = r;
-      r.makeAction("tv").onMessage((m, c) => { if (c?.userId === x.id && m?.llena) { clearTimeout(v.t); dice(`Ya hay ${MAX_VER} personas viendo. Prueba en un rato.`); } });
-      r.onPeerStream((s, {userId}) => {
-        if (userId !== x.id || viendo !== v) return;   // solo vale el video de quien la anunció
-        clearTimeout(v.t); dice("");
-        const e = $("tvcin").querySelector("video");
-        e.srcObject = s; e.play().catch(() => { e.muted = true; e.play().catch(() => {}); });
-      });
-    } catch (e) { clearTimeout(v.t); dice("No se pudo conectar. Ciérrala y prueba otra vez."); }
   }
 
   const boton = () => {
@@ -181,7 +136,6 @@ ${puedo ? `<p>Pon Dota 2 en «Ventana sin bordes» y elige solo la ventana de Do
     const d = e.target.closest("button")?.dataset;
     if (!d) return;
     if (d.tvabre) { if (mia) return $("tvmia").scrollIntoView({block: "center"}); abierto = !abierto; aviso(""); pintaPanel(); if (abierto) $("tvpan").scrollIntoView({block: "center"}); }
-    if (d.tvpc) comparte();
     if (d.tvfin) termina();
     if (d.tvver) mira(d.tvver, d.tvp);
     if (d.tvcierra) { cierra(); pintaLista(); }

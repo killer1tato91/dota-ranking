@@ -11,8 +11,9 @@ function livePlayers() {
   if (sala && cfg.name && playing) l.push(cfg.name);
   return [...new Set(l)];
 }
-// Si se puede ver en la página, manda ver.js; si no, el botón abre Dota 2 en la PC.
-const tvDe = who => (window.ver?.letrero?.(who) || `<div class="tv"><a class="go2" href="steam://run/570">Ver partida</a><p>${same(who, cfg.name) ? "Tus amigos ven este botón. " : ""}Se abre Dota 2. En tu lista de amigos, clic derecho en ${esc(who)} y «Ver partida». Va con unos minutos de retraso.</p></div>`).replace('class="tv"', `class="tv" data-tw="${esc(who)}"`);
+// La partida se ve en Dota 2: el botón lo abre en la PC. En el teléfono no hay Dota que abrir y se dice.
+const enPC = /Windows|Macintosh|X11/.test(navigator.userAgent) && !matchMedia("(pointer:coarse)").matches;
+const tvDe = who => `<div class="tv" data-tw="${esc(who)}">${enPC ? `<a class="go2" href="steam://run/570">Ver en Dota 2</a><p>${same(who, cfg.name) ? "Tus amigos ven este botón. " : ""}Se abre Dota 2. En tu lista de amigos, clic derecho en ${esc(who)} y «Ver partida». Va con unos minutos de retraso.</p>` : "<p>Esta partida se ve en Dota 2, desde una PC.</p>"}</div>`;
 window.tvPon = () => document.querySelectorAll("#hero .tv[data-tw]").forEach(e => { e.outerHTML = tvDe(e.dataset.tw); });
 const newsAll = news;
 news = () => [...livePlayers().map(who => ({at: 0, kind: "good", title: `${who} está en partida ahora mismo`, text: VIVO[mix(who + new Date().toDateString()) % VIVO.length], art: "desvelado", who, live: true})), ...newsAll()];
