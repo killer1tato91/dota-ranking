@@ -1,0 +1,17 @@
+en 0 bien=0.98 dura=3.9/5.2 vel=1.00 tarde=0.00 | Anderson has seen something with Meepo, then there's Earthbind from Anderson.
+en 1 bien=1.00 dura=1.5/1.4 vel=1.07 tarde=0.00 | Undying throws out Decay.
+en 2 bien=1.00 dura=1.1/1.5 vel=1.04 tarde=0.08 | He KILLS Pudge!
+en 3 bien=0.95 dura=5.3/7.1 vel=1.00 tarde=0.00 | Dazzle pops the wand, and then Anderson uses Earthbind, while Lycan gets Soul Rip from Undying.
+en 4 bien=1.00 dura=2.3/3.3 vel=1.00 tarde=0.00 | Dazzle goes for Anderson with Poison Touch.
+en 5 bien=1.00 dura=1.4/1.9 vel=1.04 tarde=0.00 | Down goes Void Spirit!
+en 6 bien=1.00 dura=3.7/4.4 vel=1.00 tarde=0.00 | Undying uses Soul Rip on Lycan... Ursa drops as well!
+en 7 bien=0.93 dura=1.5/1.9 vel=1.04 tarde=0.00 | Vengeful Spirit goes down!
+en 8 GRITO T en 26.79 dura 2.3
+en 9 bien=1.00 dura=2.1/2.5 vel=1.00 tarde=0.63 | There's Shadow Wave from Dazzle.
+en 10 bien=1.00 dura=1.2/2.3 vel=1.04 tarde=0.07 | Dazzle is off the map!
+en 11 GRITO U en 32.26 dura 1.8
+en 12 bien=1.00 dura=2.0/1.8 vel=1.08 tarde=2.81 | OH MY GOODNESS, ANDERSON!
+en 13 bien=1.00 dura=3.0/4.6 vel=1.00 tarde=0.00 | Let's see it again. Pudge is the first one they lose.
+en 14 bien=0.96 dura=4.6/5.0 vel=1.00 tarde=0.11 | See, most of his damage goes into Void Spirit, 1000 in total.
+en 15 bien=1.00 dura=3.2/5.0 vel=1.00 tarde=0.12 | Poof hits two of them at once, and that changes the fight.
+en 16 bien=1.00 dura=4.3/7.5 vel=1.00 tarde=0.26 | Okay, look, notice they come in one at a time, and that is how you lose a fight.
