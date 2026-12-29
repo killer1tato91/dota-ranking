@@ -1,0 +1,19 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  8.02it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.02it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.02it/s]
+23:40:41 voces listas en 43 s con 4 núcleos
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+0 gi 2 [0.93, 0.93, 3.8] Want your plays called like this? Go to meesquadra.com.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+0 hi 2 [0.9, 0.9, 3.8] Want your place called like this? Go to me, esquadra.com.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+1 gi 2 [0.9, 0.9, 4.5] your best plays called Just Like This. Me as Squadra.com.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+1 hi 2 [0.94, 0.94, 4.5] Your best plays called Just Like This. Me Esquadra.com.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+2 gi 2 [0.9, 0.9, 3.4] Your turn, find your own plays at measquadra.com.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+2 hi 2 [0.91, 0.91, 3.6] Your turn, find your own plays at measquadrat.com.
