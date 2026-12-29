@@ -1,0 +1,10 @@
+en 0 bien=0.99 dura=5.7/7.2 vel=1.04 tarde=0.00 | They're going in, Killer right behind on Skywrath Mage! Axe blinks right on top of them!
+en 1 bien=0.99 dura=8.0/7.6 vel=1.05 tarde=0.00 | Queen of Pain falls to Axe! Force Staff from Killer! Blink from Juggernaut! OMNISLASH onto Axe! SPELL STEAL onto Oracle!
+en 2 bien=0.75 dura=12.3/14.1 vel=1.04 tarde=0.07 | Legion Commander falls to Sniper! It is 4 against 3 now! Axe with Battle Hunger on Juggernaut! Where does he go from here? Hex on Sniper! Blink from Rubick! Hurricane Pike from Sniper! Axe with Berserker's Call! || OÍ: Legion Commander falls to Sniper. It is 4 against 3 now. Axe with Battle Hunger on Juggernaut. Where does he go from here? Hex on Sniper? Blink from Rubik. Hurricane Pike from Sniper. Axe with Berserkers call.
+en 3 bien=1.00 dura=2.2/4.3 vel=1.04 tarde=0.00 | Riki is dead! AND THE FIGHT IS WON!
+en 4 bien=1.00 dura=1.4/3.2 vel=1.04 tarde=0.00 | That does not happen without Killer!
+es 0 bien=0.96 dura=6.3/7.2 vel=1.04 tarde=0.00 | ¡Se viene la pelea, Killer con Skywrath Mage! ¡Axe les cae encima con la blink! ¡BKB de Legion Commander!
+es 1 bien=0.98 dura=6.8/7.6 vel=1.04 tarde=0.00 | ¡Axe mata a Queen of Pain! ¡Force Staff de Killer! ¡Juggernaut entra con la blink! ¡OMNISLASH sobre Axe!
+es 2 bien=0.79 dura=14.2/14.1 vel=1.04 tarde=0.00 | ¡Cae Legion Commander, se lo lleva Sniper! ¡Son 4 contra 3! ¡Battle Hunger a Juggernaut! ¡Manta de Juggernaut! ¡Están todos encima! ¡Hex a Sniper! ¡Killer con Concussive Shot! ¡Rubick entra con la blink! ¡Berserker's Call de Axe! || OÍ: Kai Legion Commander se lo lleva Sniper, son 4 contra 3. Battle Hunger a Juggernaut, Manta de Juggernaut, están todos encima. Hexa Sniper, Killer con Concussive Shot, Rubik entra con la Blink, Bear Circus Call the Axe.
+es 3 bien=0.95 dura=2.0/4.6 vel=1.04 tarde=0.00 | ¡Fuera Riki! ¡Y LA PELEA ES SUYA!
+es 4 bien=1.00 dura=1.1/2.8 vel=1.04 tarde=0.00 | ¡Eso no pasa sin Killer!
