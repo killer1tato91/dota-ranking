@@ -1,0 +1,18 @@
+en 0 bien=0.95 dura=3.1/2.8 vel=1.12 tarde=0.00 | They're going in, Jaime right behind on Ringmaster!
+en 1 bien=0.95 dura=11.6/12.8 vel=1.04 tarde=0.07 | Slardar gets Clinkz! Impalement Arts from Jaime! Lich with CHAIN FROST on Pugna! Pugna is one hit away! Spectre pops the wand! Earthshaker blinks right on top of them! Pugna is almost dead!
+en 2 bien=0.97 dura=3.3/4.1 vel=1.04 tarde=0.00 | There's Tame the Beasts from Jaime! CORROSIVE HAZE onto Clinkz!
+en 3 bien=0.99 dura=4.5/5.6 vel=1.04 tarde=0.00 | Beastmaster can't get away! The numbers say 3 to 2! Clinkz with SKELETON WALK!
+en 4 bien=0.97 dura=1.7/3.3 vel=1.04 tarde=0.00 | Clinkz is the one in danger now.
+en 5 bien=0.90 dura=3.6/4.0 vel=1.04 tarde=0.00 | Pugna with Decrepify on Jaime! Clinkz is barely standing!
+en 6 bien=0.98 dura=4.7/8.2 vel=1.04 tarde=0.00 | Spectre finishes Pugna! THEY WIN THE FIGHT! JAIME HOLDS IT TOGETHER!
+en 7 bien=0.98 dura=10.5/15.2 vel=1.04 tarde=0.00 | Look how it starts. Slardar blinks in, and Clinkz is the first one to fall. Wheel of Wonder hits two of them at once, and that changes the fight. Count the spells from Jaime, 7 in one fight.
+en 8 bien=1.00 dura=3.2/6.4 vel=1.04 tarde=0.00 | Notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=1.00 dura=2.4/2.8 vel=1.04 tarde=0.00 | ¡Jaime cuida a los suyos con Ringmaster!
+es 1 bien=0.89 dura=12.1/13.5 vel=1.04 tarde=0.00 | ¡Clinkz cae ante Slardar! ¡Escape Act a Slardar! ¡Lich no aguanta! ¡Abyssal a Pugna, no se puede mover! ¡Spectre usa la varita! ¡Earthshaker les cae encima con la blink! ¡A Pugna no le queda nada!
+es 2 bien=0.98 dura=3.2/3.4 vel=1.04 tarde=0.00 | ¡Slardar entra con la blink! ¡Pierden a Earthshaker!
+es 3 bien=0.89 dura=7.5/6.4 vel=1.16 tarde=0.00 | ¡MATA a Beastmaster! ¡Son 3 contra 2! ¡Cae Slardar, de los suyos! ¡Clinkz con SKELETON WALK!
+es 4 bien=0.98 dura=1.4/2.8 vel=1.04 tarde=0.07 | El que peligra ahora es Clinkz.
+es 5 bien=0.91 dura=4.7/4.0 vel=1.18 tarde=0.00 | ¡Decrepify a Jaime! ¡Jaime con WHEEL OF WONDER! ¡Agarra a dos!
+es 6 bien=0.99 dura=2.9/8.2 vel=1.04 tarde=0.08 | ¡Spectre remata a Pugna! ¡SE QUEDAN CON LA PELEA!
+es 7 bien=0.95 dura=10.9/14.4 vel=1.04 tarde=0.00 | Todo arranca con la blink de Slardar, y el que lo paga es Clinkz. ¿Vieron cómo Wheel of Wonder agarra a dos? Estaban demasiado juntos. Jaime tira 7 hechizos, y nunca deja de ayudar desde atrás.
+es 8 bien=0.95 dura=3.2/5.2 vel=1.04 tarde=0.00 | Se fijan que entran de a uno, y así se pierde una pelea.

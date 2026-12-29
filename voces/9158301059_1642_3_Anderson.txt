@@ -1,0 +1,12 @@
+en 0 bien=1.00 dura=8.0/6.9 vel=1.16 tarde=0.00 | Anderson has seen something with Templar Assassin! Anderson blinks in! PSIONIC TRAP from Anderson! Sniper doesn't make it!
+en 1 bien=1.00 dura=1.6/1.9 vel=1.04 tarde=0.09 | Down goes Spirit Breaker!
+en 2 bien=0.99 dura=5.7/5.8 vel=1.04 tarde=0.00 | He finds Phantom Assassin! That's two! There's Meld from Anderson! Brewmaster with Thunder Clap!
+en 3 bien=1.00 dura=4.5/5.5 vel=1.04 tarde=0.00 | He KILLS Brewmaster! THAT'S A TRIPLE KILL! Beautifully done, Anderson!
+en 4 bien=1.00 dura=8.4/9.6 vel=1.04 tarde=0.00 | It all begins with Tusk's blink, and Spirit Breaker pays for it. He knows who to hit, too. Brewmaster takes 1900 damage from him.
+en 5 bien=1.00 dura=3.6/6.4 vel=1.04 tarde=0.00 | Notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=0.98 dura=6.7/6.9 vel=1.04 tarde=0.00 | ¡Aquí vamos! ¡Anderson con Templar Assassin! ¡Anderson entra con la blink! ¡Ahí está PSIONIC TRAP de Anderson!
+es 1 bien=0.96 dura=1.5/1.9 vel=1.04 tarde=0.00 | ¡Liquida a Spirit Breaker!
+es 2 bien=0.97 dura=4.9/5.8 vel=1.04 tarde=0.00 | ¡Se lleva a Phantom Assassin! ¡Van dos! ¡Meld de Anderson! ¡Brewmaster con Thunder Clap!
+es 3 bien=1.00 dura=5.4/5.5 vel=1.04 tarde=0.00 | ¡Fuera Brewmaster! ¡TRES! ¡TRIPLE BAJA! ¡Anderson, por favor, qué es esto!
+es 4 bien=0.99 dura=10.1/11.2 vel=1.04 tarde=0.00 | Miren cómo empieza. Tusk entra con la blink, y Spirit Breaker es el primero en caer. Y sabe a quién pegarle. Brewmaster se lleva 1900 de daño suyo.
+es 5 bien=1.00 dura=3.2/3.2 vel=1.04 tarde=0.00 | Van cayendo uno por uno. Nunca pelearon juntos.

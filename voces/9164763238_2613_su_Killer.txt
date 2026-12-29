@@ -1,0 +1,21 @@
+en 0 bien=0.99 dura=5.3/4.5 vel=1.17 tarde=0.00 | Watch the support here, Killer on Skywrath Mage! Legion Commander blinks in!
+en 1 bien=0.93 dura=5.2/5.4 vel=1.04 tarde=0.08 | Down goes Pudge! Arcane Bolt onto Legion Commander! Legion Commander gets hexed!
+en 2 bien=1.00 dura=2.9/2.1 vel=1.24 tarde=0.00 | He finds Legion Commander! 5 left against 3!
+en 3 bien=0.99 dura=6.2/7.3 vel=1.04 tarde=0.34 | Batrider falls to Windranger! Clinkz with SKELETON WALK! Killer is down to 630 health! And Killer falls!
+en 4 bien=0.88 dura=2.9/3.7 vel=1.04 tarde=0.00 | A little pause here, 3 alive against 2.
+en 5 bien=0.96 dura=1.6/1.9 vel=1.04 tarde=0.00 | PROXIMITY MINES from Techies!
+en 6 bien=1.00 dura=1.8/2.8 vel=1.04 tarde=0.00 | It keeps going, they're not done!
+en 7 bien=0.96 dura=7.1/6.1 vel=1.16 tarde=0.00 | Clockwerk with Rocket Flare! Enchantress with Enchant on Clinkz! BKB from Clinkz! Clinkz with Burning Barrage!
+en 8 bien=1.00 dura=3.1/6.9 vel=1.04 tarde=0.08 | Techies kills Phantom Assassin! AND THE FIGHT IS WON!
+en 9 bien=0.90 dura=10.1/14.8 vel=1.04 tarde=0.00 | The key is right here, Shackleshot from Windranger, and then Pudge falls. Mystic Flare hits two of them at once, and that changes the fight. Killer casts 7 spells, and he never stops helping from the back.
+en 10 bien=0.81 dura=2.3/2.4 vel=1.04 tarde=0.00 | Four for two, a great trade.
+es 0 bien=1.00 dura=4.8/4.5 vel=1.07 tarde=0.00 | ¡Pelea grande! ¡Ahí está Killer con Skywrath Mage! ¡FLAMING LASSO a Windranger!
+es 1 bien=0.91 dura=4.9/5.4 vel=1.04 tarde=0.08 | ¡Se lleva a Pudge! ¡Ahí está Sticky Napalm de Batrider! ¡Strafe de Clinkz!
+es 2 bien=1.00 dura=2.9/2.1 vel=1.24 tarde=0.00 | ¡Fuera Legion Commander! ¡Ahora es 5 contra 3!
+es 3 bien=0.98 dura=7.2/7.3 vel=1.04 tarde=0.33 | ¡Windranger mata a Batrider! ¡Clinkz con SKELETON WALK! ¡A Killer le quedan 630 de vida! ¡Tumban a Killer!
+es 4 bien=1.00 dura=2.9/3.3 vel=1.04 tarde=0.00 | Todos toman aire. Son 3 contra 2.
+es 5 bien=0.96 dura=4.1/5.0 vel=1.04 tarde=0.00 | ¡Ahí está PROXIMITY MINES de Techies! ¡Su equipo tiene que terminarla!
+es 6 bien=0.94 dura=6.4/6.2 vel=1.04 tarde=0.00 | ¡Clockwerk con Rocket Flare! ¡Hex a Phantom Assassin! ¡BKB de Clinkz! ¡Clinkz con Burning Barrage!
+es 7 bien=0.89 dura=4.1/6.9 vel=1.04 tarde=0.00 | ¡Cae Phantom Assassin, se lo lleva Techies! ¡Y LA PELEA ES SUYA!
+es 8 bien=0.97 dura=12.4/14.0 vel=1.04 tarde=0.00 | La clave está aquí, Shackleshot de Windranger, y después cae Pudge. Cuenten los hechizos de Killer, 7 en una sola pelea. Mystic Flare les pega a dos a la vez, y eso cambia la pelea.
+es 9 bien=1.00 dura=3.4/5.2 vel=1.04 tarde=0.00 | Se fijan que entran de a uno, y así se pierde una pelea.
