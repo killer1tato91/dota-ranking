@@ -1,0 +1,8 @@
+en 0 bien=0.93 dura=7.2/6.8 vel=1.06 tarde=0.00 | Here we go! Anderson on Muerta! There's Dead Shot from Anderson! MACROPYRE from Jakiro! Blink from Pudge!
+en 1 bien=0.97 dura=6.2/7.5 vel=1.04 tarde=0.08 | Down goes Ancient Apparition! PIERCE THE VEIL! Anderson is in the ult! Pudge is chewing on Underlord!
+en 2 bien=1.00 dura=8.0/9.1 vel=1.04 tarde=0.00 | Down goes Underlord! That's two! What is he going to do? Rod of Atos, Spirit Breaker is rooted! There's Engorge from Bex and Bogg!
+en 3 bien=1.00 dura=4.6/6.0 vel=1.04 tarde=0.00 | He KILLS Spirit Breaker! TRIPLE KILL! Anderson, are you kidding me?!
+es 0 bien=0.99 dura=6.7/6.8 vel=1.04 tarde=0.00 | ¡Aquí vamos! ¡Anderson con Muerta! ¡Jakiro le mete Dual Breath a Ancient Apparition! ¡Jakiro con MACROPYRE!
+es 1 bien=0.93 dura=6.8/7.5 vel=1.04 tarde=0.00 | ¡Se lleva a Ancient Apparition! ¡Pudge tira el HOOK! ¡Wraith King entra con la blink! ¡Eldritch Grasp directo a Pudge!
+es 2 bien=0.96 dura=9.0/9.1 vel=1.04 tarde=0.00 | ¡Cae Underlord! ¡Van dos! ¡Y no ha terminado! ¡Rod of Atos, Spirit Breaker queda clavado! ¡Bex y Bogg con Engorge! ¡Están todos encima!
+es 3 bien=0.99 dura=4.6/6.0 vel=1.04 tarde=0.00 | ¡Se lleva a Spirit Breaker! ¡TRIPLE BAJA! ¡Anderson, por favor, qué es esto!
