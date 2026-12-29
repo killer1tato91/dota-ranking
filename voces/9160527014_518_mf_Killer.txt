@@ -1,0 +1,6 @@
+en 0 bien=0.99 dura=13.3/13.4 vel=1.04 tarde=0.00 | Here's Killer on Skywrath Mage, and he needs a quiet moment. There's Concussive Shot from Killer! Blink Strike, straight onto Oracle! His team picks up Rubick! 290 HP! He is hanging by a thread!
+en 1 bien=1.00 dura=4.9/4.1 vel=1.20 tarde=0.00 | OH NO! Queen of Pain KILLS HIM! Killer IS DEAD AGAIN!
+en 2 bien=1.00 dura=2.0/3.0 vel=1.04 tarde=0.08 | Just stay in the fountain, my friend!
+es 0 bien=0.97 dura=10.1/13.4 vel=1.04 tarde=0.00 | Ahí va Killer otra vez con Skywrath Mage. ¡Ahí está Blink de Queen of Pain! ¡Concussive Shot de Killer! ¡Su equipo se lleva a Rubick! ¡A Killer le quedan 290 de vida!
+es 1 bien=1.00 dura=4.5/4.1 vel=1.10 tarde=0.00 | ¡AY, NO! ¡Queen of Pain LO MATA! ¡Killer MUERE OTRA VEZ!
+es 2 bien=0.93 dura=1.5/3.0 vel=1.04 tarde=0.09 | ¡Quédate en la fuente, amigo mío!
