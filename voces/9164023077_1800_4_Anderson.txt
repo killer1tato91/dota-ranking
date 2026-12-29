@@ -1,0 +1,12 @@
+en 0 bien=0.92 dura=6.5/6.1 vel=1.07 tarde=0.00 | Watch Anderson here on Muerta! Omniknight with Repel! There's Shriek of Shuggoth from Bex and Bogg!
+en 1 bien=1.00 dura=1.1/1.9 vel=1.04 tarde=0.06 | Morphling is dead!
+en 2 bien=1.00 dura=1.8/2.0 vel=1.04 tarde=0.00 | Sniper is dead! That's two!
+en 3 bien=1.00 dura=6.5/8.3 vel=1.04 tarde=0.00 | He KILLS Axe! TRIPLE KILL! Dazzle is almost dead! Meat Shield from Pudge! Dead Shot from Anderson!
+en 4 bien=1.00 dura=3.8/3.0 vel=1.24 tarde=0.00 | Dazzle is dead! ULTRA KILL! ANDERSON IS UNBELIEVABLE!
+en 5 bien=1.00 dura=3.9/3.0 vel=1.24 tarde=0.14 | 5.6 thousand damage in one fight, that is ridiculous!
+es 0 bien=0.98 dura=5.1/6.1 vel=1.04 tarde=0.00 | ¡Miren a Anderson con Muerta! ¡Ahí está Repel de Omniknight! ¡Ahí está The Calling de Anderson!
+es 1 bien=0.84 dura=2.2/1.9 vel=1.19 tarde=0.00 | ¡Fuera Morphling! ¡Pudge con Rot!
+es 2 bien=0.84 dura=1.8/2.0 vel=1.04 tarde=0.07 | ¡MATA a Sniper! ¡Van dos!
+es 3 bien=0.92 dura=8.7/8.3 vel=1.05 tarde=0.00 | ¡Fuera Axe! ¡TRIPLE BAJA! ¡Ahí está Powershot de Windranger! ¡Dazzle está a un golpe! ¡Anderson con Dead Shot! ¡Pudge tira el HOOK!
+es 4 bien=0.97 dura=4.0/4.1 vel=1.04 tarde=0.06 | ¡Se lleva a Dazzle! ¡ULTRA KILL! ¡NO LO PUEDO CREER, ANDERSON!
+es 5 bien=1.00 dura=1.5/1.9 vel=1.04 tarde=0.00 | ¡No le puedes dar tanto espacio!
