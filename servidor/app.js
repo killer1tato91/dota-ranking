@@ -7,7 +7,7 @@ import {Evento} from "./evento.js";
 import {resume} from "./juego.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 25, NUEVO = ["Los avisos esperan a que pase la pelea y salen en la pantalla que no tiene el juego. Con una sola pantalla esperan a que salgas de Dota.", "Alerts wait until the fight is over and show on the screen without the game. With a single screen they wait until you leave Dota."];
+export const VERSION = 26, NUEVO = ["La app ya no graba ni transmite tu pantalla: gasta menos PC mientras juegas. Las partidas de tus amigos se ven en Dota 2.", "The app no longer records or streams your screen: it uses less of your PC while you play. Your friends' matches are watched in Dota 2."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
