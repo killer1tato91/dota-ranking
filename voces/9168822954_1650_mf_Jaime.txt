@@ -1,0 +1,6 @@
+en 0 bien=0.99 dura=10.5/12.0 vel=1.04 tarde=0.00 | Jaime is back out on the map with Kunkka. Where is he going? Rupture on Faceless Void, he cannot move or he dies! Pudge is chewing on Jaime! Arc Lightning onto Jaime!
+en 1 bien=0.94 dura=2.5/3.9 vel=1.04 tarde=0.00 | Lion GETS HIM! Jaime GOES DOWN AGAIN!
+en 2 bien=0.94 dura=3.4/4.6 vel=1.04 tarde=0.00 | That's 3 deaths in a row, somebody help this man!
+es 0 bien=0.97 dura=10.5/12.0 vel=1.04 tarde=0.00 | Aquí está Jaime con Kunkka, necesita un respiro. ¡Cuidado, cuidado! ¿Pero a dónde va? ¡Rupture a Faceless Void, si se mueve se muere! ¡Pudge se está comiendo a Jaime!
+es 1 bien=0.97 dura=2.4/3.9 vel=1.04 tarde=0.00 | ¡SE ACABÓ! ¡Lion LO TUMBA OTRA VEZ!
+es 2 bien=0.95 dura=2.9/4.6 vel=1.04 tarde=0.00 | ¡Van 3 muertes seguidas, que alguien ayude a este hombre!
