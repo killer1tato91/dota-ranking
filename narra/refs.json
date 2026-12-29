@@ -1,14 +1,18 @@
 {
  "en": {
-  "lo": "Here comes the Muerta! He's found the Bloodseeker! Down he goes!",
+  "lo": "He's walking slowly through the river, checking the map. All quiet, for now.",
   "hi": "He is NOT done! Underlord falls! That's a triple kill! They're trying to run but there's nowhere to go!",
   "top": "Can he get the last one? HE GETS IT! RAMPAGE! OH MY GOODNESS, IT'S A RAMPAGE!",
-  "c": "Oh, that is absolutely disgusting! You cannot give him that much space, he just deleted the entire team!"
+  "c": "Oh, that is absolutely disgusting! You cannot give him that much space, he just deleted the entire team!",
+  "gi": "He's taking his time, looking for the moment... oh, he found him! AND HE TAKES HIM DOWN!",
+  "cs": "Look, what happens here is really simple. He waits... he waits a little longer, and he goes in right when they have nothing left.",
+  "cg": "I thought he was dead, honestly... and look at what he does! Unbelievable!"
  },
  "es": {
-  "lo": "¡Ahí viene la Muerta, encontró al Bloodseeker! ¡Cae Bloodseeker!",
+  "lo": "Va caminando despacio por el río, mirando el mapa. Por ahora, todo tranquilo.",
   "hi": "¡Y no ha terminado, no ha terminado! ¡Cae Underlord! ¡Triple baja! ¡Quieren correr, pero no hay salida!",
   "top": "¿Se lleva al último? ¡SE LO LLEVA! ¡RAMPAGE! ¡NO LO PUEDO CREER, ES UN RAMPAGE!",
-  "c": "¡Ay, eso es una falta de respeto! ¡No le puedes dar tanto espacio, acaba de borrar al equipo entero!"
+  "c": "¡Ay, eso es una falta de respeto! ¡No le puedes dar tanto espacio, acaba de borrar al equipo entero!",
+  "gi": "Va con calma, buscando el momento... ¡oh, lo encontró! ¡Y SE LO LLEVA!"
  }
 }

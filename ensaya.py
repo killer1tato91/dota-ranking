@@ -42,5 +42,5 @@ RE={('es','C'):["¡Ohhh!","¡No, no, no!","¡Uf!","¡Wow!","¡Ay, ay, ay!","¡Qu
  ('es','A'):["Sí, sí.","Claro.","Ajá.","Mmm, es verdad.","Exacto.","Jaja, sí."],('en','A'):["Yeah, yeah.","Right.","Mhm.","That's true.","Exactly.","Haha, yeah."]}[l,q]
 p=B.create_voice_clone_prompt(ref_audio=R('c'),ref_text=REF['c']) if q=='C' else X['lo'][0]
 for j,t in enumerate(RE):
-    for s in (1,2,3): di(f'r{j}_{s}',p,t,s*100+j)
+    for s in (1,2): di(f'r{j}_{s}',p,t,s*100+j)
 print('FIN')
