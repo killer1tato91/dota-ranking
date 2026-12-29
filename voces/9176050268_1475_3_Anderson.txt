@@ -1,0 +1,12 @@
+en 0 bien=1.00 dura=8.5/7.3 vel=1.16 tarde=0.00 | Eyes on Anderson, he's got Lifestealer! Lion blinks in! Open Wounds, straight onto Drow Ranger! Manta from Drow Ranger!
+en 1 bien=0.97 dura=7.9/9.8 vel=1.04 tarde=0.08 | Drow Ranger is dead! There's CHAOTIC OFFERING from Warlock! It hits three of them! INFEST, straight onto Outworld Destroyer! Astral Imprisonment from Outworld Destroyer!
+en 2 bien=0.98 dura=9.2/10.0 vel=1.04 tarde=0.00 | Dark Seer goes down! Nyx Assassin with Spiked Carapace! They lose Lion! Vengeful Spirit with Magic Missile on Anderson! Nobody is letting go!
+en 3 bien=0.96 dura=3.1/5.4 vel=1.04 tarde=0.00 | Vengeful Spirit is off the map! THAT'S A TRIPLE KILL!
+en 4 bien=1.00 dura=12.7/16.4 vel=1.04 tarde=0.00 | Look how it starts. Outworld Destroyer blinks in, and Drow Ranger is the first one to fall. See how Infest catches two? They were standing too close together. He knows who to hit, too. Vengeful Spirit takes 1400 damage from him.
+en 5 bien=1.00 dura=3.0/4.0 vel=1.04 tarde=0.00 | It's a shame, because this game ended in a loss.
+es 0 bien=0.96 dura=7.9/7.3 vel=1.07 tarde=0.00 | ¡Este es Anderson, jugando Lifestealer! ¡Lion entra con la blink! ¡Anderson le mete Open Wounds a Drow Ranger!
+es 1 bien=0.76 dura=10.5/9.8 vel=1.07 tarde=0.08 | ¡Cae Drow Ranger! ¡SWAP! ¡Vengeful Spirit se cambia con Witch Doctor! ¡Witch Doctor no aguanta! ¡Anderson le mete INFEST a Outworld Destroyer! ¡Earth Spike de Lion! || OÍ: "Escai, Ranger, Suap, Venjifil, Spirit, Secambia, con el doctor, ¿cuál doctor no aguanta?" "Anderson, Lemaete, infestó al destrador, la Lión, la Lión."
+es 2 bien=0.96 dura=8.3/10.0 vel=1.04 tarde=0.16 | ¡Dark Seer no se escapa! ¡Open Wounds directo a Vengeful Spirit! ¡Pierden a Lion! ¡Ahí está VENDETTA de Nyx Assassin! ¡No deja de pegar!
+es 3 bien=0.94 dura=4.7/5.4 vel=1.04 tarde=0.00 | ¡Liquida a Vengeful Spirit! ¡TRES! ¡TRIPLE BAJA! ¡Qué jugada de Anderson!
+es 4 bien=0.99 dura=12.9/16.8 vel=1.04 tarde=0.00 | Todo arranca con la blink de Outworld Destroyer, y el que lo paga es Drow Ranger. Infest les pega a dos a la vez, y eso cambia la pelea. Y sabe a quién pegarle. Vengeful Spirit se lleva 1400 de daño suyo.
+es 5 bien=1.00 dura=2.9/3.6 vel=1.04 tarde=0.00 | Una gran pelea, y aun así perdieron la partida.

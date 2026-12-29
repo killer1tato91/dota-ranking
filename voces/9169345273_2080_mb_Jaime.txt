@@ -1,0 +1,13 @@
+en 0 bien=0.93 dura=8.3/7.0 vel=1.19 tarde=0.00 | Jaime is in trouble here on Ringmaster! Phantom Assassin jumps onto Jaime! They get Jaime! E.M.P. from Invoker!
+en 1 bien=0.92 dura=15.5/18.0 vel=1.04 tarde=0.08 | BUYBACK! Jaime buys back in! MANA VOID, straight onto Treant Protector! It hits two of them! They lose Invoker! Anti-Mage doesn't make it! Chaos Knight with Reality Rift on Phantom Assassin! Phantom Assassin is almost dead! Phantom Assassin goes down too!
+en 2 bien=0.96 dura=7.2/7.6 vel=1.04 tarde=0.00 | BKB from Phantom Assassin! There's Escape Act from Jaime! One of his own falls, it's Invoker! Blink from Anti-Mage!
+en 3 bien=0.96 dura=3.0/8.0 vel=1.04 tarde=0.00 | Phantom Assassin WAS WAITING FOR HIM! Jaime IS DEAD!
+en 4 bien=1.00 dura=12.2/14.8 vel=1.04 tarde=0.00 | Look at the moment he buys back. It's 4 against 3. Phantom Assassin catches him with Phantom Strike, and from there he can't get out. Phantom Assassin alone deals 1400 damage to him in a few seconds.
+en 5 bien=1.00 dura=2.8/4.8 vel=1.04 tarde=0.00 | The idea was fine, but he had to wait for his team.
+es 0 bien=1.00 dura=7.9/7.0 vel=1.14 tarde=0.00 | ¡Jaime está en problemas con Ringmaster! ¡Phantom Assassin salta sobre Jaime! ¡Agarran a Jaime! ¡Tornado de Invoker!
+es 1 bien=0.93 dura=14.0/15.5 vel=1.04 tarde=0.09 | ¡Jaime PAGA Y VUELVE A LA PELEA! ¡Anti-Mage le mete MANA VOID a Treant Protector! ¡Agarra a dos! ¡Cae Anti-Mage, de los suyos! ¡Reality Rift a Phantom Assassin! ¡A Phantom Assassin no le queda nada! ¡Phantom Assassin tampoco se salva!
+es 2 bien=1.00 dura=2.6/3.3 vel=1.04 tarde=0.00 | Jaime sigue entero, puede volver a entrar.
+es 3 bien=0.96 dura=7.2/7.6 vel=1.04 tarde=0.00 | ¡BKB de Phantom Assassin! ¡Escape Act de Jaime! ¡Les matan a Invoker! ¡Chaos Knight se muere, necesita ayuda!
+es 4 bien=0.92 dura=3.1/8.0 vel=1.04 tarde=0.00 | ¡SE ACABÓ! ¡Phantom Assassin LO TUMBA OTRA VEZ!
+es 5 bien=1.00 dura=11.2/14.0 vel=1.04 tarde=0.00 | Cuando gasta ese oro, su equipo tiene 4 vivos y el rival tiene 3. El que la empieza es Phantom Assassin, con Phantom Strike. Phantom Assassin solo le mete 1400 de daño en unos segundos.
+es 6 bien=1.00 dura=3.1/4.4 vel=1.04 tarde=0.00 | La idea era buena, pero tenía que esperar a su equipo.
