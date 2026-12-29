@@ -1,0 +1,7 @@
+en 0 bien=0.98 dura=7.1/7.0 vel=1.04 tarde=0.00 | Anderson is in on Anti-Mage! Anderson with Counterspell! STATIC STORM from Disruptor! It hits four of them!
+en 1 bien=0.99 dura=12.2/12.0 vel=1.04 tarde=0.00 | Disruptor is dead! MYSTIC FLARE from Skywrath Mage! Blink from Anderson! Skywrath Mage goes ghost form! BKB from Wraith King! REVERSE POLARITY from Magnus! Earthshaker pops BKB, they can't touch him!
+en 2 bien=1.00 dura=4.7/6.5 vel=1.04 tarde=0.00 | Shadow Shaman goes down, Wraith King goes down! TRIPLE KILL! What a play by Anderson!
+es 0 bien=0.97 dura=6.8/7.0 vel=1.04 tarde=0.00 | ¡Entra Anderson con Anti-Mage! ¡Ahí está Counterspell de Anderson! ¡STATIC STORM de Disruptor! ¡Agarra a cuatro!
+es 1 bien=0.97 dura=14.5/12.0 vel=1.21 tarde=0.00 | ¡Fuera Disruptor! ¡MYSTIC FLARE de Skywrath Mage! ¡Wraithfire Blast directo a Skywrath Mage! ¡BKB de Magnus! ¡BKB de Wraith King! ¡REVERSE POLARITY de Magnus! ¡BKB de Earthshaker! ¡Magnus se hace invisible!
+es 2 bien=0.91 dura=5.2/4.5 vel=1.16 tarde=0.07 | ¡Cae Shadow Shaman, cae Wraith King! ¡TRIPLE BAJA! ¡Qué jugada de Anderson!
+es 3 bien=1.00 dura=1.6/2.0 vel=1.04 tarde=0.15 | ¡No le puedes dar tanto espacio!
