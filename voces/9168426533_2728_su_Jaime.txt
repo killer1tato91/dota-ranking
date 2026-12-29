@@ -1,0 +1,18 @@
+en 0 bien=0.99 dura=4.8/6.1 vel=1.00 tarde=0.00 | Jaime is keeping his team together with Ringmaster... Void Spirit throws out ASTRAL STEP!
+en 1 bien=0.97 dura=5.2/5.7 vel=1.04 tarde=0.00 | Omniknight is dead, then MYSTIC FLARE from Skywrath Mage, now they lose Void Spirit!
+en 2 bien=0.97 dura=2.0/2.9 vel=1.00 tarde=0.00 | Jaime throws out Tame the Beasts.
+en 3 bien=0.99 dura=3.4/1.6 vel=1.24 tarde=0.00 | Dawnbreaker gets Skywrath Mage! It is 4 against 1 now!
+en 4 bien=0.99 dura=5.4/7.4 vel=1.04 tarde=1.36 | Bex and Bogg kills Wraith King! THEY WIN THE FIGHT! JAIME HOLDS IT TOGETHER!
+en 5 bien=0.97 dura=3.6/4.6 vel=1.00 tarde=0.00 | Let's see it again. Omniknight is the first one they lose.
+en 6 bien=0.96 dura=4.5/5.4 vel=1.00 tarde=0.21 | See, Jaime casts 5 spells, and he never stops helping from the back.
+en 7 bien=0.99 dura=3.6/5.8 vel=1.00 tarde=0.13 | Tame the Beasts hits two of them at once, and that changes the fight.
+en 8 bien=1.00 dura=4.2/6.3 vel=1.00 tarde=0.22 | Okay, look, they lose one and take three. That is how you win a game.
+es 0 bien=0.91 dura=5.7/5.2 vel=1.08 tarde=0.00 | Pelea grande. Ahí está Jaime con Ringmaster... ¡Void Spirit usa ASTRAL STEP!
+es 1 bien=0.94 dura=6.0/5.7 vel=1.07 tarde=0.00 | ¡Cae Omniknight, ahora MYSTIC FLARE de Skywrath Mage, y ahí mismo pierden a Void Spirit!
+es 2 bien=0.92 dura=4.1/4.6 vel=1.00 tarde=0.20 | Jaime usa Tame the Beasts, y enseguida Wraith King está a un golpe.
+es 3 bien=0.95 dura=5.2/1.6 vel=1.24 tarde=0.00 | ¡Cae Skywrath Mage, se lo lleva Dawnbreaker! ¡Quedan 4 contra 1!
+es 4 bien=0.95 dura=4.3/7.4 vel=1.04 tarde=2.78 | ¡Wraith King cae ante Bex y Bogg! ¡JAIME Y LOS SUYOS LA GANAN!
+es 5 bien=0.92 dura=4.4/5.0 vel=1.00 tarde=0.00 | Fíjense en el orden. Primero Omniknight, y ahí se les cae todo.
+es 6 bien=0.96 dura=5.0/5.8 vel=1.00 tarde=0.15 | ¿Y sabes qué? Jaime tira 5 hechizos, y nunca deja de ayudar desde atrás.
+es 7 bien=0.98 dura=4.7/4.6 vel=1.01 tarde=0.17 | ¿Vieron cómo Tame the Beasts agarra a dos? Estaban demasiado juntos.
+es 8 bien=1.00 dura=4.4/4.2 vel=1.06 tarde=0.27 | A ver, van cayendo uno por uno. Nunca pelearon juntos.
