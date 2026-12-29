@@ -1,0 +1,26 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  8.17it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.16it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.16it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9161931184_1042_3_Anderson 3 0 audio 6.7 en 23
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9161931184_1042_3_Anderson 3 1 audio 6.2 en 20
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9164763238_2613_su_Killer 0 0 audio 5.4 en 18
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9164763238_2613_su_Killer 0 1 audio 5.7 en 19
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9167007460_2066_su_Jaime 2 0 audio 2.6 en 10
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9167007460_2066_su_Jaime 2 1 audio 2.7 en 10
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9174082217_2083_mf_Anderson 2 0 audio 3.3 en 12
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9174082217_2083_mf_Anderson 2 1 audio 3.1 en 11
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9176050268_1475_3_Anderson 0 0 audio 5.8 en 19
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9176050268_1475_3_Anderson 0 1 audio 6.0 en 19
