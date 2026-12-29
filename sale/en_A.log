@@ -1,0 +1,78 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3469.23it/s]
+{"n": "ref_lo", "seg": 4.3, "f0": 360, "var": 4.3, "mitad": [371, 285], "vol": [-19.0, -19.1], "igual": 0.997, "bien": 0.99, "oi": "Here comes the Muerta! He's found the blood seeker! Down he goes!"}
+{"n": "ref_hi", "seg": 6.5, "f0": 304, "var": 5.1, "mitad": [330, 296], "vol": [-20.3, -20.2], "igual": 0.998, "bien": 1.0, "oi": "He is not done! Underlord falls! That's a triple kill! They're trying to run, but there's "}
+{"n": "ref_top", "seg": 6.1, "f0": 360, "var": 4.8, "mitad": [326, 380], "vol": [-21.2, -20.3], "igual": 0.997, "bien": 1.0, "oi": "Can he get the last one? He gets it! Rampage! Oh my goodness! It's a rampage!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma1", "seg": 5.5, "f0": 318, "var": 3.5, "mitad": [324, 313], "vol": [-21.1, -21.5], "igual": 0.991, "bien": 1.0, "oi": "So, both teams are just sizing each other up here. Nobody wants to go first, and I get it."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma2", "seg": 6.3, "f0": 294, "var": 4.1, "mitad": [283, 303], "vol": [-22.6, -21.7], "igual": 0.99, "bien": 1.0, "oi": "So, both teams are just sizing each other up here. Nobody wants to go first, and I get it."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma3", "seg": 5.1, "f0": 265, "var": 4.1, "mitad": [278, 254], "vol": [-24.6, -21.0], "igual": 0.985, "bien": 1.0, "oi": "He's walking slowly through the river, checking the map. All quiet for now."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma4", "seg": 5.1, "f0": 252, "var": 4.1, "mitad": [269, 224], "vol": [-21.5, -21.6], "igual": 0.988, "bien": 1.0, "oi": "He's walking slowly through the river, checking the map. All quiet for now."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma5", "seg": 5.5, "f0": 239, "var": 4.2, "mitad": [222, 272], "vol": [-23.7, -23.2], "igual": 0.989, "bien": 1.0, "oi": "So, both teams are just sizing each other up here. Nobody wants to go first, and I get it."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma6", "seg": 6.2, "f0": 259, "var": 4.8, "mitad": [281, 242], "vol": [-23.2, -22.4], "igual": 0.991, "bien": 1.0, "oi": "So both teams are just sizing each other up here. Nobody wants to go first and I get it."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma7", "seg": 5.6, "f0": 242, "var": 5.0, "mitad": [215, 304], "vol": [-25.6, -22.9], "igual": 0.986, "bien": 1.0, "oi": "He's walking slowly through the river, checking the map. All quiet for now!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "calma8", "seg": 4.3, "f0": 243, "var": 5.1, "mitad": [252, 227], "vol": [-23.3, -22.8], "igual": 0.987, "bien": 1.0, "oi": "He's walking slowly through the river, checking the map, all quiet for now."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro1", "seg": 7.4, "f0": 288, "var": 4.6, "mitad": [280, 300], "vol": [-23.0, -21.6], "igual": 0.99, "bien": 1.0, "oi": "Nothing yet. They're just looking at each other wait wait and he goes in he's got him he's"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro2", "seg": 6.6, "f0": 284, "var": 3.8, "mitad": [273, 292], "vol": [-23.5, -20.9], "igual": 0.99, "bien": 1.0, "oi": "Nothing yet. They're just looking at each other. Wait, wait, and he goes in. He's got him."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro3", "seg": 5.6, "f0": 239, "var": 4.5, "mitad": [229, 242], "vol": [-26.9, -21.9], "igual": 0.987, "bien": 1.0, "oi": "He's taking his time looking for the moment. Oh, he found him and he takes him down."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro4", "seg": 6.1, "f0": 247, "var": 5.1, "mitad": [239, 260], "vol": [-23.0, -23.1], "igual": 0.987, "bien": 1.0, "oi": "He's taking his time looking for the moment. Oh, he found him and he takes him down."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro5", "seg": 6.5, "f0": 282, "var": 4.6, "mitad": [266, 287], "vol": [-25.3, -22.0], "igual": 0.991, "bien": 1.0, "oi": "Nothing yet. They're just looking at each other. Wait, wait, and he goes in. He's got him."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro6", "seg": 6.7, "f0": 290, "var": 5.1, "mitad": [275, 307], "vol": [-23.6, -21.5], "igual": 0.989, "bien": 1.0, "oi": "Nothing yet. They're just looking at each other. Wait, wait, and he goes in. He's got him."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro7", "seg": 6.9, "f0": 284, "var": 5.3, "mitad": [304, 271], "vol": [-22.3, -21.4], "igual": 0.988, "bien": 1.0, "oi": "He's taking his time looking for the moment. Oh, he found him and he takes him down."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "giro8", "seg": 6.2, "f0": 298, "var": 6.3, "mitad": [316, 275], "vol": [-23.1, -23.1], "igual": 0.989, "bien": 1.0, "oi": "He's taking his time, looking for the moment. Oh, he found him, and he takes him down."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r0_1", "seg": 1.2, "f0": 396, "var": 4.3, "mitad": [377, 407], "vol": [-20.7, -20.8], "igual": 0.967, "bien": 1.0, "oi": "Yeah, yeah!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r0_2", "seg": 0.8, "f0": 380, "var": 6.4, "mitad": [374, 394], "vol": [-22.1, -21.3], "igual": 0.951, "bien": 1.0, "oi": "Yeah, yeah!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r0_3", "seg": 1.2, "f0": 210, "var": 4.9, "mitad": [163, 230], "vol": [-26.5, -23.2], "igual": 0.96, "bien": 1.0, "oi": "Yeah, yeah!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r1_1", "seg": 0.5, "f0": 310, "var": 4.6, "mitad": [271, 337], "vol": [-20.2, -33.1], "igual": 0.966, "bien": 1.0, "oi": "Right?"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r1_2", "seg": 0.5, "f0": 324, "var": 4.0, "mitad": [268, 387], "vol": [-18.8, -25.1], "igual": 0.967, "bien": 1.0, "oi": "Right?"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r1_3", "seg": 0.5, "f0": 288, "var": 4.6, "mitad": [251, 389], "vol": [-19.3, -32.0], "igual": 0.967, "bien": 1.0, "oi": "Right?"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r2_1", "seg": 0.8, "f0": 247, "var": 4.8, "mitad": [206, 342], "vol": [-24.8, -26.8], "igual": 0.92, "bien": 0.75, "oi": "Mm-hmm"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r2_2", "seg": 0.7, "f0": 407, "var": 2.0, "mitad": [398, 418], "vol": [-22.1, -20.3], "igual": 0.947, "bien": 0.75, "oi": "Mm-hmm."}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r2_3", "seg": 0.8, "f0": 191, "var": 3.0, "mitad": [191, 205], "vol": [-30.0, -31.6], "igual": 0.922, "bien": 0.75, "oi": "Mm-hmm"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r3_1", "seg": 0.9, "f0": 222, "var": 6.5, "mitad": [204, 296], "vol": [-25.2, -20.8], "igual": 0.968, "bien": 1.0, "oi": "That's true!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r3_2", "seg": 0.9, "f0": 295, "var": 6.1, "mitad": [254, 353], "vol": [-22.2, -21.9], "igual": 0.97, "bien": 1.0, "oi": "That's true!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r3_3", "seg": 0.9, "f0": 325, "var": 4.8, "mitad": [217, 366], "vol": [-23.6, -19.8], "igual": 0.976, "bien": 1.0, "oi": "That's true!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r4_1", "seg": 0.8, "f0": 198, "var": 6.5, "mitad": [196, 186], "vol": [-21.6, -25.4], "igual": 0.976, "bien": 1.0, "oi": "Exactly!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r4_2", "seg": 0.9, "f0": 328, "var": 4.6, "mitad": [358, 285], "vol": [-19.3, -24.0], "igual": 0.974, "bien": 1.0, "oi": "Exactly!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r4_3", "seg": 0.9, "f0": 271, "var": 7.0, "mitad": [337, 229], "vol": [-20.1, -23.9], "igual": 0.975, "bien": 1.0, "oi": "Exactly!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r5_1", "seg": 1.7, "f0": 310, "var": 3.9, "mitad": [278, 342], "vol": [-20.0, -21.9], "igual": 0.962, "bien": 0.95, "oi": "Ha ha! Yeah!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r5_2", "seg": 1.4, "f0": 349, "var": 3.5, "mitad": [334, 371], "vol": [-17.5, -19.9], "igual": 0.964, "bien": 1.0, "oi": "Haha, yeah!"}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "r5_3", "seg": 1.4, "f0": 331, "var": 2.7, "mitad": [316, 353], "vol": [-18.3, -21.4], "igual": 0.966, "bien": 0.95, "oi": "Ha ha! Yeah!"}
+FIN
