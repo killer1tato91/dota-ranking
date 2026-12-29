@@ -1,0 +1,12 @@
+en 0 bien=1.00 dura=2.3/4.1 vel=1.04 tarde=0.00 | Anderson is back out on the map with Puck.
+en 1 bien=1.00 dura=4.2/5.8 vel=1.04 tarde=0.00 | They know where he is! DREAM COIL from Anderson! It hits three of them!
+en 2 bien=1.00 dura=1.5/1.9 vel=1.04 tarde=0.00 | Wraith King blinks in!
+en 3 bien=0.97 dura=2.9/8.1 vel=1.04 tarde=0.00 | AND HE'S GONE! Void Spirit TAKES HIM DOWN AGAIN!
+en 4 bien=0.98 dura=9.0/12.0 vel=1.04 tarde=0.00 | See where he is. He has just come back, and Void Spirit is already on him. In a moment he has 2 of them on top, and takes 1400 damage.
+en 5 bien=0.97 dura=3.6/7.2 vel=1.04 tarde=0.00 | This is when you look at the map first. If you don't see them, they're coming for you.
+es 0 bien=0.96 dura=2.9/3.7 vel=1.04 tarde=0.00 | Aquí está Anderson con Puck, necesita un respiro.
+es 1 bien=1.00 dura=1.4/2.4 vel=1.04 tarde=0.00 | ¡No me gusta nada esto!
+es 2 bien=1.00 dura=5.1/5.7 vel=1.04 tarde=0.00 | ¡Ahí está DREAM COIL de Anderson! ¡Agarra a tres! ¡Wraith King entra con la blink!
+es 3 bien=0.94 dura=3.2/8.1 vel=1.04 tarde=0.00 | ¡Anderson CAE ANTE Void Spirit! ¡OTRA VEZ NO!
+es 4 bien=0.98 dura=8.8/9.6 vel=1.04 tarde=0.00 | Vamos a verla otra vez. Se mete directo donde está Void Spirit. En un momento tiene a 2 encima, y recibe 1400 de daño.
+es 5 bien=1.00 dura=3.3/4.4 vel=1.04 tarde=0.00 | Después de morir así, se espera al equipo antes de salir.

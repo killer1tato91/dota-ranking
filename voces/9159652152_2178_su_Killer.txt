@@ -1,0 +1,17 @@
+en 0 bien=0.98 dura=7.3/6.8 vel=1.08 tarde=0.00 | Here comes the fight, Killer on Skywrath Mage! Undying with FLESH GOLEM! PROXIMITY MINES from Techies!
+en 1 bien=0.99 dura=7.7/7.7 vel=1.04 tarde=0.09 | Undying and Windranger, both dead! Crimson Guard is up! Void onto Techies! They lose Techies! Axe is silenced!
+en 2 bien=0.99 dura=5.4/6.4 vel=1.04 tarde=0.00 | Windranger falls, and Clinkz right after! Guardian Greaves from Killer! There's Concussive Shot from Killer!
+en 3 bien=1.00 dura=2.3/2.8 vel=1.04 tarde=0.00 | Shrapnel from Sniper! It's getting messy!
+en 4 bien=0.99 dura=8.9/9.3 vel=1.04 tarde=0.00 | Mask of Madness on Sniper! Rod of Atos, Night Stalker is rooted! Soul Rip onto Axe! MYSTIC FLARE from Killer! Killer with Concussive Shot!
+en 5 bien=1.00 dura=3.2/8.2 vel=1.04 tarde=0.00 | Night Stalker is off the map! KILLER AND HIS TEAM WIN IT!
+en 6 bien=0.98 dura=11.2/15.2 vel=1.04 tarde=0.00 | Look how it starts. Axe blinks in, and Undying is the first one to fall. The kills go to others, but Killer makes 2 saves here. Killer casts 9 spells, and he never stops helping from the back.
+en 7 bien=1.00 dura=2.5/4.0 vel=1.04 tarde=0.00 | They fall one by one. They never fought him together.
+es 0 bien=0.92 dura=7.2/6.8 vel=1.06 tarde=0.00 | ¡Entran, y Killer va detrás con Skywrath Mage! ¡Undying con FLESH GOLEM! ¡Ahí está PROXIMITY MINES de Techies!
+es 1 bien=0.90 dura=7.5/7.7 vel=1.04 tarde=0.09 | ¡Cae Undying, cae Windranger! ¡Force Staff de Killer! ¡Crimson Guard activada! ¡Killer usa la varita! ¡Pierden a Techies!
+es 2 bien=0.89 dura=3.7/4.1 vel=1.04 tarde=0.00 | ¡Cae Windranger, y enseguida Clinkz! ¡Guardian Greaves de Killer!
+es 3 bien=0.94 dura=1.4/1.9 vel=1.04 tarde=0.00 | ¡Concussive Shot de Killer!
+es 4 bien=0.95 dura=1.8/2.4 vel=1.04 tarde=0.00 | ¡Ahí está Shrapnel de Sniper!
+es 5 bien=0.93 dura=8.0/9.3 vel=1.04 tarde=0.00 | ¡Sniper prende la Mask of Madness! ¡Rod of Atos, Night Stalker queda clavado! ¡Soul Rip directo a Axe! ¡MYSTIC FLARE de Killer!
+es 6 bien=0.98 dura=3.7/8.2 vel=1.04 tarde=0.00 | ¡Night Stalker no se escapa! ¡KILLER Y LOS SUYOS LA GANAN!
+es 7 bien=0.97 dura=10.3/13.2 vel=1.04 tarde=0.00 | Todo arranca con la blink de Axe, y el que lo paga es Undying. Con esa ayuda, Sniper mete 9100 de daño. Las bajas son de otros, pero Killer hace 2 salvadas aquí.
+es 8 bien=1.00 dura=3.5/4.4 vel=1.04 tarde=0.00 | Pierden dos y se llevan cinco. Así se ganan las partidas.
