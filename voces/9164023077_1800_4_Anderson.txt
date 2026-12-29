@@ -1,0 +1,14 @@
+en 0 bien=0.97 dura=5.4/5.8 vel=1.04 tarde=0.00 | Eyes on Anderson, he's got Muerta! Repel from Omniknight! Anderson with The Calling!
+en 1 bien=1.00 dura=1.4/1.9 vel=1.04 tarde=0.00 | Morphling can't get away!
+en 2 bien=1.00 dura=2.2/2.0 vel=1.09 tarde=0.00 | Sniper is dead! Double kill!
+en 3 bien=0.99 dura=8.9/8.3 vel=1.08 tarde=0.08 | Axe goes down! THREE! TRIPLE KILL! Dazzle with Shallow Grave! Dazzle is almost dead! Dead Shot from Anderson! Pudge throws the HOOK!
+en 4 bien=1.00 dura=3.8/6.1 vel=1.04 tarde=0.17 | Dazzle is off the map! ULTRA KILL! FOUR OF THEM! ANDERSON!
+en 5 bien=0.98 dura=11.2/15.6 vel=1.04 tarde=0.00 | Look how it starts. Pudge blinks in, and Morphling is the first one to fall. That BKB is the difference. With it on, he takes three. See how Pierce the Veil catches three? They were standing too close together.
+en 6 bien=0.91 dura=3.5/4.4 vel=1.04 tarde=0.00 | In the end, 64 percent of his team's damage is his.
+es 0 bien=0.98 dura=5.4/6.1 vel=1.04 tarde=0.00 | ¡Este es Anderson, jugando Muerta! ¡Ahí está Repel de Omniknight! ¡Anderson con The Calling!
+es 1 bien=0.79 dura=1.0/1.5 vel=1.04 tarde=0.00 | ¡MATA a Morphling! || OÍ: Matamorfling
+es 2 bien=0.89 dura=1.9/1.9 vel=1.04 tarde=0.00 | ¡Cae Sniper! ¡Doble baja!
+es 3 bien=0.99 dura=6.3/8.3 vel=1.04 tarde=0.00 | ¡Axe no se escapa! ¡SE LLEVA LA TRIPLE BAJA! ¡A Dazzle no le queda nada! ¡Ahí está Dead Shot de Anderson!
+es 4 bien=0.87 dura=3.8/6.1 vel=1.04 tarde=0.00 | ¡Liquida a Dazzle! ¡CUATRO! ¡ULTRA KILL! ¡ANDERSON ES INCREÍBLE!
+es 5 bien=0.94 dura=11.1/16.4 vel=1.04 tarde=0.00 | Todo arranca con la blink de Pudge, y el que lo paga es Morphling. Esa BKB es la diferencia. Con ella puesta se lleva a tres. Pierce the Veil les pega a tres a la vez, y eso cambia la pelea.
+es 6 bien=0.89 dura=4.0/5.2 vel=1.04 tarde=0.00 | Al final, el 64 por ciento del daño de su equipo es suyo.

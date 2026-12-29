@@ -1,0 +1,17 @@
+en 0 bien=0.94 dura=3.0/3.7 vel=1.04 tarde=0.00 | They're going in, Jaime right behind on Tusk!
+en 1 bien=0.90 dura=1.6/1.5 vel=1.05 tarde=0.00 | Blink from Brewmaster!
+en 2 bien=0.99 dura=7.1/7.6 vel=1.04 tarde=0.02 | Templar Assassin kills Spirit Breaker! MYSTIC FLARE from Skywrath Mage! It hits two of them! WALRUS PUNCH! from Jaime!
+en 3 bien=0.98 dura=10.2/9.5 vel=1.07 tarde=0.00 | Templar Assassin gets Magnus! Templar Assassin pops the wand! PSIONIC TRAP from Templar Assassin! Bex and Bogg with THE HOWLING MASS! Sniper with Shrapnel!
+en 4 bien=1.00 dura=2.8/3.2 vel=1.04 tarde=0.08 | Phantom Assassin goes down, Brewmaster goes down!
+en 5 bien=0.99 dura=5.0/7.3 vel=1.04 tarde=0.00 | Templar Assassin finishes Skywrath Mage! THEY WIPE THEM OUT! THE WHOLE TEAM IS DEAD!
+en 6 bien=0.99 dura=10.0/12.4 vel=1.04 tarde=0.00 | Watch the order here. First Spirit Breaker, and then it falls apart. With that cover, Templar Assassin deals 2500 damage. See how Snowball catches two? They were standing too close together.
+en 7 bien=1.00 dura=3.6/3.6 vel=1.04 tarde=0.00 | And they lose nobody. That is a perfect fight.
+es 0 bien=0.98 dura=2.0/2.9 vel=1.04 tarde=0.00 | ¡Jaime cuida a los suyos con Tusk!
+es 1 bien=1.00 dura=2.2/1.9 vel=1.17 tarde=0.00 | Todavía nada. Todos esperan.
+es 2 bien=0.92 dura=1.4/1.4 vel=1.04 tarde=0.00 | ¡Blink de Brewmaster!
+es 3 bien=0.95 dura=8.2/7.6 vel=1.08 tarde=0.01 | ¡Cae Spirit Breaker, se lo lleva Templar Assassin! ¡MYSTIC FLARE de Skywrath Mage! ¡Agarra a dos! ¡Templar Assassin con Refraction!
+es 4 bien=0.92 dura=8.8/9.5 vel=1.04 tarde=0.09 | ¡Magnus cae ante Templar Assassin! ¡Templar Assassin usa la varita! ¡Bex y Bogg con THE HOWLING MASS! ¡A Jaime le quedan 280 de vida!
+es 5 bien=1.00 dura=2.7/3.2 vel=1.04 tarde=0.00 | ¡Phantom Assassin y Brewmaster, los dos fuera!
+es 6 bien=0.98 dura=4.2/7.3 vel=1.04 tarde=0.00 | ¡Templar Assassin remata a Skywrath Mage! ¡BORRARON AL EQUIPO ENTERO!
+es 7 bien=0.99 dura=10.2/14.0 vel=1.04 tarde=0.00 | Vamos a verla otra vez. El primero que pierden es Spirit Breaker. Con 100 de vida casi todos se van. Él no. Snowball les pega a dos a la vez, y eso cambia la pelea.
+es 8 bien=1.00 dura=3.4/5.2 vel=1.04 tarde=0.00 | Se fijan que entran de a uno, y así se pierde una pelea.

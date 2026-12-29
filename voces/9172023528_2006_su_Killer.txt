@@ -1,0 +1,14 @@
+en 0 bien=0.94 dura=4.6/5.0 vel=1.04 tarde=0.00 | Watch the support here, Killer on Skywrath Mage! Mirana with Leap!
+en 1 bien=1.00 dura=1.4/1.5 vel=1.04 tarde=0.00 | Shiva's from Timbersaw!
+en 2 bien=1.00 dura=4.0/3.5 vel=1.12 tarde=0.00 | Crystal Maiden falls to Timbersaw! Arcane Bolt, straight onto Sven!
+en 3 bien=0.94 dura=9.0/9.0 vel=1.04 tarde=0.08 | He KILLS Sven! 5 left against 3! Chaos Meteor from Invoker! ASTRAL STEP from Void Spirit! Force Staff from Killer! CHAKRAM from Timbersaw!
+en 4 bien=1.00 dura=4.1/7.9 vel=1.04 tarde=0.00 | Void Spirit kills Faceless Void! THAT'S THE FIGHT, THEY TAKE IT!
+en 5 bien=1.00 dura=9.4/13.2 vel=1.04 tarde=0.00 | It all begins with Bex and Bogg's blink, and Crystal Maiden pays for it. With that cover, Timbersaw deals 4200 damage. The kills go to others, but Killer makes the save they needed.
+en 6 bien=0.79 dura=1.6/2.4 vel=1.04 tarde=0.00 | Three for one, a great trade. || OÍ: 3 for 1, a great trade.
+es 0 bien=0.90 dura=4.9/5.0 vel=1.04 tarde=0.00 | ¡Pelea grande! ¡Ahí está Killer con Skywrath Mage! ¡Mirana con Leap!
+es 1 bien=1.00 dura=1.3/1.5 vel=1.04 tarde=0.00 | ¡Shiva de Timbersaw!
+es 2 bien=0.88 dura=3.4/3.5 vel=1.04 tarde=0.00 | ¡Timbersaw mata a Crystal Maiden! ¡Ancient Seal directo a Sven!
+es 3 bien=0.98 dura=9.2/9.0 vel=1.04 tarde=0.00 | ¡Encuentra a Sven! ¡Ahora es 5 contra 3! ¡Killer con Concussive Shot! ¡Ahí está ASTRAL STEP de Void Spirit! ¡Ahí está CHAKRAM de Timbersaw!
+es 4 bien=0.97 dura=4.4/7.9 vel=1.04 tarde=0.00 | ¡Cae Faceless Void, se lo lleva Void Spirit! ¡Y LA PELEA ES SUYA!
+es 5 bien=0.95 dura=13.9/16.0 vel=1.04 tarde=0.00 | Miren cómo empieza. Bex y Bogg entra con la blink, y Crystal Maiden es el primero en caer. Con esa ayuda, Timbersaw mete 4200 de daño. Killer no está ahí para matar, está para salvar, y mantiene vivo a uno.
+es 6 bien=1.00 dura=3.3/4.4 vel=1.04 tarde=0.00 | Pierden uno y se llevan tres. Así se ganan las partidas.
