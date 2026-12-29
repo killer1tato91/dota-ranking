@@ -1,0 +1,21 @@
+en 0 bien=1.00 dura=4.6/3.0 vel=1.24 tarde=0.00 | HE BUYS BACK! Anderson is in again! He runs straight back in!
+en 1 bien=1.00 dura=4.0/4.8 vel=1.00 tarde=0.94 | Anderson uses Illusory Orb, and there's Phase Shift from Anderson.
+en 2 bien=1.00 dura=2.6/3.7 vel=1.00 tarde=0.00 | Anderson has plenty of health for another round.
+en 3 bien=1.00 dura=7.7/9.6 vel=1.04 tarde=0.00 | Spirit Breaker is charging Anderson, and then Pudge is chewing on Anderson, then one more hit and Anderson is dead, 600 health!
+en 4 bien=1.00 dura=2.2/2.6 vel=1.04 tarde=0.00 | Anderson is down to 420 health!
+en 5 bien=0.99 dura=6.1/6.5 vel=1.00 tarde=0.00 | Anderson uses Ethereal Jaunt... Spirit Breaker hits Techies with NETHER STRIKE, and Anderson blinks in!
+en 6 bien=1.00 dura=3.0/7.8 vel=1.04 tarde=0.00 | Faceless Void GETS HIM! Anderson GOES DOWN AGAIN!
+en 7 bien=0.97 dura=4.5/6.2 vel=1.00 tarde=0.00 | When he spends that gold, his team has 1 alive and the enemy has 5.
+en 8 bien=1.00 dura=3.1/4.2 vel=1.00 tarde=0.24 | See, the one who starts it is Sniper, with Assassinate.
+en 9 bien=0.95 dura=3.8/5.0 vel=1.00 tarde=0.25 | 3 enemies hit him at the same time, 1200 damage in seconds.
+en 10 bien=1.00 dura=5.1/5.8 vel=1.00 tarde=0.28 | Okay, look, he lasts 39 seconds, and he can't buy back a second time.
+es 0 bien=1.00 dura=4.3/3.0 vel=1.24 tarde=0.00 | ¡Anderson PAGA Y VUELVE A LA PELEA, y enseguida ese oro tiene que rendir!
+es 1 bien=1.00 dura=5.8/5.7 vel=1.03 tarde=0.65 | Anderson responde con Illusory Orb, y Spirit Breaker activa la Blade Mail.
+es 2 bien=1.00 dura=2.8/3.7 vel=1.00 tarde=0.39 | Anderson tiene vida de sobra para otra vuelta.
+es 3 bien=0.97 dura=8.3/9.1 vel=1.04 tarde=0.00 | ¡Spirit Breaker carga contra Anderson, ahora Pudge se está comiendo a Anderson, y ahí mismo solo 600 de vida para Anderson!
+es 4 bien=0.94 dura=8.9/10.0 vel=1.04 tarde=0.00 | ¡420 de vida! ¡Está pendiendo de un hilo! ¡Spirit Breaker le mete NETHER STRIKE a Techies, y ahí está DREAM COIL de Anderson!
+es 5 bien=0.89 dura=4.2/7.8 vel=1.04 tarde=0.00 | ¡Faceless Void LO ESTABA ESPERANDO! ¡MUERTO Anderson!
+es 6 bien=1.00 dura=3.6/5.0 vel=1.00 tarde=0.00 | Miren el momento en que compra la vida. Son 1 contra 5.
+es 7 bien=0.96 dura=4.7/5.8 vel=1.00 tarde=0.17 | ¿Y sabes qué? Sniper lo agarra con Assassinate, y de ahí ya no sale.
+es 8 bien=1.00 dura=3.9/5.0 vel=1.00 tarde=0.11 | En un momento tiene a 3 encima, y recibe 1200 de daño.
+es 9 bien=1.00 dura=4.5/5.0 vel=1.00 tarde=0.17 | A ver, 39 segundos después está muerto otra vez, y sin buyback.
