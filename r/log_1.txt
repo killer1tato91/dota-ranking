@@ -1,0 +1,31 @@
+[0;93m2026-12-29 05:57:49.685433467 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  9.73it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.12s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.12s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9161651683_2093_mb_Killer 1 0 audio 6.6 en 23
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9161651683_2093_mb_Killer 1 1 audio 6.3 en 21
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9161931184_1854_5_Anderson 2 0 audio 2.7 en 10
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9161931184_1854_5_Anderson 2 1 audio 2.7 en 10
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9164763238_2613_su_Killer 3 0 audio 19.2 en 62
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9164763238_2613_su_Killer 3 1 audio 18.9 en 61
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9168748030_1714_4_Anderson 1 0 audio 13.4 en 45
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9168748030_1714_4_Anderson 1 1 audio 13.8 en 45
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9174082217_815_3_Killer 2 0 audio 8.4 en 29
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9174082217_815_3_Killer 2 1 audio 8.8 en 30
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9176050268_1475_3_Anderson 3 0 audio 4.9 en 18
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+9176050268_1475_3_Anderson 3 1 audio 5.2 en 19
