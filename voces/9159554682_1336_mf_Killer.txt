@@ -1,0 +1,10 @@
+en 0 bien=1.00 dura=2.3/3.7 vel=1.04 tarde=0.00 | Let's follow Killer on Venomancer for a bit.
+en 1 bien=0.98 dura=8.8/7.9 vel=1.12 tarde=0.00 | Killer with NOXIOUS PLAGUE on Legion Commander! Pudge is chewing on Legion Commander! Windranger with Powershot! DUEL! Legion Commander against Killer!
+en 2 bien=1.00 dura=3.3/7.7 vel=1.04 tarde=0.09 | Legion Commander GETS HIM! Killer GOES DOWN AGAIN!
+en 3 bien=0.97 dura=13.7/15.2 vel=1.04 tarde=0.00 | See where he is. He has just come back, and Legion Commander is already on him. 2 enemies hit him at the same time, 1200 damage in seconds. The one who starts it is Legion Commander, with Duel.
+en 4 bien=1.00 dura=3.7/7.2 vel=1.04 tarde=0.00 | This is when you look at the map first. If you don't see them, they're coming for you.
+es 0 bien=1.00 dura=3.3/3.7 vel=1.04 tarde=0.00 | Aquí está Killer con Venomancer, necesita un respiro.
+es 1 bien=0.98 dura=6.5/7.8 vel=1.04 tarde=0.00 | ¡NOXIOUS PLAGUE a Legion Commander! ¡Pudge se está comiendo a Legion Commander! ¡Windranger le mete Shackleshot a Pudge!
+es 2 bien=0.88 dura=4.1/7.7 vel=1.04 tarde=0.00 | ¡AY, NO! ¡Legion Commander LO MATA! ¡Killer MUERE OTRA VEZ!
+es 3 bien=0.98 dura=10.3/14.0 vel=1.04 tarde=0.00 | Vamos a verla otra vez. Se mete directo donde está Legion Commander. Le pegan 2 al mismo tiempo, 1200 de daño en segundos. Legion Commander lo agarra con Duel, y de ahí ya no sale.
+es 4 bien=0.98 dura=3.3/4.4 vel=1.04 tarde=0.00 | Después de morir así, se espera al equipo antes de salir.

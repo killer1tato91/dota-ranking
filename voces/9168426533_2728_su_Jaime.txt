@@ -1,0 +1,12 @@
+en 0 bien=1.00 dura=7.2/7.3 vel=1.04 tarde=0.00 | Here comes the fight, Jaime on Ringmaster! There's ASTRAL STEP from Void Spirit! Jaime with Impalement Arts!
+en 1 bien=0.97 dura=10.1/10.3 vel=1.04 tarde=0.00 | Omniknight can't get away! MYSTIC FLARE from Skywrath Mage! They lose Void Spirit! Skywrath Mage is barely standing! Jaime with Tame the Beasts! Wraithfire Blast onto Dawnbreaker!
+en 2 bien=0.99 dura=3.9/1.6 vel=1.24 tarde=0.00 | Dawnbreaker finishes Skywrath Mage! It is 4 against 1 now!
+en 3 bien=0.98 dura=3.0/7.4 vel=1.04 tarde=1.61 | Wraith King falls to Bex and Bogg! AND THE FIGHT IS WON!
+en 4 bien=0.97 dura=9.2/13.6 vel=1.04 tarde=0.00 | Let's see it again. Omniknight is the first one they lose. Tame the Beasts hits two of them at once, and that changes the fight. Count the spells from Jaime, 5 in one fight.
+en 5 bien=1.00 dura=3.0/6.4 vel=1.04 tarde=0.00 | Notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=0.99 dura=6.8/7.2 vel=1.04 tarde=0.00 | ¡Entran, y Jaime va detrás con Ringmaster! ¡ASTRAL STEP de Void Spirit! ¡Jaime con Impalement Arts!
+es 1 bien=0.92 dura=9.1/10.2 vel=1.04 tarde=0.00 | ¡MATA a Omniknight! ¡MYSTIC FLARE de Skywrath Mage! ¡Pierden a Void Spirit! ¡Ahí está Impalement Arts de Jaime! ¡Jaime con Tame the Beasts!
+es 2 bien=1.00 dura=3.6/1.6 vel=1.24 tarde=0.00 | ¡Dawnbreaker remata a Skywrath Mage! ¡Quedan 4 contra 1!
+es 3 bien=0.88 dura=4.8/7.4 vel=1.04 tarde=1.36 | ¡Bex y Bogg mata a Wraith King! ¡GANAN LA PELEA! ¡JAIME LO SOSTUVO TODO!
+es 4 bien=0.97 dura=12.7/15.2 vel=1.04 tarde=0.00 | Fíjense en el orden. Primero Omniknight, y ahí se les cae todo. Jaime tira 5 hechizos, y nunca deja de ayudar desde atrás. Tame the Beasts les pega a dos a la vez, y eso cambia la pelea.
+es 5 bien=0.98 dura=3.5/4.4 vel=1.04 tarde=0.00 | Pierden uno y se llevan tres. Así se ganan las partidas.
