@@ -1,0 +1,34 @@
+en 0 bien=0.98 dura=4.0/5.2 vel=1.00 tarde=0.00 | Anderson has seen something with Meepo, then there's Earthbind from Anderson.
+en 1 bien=1.00 dura=1.8/1.4 vel=1.14 tarde=0.00 | Undying throws out Decay.
+en 2 bien=1.00 dura=0.9/1.5 vel=1.04 tarde=0.24 | He KILLS Pudge!
+en 3 bien=0.98 dura=5.1/7.1 vel=1.00 tarde=0.00 | Dazzle pops the wand, and then Anderson uses Earthbind, while Lycan gets Soul Rip from Undying.
+en 4 bien=1.00 dura=2.2/3.3 vel=1.00 tarde=0.00 | Dazzle goes for Anderson with Poison Touch.
+en 5 bien=1.00 dura=2.2/1.9 vel=1.15 tarde=0.00 | Down goes Void Spirit!
+en 6 bien=0.96 dura=3.7/4.4 vel=1.00 tarde=0.20 | Undying uses Soul Rip on Lycan... Ursa drops as well!
+en 7 bien=0.93 dura=1.6/1.9 vel=1.04 tarde=0.00 | Vengeful Spirit goes down!
+en 8 GRITO T en 26.85 dura 2.3
+en 9 bien=0.95 dura=1.6/2.5 vel=1.00 tarde=0.68 | There's Shadow Wave from Dazzle.
+en 10 bien=1.00 dura=1.2/2.3 vel=1.04 tarde=0.00 | Dazzle is off the map!
+en 11 GRITO U en 32.19 dura 2.0
+en 12 bien=1.00 dura=2.3/2.1 vel=1.08 tarde=2.96 | OH MY GOODNESS, ANDERSON!
+en 13 bien=1.00 dura=3.1/4.6 vel=1.00 tarde=0.00 | Let's see it again. Pudge is the first one they lose.
+en 14 bien=0.96 dura=4.7/5.0 vel=1.00 tarde=0.19 | See, most of his damage goes into Void Spirit, 1000 in total.
+en 15 bien=1.00 dura=3.0/5.0 vel=1.00 tarde=0.16 | Poof hits two of them at once, and that changes the fight.
+en 16 bien=1.00 dura=4.3/7.5 vel=1.00 tarde=0.27 | Okay, look, notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=0.97 dura=4.9/3.8 vel=1.14 tarde=0.00 | Aquí vamos. Anderson con Meepo. Anderson tira Earthbind.
+es 1 bien=0.97 dura=1.7/1.6 vel=1.10 tarde=0.00 | Undying usa Decay.
+es 2 bien=0.79 dura=1.2/1.9 vel=1.04 tarde=0.00 | ¡Pudge no se escapa! || OÍ: ¡Hodg nos escapa
+es 3 bien=0.93 dura=4.9/5.7 vel=1.00 tarde=0.00 | Anderson responde con Earthbind, y ahí mismo Undying le pone Soul Rip a Lycan.
+es 4 bien=0.89 dura=3.4/3.4 vel=1.01 tarde=0.00 | Dazzle le tira Poison Touch a Anderson.
+es 5 bien=0.86 dura=1.5/2.2 vel=1.04 tarde=0.06 | ¡Se lleva a Void Spirit!
+es 6 bien=0.95 dura=4.0/3.9 vel=1.02 tarde=0.00 | Anderson responde con Poof... ¡MYSTIC FLARE de Skywrath Mage!
+es 7 bien=0.86 dura=1.6/1.4 vel=1.13 tarde=0.14 | ¡Fuera Vengeful Spirit!
+es 8 GRITO T en 26.94 dura 2.2
+es 9 bien=0.85 dura=1.7/2.0 vel=1.00 tarde=1.26 | Dazzle usa la varita.
+es 10 bien=0.67 dura=1.0/1.5 vel=1.04 tarde=0.00 | ¡MATA a Dazzle! || OÍ: ¡Mata Vaz
+es 11 GRITO U en 32.01 dura 2.7
+es 12 bien=0.85 dura=1.8/1.7 vel=1.08 tarde=3.47 | ¡SE LLEVÓ A CUATRO ANDERSON!
+es 13 bien=0.96 dura=4.0/5.0 vel=1.00 tarde=0.00 | Fíjense en el orden. Primero Pudge, y ahí se les cae todo.
+es 14 bien=0.94 dura=5.3/6.2 vel=1.00 tarde=0.17 | ¿Y sabes qué? sabe a quién pegarle. Void Spirit se lleva 1000 de daño suyo.
+es 15 bien=0.95 dura=3.6/5.4 vel=1.00 tarde=0.26 | Poof les pega a dos a la vez, y eso cambia la pelea.
+es 16 bien=1.00 dura=4.3/4.2 vel=1.04 tarde=0.17 | A ver, van cayendo uno por uno. Nunca pelearon juntos.

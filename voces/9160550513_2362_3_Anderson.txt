@@ -1,0 +1,30 @@
+en 0 bien=0.99 dura=4.6/6.1 vel=1.00 tarde=0.00 | Anderson is in on Spectre, now Windranger goes for Wraith King with Shackleshot.
+en 1 bien=1.00 dura=1.4/1.9 vel=1.04 tarde=0.00 | He KILLS Drow Ranger!
+en 2 bien=1.00 dura=2.2/2.3 vel=1.00 tarde=0.00 | Anderson puts Spectral Dagger on Sniper.
+en 3 bien=1.00 dura=1.2/1.4 vel=1.04 tarde=0.02 | Down goes Sniper!
+en 4 bien=1.00 dura=1.4/1.6 vel=1.00 tarde=0.02 | Windranger uses Windrun.
+en 5 bien=1.00 dura=1.1/1.9 vel=1.04 tarde=0.00 | Wraith King goes down!
+en 6 GRITO T en 15.68 dura 2.4
+en 7 bien=0.97 dura=3.7/5.7 vel=1.00 tarde=0.00 | Anderson hits Wraith King with Shadow Step, and then force Staff from Lion.
+en 8 bien=0.98 dura=3.9/5.2 vel=1.04 tarde=0.00 | THUNDERGOD'S WRATH! The whole map feels it! It hits four of them!
+en 9 bien=1.00 dura=1.6/2.7 vel=1.04 tarde=0.00 | Wraith King is off the map!
+en 10 GRITO U en 31.59 dura 2.5
+en 11 bien=1.00 dura=1.9/1.7 vel=1.08 tarde=3.86 | ANDERSON IS UNBELIEVABLE!
+en 12 bien=1.00 dura=4.4/5.8 vel=1.00 tarde=0.00 | This is where it opens up. Haunt from Anderson, and they lose Drow Ranger.
+en 13 bien=1.00 dura=4.2/6.7 vel=1.00 tarde=0.21 | And you know what? Haunt hits five of them at once, and that changes the fight.
+en 14 bien=1.00 dura=4.8/5.4 vel=1.00 tarde=0.21 | He knows who to hit, too. Wraith King takes 3400 damage from him.
+en 15 bien=0.97 dura=4.7/5.8 vel=1.00 tarde=0.16 | See, they lose three and take five. That is how you win a game.
+es 0 bien=0.87 dura=5.2/6.1 vel=1.00 tarde=0.00 | Anderson vio algo con Spectre, ahora Windranger le tira Shackleshot a Wraith King.
+es 1 bien=0.99 dura=4.1/4.2 vel=1.04 tarde=0.00 | ¡Drow Ranger no se escapa, y ahí mismo Spirit Breaker carga contra Anderson!
+es 2 bien=0.95 dura=3.5/3.2 vel=1.08 tarde=0.01 | ¡Se lleva a Sniper, y enseguida manta de Anderson!
+es 3 bien=0.75 dura=1.2/1.4 vel=1.04 tarde=0.21 | ¡Fuera Wraith King! || OÍ: ¡Buena Raif King!
+es 4 GRITO T en 15.95 dura 1.0
+es 5 bien=1.00 dura=4.8/6.1 vel=1.00 tarde=0.00 | Anderson le mete Shadow Step a Wraith King, y force Staff de Lion.
+es 6 bien=0.93 dura=4.3/4.1 vel=1.06 tarde=0.00 | ¡THUNDERGOD'S WRATH! ¡Lo siente el mapa entero! ¡Agarra a cuatro!
+es 7 bien=0.96 dura=2.4/1.7 vel=1.14 tarde=0.20 | Lion se muere, necesita ayuda.
+es 9 GRITO U en 30.61 dura 2.4
+es 10 bien=1.00 dura=3.4/3.1 vel=1.08 tarde=2.72 | ¡CON 10 DE VIDA! ¡ANDERSON ES INCREÍBLE!
+es 11 bien=0.88 dura=4.6/5.0 vel=1.00 tarde=0.00 | La clave está aquí, Haunt de Anderson, y después cae Drow Ranger.
+es 12 bien=0.98 dura=4.8/4.2 vel=1.10 tarde=0.18 | Fíjate, ¿Vieron cómo Haunt agarra a cinco? Estaban demasiado juntos.
+es 13 bien=1.00 dura=4.4/4.6 vel=1.00 tarde=0.18 | Casi todo su daño va para Wraith King, 3400 en total.
+es 14 bien=0.79 dura=4.1/3.8 vel=1.08 tarde=0.24 | ¿Y sabes qué? Cinco por tres, un cambio buenísimo. || OÍ: ¿Y sabes qué? 5x3, un cambio buenísimo.
