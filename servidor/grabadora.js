@@ -12,13 +12,14 @@ export class Grabadora extends Repe {
   // Quien se ocultó o no quiere salir en las jugadas no se graba.
   pcPuede(id, fuera) { return !!this.persona(id) && !fuera.includes(id) && !this.ocultos().includes(id) && !this.sinPeor(id); }
   // Primero las que están en «Mejores jugadas»; después las de las últimas partidas de cada uno, de la mejor a la peor.
-  pcFalta(fuera) {
+  // con: también las que ya tienen video (para leer su pelea en la repetición, ver repe.js).
+  pcFalta(fuera, con) {
     this.q("DELETE FROM pcno WHERE at < ?", seg() - 30 * DIA); const J = this.jugadas("", fuera), arriba = new Set([J.s, J.sp, ...J.l, ...J.p].filter(Boolean).map(x => x.j)), van = new Map(), o = [], pasa = new Map();
     const l = this.q("SELECT * FROM jugadas WHERE at > ? ORDER BY at DESC LIMIT 3000", seg() - 9 * DIA).filter(x => SIRVE.includes(x.c)).map(x => [arriba.has(`${x.m}.${x.id}.${x.t}`) ? 1 : 0, x]).sort((a, b) => b[0] - a[0] || b[1].at - a[1].at || b[1].v - a[1].v);
     for (const [p, x] of l) {
       if (o.length >= 80) break; if (!pasa.has(x.id)) pasa.set(x.id, this.pcPuede(x.id, fuera)); if (!pasa.get(x.id)) continue;
       const mala = x.c[0] === "m", q = `${x.m}.${x.id}.${mala}`, n = van.get(q) || 0; if (!p && n >= (mala ? 1 : 3)) continue; van.set(q, n + 1);   // por partida y persona, 3 buenas y 1 mala
-      if ((this.q("SELECT van FROM pcno WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t)[0]?.van || 0) >= 2) continue; const f = this.fila(x); if (f.ve) continue;
+      if ((this.q("SELECT van FROM pcno WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t)[0]?.van || 0) >= 2 && !con) continue; const f = this.fila(x); if (f.ve && !con) continue;
       o.push({m: x.m, id: x.id, n: f.n, t: x.t, c: x.c, h: x.h, g: x.g, at: x.at, k: f.x.k, z: f.x.z || 0, q: f.x.q || 0, y: f.x.y || 0});
     }
     return {l: o};

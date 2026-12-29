@@ -16,18 +16,20 @@ const elige = (j, l) => {
 };
 
 export class Videos extends Emision {
-  constructor(ctx, env) { super(ctx, env); const q = ctx.storage.sql; q.exec("CREATE TABLE IF NOT EXISTS videos (k INTEGER PRIMARY KEY AUTOINCREMENT, m INTEGER NOT NULL, id INTEGER NOT NULL, c TEXT NOT NULL, h INTEGER NOT NULL, f TEXT NOT NULL, cu INTEGER NOT NULL, tam INTEGER NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (id, f))"); q.exec("CREATE INDEX IF NOT EXISTS videos_m ON videos (m, id)"); for (const c of ["s", "ver"]) if (!q.exec("PRAGMA table_info(videos)").toArray().some(x => x.name === c)) q.exec(`ALTER TABLE videos ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`); q.exec("CREATE TABLE IF NOT EXISTS porborrar (k INTEGER NOT NULL, s TEXT NOT NULL, ver TEXT NOT NULL, van INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, s))"); }
-  fv(x) { return {k: x.k, m: x.m, id: x.id, n: this.apodo(x.id), c: x.c, h: x.h, cu: x.cu, tam: x.tam, f: x.f}; }
+  constructor(ctx, env) { super(ctx, env); const q = ctx.storage.sql; q.exec("CREATE TABLE IF NOT EXISTS videos (k INTEGER PRIMARY KEY AUTOINCREMENT, m INTEGER NOT NULL, id INTEGER NOT NULL, c TEXT NOT NULL, h INTEGER NOT NULL, f TEXT NOT NULL, cu INTEGER NOT NULL, tam INTEGER NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (id, f))"); q.exec("CREATE INDEX IF NOT EXISTS videos_m ON videos (m, id)"); for (const c of ["s", "ver"]) if (!q.exec("PRAGMA table_info(videos)").toArray().some(x => x.name === c)) q.exec(`ALTER TABLE videos ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`); q.exec("CREATE TABLE IF NOT EXISTS porborrar (k INTEGER NOT NULL, s TEXT NOT NULL, ver TEXT NOT NULL, van INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, s))"); q.exec("CREATE TABLE IF NOT EXISTS pares (k INTEGER PRIMARY KEY, es INTEGER NOT NULL)"); }
+  // La misma jugada narrada en español va en otra fila, con ok = 2, atada a la de inglés en «pares».
+  par(k) { return this.q("SELECT es FROM pares WHERE k = ?", k)[0]?.es || 0; }
+  fv(x) { return {k: x.k, es: this.par(x.k), m: x.m, id: x.id, n: this.apodo(x.id), c: x.c, h: x.h, cu: x.cu, tam: x.tam, f: x.f}; }
   // Aparta el sitio. Devuelve {k, fuera: [los que hay que borrar]} o {error}.
-  videoAbre(id, f, cu, tam, no, solo, pc) {   // solo: el dueño elige el sitio, para probarlo
-    const x = F.exec(f); if (!x || !+x[5] || !this.persona(id)) return {error: "datos"}; if (this.callado(id)) return {error: "callado"};
+  videoAbre(id, f, cu, tam, no, solo, pc, de) {   // solo: el dueño elige el sitio, para probarlo
+    const x = F.exec(f); if (de) { if (!this.q("SELECT 1 FROM videos WHERE k = ? AND id = ? AND ok = 1", de, id).length) return {error: "datos"}; f += "~es"; } if (!x || !+x[5] || !this.persona(id)) return {error: "datos"}; if (this.callado(id)) return {error: "callado"};
     const ya = this.q("SELECT k, ok FROM videos WHERE id = ? AND f = ?", id, f)[0]; if (ya?.ok) return {k: ya.k, ya: 1};
     if (!pc && this.q("SELECT COUNT(*) AS n FROM videos WHERE id = ? AND at > ? AND ok = 1", id, seg() - 86400)[0].n >= AL_DIA) return {error: "muchos"};
-    const fuera = [], echa = l => { for (const y of l) { this.q("DELETE FROM videos WHERE k = ?", y.k); fuera.push([y.k, y.s, y.ver]); } };
+    const fuera = [], echa = l => { for (const y of l) fuera.push(...this.saca(y)); };
     echa(this.q("SELECT k, s, ver FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT -1 OFFSET ?", id, CADA_UNO - 1)); echa(this.q("SELECT k, s, ver FROM videos WHERE ok = 0 AND at < ?", seg() - 3600));
     const L = sitios(this.env).filter(x => x[0] !== no && (!solo || this.nivel(id) < 2 || x[0] === solo)), usa = new Map(this.q("SELECT s, SUM(tam) AS n FROM videos GROUP BY s").map(y => [y.s, y.n])), queda = x => x[1] - (usa.get(x[0]) || 0) - tam; let S = L.filter(x => queda(x) >= 0).sort((a, b) => queda(b) - queda(a))[0];
     // Todo lleno: se hace sitio donde esté el video más viejo.
-    if (!S) { const v = this.q("SELECT s FROM videos ORDER BY k").find(y => L.some(x => x[0] === y.s)); S = L.find(x => x[0] === v?.s); if (!S) return {error: "peso"}; let q = queda(S); for (const y of this.q("SELECT k, s, ver, tam FROM videos WHERE s = ? ORDER BY k LIMIT 200", S[0])) { if (q >= 0) break; q += y.tam; echa([y]); } if (q < 0) return {error: "peso"}; }
+    if (!S) { const v = this.q("SELECT s FROM videos ORDER BY k").find(y => L.some(x => x[0] === y.s)); S = L.find(x => x[0] === v?.s); if (!S) return {error: "peso"}; let q = queda(S); for (const y of this.q("SELECT k, s, ver, tam FROM videos WHERE s = ? ORDER BY k LIMIT 200", S[0])) { if (q >= 0) break; if (y.k === de) continue; q += y.tam; echa([y]); } if (q < 0) return {error: "peso"}; }
     const a = seg(), t = Number.isInteger(cu) && Math.abs(a - cu) < 90 * 86400 ? cu : a; echa(this.q("SELECT k, s, ver FROM videos WHERE id = ? AND f = ?", id, f));
     this.q("INSERT INTO videos (m, id, c, h, f, cu, tam, at, s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", +x[5], id, x[3], +x[4], f, t, tam, a, S[0]);
     return {k: this.q("SELECT k FROM videos WHERE id = ? AND f = ?", id, f)[0].k, s: S[0], fuera};
@@ -36,13 +38,15 @@ export class Videos extends Emision {
   videoPend(l) { for (const [k, s, ver] of l) this.q("INSERT INTO porborrar (k, s, ver) VALUES (?, ?, ?) ON CONFLICT(k, s) DO UPDATE SET van = van + 1", k, s, ver); this.q("DELETE FROM porborrar WHERE van > 30"); }
   videoPorBorrar() { const l = this.q("SELECT k, s, ver, van FROM porborrar ORDER BY van LIMIT 5"); return l.map(x => [x.k, x.s, x.ver]); }
   videoBorrado(l) { for (const [k, s] of l) this.q("DELETE FROM porborrar WHERE k = ? AND s = ?", k, s); }
-  videoListo(k, ver) { this.q("UPDATE videos SET ok = 1, ver = ? WHERE k = ?", ver || "", k); this.jugC = null; }
-  videoDonde(k) { return this.q("SELECT s FROM videos WHERE k = ? AND ok = 1", k)[0]?.s ?? null; }
-  videoQuita(yo, k) { const x = this.q("SELECT id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.q("DELETE FROM videos WHERE k = ?", k); this.jugC = null; return [k, x.s, x.ver]; }
+  videoListo(k, ver, de) { this.q("UPDATE videos SET ok = ?, ver = ? WHERE k = ?", de ? 2 : 1, ver || "", k); if (de) this.q("INSERT INTO pares VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET es = excluded.es", de, k); this.jugC = null; }
+  // Borra un video de la lista, con su pareja en español. Devuelve [k, sitio, versión] de cada uno.
+  saca(x) { const o = [], e = this.par(x.k); for (const y of [x, ...(e ? this.q("SELECT k, s, ver FROM videos WHERE k = ?", e) : [])]) { this.q("DELETE FROM videos WHERE k = ?", y.k); this.q("DELETE FROM pares WHERE k = ? OR es = ?", y.k, y.k); o.push([y.k, y.s, y.ver]); } return o; }
+  videoDonde(k) { return this.q("SELECT s FROM videos WHERE k = ? AND ok >= 1", k)[0]?.s ?? null; }
+  videoQuita(yo, k) { const x = this.q("SELECT k, id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.jugC = null; return this.saca(x); }
   videosDe(m, no) { const s = new Set(no); return this.q("SELECT * FROM videos WHERE m = ? AND ok = 1 ORDER BY cu LIMIT 60", m).filter(x => !s.has(x.id)).map(x => this.fv(x)); }
   videosMios(id) { return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 60", id).map(x => this.fv(x)); }
   // Cada jugada lleva su video, si lo hay (ver elige).
-  fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k} : r; }
+  fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k)} : r; }
 }
 
 export class Clips extends DurableObject {
@@ -69,15 +73,15 @@ export async function videos(req, u, env, lista, da, propio, afuera) {
   }
   // La PC que graba las repeticiones (ver grabadora.js) sube con su propia llave, en nombre de quien hizo la jugada.
   const pc = s.has("pc") ? Math.floor(+s.get("pc")) : 0; if (pc ? req.method !== "POST" || !await lista.pcVale(req.headers.get("X-PC") || "") : req.method !== "POST" || !propio) return da({error: "origen"}, 403); if (pc && !await lista.pcPuede(pc, await afuera())) return da({error: "permiso"}, 403);
-  if (pc && s.has("x")) { const x = await lista.pcQuita(Math.floor(+s.get("x")), pc); if (!x) return da({error: "permiso"}, 403); await borra(env, lista, [x]); return da({vale: 1}); }   // para hacer uno de nuevo, solo los suyos
+  if (pc && s.has("x")) { const x = await lista.pcQuita(Math.floor(+s.get("x")), pc); if (!x) return da({error: "permiso"}, 403); await borra(env, lista, x); return da({vale: 1}); }   // para hacer uno de nuevo, solo los suyos
   const yo = pc || await sesion(req, lista); if (!yo) return da({error: "sesion"}, 401);
-  if (s.has("x") && !pc) { const k = +s.get("x"), x = Number.isInteger(k) && await lista.videoQuita(yo, k); if (!x) return da({error: "permiso"}, 403); await borra(env, lista, [x]); return da({vale: 1}); }
+  if (s.has("x") && !pc) { const k = +s.get("x"), x = Number.isInteger(k) && await lista.videoQuita(yo, k); if (!x) return da({error: "permiso"}, 403); await borra(env, lista, x); return da({vale: 1}); }
   const t = +(req.headers.get("Content-Length") || 0); if (!(t > 2e4 && t <= UNO)) return da({error: "peso"}, 413); if (!F.test(s.get("f") || "")) return da({error: "datos"}, 400);
   const b = await req.arrayBuffer(), y = new Uint8Array(b, 0, 12); if (b.byteLength > UNO || String.fromCharCode(...y.slice(4, 8)) !== "ftyp") return da({error: "datos"}, 400);
   // Si el sitio de fuera falla, se prueba una vez en otro.
-  let no, mal = ""; const solo = s.get("sitio") || ""; for (let i = 0; i < 2; i++) {
-    const r = await lista.videoAbre(yo, s.get("f"), Math.floor(+s.get("cu")), b.byteLength, no, solo, !!pc); if (r.error) return da(mal ? {...r, mal} : r, 409); if (r.ya) return da({k: r.k}); if (r.fuera.length) await borra(env, lista, r.fuera);
-    try { await lista.videoListo(r.k, await pon(env, r.s, r.k, b)); const p = r.s && await lista.videoPorBorrar(); if (p?.length) await borra(env, lista, p); if (pc) await lista.pcMio(r.k); return da({k: r.k}, 201); } catch (e) { console.error(e); no = r.s; if (solo && await lista.nivel(yo) > 1) mal = String(e.message).slice(0, 300); }
+  let no, mal = ""; const de = pc ? Math.floor(+s.get("de")) || 0 : 0, solo = s.get("sitio") || ""; for (let i = 0; i < 2; i++) {
+    const r = await lista.videoAbre(yo, s.get("f"), Math.floor(+s.get("cu")), b.byteLength, no, solo, !!pc, de); if (r.error) return da(mal ? {...r, mal} : r, 409); if (r.ya) return da({k: r.k}); if (r.fuera.length) await borra(env, lista, r.fuera);
+    try { await lista.videoListo(r.k, await pon(env, r.s, r.k, b), de); const p = r.s && await lista.videoPorBorrar(); if (p?.length) await borra(env, lista, p); if (pc) await lista.pcMio(r.k); return da({k: r.k}, 201); } catch (e) { console.error(e); no = r.s; if (solo && await lista.nivel(yo) > 1) mal = String(e.message).slice(0, 300); }
   }
   return da({error: "sitio"}, 503);
 }

@@ -3,7 +3,7 @@
 // GET /api/escena?j=partida.jugador.segundo → la pelea, en el formato de escena.js. GET /api/leccion?m=&id= → lo que se le puede enseñar.
 import {Contra} from "./contra.js";
 
-const DIA = 86400, seg = () => Math.floor(Date.now() / 1000), POR_VUELTA = 14, GUARDA = 400;
+const DIA = 86400, seg = () => Math.floor(Date.now() / 1000), POR_VUELTA = 30, GUARDA = 400;
 
 export class Repe extends Contra {
   constructor(ctx, env) {
@@ -16,15 +16,15 @@ export class Repe extends Contra {
   pideRepes() {
     const a = seg(), M = new Map(), pon = (m, f) => { const x = M.get(m) || {m, pel: [], gente: []}; M.set(m, x); f(x); }, no = new Set(this.ocultos()); this.q("DELETE FROM repeva WHERE toca < ?", a - 20 * DIA);
     const listo = m => { const x = this.q("SELECT van, toca FROM repeva WHERE m = ?", m)[0]; return !x || x.van < 3 && x.toca <= a; };
-    const J = this.jugadas(""), l = [J.s, J.sp, ...J.l, ...J.p].filter(x => x && x.at > a - 9 * DIA && x.t > 0 && x.x?.k?.length && x.x.k.every(k => k[1] > 0));
-    for (const x of l) if (M.size < POR_VUELTA && listo(x.m) && !this.q("SELECT 1 FROM escenas WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t).length) pon(x.m, y => { if (y.pel.length < 4 && !y.pel.some(z => z[1] === x.id && z[2] === x.t)) y.pel.push([x.m, x.id, x.t, Math.max(x.t, x.x.k.at(-1)[1])]); });
+    const J = this.jugadas(""), l = [J.s, J.sp, ...J.l, ...J.p, ...(this.pcFalta?.([...no], 1).l.map(x => ({...x, x: {k: x.k}})) || [])].filter(x => x && x.at > a - 9 * DIA && x.t > 0 && x.x?.k?.length && x.x.k.every(k => k[1] > 0));
+    for (const x of l) if (M.size < POR_VUELTA && listo(x.m) && !this.q("SELECT 1 FROM escenas WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t).length) pon(x.m, y => { if (y.pel.length < 8 && !y.pel.some(z => z[1] === x.id && z[2] === x.t)) y.pel.push([x.m, x.id, x.t, Math.max(x.t, x.x.k.at(-1)[1])]); });
     for (const x of this.q("SELECT n.m, n.id, n.at FROM notas n WHERE n.at > ? AND NOT EXISTS (SELECT 1 FROM lecciones l WHERE l.m = n.m AND l.id = n.id) ORDER BY n.at DESC LIMIT 400", a - 3 * DIA)) { if (M.size >= POR_VUELTA && !M.has(x.m)) continue; if (!no.has(x.id) && this.conTodo(x.id) && listo(x.m)) pon(x.m, y => y.gente.push(x.id)); }
     return {repes: [...M.values()]};
   }
   entregaRepe(o) {
     const a = seg(), m = o?.m; if (!Number.isInteger(m)) return 0; const ent = (x, y, z) => Number.isInteger(x) && x >= y && x <= z; let n = 0;
     if (o.no) { this.q("INSERT INTO repeva VALUES (?, 1, ?) ON CONFLICT(m) DO UPDATE SET van = van + 1, toca = excluded.toca", m, a + 5 * 3600); return 0; }
-    for (const [id, t, d] of (Array.isArray(o.esc) ? o.esc : []).slice(0, 6)) if (ent(id, 1, 4294967295) && ent(t, 0, 20000) && typeof d === "string" && d.length < 4e5 && /^[A-Za-z0-9+/=]+$/.test(d) && this.q("SELECT 1 FROM jugadas WHERE m = ? AND id = ? AND t = ?", m, id, t).length) { this.q("INSERT OR REPLACE INTO escenas VALUES (?, ?, ?, ?, ?)", m, id, t, a, d); n++; }
+    for (const [id, t, d] of (Array.isArray(o.esc) ? o.esc : []).slice(0, 10)) if (ent(id, 1, 4294967295) && ent(t, 0, 20000) && typeof d === "string" && d.length < 4e5 && /^[A-Za-z0-9+/=]+$/.test(d) && this.q("SELECT 1 FROM jugadas WHERE m = ? AND id = ? AND t = ?", m, id, t).length) { this.q("INSERT OR REPLACE INTO escenas VALUES (?, ?, ?, ?, ?)", m, id, t, a, d); n++; }
     for (const [id, d] of (Array.isArray(o.lec) ? o.lec : []).slice(0, 10)) { const s = JSON.stringify(d); if (ent(id, 1, 4294967295) && s.length < 6000 && this.persona(id)) { this.q("INSERT OR REPLACE INTO lecciones VALUES (?, ?, ?, ?)", m, id, a, s); n++; } }
     this.q("INSERT INTO repeva VALUES (?, 1, ?) ON CONFLICT(m) DO UPDATE SET van = van + 1, toca = excluded.toca", m, a);
     this.q("DELETE FROM escenas WHERE at < (SELECT at FROM escenas ORDER BY at DESC LIMIT 1 OFFSET ?)", GUARDA); this.q("DELETE FROM lecciones WHERE at < ?", a - 60 * DIA); return n;
