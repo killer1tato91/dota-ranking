@@ -1,0 +1,8 @@
+en 0 bien=0.98 dura=6.5/6.0 vel=1.09 tarde=0.00 | Watch Anderson here on Muerta! Ancient Apparition with Ice Vortex! Underlord turns on Blade Mail!
+en 1 bien=1.00 dura=3.3/2.1 vel=1.24 tarde=0.08 | Bloodseeker goes down, Underlord goes down! That's two!
+en 2 bien=1.00 dura=3.9/3.5 vel=1.14 tarde=0.65 | Spirit Breaker is dead! TRIPLE KILL! And he has 470 health!
+en 3 bien=1.00 dura=9.1/6.9 vel=1.24 tarde=0.73 | Ancient Apparition goes down, Bloodseeker goes down! RAMPAGE! IT'S A RAMPAGE! DOWN TO 470 HEALTH, AND ANDERSON KILLS THE ENTIRE TEAM!
+es 0 bien=0.95 dura=5.3/6.0 vel=1.04 tarde=0.00 | ¡Ojo con Anderson, que trae a Muerta! ¡Ahí está Ice Vortex de Ancient Apparition!
+es 1 bien=0.88 dura=3.1/2.1 vel=1.24 tarde=0.00 | ¡Cae Bloodseeker, cae Underlord! ¡Van dos!
+es 2 bien=0.94 dura=4.6/3.5 vel=1.24 tarde=0.44 | ¡Cae Spirit Breaker! ¡TRIPLE BAJA! ¡Y le quedan 470 de vida!
+es 3 bien=0.94 dura=8.3/6.9 vel=1.20 tarde=0.75 | ¡Cae Ancient Apparition, cae Bloodseeker! ¡RAMPAGE! ¡ES UN RAMPAGE! ¡LLEGÓ A TENER 470 DE VIDA Y ANDERSON MATÓ AL EQUIPO ENTERO!
