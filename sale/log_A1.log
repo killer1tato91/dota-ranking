@@ -1,0 +1,88 @@
+[0;93m2026-12-29 20:51:54.136798400 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.25it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.06s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.06s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_A_vd10.wav', 10.588322897006407, 2.0040837930270468, 13.283324019616328)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_A_vd11.wav', 10.962191454214409, 1.8972563187249836, 12.801389803472293)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_A_vd12.wav', 10.950748421190282, 2.694207354098638, 10.613822182612243)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_A_vd13.wav', 9.613375091969218, 3.0837011990969136, 13.482104489436772)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_A_vd14.wav', 12.126623054129052, 2.688789869757609, 10.472625802906784)
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  5.79it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.13s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.13s/it]
+{"n": "ref_lo", "seg": 5.7, "f0": 202, "var": 3.9, "mitad": [197, 210], "vol": [-20.9, -21.5], "igual": 0.993, "bien": 1.0, "oi": "va caminando despacio por el río, mirando el mapa, por ahora todo tranquilo."}
+{"n": "ref_hi", "seg": 7.0, "f0": 265, "var": 4.2, "mitad": [259, 269], "vol": [-18.3, -18.9], "igual": 0.997, "bien": 0.97, "oi": "Y no ha terminado, no ha terminado. Kye Underlord, tripla baja, quieren correr pero no hay"}
+{"n": "ref_top", "seg": 5.4, "f0": 357, "var": 4.8, "mitad": [361, 354], "vol": [-17.7, -17.9], "igual": 0.993, "bien": 0.98, "oi": "Se lleva al último, se lo lleva. Rampage. No puedo creer. Es un rampage."}
+IGUAL sale/es_A_vd10.wav 0.969 12.92
+IGUAL sale/es_A_vd11.wav 0.979 12.7
+IGUAL sale/es_A_vd12.wav 0.955 9.31
+IGUAL sale/es_A_vd13.wav 0.969 11.26
+IGUAL sale/es_A_vd14.wav 0.968 9.47
+MEJOR ('sale/es_A_vd10.wav', 10.588322897006407, 2.0040837930270468, 13.283324019616328)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "lo10", "seg": 4.5, "f0": 187, "var": 5.1, "mitad": [199, 176], "vol": [-22.8, -23.7], "igual": 0.973, "bien": 1.0, "oi": "Aquí van los dos equipos midiéndose. Nadie quiere entrar primero."}
+CLARA lo10 [11.64, 2.47, 12.21]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "lo11", "seg": 4.7, "f0": 131, "var": 4.3, "mitad": [135, 125], "vol": [-26.6, -26.3], "igual": 0.967, "bien": 1.0, "oi": "Aquí van los dos equipos, midiéndose. Nadie quiere entrar primero."}
+CLARA lo11 [10.3, 2.81, 11.7]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "lo12", "seg": 4.7, "f0": 179, "var": 5.8, "mitad": [166, 190], "vol": [-24.8, -24.2], "igual": 0.972, "bien": 1.0, "oi": "Aquí van los dos equipos, midiéndose. Nadie quiere entrar primero."}
+CLARA lo12 [11.97, 2.6, 11.7]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "gi10", "seg": 6.0, "f0": 152, "var": 4.5, "mitad": [152, 153], "vol": [-23.6, -21.4], "igual": 0.97, "bien": 0.99, "oi": "Va con calma, buscando el momento, o lo encontró, y se lo lleva."}
+CLARA gi10 [12.76, 1.91, 13.5]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "gi11", "seg": 5.4, "f0": 160, "var": 5.7, "mitad": [143, 196], "vol": [-25.1, -20.5], "igual": 0.968, "bien": 1.0, "oi": "Va con calma buscando el momento. ¡Oh! ¡Lo encontró! ¡Y se lo lleva!"}
+CLARA gi11 [11.02, 2.48, 11.84]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "gi12", "seg": 5.3, "f0": 189, "var": 4.8, "mitad": [197, 178], "vol": [-22.1, -22.7], "igual": 0.974, "bien": 1.0, "oi": "Va con calma buscando el momento, oh lo encontró y se lo lleva."}
+CLARA gi12 [13.55, 1.86, 14.47]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "hi10", "seg": 6.4, "f0": 193, "var": 5.5, "mitad": [210, 172], "vol": [-23.9, -24.4], "igual": 0.974, "bien": 0.98, "oi": "y no ha terminado, no ha terminado. Kai Underlord. Quieren correr, pero no hay salida."}
+CLARA hi10 [11.76, 2.32, 12.85]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "hi11", "seg": 6.2, "f0": 203, "var": 5.6, "mitad": [208, 195], "vol": [-21.7, -22.7], "igual": 0.975, "bien": 0.98, "oi": "y no ha terminado, no ha terminado. Kai Underlord. Quieren correr, pero no hay salida."}
+CLARA hi11 [11.62, 2.13, 13.55]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "hi12", "seg": 6.9, "f0": 165, "var": 5.5, "mitad": [186, 133], "vol": [-22.8, -24.0], "igual": 0.974, "bien": 0.99, "oi": "Y no ha terminado, no ha terminado, cae o Underlord. Quieren correr, pero no hay salida."}
+CLARA hi12 [11.93, 2.13, 13.61]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "top10", "seg": 6.5, "f0": 154, "var": 4.7, "mitad": [153, 160], "vol": [-24.3, -23.5], "igual": 0.97, "bien": 0.99, "oi": "Se lleva al último. Se lo lleva, no lo puedo creer. Se lo llevó a todos."}
+CLARA top10 [12.81, 1.84, 12.59]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "top11", "seg": 5.7, "f0": 156, "var": 5.7, "mitad": [133, 175], "vol": [-25.8, -22.4], "igual": 0.974, "bien": 1.0, "oi": "Se lleva al último, se lo lleva. No lo puedo creer, se los llevó a todos."}
+CLARA top11 [9.09, 2.51, 11.09]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "top12", "seg": 6.2, "f0": 161, "var": 4.6, "mitad": [137, 177], "vol": [-25.6, -22.0], "igual": 0.973, "bien": 1.0, "oi": "¿Se lleva al último? Se lo lleva. No lo puedo creer. Se los llevó a todos."}
+CLARA top12 [9.48, 2.49, 10.32]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R_010", "seg": 2.9, "f0": 163, "var": 8.1, "mitad": [105, 209], "vol": [-30.5, -24.3], "igual": 0.96, "bien": 1.0, "oi": "rampage es un rampage"}
+CLARA R_010 [8.85, 2.34, 9.35]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R_011", "seg": 2.9, "f0": 175, "var": 6.0, "mitad": [133, 188], "vol": [-26.3, -23.3], "igual": 0.962, "bien": 1.0, "oi": "Rampage Es un rampage"}
+CLARA R_011 [11.74, 1.99, 10.36]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R_110", "seg": 4.4, "f0": 128, "var": 5.3, "mitad": [129, 115], "vol": [-23.2, -24.7], "igual": 0.956, "bien": 0.52, "oi": "¡Rampayek!"}
+CLARA R_110 [12.3, 1.51, 10.96]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R_111", "seg": 3.3, "f0": 125, "var": 6.3, "mitad": [122, 163], "vol": [-23.7, -22.4], "igual": 0.953, "bien": 0.94, "oi": "Rampaague, rampaague."}
+CLARA R_111 [10.54, 1.85, 13.55]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U_210", "seg": 3.0, "f0": 210, "var": 6.1, "mitad": [202, 211], "vol": [-25.4, -24.3], "igual": 0.967, "bien": 0.65, "oi": "ultra kill"}
+CLARA U_210 [11.03, 2.22, 10.91]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "U_211", "seg": 2.3, "f0": 157, "var": 7.6, "mitad": [141, 167], "vol": [-25.1, -23.8], "igual": 0.963, "bien": 0.65, "oi": "Ultra kill"}
+CLARA U_211 [10.85, 2.47, 10.65]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "T_310", "seg": 1.0, "f0": 142, "var": 5.1, "mitad": [162, 99], "vol": [-21.9, -28.1], "igual": 0.958, "bien": 1.0, "oi": "Triple kill."}
+CLARA T_310 [8.86, 2.73, 10.08]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "T_311", "seg": 1.1, "f0": 225, "var": 5.3, "mitad": [226, 221], "vol": [-22.1, -22.1], "igual": 0.961, "bien": 1.0, "oi": "triple kill"}
+CLARA T_311 [9.28, 1.89, 9.03]
+FIN
