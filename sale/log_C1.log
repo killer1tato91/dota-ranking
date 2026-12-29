@@ -1,0 +1,12 @@
+[0;93m2026-12-29 20:51:49.770145975 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.19it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.19it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_C_vd10.wav', 8.694593636525358, 3.6769361390985154, 8.627680696086678)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_C_vd11.wav', 10.299259920307279, 3.2676591439345204, 11.297047876077098)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
