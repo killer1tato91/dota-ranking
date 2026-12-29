@@ -1,0 +1,16 @@
+en 0 bien=0.95 dura=1.8/4.3 vel=1.00 tarde=0.00 | Anderson is back out on the map with Puck.
+en 1 bien=1.00 dura=2.3/2.4 vel=1.00 tarde=0.00 | Nothing yet. Everybody is waiting.
+en 2 bien=1.00 dura=4.5/4.7 vel=1.00 tarde=0.00 | Phantom Assassin jumps onto Vengeful Spirit... Vengeful Spirit doesn't make it!
+en 3 bien=0.96 dura=4.5/8.1 vel=1.04 tarde=0.00 | OH NO! Abaddon KILLS HIM! Anderson IS DEAD AGAIN!
+en 4 bien=1.00 dura=3.0/4.2 vel=1.00 tarde=0.00 | Let's look at it again. He walks right into Abaddon.
+en 5 bien=0.98 dura=4.0/5.4 vel=1.00 tarde=0.24 | Now, Lion catches him with Hex, and from there he can't get out.
+en 6 bien=0.96 dura=3.9/5.8 vel=1.00 tarde=0.11 | In a moment he has 4 of them on top, and takes 1200 damage.
+en 7 bien=1.00 dura=4.9/9.2 vel=1.00 tarde=0.20 | And you know what? This is when you look at the map first. If you don't see them, they're coming for you.
+es 0 bien=0.99 dura=3.2/3.4 vel=1.00 tarde=0.00 | Anderson revivió, Puck vuelve a la acción.
+es 1 bien=1.00 dura=2.4/1.9 vel=1.10 tarde=0.00 | Todavía nada. Todos esperan.
+es 2 bien=0.94 dura=5.5/4.4 vel=1.18 tarde=0.00 | Phantom Assassin salta sobre Vengeful Spirit... ¡Vengeful Spirit no aguanta!
+es 3 bien=0.93 dura=2.6/8.1 vel=1.04 tarde=0.14 | ¡SE ACABÓ! ¡Abaddon LO TUMBA OTRA VEZ!
+es 4 bien=0.96 dura=4.4/5.0 vel=1.00 tarde=0.00 | Miren dónde está. Acaba de volver, y ya tiene a Abaddon encima.
+es 5 bien=1.00 dura=4.0/5.0 vel=1.00 tarde=0.21 | Y ojo con esto, el que la empieza es Lion, con Hex.
+es 6 bien=0.93 dura=4.0/4.6 vel=1.00 tarde=0.19 | Le pegan 4 al mismo tiempo, 1200 de daño en segundos.
+es 7 bien=1.00 dura=4.8/5.0 vel=1.00 tarde=0.20 | Fíjate, cuando te están matando mucho, juega detrás de alguien unos minutos.
