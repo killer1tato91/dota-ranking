@@ -1,0 +1,143 @@
+[0;93m2026-12-29 20:51:17.537216743 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  9.73it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.16s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.16s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_C_vd20.wav', 10.673790713602077, 3.1734834758053174, 7.671217062496792)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_C_vd21.wav', 7.749016221861437, 3.0861741129188958, 10.056353421085353)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_C_vd22.wav', 13.213770812762846, 1.8563542324316347, 12.63885382083083)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_C_vd23.wav', 8.414281973908537, 3.0293203113955123, 10.121923090715688)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+VD ('sale/es_C_vd24.wav', 9.967347560341848, 3.5980753807123698, 8.315761145872289)
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  6.82it/s]Fetching 4 files: 100%|██████████| 4/4 [00:05<00:00,  1.38s/it]Fetching 4 files: 100%|██████████| 4/4 [00:05<00:00,  1.38s/it]
+{"n": "ref_c", "seg": 6.3, "f0": 180, "var": 3.7, "mitad": [171, 191], "vol": [-20.4, -20.0], "igual": 1.0, "bien": 1.0, "oi": "Ay, eso es una falta de respeto. No le puedes dar tanto espacio. Acaba de borrar al equipo"}
+IGUAL sale/es_C_vd20.wav 0.957 5.58
+IGUAL sale/es_C_vd21.wav 0.976 7.36
+IGUAL sale/es_C_vd22.wav 0.974 13.16
+IGUAL sale/es_C_vd23.wav 0.966 7.68
+IGUAL sale/es_C_vd24.wav 0.964 5.41
+MEJOR ('sale/es_C_vd22.wav', 13.213770812762846, 1.8563542324316347, 12.63885382083083)
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "cs20", "seg": 5.0, "f0": 114, "var": 3.1, "mitad": [111, 118], "vol": [-24.9, -22.8], "igual": 0.969, "bien": 1.0, "oi": "A ver, fíjate en la posición, está lejos, tiene vida y no se desespera."}
+CLARA cs20 [11.46, 2.5, 8.86]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "cs21", "seg": 4.6, "f0": 117, "var": 4.3, "mitad": [133, 110], "vol": [-22.8, -26.2], "igual": 0.968, "bien": 1.0, "oi": "A ver, fíjate en la posición. Está lejos, tiene vida y no se desespera."}
+CLARA cs21 [11.42, 2.49, 9.47]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "cs22", "seg": 7.2, "f0": 130, "var": 4.1, "mitad": [138, 129], "vol": [-24.0, -22.5], "igual": 0.969, "bien": 1.0, "oi": "A ver, fíjate en la posición. Está lejos, tiene vida y no se desespera."}
+CLARA cs22 [12.63, 2.29, 8.34]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "cg20", "seg": 4.8, "f0": 121, "var": 4.4, "mitad": [117, 129], "vol": [-22.0, -20.9], "igual": 0.969, "bien": 1.0, "oi": "Yo pensé que se moría, de verdad, y mira lo que hace. ¡Qué bárbaro!"}
+CLARA cg20 [10.9, 2.56, 11.22]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "cg21", "seg": 4.6, "f0": 158, "var": 5.0, "mitad": [161, 154], "vol": [-21.4, -20.4], "igual": 0.972, "bien": 1.0, "oi": "Yo pensé que se moría, de verdad, y mira lo que hace. ¡Qué bárbaro!"}
+CLARA cg21 [11.93, 2.15, 11.64]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "cg22", "seg": 4.6, "f0": 134, "var": 4.1, "mitad": [130, 148], "vol": [-21.6, -21.1], "igual": 0.971, "bien": 1.0, "oi": "Yo pensé que se moría, de verdad, y mira lo que hace, qué bárbaro."}
+CLARA cg22 [11.79, 2.44, 9.96]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R_020", "seg": 2.2, "f0": 127, "var": 5.2, "mitad": [121, 129], "vol": [-21.7, -22.8], "igual": 0.963, "bien": 0.79, "oi": "Rampes, rampes."}
+CLARA R_020 [10.29, 3.3, 8.98]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "R_021", "seg": 1.8, "f0": 132, "var": 3.7, "mitad": [130, 134], "vol": [-23.0, -22.2], "igual": 0.964, "bien": 1.0, "oi": "Rampage, rampage."}
+CLARA R_021 [9.26, 2.82, 9.32]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_120", "seg": 0.9, "f0": 109, "var": 2.2, "mitad": [116, 108], "vol": [-20.4, -22.8], "igual": 0.949, "bien": 1.0, "oi": "Dios mío."}
+CLARA bien_120 [14.5, 1.75, 10.24]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_121", "seg": 0.8, "f0": 108, "var": 2.1, "mitad": [108, 101], "vol": [-20.3, -22.8], "igual": 0.939, "bien": 1.0, "oi": "Dios mío."}
+CLARA bien_121 [14.58, 1.84, 10.51]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_220", "seg": 1.3, "f0": 125, "var": 2.5, "mitad": [124, 123], "vol": [-21.7, -23.1], "igual": 0.949, "bien": 1.0, "oi": "Oh Dios mío."}
+CLARA bien_220 [15.43, 1.68, 11.38]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_221", "seg": 1.1, "f0": 123, "var": 3.5, "mitad": [115, 124], "vol": [-22.7, -19.9], "igual": 0.953, "bien": 1.0, "oi": "¡Oh Dios mío!"}
+CLARA bien_221 [12.51, 2.82, 8.43]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_320", "seg": 1.2, "f0": 133, "var": 3.2, "mitad": [152, 117], "vol": [-18.6, -22.0], "igual": 0.963, "bien": 1.0, "oi": "No lo puedo creer."}
+CLARA bien_320 [12.85, 2.44, 11.11]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_321", "seg": 1.2, "f0": 143, "var": 4.6, "mitad": [170, 107], "vol": [-17.8, -24.3], "igual": 0.965, "bien": 1.0, "oi": "No lo puedo creer."}
+CLARA bien_321 [12.87, 2.51, 10.13]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_420", "seg": 1.0, "f0": 151, "var": 7.1, "mitad": [157, 150], "vol": [-19.1, -23.2], "igual": 0.964, "bien": 1.0, "oi": "Pero ¿qué es esto?"}
+CLARA bien_420 [8.52, 2.67, 7.88]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (5 tokens for 0.93 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "bien_421", "seg": 0.9, "f0": 144, "var": 4.9, "mitad": [141, 177], "vol": [-21.0, -22.5], "igual": 0.959, "bien": 1.0, "oi": "Pero ¿qué es esto"}
+CLARA bien_421 [7.13, 3.12, 7.36]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_520", "seg": 0.8, "f0": 117, "var": 3.0, "mitad": [124, 101], "vol": [-24.9, -25.8], "igual": 0.949, "bien": 1.0, "oi": "que locura."}
+CLARA bien_520 [7.28, 4.27, 6.67]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_521", "seg": 0.9, "f0": 156, "var": 3.7, "mitad": [165, 119], "vol": [-19.7, -20.6], "igual": 0.957, "bien": 1.0, "oi": "Qué locura."}
+CLARA bien_521 [11.28, 2.21, 8.88]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_620", "seg": 0.8, "f0": 128, "var": 3.1, "mitad": [145, 106], "vol": [-20.0, -22.3], "igual": 0.949, "bien": 0.93, "oi": "Mamamía."}
+CLARA bien_620 [16.17, 1.7, 10.6]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_621", "seg": 0.8, "f0": 108, "var": 2.7, "mitad": [107, 102], "vol": [-22.5, -22.6], "igual": 0.939, "bien": 0.93, "oi": "Mamamía."}
+CLARA bien_621 [13.02, 2.04, 8.19]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_720", "seg": 0.8, "f0": 114, "var": 4.5, "mitad": [112, 152], "vol": [-22.9, -23.4], "igual": 0.951, "bien": 1.0, "oi": "Increíble."}
+CLARA bien_720 [10.23, 3.14, 6.53]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_721", "seg": 1.3, "f0": 122, "var": 3.2, "mitad": [129, 82], "vol": [-19.3, -38.4], "igual": 0.948, "bien": 1.0, "oi": "increíble."}
+CLARA bien_721 [12.51, 2.57, 9.29]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.05 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "bien_820", "seg": 1.0, "f0": 107, "var": 3.4, "mitad": [102, 111], "vol": [-21.2, -19.5], "igual": 0.946, "bien": 0.82, "oi": "Míralo, mí"}
+CLARA bien_820 [12.9, 2.4, 9.19]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "bien_821", "seg": 1.6, "f0": 124, "var": 4.5, "mitad": [124, 125], "vol": [-20.2, -18.9], "igual": 0.963, "bien": 1.0, "oi": "Míralo, míralo."}
+CLARA bien_821 [13.81, 2.51, 9.89]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "mal_920", "seg": 1.4, "f0": 132, "var": 4.8, "mitad": [171, 117], "vol": [-22.0, -22.2], "igual": 0.948, "bien": 1.0, "oi": "Ay no."}
+CLARA mal_920 [11.06, 2.44, 10.8]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "mal_921", "seg": 0.8, "f0": 114, "var": 3.6, "mitad": [144, 110], "vol": [-20.9, -21.7], "igual": 0.943, "bien": 0.55, "oi": "I know."}
+CLARA mal_921 [13.39, 1.84, 13.95]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.11 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+{"n": "mal_1020", "seg": 1.1, "f0": 169, "var": 4.0, "mitad": [154, 206], "vol": [-18.8, -17.5], "igual": 0.945, "bien": 1.0, "oi": "No, no, no,"}
+CLARA mal_1020 [17.45, 1.85, 13.29]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "mal_1021", "seg": 1.2, "f0": 110, "var": 3.2, "mitad": [127, 99], "vol": [-21.8, -24.7], "igual": 0.931, "bien": 1.0, "oi": "No, no, no."}
+CLARA mal_1021 [16.95, 1.76, 12.15]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "mal_1120", "seg": 1.0, "f0": 138, "var": 4.3, "mitad": [173, 130], "vol": [-18.9, -19.0], "igual": 0.961, "bien": 1.0, "oi": "Uy, que dolor."}
+CLARA mal_1120 [13.68, 2.53, 10.84]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "mal_1121", "seg": 1.5, "f0": 139, "var": 3.8, "mitad": [167, 136], "vol": [-22.0, -19.8], "igual": 0.956, "bien": 1.0, "oi": "Uy, que dolor."}
+CLARA mal_1121 [13.1, 2.28, 10.15]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "mal_1220", "seg": 0.9, "f0": 122, "var": 6.4, "mitad": [225, 114], "vol": [-16.4, -22.2], "igual": 0.951, "bien": 1.0, "oi": "No, hermano."}
+CLARA mal_1220 [12.91, 2.1, 10.23]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "mal_1221", "seg": 1.2, "f0": 126, "var": 3.4, "mitad": [136, 117], "vol": [-18.3, -20.9], "igual": 0.947, "bien": 1.0, "oi": "No, hermano."}
+CLARA mal_1221 [14.04, 2.38, 10.97]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "si_1320", "seg": 1.0, "f0": 180, "var": 5.0, "mitad": [191, 153], "vol": [-22.7, -22.6], "igual": 0.937, "bien": 1.0, "oi": "Sí, Sí."}
+CLARA si_1320 [10.02, 3.18, 6.49]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "si_1321", "seg": 0.9, "f0": 200, "var": 4.5, "mitad": [236, 185], "vol": [-19.8, -19.0], "igual": 0.95, "bien": 1.0, "oi": "Sí, sí."}
+CLARA si_1321 [8.21, 3.52, 7.02]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "si_1420", "seg": 0.8, "f0": 142, "var": 3.3, "mitad": [141, 139], "vol": [-20.0, -20.4], "igual": 0.96, "bien": 1.0, "oi": "Claro, claro."}
+CLARA si_1420 [9.71, 2.45, 10.84]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "si_1421", "seg": 1.3, "f0": 172, "var": 6.0, "mitad": [210, 138], "vol": [-20.7, -23.8], "igual": 0.954, "bien": 1.0, "oi": "Claro, claro."}
+CLARA si_1421 [7.36, 4.06, 7.62]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "si_1520", "seg": 0.8, "f0": 104, "var": 3.7, "mitad": [133, 85], "vol": [-23.5, -28.6], "igual": 0.957, "bien": 1.0, "oi": "Exacto."}
+CLARA si_1520 [4.96, 4.14, 7.28]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"n": "si_1521", "seg": 0.6, "f0": 97, "var": 2.4, "mitad": [107, 81], "vol": [-27.9, -36.7], "igual": 0.947, "bien": 1.0, "oi": "Exacto."}
+CLARA si_1521 [1.79, 7.37, 4.74]
+FIN
