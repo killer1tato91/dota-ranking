@@ -1,0 +1,11 @@
+es 0 bien=0.93 dura=6.6/5.6 vel=1.14 tarde=0.00 | Aquí vamos. Anderson con Muerta. Ahí está Ice Vortex de Ancient Apparition.
+es 1 bien=0.93 dura=2.4/2.1 vel=1.12 tarde=0.00 | ¡Bloodseeker y Underlord, los dos fuera!
+es 2 bien=0.95 dura=1.4/1.9 vel=1.04 tarde=0.20 | ¡MATA a Spirit Breaker!
+es 3 GRITO T en 10.00 dura 2.4
+es 4 bien=1.00 dura=1.6/1.9 vel=1.04 tarde=0.19 | ¡LOS MATA A TODOS!
+es 5 GRITO R en 13.70 dura 3.3
+es 6 bien=0.98 dura=2.4/2.2 vel=1.08 tarde=4.77 | ¡ANDERSON MATÓ AL EQUIPO ENTERO!
+es 7 bien=0.91 dura=5.3/5.4 vel=1.00 tarde=0.00 | Fíjense en el principio. Anderson mete Pierce the Veil, y Bloodseeker cae primero.
+es 8 bien=0.93 dura=5.4/7.1 vel=1.00 tarde=0.14 | Y ojo con esto, prende la BKB en el momento justo, y con ella puesta caen cuatro.
+es 9 bien=0.98 dura=4.9/6.7 vel=1.00 tarde=0.18 | Aquí baja a 470 de vida, y en vez de irse, se queda en la pelea.
+es 10 bien=0.91 dura=5.1/6.7 vel=1.00 tarde=0.19 | ¿Y sabes qué? Al final, el 85 por ciento del daño de su equipo es suyo.
