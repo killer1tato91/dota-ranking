@@ -1,0 +1,8 @@
+en 0 bien=0.96 dura=7.5/7.3 vel=1.04 tarde=0.00 | Anderson is in on Lifestealer! Blink from Lion! Anderson with Open Wounds on Drow Ranger! Manta from Drow Ranger!
+en 1 bien=0.97 dura=9.1/9.8 vel=1.04 tarde=0.00 | Drow Ranger is dead! There's CHAOTIC OFFERING from Warlock! It hits three of them! INFEST onto Outworld Destroyer! There's Astral Imprisonment from Outworld Destroyer!
+en 2 bien=0.98 dura=8.9/10.0 vel=1.04 tarde=0.00 | Down goes Dark Seer! That's two! Anderson with Open Wounds on Vengeful Spirit! There's VENDETTA from Nyx Assassin! They're all on top of each other!
+en 3 bien=0.97 dura=4.8/5.3 vel=1.04 tarde=0.00 | Vengeful Spirit goes down! TRIPLE KILL! Anderson, are you kidding me?!
+es 0 bien=0.92 dura=5.7/7.3 vel=1.04 tarde=0.00 | ¡Miren a Anderson con Lifestealer! ¡Blink de Lion! ¡Anderson le mete Open Wounds a Drow Ranger!
+es 1 bien=0.37 dura=10.2/9.8 vel=1.04 tarde=0.00 | ¡Cae Drow Ranger! ¡SWAP! ¡Vengeful Spirit se cambia con Witch Doctor! ¡Pierden a Witch Doctor! ¡INFEST a Outworld Destroyer! ¡Astral Imprisonment de Outworld Destroyer! || OÍ: ¡Astralia, impresionante, Outworld Destroyer!
+es 2 bien=0.91 dura=9.2/10.0 vel=1.04 tarde=0.08 | ¡Cae Dark Seer! ¡Van dos! ¡Open Wounds directo a Vengeful Spirit! ¡Cae Lion, de los suyos! ¡VENDETTA de Nyx Assassin! ¿Y ahora qué hace?
+es 3 bien=0.95 dura=3.9/5.3 vel=1.04 tarde=0.00 | ¡MATA a Vengeful Spirit! ¡TRIPLE BAJA! ¡Qué jugada de Anderson!
