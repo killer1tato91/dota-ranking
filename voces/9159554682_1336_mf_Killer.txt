@@ -1,0 +1,8 @@
+en 0 bien=1.00 dura=2.2/4.3 vel=1.00 tarde=0.00 | Killer is back out on the map with Venomancer.
+en 1 bien=0.96 dura=2.7/3.3 vel=1.04 tarde=0.00 | Killer goes for Legion Commander with NOXIOUS PLAGUE!
+en 2 bien=0.98 dura=3.7/4.0 vel=1.00 tarde=0.00 | Killer uses Plague Ward... DUEL! Legion Commander against Killer!
+en 3 bien=1.00 dura=3.4/7.7 vel=1.04 tarde=0.00 | Legion Commander GETS HIM! Killer GOES DOWN AGAIN!
+en 4 bien=1.00 dura=4.5/6.7 vel=1.00 tarde=0.00 | See where he is. He has just come back, and Legion Commander is already on him.
+en 5 bien=0.97 dura=4.6/6.3 vel=1.00 tarde=0.12 | Now, in a moment he has 2 of them on top, and takes 1200 damage.
+en 6 bien=0.99 dura=3.9/5.4 vel=1.00 tarde=0.17 | Legion Commander catches him with Duel, and from there he can't get out.
+en 7 bien=1.00 dura=4.0/6.7 vel=1.00 tarde=0.26 | And you know what? When you're dying a lot, play behind somebody for a few minutes.

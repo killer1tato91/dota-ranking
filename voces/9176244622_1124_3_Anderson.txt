@@ -1,0 +1,10 @@
+en 0 bien=0.98 dura=3.9/5.6 vel=1.00 tarde=0.00 | Anderson is in on Spirit Breaker... One of his own falls, it's Jakiro!
+en 1 bien=0.98 dura=4.8/5.9 vel=1.04 tarde=0.00 | Lion goes down, then there's EARTH SPLITTER from Elder Titan, and he wants more!
+en 2 bien=0.91 dura=1.2/2.3 vel=1.04 tarde=0.00 | Juggernaut is off the map!
+en 3 bien=1.00 dura=2.2/2.7 vel=1.00 tarde=0.00 | Elder Titan answers with Astral Spirit.
+en 4 bien=1.00 dura=1.9/2.3 vel=1.04 tarde=0.00 | Elder Titan can't get away!
+en 5 GRITO T en 22.59 dura 1.9
+en 6 bien=1.00 dura=1.6/1.5 vel=1.08 tarde=3.51 | Anderson takes three of them!
+en 7 bien=1.00 dura=5.1/5.8 vel=1.00 tarde=0.00 | The key is right here, Spirit Lance from Phantom Lancer, and then Lion falls.
+en 8 bien=1.00 dura=5.2/6.2 vel=1.00 tarde=0.21 | Here's the thing, he knows who to hit, too. Lion takes 1300 damage from him.
+en 9 bien=0.91 dura=3.4/4.6 vel=1.00 tarde=0.12 | In the end, 51 percent of his team's damage is his.
