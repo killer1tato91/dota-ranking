@@ -1,0 +1,10 @@
+en 0 bien=1.00 dura=3.4/4.4 vel=1.00 tarde=0.00 | Anderson is in trouble here on Anti-Mage... They get Anderson!
+en 1 bien=1.00 dura=1.9/1.9 vel=1.01 tarde=0.00 | There's Arcane Curse from Silencer.
+en 2 bien=1.00 dura=3.0/3.0 vel=1.04 tarde=0.08 | THERE IT IS, THE BUYBACK! Anderson returns!
+en 3 bien=0.94 dura=4.3/3.9 vel=1.09 tarde=0.22 | Undying uses Decay... Void Spirit throws out ASTRAL STEP!
+en 4 bien=1.00 dura=3.6/4.8 vel=1.00 tarde=0.05 | Sniper uses Take Aim... One of his own falls, it's Sniper!
+en 5 bien=0.98 dura=3.9/3.6 vel=1.06 tarde=0.00 | Anderson throws out Counterspell, and Omniknight throws out Repel.
+en 6 bien=1.00 dura=3.5/8.3 vel=1.04 tarde=0.08 | Void Spirit WAS WAITING FOR HIM! Anderson IS DEAD!
+en 7 bien=1.00 dura=4.6/6.2 vel=1.00 tarde=0.00 | When he spends that gold, his team has 5 alive and the enemy has 4.
+en 8 bien=0.97 dura=5.4/6.7 vel=1.00 tarde=0.21 | Okay, look, in a moment he has 2 of them on top, and takes 1400 damage.
+en 9 bien=1.00 dura=3.9/4.6 vel=1.00 tarde=0.23 | 17 seconds later he is dead again, and with no buyback.

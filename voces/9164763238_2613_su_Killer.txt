@@ -1,0 +1,13 @@
+en 0 bien=0.99 dura=3.0/3.8 vel=1.00 tarde=0.00 | Here comes the fight, Killer on Skywrath Mage.
+en 1 bien=0.93 dura=1.1/1.5 vel=1.04 tarde=0.00 | Pudge goes down!
+en 2 bien=0.96 dura=1.9/2.5 vel=1.00 tarde=0.00 | There's Sticky Napalm from Batrider.
+en 3 bien=0.89 dura=3.0/2.1 vel=1.24 tarde=0.00 | Legion Commander is off the map! 5 left against 3!
+en 4 bien=0.99 dura=6.2/7.0 vel=1.04 tarde=0.56 | Windranger kills Batrider, and Clinkz uses SKELETON WALK, then force Staff from Killer! They get Killer!
+en 5 bien=0.88 dura=2.6/4.2 vel=1.00 tarde=0.00 | They back off for a second. 3 against 2.
+en 6 bien=1.00 dura=3.6/5.2 vel=1.04 tarde=0.00 | There's PROXIMITY MINES from Techies, now it keeps going, they're not done!
+en 7 bien=0.97 dura=4.9/5.2 vel=1.00 tarde=0.00 | Clockwerk throws out Rocket Flare... Clinkz pops BKB, they can't touch him!
+en 8 bien=1.00 dura=3.4/6.9 vel=1.04 tarde=0.00 | Phantom Assassin falls to Techies! AND THE FIGHT IS WON!
+en 9 bien=0.99 dura=4.6/5.0 vel=1.00 tarde=0.00 | The key is right here, Shackleshot from Windranger, and then Pudge falls.
+en 10 bien=0.89 dura=3.9/4.2 vel=1.00 tarde=0.13 | See, count the spells from Killer, 7 in one fight.
+en 11 bien=1.00 dura=4.0/5.4 vel=1.00 tarde=0.14 | Mystic Flare hits two of them at once, and that changes the fight.
+en 12 bien=1.00 dura=4.6/5.0 vel=1.00 tarde=0.12 | Okay, look, they fall one by one. They never fought him together.
