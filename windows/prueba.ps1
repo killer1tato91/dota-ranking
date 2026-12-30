@@ -57,6 +57,15 @@ foreach ($e in 'HERO_SELECTION', 'PRE_GAME') { Avisa 0 "DOTA_GAMERULES_STATE_$e"
 $no = @(Get-Content "$env:LOCALAPPDATA\LaEscuadra\graba.txt" -ErrorAction SilentlyContinue); $r = @(Get-Content .\vivo.log -ErrorAction SilentlyContinue); '--- sin grabar'; $no; $v = @(Get-ChildItem "$cl\*.mp4"); $v | % { "Clip: $($_.Name)" }; foreach ($x in $q, $j, $py) { $x.Refresh(); if (!$x.HasExited) { $x.Kill() } }; Start-Sleep 2
 if (!($no -match 'fin de partida')) { throw 'La app no oyo a Dota' }; if ($no -match ' va:' -or $v.Count -ne 1 -or $v[0].FullName -ne $vj) { throw 'Sigue grabando, o borro los videos viejos' }; if ($r -match '^pase') { throw 'Sigue pidiendo pase para transmitir' }
 foreach ($c in 'web-graba', 'graba') { if (Test-Path "$env:LOCALAPPDATA\LaEscuadra\$c") { throw "Quedo la carpeta $c" } }; Remove-Item $vj; [IO.File]::WriteAllLines($aj, [string[]]$antes)
+# Con Dota abierto y la ventana sin abrir, la pagina tiene que estar viva para la voz. Tambien al cerrarla con la X. Sin Dota, se duerme.
+[IO.File]::WriteAllLines($aj, [string[]](@($antes | ? { $_ -notmatch '^(llave|voz)=' }) + "llave=$ll")); Remove-Item .\vivo.log -ErrorAction SilentlyContinue
+function Late { $a = @((Get-Content .\vivo.log) -match '^late').Count; Start-Sleep 12; @((Get-Content .\vivo.log) -match '^late').Count - $a }
+$py = Start-Process python -ArgumentList 'windows\vivo_prueba.py' -PassThru -WindowStyle Hidden; Start-Sleep 2; $env:ESCUADRA_DOTA = 'dotafalso'; $env:ESCUADRA_WEB = 'http://127.0.0.1:9926'; $q = Start-Process .\LaEscuadra.exe -ArgumentList '--oculta' -PassThru; $env:ESCUADRA_DOTA = ''; $env:ESCUADRA_WEB = ''; Start-Sleep 12
+$sin = @((Get-Content .\vivo.log -ErrorAction SilentlyContinue) -match '^pagina').Count; $j = Start-Process .\dotafalso.exe -PassThru; Start-Sleep 25; $l1 = Late; $q.Refresh(); $tapa = $q.MainWindowTitle
+[void][Threading.EventWaitHandle]::OpenExisting('LaEscuadra-abre').Set(); Start-Sleep 8; $q.Refresh(); $abre = $q.MainWindowTitle; Foto 'captura9'; [void][U]::SendMessage($q.MainWindowHandle, 0x112, [IntPtr]0xF060, [IntPtr]::Zero); Start-Sleep 45; $l2 = Late
+$j.Kill(); Start-Sleep 175; $l3 = Late; $j = Start-Process .\dotafalso.exe -PassThru; Start-Sleep 12; $l4 = Late; "Voz: sin Dota paginas $sin; oculta $l1 ($tapa); abierta '$abre'; con la X $l2; Dota cerrado $l3; Dota otra vez $l4"
+foreach ($x in $q, $j, $py) { $x.Refresh(); if (!$x.HasExited) { $x.Kill() } }; Start-Sleep 2; [IO.File]::WriteAllLines($aj, [string[]]$antes)
+if ($sin -ne 0 -or $l1 -lt 6 -or $tapa -eq 'La Escuadra' -or $abre -ne 'La Escuadra' -or $l2 -lt 6 -or $l3 -gt 2 -or $l4 -lt 6) { throw 'La voz no se queda viva con Dota abierto, o no se duerme al cerrarlo' }
 # Al abrir la app en plena partida, la pagina tiene que salir igual.
 $err = "$env:LOCALAPPDATA\LaEscuadra\error.txt"
 function Tarde($exe) {
