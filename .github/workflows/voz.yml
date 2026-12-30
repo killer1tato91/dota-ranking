@@ -1,11 +1,11 @@
 name: voz
-on: {push: {branches: [voz-k1]}}
+on: {push: {branches: [voz-t4]}}
 permissions: {contents: write}
 jobs:
   narra:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
-    strategy: {fail-fast: false, matrix: {q: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    timeout-minutes: 80
+    strategy: {fail-fast: false, matrix: {q: [0,3,5,7,10,11]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,7 +14,7 @@ jobs:
         with: {path: "~/.cache/huggingface", key: qwen-base-17b}
       - run: sudo apt-get install -y -q sox libsox-dev ffmpeg >/dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu; pip install -q qwen-tts soundfile sherpa-onnx
       - run: mkdir oido; curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj; mv sherpa-onnx-whisper-small/*int8.onnx sherpa-onnx-whisper-small/*tokens.txt oido/
-      - run: mkdir -p voces; VOZ_NUBE=1 VOZ_NUCLEOS=4 VOZ_SOLOEN=1 python narra/voces.py ${{matrix.q}} 20 2>&1 | tee voces/log_${{matrix.q}}.log
+      - run: mkdir -p voces; VOZ_NUBE=1 VOZ_NUCLEOS=4 python narra/voces.py ${{matrix.q}} 20 2>&1 | tee voces/log_${{matrix.q}}.log
       - run: |
-          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-k1-${{matrix.q}}; git add -f voces; git commit -qm "voces"; git push -q -f origin res-k1-${{matrix.q}}
+          git config user.name voz; git config user.email voz@users.noreply.github.com; git checkout -q -b res-t4-${{matrix.q}}; git add -f voces; git commit -qm "voces"; git push -q -f origin res-t4-${{matrix.q}}
         if: always()
