@@ -1,0 +1,12 @@
+en 0 bien=0.95 dura=5.3/6.1 vel=1.00 tarde=0.00 | Here comes the fight, Jaime on Ringmaster... Primal Beast goes for Lina with PULVERIZE!
+en 1 bien=0.96 dura=1.8/2.2 vel=1.04 tarde=0.00 | Lina falls to Primal Beast!
+en 2 bien=0.98 dura=4.8/7.5 vel=1.00 tarde=0.00 | Jaime throws out Tame the Beasts, and Primal Beast is about to die, he needs help.
+en 3 bien=0.90 dura=3.5/3.3 vel=1.06 tarde=0.00 | Primal Beast finishes Bristleback! 5 left against 3!
+en 4 bien=0.96 dura=4.6/6.1 vel=1.00 tarde=0.20 | Jaime uses Escape Act on Primal Beast, then there's Impalement Arts from Jaime.
+en 5 bien=0.97 dura=1.7/2.5 vel=1.00 tarde=0.00 | Clockwerk throws out Rocket Flare.
+en 6 bien=0.98 dura=3.5/3.6 vel=1.04 tarde=0.00 | Ogre Magi gets Clockwerk, now they lose Primal Beast!
+en 7 bien=0.91 dura=3.6/8.3 vel=1.04 tarde=0.05 | Muerta kills Drow Ranger! THEY WIN THE FIGHT! JAIME HOLDS IT TOGETHER!
+en 8 bien=0.98 dura=4.5/5.8 vel=1.00 tarde=0.00 | This is where it opens up. Shadow Step from Spectre, and they lose Lina.
+en 9 bien=0.97 dura=4.3/5.8 vel=1.00 tarde=0.26 | And watch this, the kills go to others, but Jaime makes 2 saves here.
+en 10 bien=0.92 dura=2.8/3.8 vel=1.00 tarde=0.14 | Count the spells from Jaime, 5 in one fight.
+en 11 bien=1.00 dura=4.6/5.4 vel=1.00 tarde=0.22 | Here's the thing, they fall one by one. They never fought him together.

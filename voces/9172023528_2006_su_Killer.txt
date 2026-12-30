@@ -1,0 +1,11 @@
+en 0 bien=0.99 dura=2.9/3.8 vel=1.00 tarde=0.00 | Here comes the fight, Killer on Skywrath Mage.
+en 1 bien=1.00 dura=1.2/1.6 vel=1.00 tarde=0.00 | Shiva's from Timbersaw.
+en 2 bien=1.00 dura=1.7/1.9 vel=1.04 tarde=0.00 | Timbersaw kills Crystal Maiden!
+en 3 bien=0.92 dura=1.8/1.6 vel=1.11 tarde=0.05 | Arcane Bolt lands on Sven.
+en 4 bien=0.95 dura=6.7/7.9 vel=1.04 tarde=0.13 | Sven can't get away! 5 left against 3! Luna throws out ECLIPSE, and then Void Spirit answers with ASTRAL STEP!
+en 5 bien=1.00 dura=1.1/1.1 vel=1.04 tarde=0.00 | Manta from Luna.
+en 6 bien=0.97 dura=3.8/7.9 vel=1.04 tarde=0.08 | Faceless Void falls to Void Spirit! KILLER AND HIS TEAM WIN IT!
+en 7 bien=1.00 dura=4.1/5.8 vel=1.00 tarde=0.00 | It all begins with Bex and Bogg's blink, and Crystal Maiden pays for it.
+en 8 bien=1.00 dura=4.7/4.2 vel=1.10 tarde=0.27 | And watch this, that lets Timbersaw hit freely, 4200 damage.
+en 9 bien=0.97 dura=4.2/6.7 vel=1.00 tarde=0.11 | Killer is not there to kill, he is there to save, and he keeps one alive.
+en 10 bien=1.00 dura=5.0/6.7 vel=1.00 tarde=0.28 | Here's the thing, they lose one and take three. That is how you win a game.
