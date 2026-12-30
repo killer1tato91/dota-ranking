@@ -1,0 +1,12 @@
+en 0 bien=1.00 dura=4.9/5.6 vel=1.00 tarde=0.00 | Puck is on the hunt, and that's Anderson... Ringmaster uses WHEEL OF WONDER!
+en 1 bien=0.97 dura=5.6/6.1 vel=1.04 tarde=0.00 | Down goes Nature's Prophet, then only 590 health on Anderson, and Luna throws out ECLIPSE!
+en 2 bien=1.00 dura=2.3/2.5 vel=1.00 tarde=0.00 | Enchantress hits Ringmaster with Enchant.
+en 3 bien=1.00 dura=5.7/6.7 vel=1.04 tarde=0.00 | Enchantress goes down! That's two! And he has 500 health! Anderson is down to 520 health!
+en 4 bien=1.00 dura=4.3/4.7 vel=1.00 tarde=0.00 | Luna puts Lucent Beam on Slark, now Spirit Breaker is charging Slark.
+en 5 bien=1.00 dura=1.4/2.3 vel=1.04 tarde=0.00 | Slark is off the map!
+en 6 GRITO T en 28.69 dura 2.3
+en 7 bien=1.00 dura=1.9/1.7 vel=1.08 tarde=3.43 | HE HAD 400 HEALTH LEFT!
+en 8 bien=1.00 dura=5.6/6.2 vel=1.00 tarde=0.00 | Look at the start. Ringmaster lands Wheel of Wonder, and Nature's Prophet goes down first.
+en 9 bien=0.97 dura=5.1/5.4 vel=1.00 tarde=0.16 | See, he knows who to hit, too. Slark takes 1500 damage from him.
+en 10 bien=1.00 dura=3.4/3.3 vel=1.03 tarde=0.12 | With 400 health most players leave. He doesn't.
+en 11 bien=1.00 dura=4.4/5.0 vel=1.00 tarde=0.11 | Okay, look, they fall one by one. They never fought him together.

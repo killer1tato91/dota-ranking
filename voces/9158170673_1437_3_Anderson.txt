@@ -1,0 +1,13 @@
+en 0 bien=0.96 dura=4.3/6.1 vel=1.00 tarde=0.00 | Anderson is in on Muerta, and then Ogre Magi hits Bristleback with Fireblast.
+en 1 bien=1.00 dura=1.5/2.1 vel=1.04 tarde=0.00 | Lina is off the map!
+en 2 bien=1.00 dura=2.9/3.0 vel=1.04 tarde=0.00 | Drow Ranger can't get away! Two down!
+en 3 bien=1.00 dura=4.0/4.8 vel=1.00 tarde=0.07 | Anderson pops the wand... And that's Warlock gone! He keeps hitting!
+en 4 bien=1.00 dura=2.0/2.0 vel=1.00 tarde=0.00 | Ringmaster uses Impalement Arts.
+en 5 bien=1.00 dura=1.3/1.4 vel=1.04 tarde=0.00 | Anderson blinks in!
+en 6 bien=0.94 dura=1.3/1.4 vel=1.04 tarde=0.00 | Clockwerk is dead!
+en 7 GRITO T en 27.54 dura 1.9
+en 8 bien=1.00 dura=1.4/1.3 vel=1.08 tarde=2.96 | That is all Anderson!
+en 9 bien=0.99 dura=4.5/5.8 vel=1.00 tarde=0.00 | The key is right here, Wheel of Wonder from Ringmaster, and then Lina falls.
+en 10 bien=0.96 dura=4.5/4.6 vel=1.00 tarde=0.15 | See, most of his damage goes into Bristleback, 1800 in total.
+en 11 bien=1.00 dura=4.3/5.0 vel=1.00 tarde=0.26 | See how Dead Shot catches two? They were standing too close together.
+en 12 bien=1.00 dura=4.2/4.2 vel=1.01 tarde=0.23 | Okay, look, they lose nobody. That is a perfect fight.
