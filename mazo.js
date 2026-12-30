@@ -69,6 +69,7 @@ function rankAll() {
     p.pos = p.ok ? i + 1 : 0;
     p.badge = !p.ok ? (p.n || !p.hidden ? "huevo" : "fantasma") : i === 0 ? "corona" : i === n - 1 ? "manco" : i === 1 ? "espada" : i === n - 2 ? "roto" : i === 2 ? "escudo" : i % 2 ? "casco" : "maleta";
   });
+  window.ponApodos(s);   // ver apodos.js
   return s;
 }
 const icon = (k, cls = "") => `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true"><path d="${ICON[k]}" fill="${cls ? BADGE[k][1] : "#331a3c"}" fill-rule="evenodd"/></svg>`;
@@ -96,7 +97,7 @@ showOnline = () => document.querySelectorAll("[data-on]").forEach(x => { x.inner
 const line = p => p.error ? "No se pudo cargar" : p.n ? `${p.w} ganadas, ${p.n - p.w} perdidas${p.ok ? "" : `. Le faltan ${MIN[days] - p.n} para clasificar`}` : p.hidden ? "Partidas ocultas" : "Sin partidas en este periodo";
 const roleOf = id => val("r:" + id) || 0;
 function deckCard(p) {
-  const [t, color] = BADGE[p.badge];
+  const t = p.apo.t, color = BADGE[p.badge][1];
   return `<li class="c"><div class="face" style="background:${color}">${icon(p.badge)}<span class="num">${p.pos || "–"}</span>${/^https:/.test(p.img || "") ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ""}</div>
 <span class="nm num">${esc(p.name)}</span><b>${t}</b>${p.n ? `<span><span class="wr">${pct(p.wr)}</span> de victorias</span>` : ""}
 <p>${line(p)}. ${medal(p.tier)}.</p><div class="meta"><b>${POS[roleOf(p.id)]}</b></div>${contractRow(p.id)}${online(p.id)}
@@ -108,7 +109,7 @@ function detail(p) {
 <table><tr><th>Héroe</th><th>Partidas</th><th>Victorias</th></tr>${p.heroes.map(([h, o]) => `<tr><td>${esc(heroName(h))}</td><td>${o.n}</td><td>${pct(o.w / o.n)}</td></tr>`).join("")}</table>` : `<p>En Steam: ${esc(p.nick || "sin nombre")}</p>`}
 <p style="margin-top:12px"><button data-avz="${p.id}" data-es="1">${window.idioma?.en ? "Advanced statistics" : "Estadísticas avanzadas"}</button></p>`;
 }
-const row = (p, open) => `<details class="p ${p.badge === "corona" ? "first" : ""}" data-id="${p.id}" ${open ? "open" : ""}><summary><span class="pos num">${p.pos || "–"}</span>${icon(p.badge, "ico")}<span><span class="name">${esc(p.name)}</span>, ${BADGE[p.badge][0].toLowerCase()}<br><span class="dim">${POS[roleOf(p.id)]}. ${medal(p.tier)}. ${line(p)}</span></span><span class="big num">${p.n ? pct(p.wr) : ""}</span></summary>
+const row = (p, open) => `<details class="p ${p.badge === "corona" ? "first" : ""}" data-id="${p.id}" ${open ? "open" : ""}><summary><span class="pos num">${p.pos || "–"}</span>${icon(p.badge, "ico")}<span><span class="name">${esc(p.name)}</span>, ${p.apo.t.toLowerCase()}<br><span class="dim">${POS[roleOf(p.id)]}. ${medal(p.tier)}. ${line(p)}</span></span><span class="big num">${p.n ? pct(p.wr) : ""}</span></summary>
 <div class="more">${contractRow(p.id, 1)}${online(p.id)}<p style="margin-top:10px"><button data-card="${p.id}">Rol y grupo</button></p>${detail(p)}</div></details>`;
 
 // Grupos propios de hasta 5. Quien no tiene grupo cae en uno automático, por orden del ranking.
@@ -178,9 +179,9 @@ function drawHero() {
   $("hero").hidden = view !== "rank";
   const n = news().slice(0, 8), k = JSON.stringify(n.map(x => [x.title, x.text]));
   if (k === sig) return;
-  sig = k; total = n.length; slide = 0; lastMove = Date.now();
-  $("hero").innerHTML = !total ? "" : `<div class="slides">${n.map(x => {
-    const [t, f] = ART[x.art] || ART.busca, who = x.who;
+  sig = k; const cs = eligeCartas(n); total = n.length; slide = 0; lastMove = Date.now();
+  $("hero").innerHTML = !total ? "" : `<div class="slides">${n.map((x, i) => {
+    const f = (ART[x.art] || ART.busca)[1], t = cs[i].t, who = x.who;
     return `<article class="slide"><div class="pic">${f(x)}<b class="num">${t}</b>${esc(who)}</div><div><h2>${esc(x.title)}</h2><p>${esc(x.text)}${x.at ? ` <span class="dim">${ago(x.at)}.</span>` : ""}</p>${x.m ? `<a class="go2" href="https://www.opendota.com/matches/${x.m.match_id}" target="_blank" rel="noopener">Ver partida</a>` : ""}</div></article>`;
   }).join("")}</div>${total > 1 ? `<div class="ctl"><button data-go="-1" aria-label="Noticia anterior">Anterior</button><span id="cnt"></span><button data-go="1" aria-label="Noticia siguiente">Siguiente</button><button data-stop="1">${stopped ? "Reanudar" : "Pausar"}</button></div>` : ""}`;
   show(0);

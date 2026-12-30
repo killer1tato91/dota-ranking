@@ -117,10 +117,11 @@ void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.x;float g=0.;
     for (let i = 0; i < n; i++) { if (!monta()) return ""; prepara(k, W, H, 3.2, 0, 0); if (i && cv !== c) return ""; c = cv; gl.enable(gl.SCISSOR_TEST); gl.scissor(0, i * H / n, W, H / n); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.finish(); await cuadro(); }
     const b = await new Promise(r => c.toBlob(r, "image/jpeg", .9)); if (!b) return ""; try { await (await caches.open(CAJA)).put("/arte/" + k, new Response(b)); } catch (e) {} return URL.createObjectURL(b);
   }
+  const NUEVAS = new Set("copa,lapida,arena,cofre,monedas,campana,farol,hongo,huevo,dado,bota,candado,velas,ancla,bomba,diana,bandera,pala,iman".split(","));   // las de arte/escenas.js: solo imagen
   const hechas = new Map(); let fila = Promise.resolve(), viva = 0;
   // La dirección de la imagen de una carta. Se dibuja solo la primera vez en cada aparato.
   function imagen(k) {
-    if (E[k] && !window.ARTE_DIBUJA) return Promise.resolve(`/arte/${k}.jpg?v=1`);   // ya vienen dibujadas; lo de abajo solo sirve para rehacerlas
+    if ((E[k] || NUEVAS.has(k)) && !window.ARTE_DIBUJA) return Promise.resolve(`/arte/${k}.jpg?v=1`);   // ya vienen dibujadas; lo de abajo solo sirve para rehacerlas
     if (!E[k]) return Promise.resolve(""); if (hechas.has(k)) return hechas.get(k);
     const p = (async () => { try { const r = await (await caches.open(CAJA)).match("/arte/" + k); if (r) return URL.createObjectURL(await r.blob()); } catch (e) {}
       return fila = fila.then(async () => { while (viva) await new Promise(r => setTimeout(r, 400)); return fija(k); }).catch(e => { console.warn(e); return ""; }); })();

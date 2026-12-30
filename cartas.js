@@ -68,12 +68,12 @@
   document.addEventListener("click", e => { const b = e.target.closest?.("[data-kab]"); if (!b) return; const n = +b.dataset.ked; abre(b.dataset.kab, b.dataset.kde ? {ed: n} : null); });
   setInterval(() => { if (!document.hidden) pinta(); }, 6e3);
   // ---------- el arte nuevo del mazo ----------
-  const NOT = {cabeza: "yelmo", lapida: "calavera", trofeo: "corona", espada: "espada", escudo: "escudo", fantasma: "orbe", desvelado: "torre", busca: "ojo"}, INS = {corona: "corona", espada: "espada", escudo: "escudo", casco: "yelmo", maleta: "torre", roto: "calavera", manco: "martillo", fantasma: "orbe", huevo: "pocion"};
+  const INS = {corona: "corona", espada: "espada", escudo: "escudo", casco: "yelmo", maleta: "torre", roto: "calavera", manco: "martillo", fantasma: "orbe", huevo: "pocion"};
   const portada0 = drawHero; drawHero = function () {
-    portada0(); const l = news().slice(0, 8);
-    document.querySelectorAll("#hero .slide").forEach((s, i) => { const p = s.querySelector(".pic"), x = l[i]; if (!x || p.classList.contains("nue")) return; const t = p.querySelector("b")?.outerHTML || "", w = p.lastChild.nodeType === 3 ? p.lastChild.textContent : ""; p.classList.add("nue"); p.innerHTML = `<div class="ma"><img data-arte="${NOT[x.art] || "ojo"}" alt=""><div>${t}${esc(w)}</div></div>`; });
+    portada0(); const l = news().slice(0, 8), cs = eligeCartas(l);
+    document.querySelectorAll("#hero .slide").forEach((s, i) => { const p = s.querySelector(".pic"), x = l[i]; if (!x || p.classList.contains("nue")) return; const t = p.querySelector("b")?.outerHTML || "", w = p.lastChild.nodeType === 3 ? p.lastChild.textContent : ""; p.classList.add("nue"); p.innerHTML = `<div class="ma"><img data-arte="${cs[i].a}" alt=""><div>${t}${esc(w)}</div></div>`; });
   };
-  const caras = r => { if (!r) return; const s = new Map(rankAll().map(p => [p.id, p.badge])); r.querySelectorAll(".c .face:not(.nue)").forEach(c => { const id = +c.parentNode.querySelector("[data-card]")?.dataset.card, k = INS[s.get(id)] || "pocion"; c.classList.add("nue"); c.style.background = "#120a1c"; c.insertAdjacentHTML("afterbegin", `<img class="ar" data-arte="${k}" alt="">`); }); };
+  const caras = r => { if (!r) return; const s = new Map(rankAll().map(p => [p.id, p.apo?.a || INS[p.badge]])); r.querySelectorAll(".c .face:not(.nue)").forEach(c => { const id = +c.parentNode.querySelector("[data-card]")?.dataset.card, k = s.get(id) || "pocion"; c.classList.add("nue"); c.style.background = "#120a1c"; c.insertAdjacentHTML("afterbegin", `<img class="ar" data-arte="${k}" alt="">`); }); };
   const lista0 = drawList; drawList = function () { lista0(); if (data) caras($("list")); };
   const draw0 = draw; draw = function () { draw0(); pinta(); if (view === "perfil" && data) caras($("view")); };
   window.cartas = {abre, carta, es, mias, C};

@@ -190,6 +190,7 @@ const FRASES = {
     "Fue por la diversión, dice."
   ]
 };
+for (const [k, l] of Object.entries(window.FRASES_MAS || {})) (FRASES[k] ||= []).push(...l);   // ver apodos.js
 const up = t => t >= 75 ? 80 : t % 10 >= 5 ? t + 6 : t + 1;
 const down = t => t >= 80 ? 75 : t % 10 <= 1 ? t - 6 : t - 1;
 
@@ -215,13 +216,13 @@ function news() {
     used.add(list[i]);
     return list[i];
   };
-  const joke = (k, seed) => one(FRASES[k], k + seed), today = new Date().toDateString();
+  const tit = (k, seed, d) => titular(one, k, seed, d), joke = (k, seed) => one(FRASES[k], k + seed), today = new Date().toDateString();
   data.players.forEach(p => {
     who = p.name;
     const every = recent[p.id] || [], r = every.filter(m => !isEvent(m)), N = p.name, md = medals[p.id];
     if (md?.old && now - md.at < 7 * 86400) {
       const g = p.tier > md.old;
-      add(md.at, g ? "good" : "bad", g ? `${N} subió a ${medal(p.tier)}` : `${N} bajó a ${medal(p.tier)}`, g ? `Deja atrás ${medal(md.old)}. ${joke("sube", p.id + p.tier)}` : `Se despide de ${medal(md.old)}. ${joke("baja", p.id + p.tier)}`, g ? "trofeo" : "escudo");
+      add(md.at, g ? "good" : "bad", tit(g ? "sube" : "baja", p.id + p.tier, {N, m: medal(p.tier)}), g ? `Deja atrás ${medal(md.old)}. ${joke("sube", p.id + p.tier)}` : `Se despide de ${medal(md.old)}. ${joke("baja", p.id + p.tier)}`, g ? "trofeo" : "escudo");
     }
     const ev = every[0];
     if (ev && isEvent(ev)) add(ev.start_time + 1, "", `${N} jugó ${kindOf(ev)}`, `${kdaText(ev)} con ${heroName(ev.hero_id)}, ${won(ev) ? "victoria" : "derrota"}. ${joke("evento", ev.match_id)} No cuenta para el ranking.`, "desvelado", ev);
@@ -233,19 +234,20 @@ function news() {
     let k = 1;
     while (k < r.length && won(r[k]) === won(m)) k++;
     if (k >= 3) won(m)
-      ? add(m.start_time + 2, "good", `${N} lleva ${k}${k === r.length ? " o más" : ""} victorias seguidas`, joke("gana", id), "espada", m)
-      : add(m.start_time + 2, "bad", `${N} lleva ${k}${k === r.length ? " o más" : ""} derrotas seguidas`, joke("pierde", id), "escudo", m);
+      ? add(m.start_time + 2, "good", k === r.length ? `${N} lleva ${k} o más victorias seguidas` : tit("gana", id, {N, k}), joke("gana", id), "espada", m)
+      : add(m.start_time + 2, "bad", k === r.length ? `${N} lleva ${k} o más derrotas seguidas` : tit("pierde", id, {N, k}), joke("pierde", id), "escudo", m);
     const ratio = (m.kills + m.assists) / Math.max(1, m.deaths);
-    if (m.deaths >= 10 && ratio < 1.5) add(m.start_time + 1, "bad", one([`${N} perdió la cabeza ${m.deaths} veces`, `A ${N} le salió la peor carta`, `${N} terminó con ${m.deaths} muertes`, `${N} visitó la fuente ${m.deaths} veces`, `${N} descansa en paz, ${m.deaths} veces`, `${N} donó ${m.deaths} kills al rival`], id), `${kdaText(m)} con ${hero} en ${type}. Jugabilidad pobre. ${joke("manco", id)}`, "cabeza", m);
-    else if (m.deaths >= 10) add(m.start_time + 1, "", `${N} murió ${m.deaths} veces, pero peleó`, `${kdaText(m)} con ${hero} en ${type}. ${joke("peleo", id)}`, "lapida", m);
-    else if (won(m) && ratio >= 5) add(m.start_time + 1, "good", `${N} se lució con ${hero}`, `${kdaText(m)} y victoria en ${type}. ${joke("lucio", id)}`, "trofeo", m);
-    else add(m.start_time + 1, won(m) ? "good" : "bad", `${N} ${won(m) ? "ganó" : "perdió"} con ${hero}`, `${kdaText(m)} en ${type}, ${Math.round(m.duration / 60)} minutos. ${joke(won(m) ? "gano" : "perdio", id)}`, won(m) ? "trofeo" : "lapida", m);
+    if (m.deaths >= 10 && ratio < 1.5) add(m.start_time + 1, "bad", tit("manco", id, {N, k: m.deaths, h: hero}), `${kdaText(m)} con ${hero} en ${type}. Jugabilidad pobre. ${joke("manco", id)}`, "cabeza", m);
+    else if (m.deaths >= 10) add(m.start_time + 1, "", tit("peleo", id, {N, k: m.deaths, h: hero}), `${kdaText(m)} con ${hero} en ${type}. ${joke("peleo", id)}`, "lapida", m);
+    else if (won(m) && ratio >= 5) add(m.start_time + 1, "good", tit("lucio", id, {N, h: hero}), `${kdaText(m)} y victoria en ${type}. ${joke("lucio", id)}`, "trofeo", m);
+    else add(m.start_time + 1, won(m) ? "good" : "bad", tit(won(m) ? "gano" : "perdio", id, {N, h: hero}), `${kdaText(m)} en ${type}, ${Math.round(m.duration / 60)} minutos. ${joke(won(m) ? "gano" : "perdio", id)}`, won(m) ? "trofeo" : "lapida", m);
+    const cu = curiosa(r, m, k); if (cu) out.push({at: m.start_time + .5, kind: cu.kind, title: tit(cu.tit, id, {N, k: cu.k, h: hero}), text: `${kdaText(m)} con ${hero} en ${type}. ${joke(cu.fr, id + "c")}`, art: cu.kind === "bad" ? "lapida" : "trofeo", tema: cu.tema, m, who});
     const rk = r.filter(x => x.lobby_type === 7 && now - x.start_time < 14 * 86400), w = rk.filter(won).length, net = 2 * w - rk.length;
     if (p.tier && p.tier < 80 && net >= 3) add(rk[0].start_time, "good", `${N} va camino de ${medal(up(p.tier))}`, `${w} ganadas y ${rk.length - w} perdidas en sus últimas ranked. ${joke("camino", p.id + today)} Cálculo aproximado.`, "espada");
     if (p.tier > 11 && net <= -3) add(rk[0].start_time, "bad", `${N} está en peligro de bajar a ${medal(down(p.tier))}`, `${w} ganadas y ${rk.length - w} perdidas en sus últimas ranked. ${joke("peligro", p.id + today)} Cálculo aproximado.`, "escudo");
     const day = r.filter(x => now - x.start_time < 86400).length;
-    if (day >= 5) add(m.start_time, "", `${N} jugó ${day}${day === r.length ? " o más" : ""} partidas en 24 horas`, joke("vicio", id), "desvelado");
-    if (now - m.start_time > 5 * 86400) add(m.start_time, "", `Se busca a ${N}`, `Su última partida fue ${ago(m.start_time)}. ${joke("busca", p.id + today)}`, "busca");
+    if (day >= 5) add(m.start_time, "", day === r.length ? `${N} jugó ${day} o más partidas en 24 horas` : tit("vicio", id, {N, k: day}), joke("vicio", id), "desvelado");
+    if (now - m.start_time > 5 * 86400) add(m.start_time, "", tit("busca", p.id + today, {N}), `Su última partida fue ${ago(m.start_time)}. ${joke("busca", p.id + today)}`, "busca");
   });
   return out.sort((a, b) => b.at - a.at);
 }
