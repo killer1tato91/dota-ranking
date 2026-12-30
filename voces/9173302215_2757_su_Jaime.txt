@@ -1,0 +1,13 @@
+en 0 bien=0.96 dura=2.7/2.8 vel=1.00 tarde=0.00 | Watch the support here, Jaime on Ringmaster.
+en 1 bien=0.96 dura=1.4/1.5 vel=1.04 tarde=0.00 | Slardar finishes Clinkz!
+en 2 bien=1.00 dura=4.1/5.7 vel=1.00 tarde=0.07 | Jaime uses Escape Act on Slardar, while Pugna is one hit away.
+en 3 bien=1.00 dura=3.9/4.4 vel=1.00 tarde=0.00 | Spectre pops the wand... ECHO SLAM! Earthshaker with the ECHO!
+en 4 bien=0.96 dura=3.4/3.9 vel=1.00 tarde=0.00 | Jaime answers with Tame the Beasts... They lose Earthshaker!
+en 5 bien=0.92 dura=4.7/5.6 vel=1.04 tarde=0.00 | Beastmaster is dead! The numbers say 3 to 2! Clinkz uses SKELETON WALK!
+en 6 bien=0.97 dura=1.5/3.3 vel=1.00 tarde=0.00 | Clinkz is the one in danger now.
+en 7 bien=0.92 dura=3.0/4.1 vel=1.00 tarde=0.00 | There's Strafe from Clinkz, and Clinkz is barely standing.
+en 8 bien=1.00 dura=2.6/8.2 vel=1.04 tarde=0.00 | Spectre gets Pugna! THAT'S THE FIGHT, THEY TAKE IT!
+en 9 bien=0.96 dura=4.7/6.2 vel=1.00 tarde=0.00 | Look how it starts. Slardar blinks in, and Clinkz is the first one to fall.
+en 10 bien=1.00 dura=4.3/5.8 vel=1.00 tarde=0.16 | Now, see how Wheel of Wonder catches two? They were standing too close together.
+en 11 bien=0.98 dura=3.7/5.0 vel=1.00 tarde=0.18 | Jaime casts 7 spells, and he never stops helping from the back.
+en 12 bien=1.00 dura=4.5/8.3 vel=1.00 tarde=0.21 | And you know what? Notice they come in one at a time, and that is how you lose a fight.
