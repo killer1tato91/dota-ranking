@@ -18,7 +18,9 @@
 
   let D = null, falla = false, cuando = 0, de = -1, msg = "", edad = false, publica = true;
   const caja = document.createElement("div"); caja.id = "cnj"; let pintado = "";
-  const dice = t => { msg = t; const e = caja.querySelector("#pfmsg"); if (e) { e.textContent = t; if (t && view === "premios") e.scrollIntoView({block: "nearest"}); } };
+  // Lo de administradores va en Administrar. Lleva el mismo id porque nunca están las dos cajas en la página a la vez.
+  const cajaA = document.createElement("div"); cajaA.id = "cnj"; let pintadoA = "";
+  const dice = t => { msg = t; const e = (view === "admin" ? cajaA : caja).querySelector("#pfmsg"); if (e) { e.textContent = t; if (t && ["premios", "admin"].includes(view)) e.scrollIntoView({block: "nearest"}); } };
   async function trae() {
     cuando = Date.now(); de = miId();
     if (de && sala) return L.manda({k: "prs"});
@@ -95,7 +97,7 @@ ${D.m?.length ? `<h2>Mis premios</h2>${D.m.filter((x, i) => i < 5 || x === vivo)
 <h2>${T("En qué usar tus ESCUDO", "What to use your ESCUDO on")}</h2><p data-es="1">${T("Objetos de la tienda, cartas del mercado, eventos sorpresa y pases para los campeonatos.", "Shop items, market cards, surprise events and championship passes.")}</p><div class="bar"><button data-v="tienda">${T("Ir a la Tienda", "Go to the Shop")}</button><button data-v="eventos">${T("Ver eventos", "See events")}</button></div>
 <h2>${T("Premios de verdad", "Real prizes")}</h2><p data-es="1">${T("Todavía no están activos. Mientras tanto tus ESCUDO no se pierden.", "Not active yet. You keep your ESCUDO in the meantime.")}</p>
 ${D.l.length ? `<ul class="tien">${D.l.map(x => `<li><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p><div class="pre"><b data-es="1" style="color:var(--gold)">${T("Próximamente", "Coming soon")}</b></div></li>`).join("")}</ul>` : ""}
-${B.adm(D)}${D.adm ? admin() : ""}`;
+${D.adm?.length ? `<p><button data-v="admin">${T("Pedidos por revisar", "Orders to review")}: ${D.adm.length}</button></p>` : ""}`;
     return `<h2>Recompensas</h2><p>Juega Dota, gana ESCUDO y cámbialo por premios de verdad.</p>${B.html(D)}${!miId() ? '<p><button class="go2" data-steam="1">Entrar con Steam</button></p>' : !y ? "<p>Conectando…</p>" : !y.w ? '<p>Para ganar ESCUDO, primero crea tu wallet.</p><p><button data-v="perfil">Ir a Mi perfil</button></p>' : `${window.reparto(y.saldo) || "<p>Todavía no tienes ESCUDO.</p>"}<p>Para premios cuentan solo los que ganaste jugando.${y.sus ? ` <span data-es="1">${T("El extra de la suscripción es para la tienda y el mercado.", "The subscription extra is for the shop and market.")}</span>` : ""}${y.partidas < D.min ? ` Llevas ${y.partidas} de las ${D.min} partidas que hacen falta en los últimos 90 días.` : ""}</p>`}
 ${D.m?.length ? `<h2>Mis premios</h2>${D.m.filter((x, i) => i < 5 || x === vivo).map(ficha).join("")}` : ""}
 <h2>Premios</h2>${y?.w && !vivo ? `<label class="ch"><input type="checkbox" id="cedad" ${edad ? "checked" : ""}><span>Tengo 18 años o más.</span></label><label class="ch"><input type="checkbox" id="cver" ${publica ? "checked" : ""}><span>Mi nombre puede salir en la lista de premios entregados.</span></label>` : ""}
@@ -103,10 +105,15 @@ ${D.l.length ? `<ul class="tien">${[...D.l].sort((a, b) => (b.g || 0) - (a.g || 
 <h2>Cómo funciona</h2><ol><li>Pides un premio. Todavía no gastas nada.</li><li>Un administrador revisa que tus partidas sean de verdad.</li><li>Si se aprueba, tienes 3 días para pagarlo con tus ESCUDO.</li><li>Te lo enviamos y sale en la lista de entregados.</li></ol>
 <details class="note"><summary style="display:block;cursor:pointer;padding:0">Reglas</summary><ul><li data-es="1">${T("No hace falta suscripción. El extra que da la suscripción es para la tienda y el mercado, no para premios.", "No subscription needed. The subscription extra is for the shop and market, not for prizes.")}</li><li>No es un sorteo. El precio es fijo y se entrega mientras queden unidades. Los agotados pueden volver el mes siguiente.</li><li>Para mayores de 18 años, donde la ley lo permita.</li><li>Un premio por persona cada 30 días.</li><li>Hacen falta 20 partidas en los últimos 90 días.</li><li>Los ESCUDO que te envían otros no cuentan para premios.</li><li>ESCUDO no se vende ni se cambia por dinero.</li><li>Quien use varias cuentas, bots o partidas arregladas se queda sin premio.</li><li>Valve y Steam no patrocinan ni organizan estos premios.</li></ul></details>
 <h2>Premios entregados</h2>${D.dados.length ? D.dados.map(x => `<div class="n"><p><b data-es="1">${x[0] ? esc(censor(x[0])) : "—"}</b> ${esc(x[1])}</p><span class="dim">${dia(x[2])}</span></div>`).join("") : "<p>Todavía ninguno. El primero puede ser el tuyo.</p>"}
-${B.adm(D)}${D.adm ? admin() : ""}`;
+${D.adm?.length ? `<p><button data-v="admin">${T("Pedidos por revisar", "Orders to review")}: ${D.adm.length}</button></p>` : ""}`;
+  }
+  function pintaA() {
+    if (view !== "admin") return; const h = D ? B.adm(D) + (D.adm ? admin() : "") : ""; if (!h) return void cajaA.remove();
+    if (h !== pintadoA && !(cajaA.isConnected && cajaA.contains(document.activeElement) && document.activeElement.matches("input,select"))) { const ab = [...cajaA.querySelectorAll("details")].map(x => x.open); cajaA.innerHTML = h + '<p id="pfmsg" role="status"></p>'; pintadoA = h; cajaA.querySelector("#pfmsg").textContent = msg; cajaA.querySelectorAll("details").forEach((x, i) => { if (ab[i]) x.open = true; }); }
+    if (cajaA.parentNode !== $("view")) $("view").append(cajaA);
   }
   function pinta(ya) {
-    if (view !== "premios") return; if (caja.parentNode !== $("view")) $("view").replaceChildren(caja);
+    pintaA(); if (view !== "premios") return; if (caja.parentNode !== $("view")) $("view").replaceChildren(caja);
     const h = html(); if (h === pintado) return;
     if (!ya && pintado && caja.contains(document.activeElement) && document.activeElement.matches("input:not([type=checkbox])")) return;
     const ab = [...caja.querySelectorAll("details")].map(x => x.open), dir = Object.fromEntries([...caja.querySelectorAll("[data-dato]")].map(x => [x.dataset.dato, x.value]));
@@ -114,12 +121,12 @@ ${B.adm(D)}${D.adm ? admin() : ""}`;
     caja.querySelectorAll("details").forEach((x, i) => { if (ab[i]) x.open = true; }); caja.querySelectorAll("[data-dato]").forEach(x => { if (dir[x.dataset.dato]) x.value = dir[x.dataset.dato]; });
   }
   const draw0 = draw;
-  draw = function () { draw0(); if (view !== "premios") { msg = ""; return; } $("range").hidden = true; $("note").innerHTML = ""; pinta(); if (de !== miId() || Date.now() - cuando > 6e4) trae(); };
-  setInterval(() => { if (!document.hidden && view === "premios" && Date.now() - cuando > 6e4) trae(); }, 15e3);
+  draw = function () { draw0(); if (view === "admin") { pintaA(); if (Date.now() - cuando > 6e4) trae(); return; } if (view !== "premios") { msg = ""; return; } $("range").hidden = true; $("note").innerHTML = ""; pinta(); if (de !== miId() || Date.now() - cuando > 6e4) trae(); };
+  setInterval(() => { if (!document.hidden && ["premios", "admin"].includes(view) && Date.now() - cuando > 6e4) trae(); }, 15e3);
   document.addEventListener("change", e => { if (e.target.id === "cedad") { edad = e.target.checked; if (edad) dice(""); } if (e.target.id === "cver") publica = e.target.checked; });
   const cent = t => Math.round(parseFloat(String(t).replace(",", ".").replace("$", "")) * 100), ent = t => +String(t).replace(/[.,\s]/g, "");
   document.addEventListener("submit", e => {
-    const f = e.target; if (!caja.contains(f)) return; e.preventDefault(); document.activeElement?.blur(); const x = f.elements;
+    const f = e.target; if (!caja.contains(f) && !cajaA.contains(f)) return; e.preventDefault(); document.activeElement?.blur(); const x = f.elements;
     if (f.id === "cfondo") L.manda({k: "pa", q: "fondo", v: cent(x.v.value)});
     else if ("cpre" in f.dataset) L.manda({k: "pa", q: "premio", id: f.dataset.cpre, v: {n: x.n.value, d: x.d.value, p: ent(x.p.value), c: cent(x.c.value), u: ent(x.u.value), f: +x.f.value, g: x.g.checked}});
   });
