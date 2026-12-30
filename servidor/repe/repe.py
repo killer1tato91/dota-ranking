@@ -39,7 +39,7 @@ def escena(d, k, yo, de, a):
 
 def leccion(d, i):
     """Lo que se puede enseñar de esa partida a ese jugador, con sus segundos."""
-    c = d["cero"]; s = C["h"].get(str(d["heroes"][i]), ""); tiros = [x for x in d["tiros"] if x[1] == s]; caidas = [x for x in d["caidas"] if x[1] == s]; r = {"h": d["heroes"][i], "v": 1}
+    c = d["cero"]; s = C["h"].get(str(d["heroes"][i]), ""); tiros = [x for x in d["tiros"] if x[1] == s]; caidas = [x for x in d["caidas"] if x[1] == s]; r = {"h": d["heroes"][i], "v": 2}
     lista = lambda x: {a[0].lower(): a for a in x}; quedan = lambda a, t: a[2] + t
     q = ANTES.get(s)
     if q:
@@ -54,17 +54,19 @@ def leccion(d, i):
                 elif quedan(a, x[0]) <= .05 and L["mana"][3] >= a[3]: n += 1; mal.append(round(x[0] - c)); tarde += any(0 < t - x[0] < 2.5 for t in se)
             if n >= 3: o.append([h, n, bien, tarde, mal[:6]])
         if o: r["a"] = [pri, por, o]
-    # Caer con la definitiva o con algo que salva sin usar. Los últimos 3 segundos no cuentan: puede que ya no diera tiempo.
-    ul = C["u"].get(s); n = 0; T = []; obj = collections.defaultdict(list)
+    # Caer con la definitiva o con algo que salva sin usar. Solo cuenta si tuvo al menos 1,2 segundos libres: ni aturdido, ni hechizado, ni callado, ni muerto de un golpe.
+    ul = C["u"].get(s); n = 0; T = []; obj = collections.defaultdict(list); preso = []
     for x in caidas:
-        L = lista(x[2]); a = L.get(ul) if ul else None; n += 1
-        if a and quedan(a, x[0]) <= .05 and L["mana"][3] >= a[3]: T.append(round(x[0] - c))
+        L = lista(x[2]); a = L.get(ul) if ul else None; n += 1; pel, lh, lo = x[3] if len(x) > 3 else (9, 9, 9)   # segundos de golpes, y de esos, los que pudo tirar habilidades y usar objetos
+        if len(x) > 3 and pel >= 1.2 and lh < 1 and lh < pel * .5: preso.append(round(x[0] - c))
+        if a and lh >= 1.2 and quedan(a, x[0]) <= .05 and L["mana"][3] >= a[3]: T.append(round(x[0] - c))
         for k, a in L.items():
             y = SALVAN.get(llano(k[2:])) if k.startswith("i:") else None
-            if y and quedan(a, x[0]) <= .05 and L["mana"][3] >= a[3]: obj[y].append(round(x[0] - c))
+            if y and lo >= 1.2 and quedan(a, x[0]) <= .05 and L["mana"][3] >= a[3]: obj[y].append(round(x[0] - c))
     if ul and len(T) >= 2: r["u"] = [ul, len(T), n, T[:6]]
     o = sorted(((k, len(t), t[:5]) for k, t in obj.items() if len(t) >= 2), key=lambda x: -x[1])[:3]
     if o: r["o"] = o
+    if len(preso) >= 2: r["p"] = [len(preso), n, preso[:6]]
     r["c"] = n; r["nom"] = {k: C["n"].get(k, k) for k in {pri for pri in ([q[0]] + q[1] if q else [])} | ({ul} if ul else set())}; return r
 
 def lee(m, pel, gente):
