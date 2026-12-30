@@ -11,7 +11,10 @@ const DIA = 86400, SIRVE = ["5", "4", "3", "su", "mb", "mf"], seg = () => Math.f
 export class Grabadora extends Repe {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcno (m INTEGER NOT NULL, id INTEGER NOT NULL, t INTEGER NOT NULL, van INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (m, id, t))"); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcsub (k INTEGER PRIMARY KEY)"); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcpend (k INTEGER PRIMARY KEY, id INTEGER NOT NULL, at INTEGER NOT NULL)"); }
   // 1: la que graba. 2: la anterior, que solo puede terminar de subir lo que ya tenía.
-  async pcVale(k) { if (!/^[0-9a-f]{48}$/.test(k)) return 0; const h = await huella(k); return h === this.lee("grabadora", "") ? 1 : h === this.lee("grabadora2", "") ? 2 : 0; }
+  async pcVale(k, solo) { if (!/^[0-9a-f]{48}$/.test(k)) return 0; const h = await huella(k); const l = this.pcLlaves(); if (!l.includes(h)) return 0; const a = seg(), d = this.lee("grabasolo", null);
+    if (solo) { if (d?.h !== h || a - d.at > 3600) this.pone("grabasolo", {h, at: a}); return 1; } return d && l.includes(d.h) && a - d.at < 3 * DIA ? 2 : h === l[0] ? 1 : 2; }
+  // Las computadoras que el dueño conectó, hasta cuatro. Reciben jugadas la dedicada o, si lleva tres días sin aparecer, la última conectada; las demás solo terminan lo suyo.
+  pcLlaves() { return this.lee("grabadoras", null) || [this.lee("grabadora", ""), this.lee("grabadora2", "")].filter(Boolean); }
   // Quien se ocultó o no quiere salir en las jugadas no se graba.
   pcPuede(id, fuera) { return !!this.persona(id) && !fuera.includes(id) && !this.ocultos().includes(id) && !this.sinPeor(id); }
   horaNY() { return this.env.HORA_PRUEBA ? +this.env.HORA_PRUEBA : +new Date().toLocaleString("en-US", {timeZone: "America/New_York", hour: "numeric", hourCycle: "h23"}); }
@@ -92,11 +95,11 @@ export class Grabadora extends Repe {
 }
 Object.assign(ACCIONES, {
   // Solo el dueño conecta la PC. Al conectar otra, la anterior deja de grabar y solo termina de subir.
-  pcv(w, s, d) { if (this.nivel(s.id) < 3) return this.da(w, {k: "err", t: "permiso"}); if (!/^[0-9a-f]{64}$/.test(d.p)) return; const v = this.lee("grabadora", ""); if (v && v !== d.p) this.pone("grabadora2", v); this.pone("grabadora", d.p); this.da(w, {k: "pcok"}); }
+  pcv(w, s, d) { if (this.nivel(s.id) < 3) return this.da(w, {k: "err", t: "permiso"}); if (!/^[0-9a-f]{64}$/.test(d.p)) return; this.pone("grabadoras", [d.p, ...this.pcLlaves().filter(x => x !== d.p)].slice(0, 4)); this.da(w, {k: "pcok"}); }
 });
 
 export async function grabadora(req, lista, da, afuera) {
-  const es = await lista.pcVale(req.headers.get("X-PC") || ""); if (!es) return da({error: "llave"}, 403);
+  const es = await lista.pcVale(req.headers.get("X-PC") || "", req.headers.get("X-SOLO") === "1"); if (!es) return da({error: "llave"}, 403);
   if (req.method === "GET" && es === 2) return da({l: []});
   if (req.method === "GET") { await lista.pcAvisa(); return da(await lista.pcFalta(await afuera())); }
   if (req.method !== "POST" || +(req.headers.get("Content-Length") || 1e9) > 500) return da({error: "datos"}, 400);
