@@ -1,0 +1,12 @@
+en 0 bien=0.96 dura=4.9/4.8 vel=1.02 tarde=0.00 | Big fight. Jaime is there with Hoodwink... Jaime throws out SHARPSHOOTER!
+en 1 bien=1.00 dura=1.2/1.4 vel=1.00 tarde=0.00 | Sniper uses Shrapnel.
+en 2 bien=0.98 dura=2.2/2.3 vel=1.04 tarde=0.00 | Necrophos falls to Faceless Void!
+en 3 bien=1.00 dura=1.8/2.0 vel=1.00 tarde=0.00 | Tidehunter uses Anchor Smash.
+en 4 bien=1.00 dura=2.9/1.4 vel=1.24 tarde=0.00 | Sniper finishes Weaver! 5 left against 3!
+en 5 bien=0.96 dura=1.6/2.7 vel=1.04 tarde=1.20 | Witch Doctor is off the map!
+en 6 bien=1.00 dura=1.3/1.2 vel=1.03 tarde=0.06 | Jaime pops the wand.
+en 7 bien=1.00 dura=2.8/8.6 vel=1.04 tarde=0.14 | Faceless Void gets Abaddon! AND THE FIGHT IS WON!
+en 8 bien=1.00 dura=4.7/5.4 vel=1.00 tarde=0.00 | This is where it opens up. Gush from Tidehunter, and they lose Necrophos.
+en 9 bien=1.00 dura=5.1/4.2 vel=1.10 tarde=0.21 | Here's the thing, with that cover, Sniper deals 6900 damage.
+en 10 bien=0.96 dura=3.6/4.6 vel=1.00 tarde=0.21 | The kills go to others, but Jaime makes 2 saves here.
+en 11 bien=1.00 dura=4.1/4.6 vel=1.00 tarde=0.20 | Now, they fall one by one. They never fought him together.
