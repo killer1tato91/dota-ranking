@@ -3,6 +3,7 @@
 // GET /api/pc con X-PC → {l: [{m, id, n, t, c, h, g, k, z, q, at}]}, lo que falta por grabar. POST /api/pc {m, id, t} → esa no se pudo. Los videos entran por clips.js.
 import {Repe} from "./repe.js";
 import {ACCIONES} from "./sala.js";
+import {semanaDe} from "./ranking.js";
 
 const NOM = {5: ["Rampage", "Rampage"], 4: ["Ultra kill", "Ultra kill"], 3: ["Triple baja", "Triple kill"], su: ["Ángel guardián", "Guardian angel"], mb: ["Vida mal gastada", "Wasted buyback"], mf: ["Otra vez muerto", "Dead again"]};
 const DIA = 86400, SIRVE = ["5", "4", "3", "su", "mb", "mf"], seg = () => Math.floor(Date.now() / 1000), huella = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -13,13 +14,23 @@ export class Grabadora extends Repe {
   async pcVale(k) { if (!/^[0-9a-f]{48}$/.test(k)) return 0; const h = await huella(k); return h === this.lee("grabadora", "") ? 1 : h === this.lee("grabadora2", "") ? 2 : 0; }
   // Quien se ocultó o no quiere salir en las jugadas no se graba.
   pcPuede(id, fuera) { return !!this.persona(id) && !fuera.includes(id) && !this.ocultos().includes(id) && !this.sinPeor(id); }
+  // Con la suscripción, o en los días de prueba, se graban todas. Gratis, una por semana: la mejor de las buenas que haya.
+  pcToca(id, fila = x => this.fila(x)) {
+    if (this.conTodo(id) || this.nivel(id) > 1) return null; const S = new Map(), G = {5: 5e3, 4: 4e3, 3: 3e3, su: 2500};
+    for (const x of this.q("SELECT * FROM jugadas WHERE id = ? AND at > ?", id, seg() - 16 * DIA)) {
+      if (!G[x.c]) continue; const s = semanaDe(x.at), a = S.get(s); if (a?.ya) continue; if (fila(x).ve) { S.set(s, {ya: 1}); continue; }
+      if (x.at < seg() - 9 * DIA || (this.q("SELECT van FROM pcno WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t)[0]?.van || 0) >= 2) continue; const v = G[x.c] + (x.v || 0); if (!a || v > a.v) S.set(s, {v, j: `${x.m}.${x.t}`});
+    }
+    return new Set([...S.values()].map(x => x.j).filter(Boolean));
+  }
   // Primero las que están en «Mejores jugadas»; después las de las últimas partidas de cada uno, de la mejor a la peor.
   // con: también las que ya tienen video (para leer su pelea en la repetición, ver repe.js).
   pcFalta(fuera, con) {
-    this.q("DELETE FROM pcno WHERE at < ?", seg() - 30 * DIA); const J = this.jugadas("", fuera, 1), arriba = new Set([J.s, J.sp, ...J.l, ...J.p].filter(Boolean).map(x => x.j)), van = new Map(), o = [], pasa = new Map();
+    this.q("DELETE FROM pcno WHERE at < ?", seg() - 30 * DIA); const J = this.jugadas("", fuera, 1), arriba = new Set([J.s, J.sp, ...J.l, ...J.p].filter(Boolean).map(x => x.j)), van = new Map(), o = [], pasa = new Map(), toca = new Map();
     const l = this.q("SELECT * FROM jugadas WHERE at > ? ORDER BY at DESC LIMIT 3000", seg() - 9 * DIA).filter(x => SIRVE.includes(x.c)).map(x => [arriba.has(`${x.m}.${x.id}.${x.t}`) ? 1 : 0, x]).sort((a, b) => b[0] - a[0] || b[1].at - a[1].at || b[1].v - a[1].v);
     for (const [p, x] of l) {
       if (o.length >= 80) break; if (!pasa.has(x.id)) pasa.set(x.id, this.pcPuede(x.id, fuera)); if (!pasa.get(x.id)) continue;
+      if (!con) { if (!toca.has(x.id)) toca.set(x.id, this.pcToca(x.id)); if (toca.get(x.id) && !toca.get(x.id).has(`${x.m}.${x.t}`)) continue; }
       const mala = x.c[0] === "m", q = `${x.m}.${x.id}.${mala}`, n = van.get(q) || 0; if (!p && n >= (mala ? 1 : 3)) continue; van.set(q, n + 1);   // por partida y persona, 3 buenas y 1 mala
       if ((this.q("SELECT van FROM pcno WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t)[0]?.van || 0) >= 2 && !con) continue; const f = this.fila(x); if (f.ve && !con) continue;
       o.push({m: x.m, id: x.id, n: f.n, t: x.t, c: x.c, h: x.h, g: x.g, at: x.at, k: f.x.k, z: f.x.z || 0, q: f.x.q || 0, y: f.x.y || 0});
