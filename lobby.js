@@ -174,7 +174,10 @@ body #col #sala.esq:not(.min){width:min(350px,100vw)!important}#sala.esq:not(.mi
 
   // Administrar
   const cuando = t => t - Date.now() > 3e10 ? "para siempre" : "hasta el " + new Date(t).toLocaleString("es", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
-  function vistas() { if (nivel()) VIEWS.admin = "Administrar"; else { delete VIEWS.admin; if (view === "admin") view = "rank"; } if (data) draw(); }
+  function vistas() {
+    // La Mazmorra, oculta para los jugadores mientras se termina. Para abrirla a todos: volver a ponerla en clanes.js y quitar la guardia de combate/ y mazmorra/.
+    if (nivel() > 2) VIEWS.mazm = window.idioma?.en ? "Dungeon" : "Mazmorra"; else delete VIEWS.mazm; try { nivel() > 2 ? localStorage.setItem("dota-jefe", "1") : localStorage.removeItem("dota-jefe"); } catch (e) {}
+    if (nivel()) VIEWS.admin = "Administrar"; else { delete VIEWS.admin; if (view === "admin") view = "rank"; } if (data) draw(); }
   function administrar() {
     if (!equipo) return "<p>Cargando…</p>";
     const nom = (i, n) => esc(censor(all().find(p => p[0] === i)?.[1] || n));

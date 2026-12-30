@@ -28,7 +28,7 @@
   };
   const hoja0 = drawSheet; drawSheet = function () { hoja0(); const s = $("sheet"), m = s.querySelector("[data-set=m]"); m?.closest("label")?.remove(); const c = de.get(+sheetId), h = s.querySelector(".hd h2"); if (c && h && !h.querySelector(".tg")) h.insertAdjacentHTML("afterbegin", `<span class="tg">[${nom(c.t)}]</span>`); };
   $("openg").textContent = T("Clanes", "Clans"); $("openg").dataset.es = "1"; $("openg").dataset.v = "clanes"; $("openg").removeAttribute("id"); $("addg").remove();
-  VIEWS.clanes = T("Clanes", "Clans"); VIEWS.mazm = T("Mazmorra", "Dungeon"); VIEWS.luces = "Cinco Luces";
+  VIEWS.clanes = T("Clanes", "Clans"); /* La Mazmorra está oculta hasta que esté terminada: solo la ve el dueño (ver vistas en lobby.js) */ VIEWS.luces = "Cinco Luces";
   document.addEventListener("click", e => { const v = e.target.closest?.("[data-v=mazm],[data-v=luces]"); if (v) { e.preventDefault(); e.stopPropagation(); location.href = v.dataset.v === "luces" ? "/luces/" : "/combate/"; } }, true);
   // ---------- la pantalla ----------
   const queda = f => { const h = Math.max(0, f - Date.now()) / 36e5; return h < 48 ? `${Math.ceil(h)} h` : T(`${Math.round(h / 24)} días`, `${Math.round(h / 24)} days`); };
@@ -54,7 +54,7 @@ ${mio.piden.length ? `<h2>${T("Quieren entrar", "Want to join")}</h2><ul class="
   const err0 = L.LLEGA.err; L.LLEGA.err = d => { err0(d); if (view === "clanes") { msg = L.AVISO[d.t] || T("No se pudo.", "It did not work."); pinta(); } };
   const hola0 = L.LLEGA.hola; L.LLEGA.hola = d => { hola0(d); L.manda({k: "cl"}); };
   // Alguien del clan entró a la mazmorra.
-  let ult = 0; L.LLEGA.mazm = d => { if (Date.now() - ult < 12e4) return; ult = Date.now(); document.getElementById("mazt")?.remove(); const e = document.createElement("div"); e.id = "mazt"; e.dataset.es = "1"; e.setAttribute("role", "status"); e.innerHTML = `<p><b>${nom(d.n)}</b> ${T("está en la mazmorra del clan.", "is in the clan's dungeon.")}</p><div class="bar"><a class="go2" style="text-decoration:none" href="/mazmorra/">${T("Entrar con el clan", "Join the clan")}</a><button data-mzc="1">${T("Ahora no", "Not now")}</button></div>`; document.body.append(e); setTimeout(() => e.remove(), 25e3); };
+  let ult = 0; L.LLEGA.mazm = d => { if (L.nivel() < 3 || Date.now() - ult < 12e4) return; ult = Date.now(); document.getElementById("mazt")?.remove(); const e = document.createElement("div"); e.id = "mazt"; e.dataset.es = "1"; e.setAttribute("role", "status"); e.innerHTML = `<p><b>${nom(d.n)}</b> ${T("está en la mazmorra del clan.", "is in the clan's dungeon.")}</p><div class="bar"><a class="go2" style="text-decoration:none" href="/mazmorra/">${T("Entrar con el clan", "Join the clan")}</a><button data-mzc="1">${T("Ahora no", "Not now")}</button></div>`; document.body.append(e); setTimeout(() => e.remove(), 25e3); };
   // Lo que no tiene vuelta atrás pide un segundo toque.
   const dos = (k, o) => { if (seguro !== k) { seguro = k; pinta(); setTimeout(() => { if (seguro === k) { seguro = ""; pinta(); } }, 5000); return; } seguro = ""; L.manda(o); };
   document.addEventListener("click", e => {

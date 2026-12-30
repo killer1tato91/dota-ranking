@@ -10,12 +10,13 @@ const limpia = (t, n) => typeof t === "string" ? t.normalize("NFC").replace(/[\p
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("");
 // Mismas partidas que cuentan para los contratos: ranked o normales de 15 minutos o más, sin Turbo.
 const sirve = m => typeof m.radiant_win === "boolean" && m.duration >= 900 && [0, 7].includes(m.lobby_type) && ![19, 23].includes(m.game_mode);
-// Uno de cada fila por semana. x: la meta según cuántos sean. e cuenta: f(filas, juntos). La mazmorra da puntos, no ESCUDO.
+// Uno de cada fila por semana. s: da puntos, no ESCUDO. x: la meta según cuántos sean. e cuenta: f(filas, juntos). La mazmorra da puntos, no ESCUDO.
 const C = [
   [{c: "gana", x: n => 4 * n, t: x => [`Ganen ${x} partidas entre todos`, `Win ${x} matches between everyone`], f: l => l.filter(m => m.g).length}, {c: "rank", x: n => 3 * n, t: x => [`Ganen ${x} rankeds entre todos`, `Win ${x} ranked matches between everyone`], f: l => l.filter(m => m.g && m.r).length}],
   [{c: "dos", x: () => 3, t: x => [`Ganen ${x} partidas jugando juntos 2 o más`, `Win ${x} matches with 2 or more together`], f: (l, j) => [...j.values()].filter(v => v.n > 1 && v.g).length}, {c: "par", x: () => 6, t: x => [`Jueguen ${x} partidas juntos, 2 o más del clan`, `Play ${x} matches together, 2 or more clan members`], f: (l, j) => [...j.values()].filter(v => v.n > 1).length}],
   [{c: "asis", x: n => 100 * n, t: x => [`Sumen ${x} asistencias`, `Get ${x} assists in total`], f: l => l.reduce((a, m) => a + m.a, 0)}, {c: "kill", x: n => 50 * n, t: x => [`Sumen ${x} asesinatos`, `Get ${x} kills in total`], f: l => l.reduce((a, m) => a + m.k, 0)}],
-  [{c: "mazm", x: () => 1, m: 1, t: () => ["Venzan al primer jefe de La Mazmorra con 2 o más del clan", "Beat the first boss of The Dungeon with 2 or more clan members"]}]
+  // Aquí iba el de La Mazmorra, que está oculta: {c: "mazm", x: () => 1, m: 1, t: () => ["Venzan al primer jefe de La Mazmorra con 2 o más del clan", "Beat the first boss of The Dungeon with 2 or more clan members"]}
+  [{c: "jrk", s: 1, x: n => 6 * n, t: x => [`Jueguen ${x} rankeds entre todos`, `Play ${x} ranked matches between everyone`], f: l => l.filter(m => m.r).length}]
 ];
 // Misiones del día para subir en el ranking: dos por clan, distintas cada día. Dan puntos al clan, no ESCUDO. f(partidas de hoy, juntos, contratos cumplidos hoy).
 const DD = [
@@ -87,11 +88,12 @@ export class Clan extends Gemas {
     if (!this.clan(c)) return; this.cuentaDia(c); const s = semanaDe(seg()), q = this.puntosClan(c, s), g = this.genteDe(c), n = Math.min(10, Math.max(2, g.length)); this.memoC = this.memoD = null;
     deSemana(s).forEach((k, i) => {
       let x = this.q("SELECT x, va, fin FROM clanc WHERE clan = ? AND s = ? AND i = ?", c, s, i)[0]; if (!x) { x = {x: k.x(n), va: 0, fin: 0}; this.q("INSERT INTO clanc VALUES (?, ?, ?, ?, 0, 0)", c, s, i, x.x); }
+      if (k.s && !x.fin && x.x < 12) { x.x = k.x(n); this.q("UPDATE clanc SET x = ? WHERE clan = ? AND s = ? AND i = ?", x.x, c, s, i); }   // la semana en que reemplazó al de la mazmorra, cuya meta era 1
       if (x.fin) return; const va = Math.min(x.x, k.m ? q.z : k.f(q.l, q.j)); if (va !== x.va) this.q("UPDATE clanc SET va = ? WHERE clan = ? AND s = ? AND i = ?", va, c, s, i); if (va < x.x) return;
       // Cobra quien jugó al menos 3 partidas esa semana, y hacen falta 2 así: un clan de uno solo no paga.
       const l = g.filter(y => (q.n.get(y.id) || 0) >= MIN); if (!k.m && l.length < 2) return;
       this.q("UPDATE clanc SET fin = ? WHERE clan = ? AND s = ? AND i = ?", seg(), c, s, i); this.q("UPDATE clanes SET total = total + ? WHERE id = ?", PUNTOS, c); const t = k.t(x.x);
-      if (k.m) this.manda(g.map(y => y.id), ["Contrato del clan cumplido", `${t[0]}. ${PUNTOS} puntos para el clan.`], ["Clan contract completed", `${t[1]}. ${PUNTOS} points for the clan.`], "clanes"); else for (const y of l) this.paga(`s-${s}-${y.id}-cl${i}`, y.id, PAGA, ["Contrato del clan cumplido", t[0]], ["Clan contract completed", t[1]]);
+      if (k.m || k.s) this.manda(g.map(y => y.id), ["Contrato del clan cumplido", `${t[0]}. ${PUNTOS} puntos para el clan.`], ["Clan contract completed", `${t[1]}. ${PUNTOS} points for the clan.`], "clanes"); else for (const y of l) this.paga(`s-${s}-${y.id}-cl${i}`, y.id, PAGA, ["Contrato del clan cumplido", t[0]], ["Clan contract completed", t[1]]);
     });
   }
   cuentaDia(c) {
@@ -111,7 +113,7 @@ export class Clan extends Gemas {
   }
   miClan(id) {
     const c = this.clanDe(id), x = c && this.clan(c), pido = this.q("SELECT clan FROM clanp WHERE id = ?", id).map(y => y.clan); if (!x) return {k: "clan", mio: null, pido}; const s = semanaDe(seg()); if (!this.q("SELECT 1 FROM clanc WHERE clan = ? AND s = ?", c, s).length || !this.q("SELECT 1 FROM cland WHERE clan = ? AND dia = ?", c, diaDe(seg())).length) this.cuenta(c); const q = this.puntosClan(c, s), d = diaDe(seg()), lu = this.clanes().l.findIndex(y => y.id === c), sig = lu > 0 ? this.clanes().l[lu - 1] : null, v = new Set(this.todas().map(y => y.s.id));
-    return {k: "clan", pido: [], mio: {id: c, n: x.nombre, t: x.tag, jefe: x.jefe, abierto: x.abierto, p: q.t, lugar: lu + 1, sig: sig ? [sig.n, Math.max(1, sig.p - q.t + 1)] : 0, porc: PORC, diaria: DIARIA, cierrad: (d + 1) * 864e5 + 18e6, hoy: this.q("SELECT i, x, va, fin FROM cland WHERE clan = ? AND dia = ? ORDER BY i", c, d).map(y => ({t: delDia(c, d)[y.i].t(y.x), x: y.x, va: y.va, fin: y.fin})), paga: PAGA, min: MIN, pun: PUNTOS, fin: empieza(s + 1) * 1000, gente: this.genteDe(c).map(y => [y.id, this.apodo(y.id), q.p.get(y.id) || 0, q.n.get(y.id) || 0, v.has(y.id) ? 1 : 0]).sort((a, b) => b[2] - a[2]), con: this.q("SELECT i, x, va, fin FROM clanc WHERE clan = ? AND s = ? ORDER BY i", c, s).map(y => { const k = deSemana(s)[y.i]; return {t: k.t(y.x), x: y.x, va: y.va, fin: y.fin, m: k.m || 0}; }), piden: x.jefe === id ? this.q("SELECT id FROM clanp WHERE clan = ? LIMIT 30", c).map(y => [y.id, this.apodo(y.id)]) : []}};
+    return {k: "clan", pido: [], mio: {id: c, n: x.nombre, t: x.tag, jefe: x.jefe, abierto: x.abierto, p: q.t, lugar: lu + 1, sig: sig ? [sig.n, Math.max(1, sig.p - q.t + 1)] : 0, porc: PORC, diaria: DIARIA, cierrad: (d + 1) * 864e5 + 18e6, hoy: this.q("SELECT i, x, va, fin FROM cland WHERE clan = ? AND dia = ? ORDER BY i", c, d).map(y => ({t: delDia(c, d)[y.i].t(y.x), x: y.x, va: y.va, fin: y.fin})), paga: PAGA, min: MIN, pun: PUNTOS, fin: empieza(s + 1) * 1000, gente: this.genteDe(c).map(y => [y.id, this.apodo(y.id), q.p.get(y.id) || 0, q.n.get(y.id) || 0, v.has(y.id) ? 1 : 0]).sort((a, b) => b[2] - a[2]), con: this.q("SELECT i, x, va, fin FROM clanc WHERE clan = ? AND s = ? ORDER BY i", c, s).map(y => { const k = deSemana(s)[y.i]; return {t: k.t(y.x), x: y.x, va: y.va, fin: y.fin, m: k.m || k.s || 0}; }), piden: x.jefe === id ? this.q("SELECT id FROM clanp WHERE clan = ? LIMIT 30", c).map(y => [y.id, this.apodo(y.id)]) : []}};
   }
   dice(c) { const g = new Set(this.genteDe(c).map(x => x.id)); for (const x of this.todas()) if (g.has(x.s.id)) this.da(x.w, this.miClan(x.s.id)); }
   aEl(id) { for (const x of this.todas()) if (x.s.id === id) this.da(x.w, this.miClan(id)); }
