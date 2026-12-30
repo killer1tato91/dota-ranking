@@ -45,7 +45,11 @@
   let audio = null, dichos = new Set(), pip = null;
   const pita = () => { try { audio ||= new AudioContext(); audio.resume(); [0, .18].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = i ? 1175 : 880; g.gain.setValueAtTime(.25, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d + .16); o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .17); }); } catch (x) {} };
   const L = window.idioma?.en ? "en" : "es";
-  const habla = t => { t = window.idioma?.di(t) ?? t; if (e.son === "nada") return; if (e.son === "voz" && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(x => x.lang.startsWith(L)); if (v) u.voice = v; u.lang = v?.lang || (L === "en" ? "en-US" : "es-MX"); u.rate = 1.1; speechSynthesis.speak(u); } else pita(); };
+  // Un texto o varios pedazos: cada uno se traduce entero y suena con la voz grabada.
+  const tra = t => window.idioma?.di(t) ?? t, habla = (t, otro) => { if (e.son === "nada") return; if (e.son !== "voz") return pita(); const l = [].concat(t).map(tra); window.voz ? voz.di(l, otro && tra(otro)) : pita(); };
+  const SEG = [10, 15, 20, 30, 45], seg = r => SEG.reduce((a, b) => Math.abs(b - r) < Math.abs(a - r) ? b : a);
+  // «Runa de poder, en 20 segundos» va en una sola frase; si caen varias juntas: «En 20 segundos:» y la lista.
+  const enS = r => L === "en" ? `in ${seg(r)} seconds` : `en ${seg(r)} segundos`, frases = (n, r) => { n = n.map(tra); return r < 8 ? n : n.length > 1 ? [enS(r)[0].toUpperCase() + enS(r).slice(1) + ":", ...n] : [`${n[0]}, ${enS(r)}`]; };
   const di0 = habla;
   const proximos = t => Object.entries(R).map(([k, r]) => ({k, r, x: r[2](t)}));
   // Con la hora automática y varias pestañas abiertas habla una sola.
@@ -56,7 +60,7 @@
       const l = proximos(t).filter(({k, x}) => e.si.includes(k) && x !== null && x - t <= e.antes && x - t > 0 && !dichos.has(k + x));
       l.forEach(({k, x}) => dichos.add(k + x));
       const g = new Map(); l.forEach(p => g.set(p.x, [...(g.get(p.x) || []), p.k === "rosh" ? p.x === roshan()[0] ? "Roshan puede volver" : "Roshan vuelve seguro" : p.r[0]]));
-      g.forEach((n, x) => habla(`${n.join(", ")}, en ${Math.max(1, Math.round(x - t))} segundos`));
+      g.forEach((n, x) => { const r = Math.max(1, Math.round(x - t)); habla(frases(n, r), `${n.join(", ")}, en ${r} segundos`); });
       window.arma?.tic(t, habla);
     }
     pone();
@@ -84,7 +88,7 @@
   function pinta() {
     const v = $("view"), corre = e.t0 && !e.pausa;
     const EN = L === "en", T = (es, en) => EN ? en : es, au = solo();
-    v.innerHTML = `<h2>Relojes de la partida</h2><p id="rjd" data-es="1">${au ? T("Leyendo tu partida. No tienes que tocar nada: la hora se pone sola y te aviso con la voz.", "Reading your match. Nothing to press: the clock sets itself and the voice tells you.") : T("Cuando empiece tu partida, la hora se pone sola y te aviso con la voz de las runas y lo demás. No tienes que salir del juego. Toca «Probar la voz» una vez: sin un toque, el navegador no la deja sonar.", "When your match starts, the clock sets itself and the voice tells you about runes and the rest. No need to leave the game. Press “Test the voice” once: browsers keep it silent until you press something.")}</p>
+    v.innerHTML = `<h2>Relojes de la partida</h2><p id="rjd" data-es="1">${au ? T("Leyendo tu partida. No tienes que tocar nada: la hora se pone sola y te aviso con la voz.", "Reading your match. Nothing to press: the clock sets itself and the voice tells you.") : T("Cuando empiece tu partida, la hora se pone sola y te aviso con la voz de las runas y lo demás. No tienes que salir del juego.", "When your match starts, the clock sets itself and the voice tells you about runes and the rest. No need to leave the game.")}${au || window.voz?.suelta() ? "" : T(" Toca «Probar la voz» una vez: sin un toque, el navegador no la deja sonar.", " Press “Test the voice” once: browsers keep it silent until you press something.")}</p>
 <div class="rj" id="rjh" role="timer" aria-label="Tiempo de la partida">0:00</div>
 <div class="bar">${au ? "" : e.t0 ? `<button data-rj="pausa" aria-pressed="${!!e.pausa}">${corre ? "Pausar" : "Seguir"}</button><button data-rj="-5">Atrasar 5 s</button><button data-rj="5">Adelantar 5 s</button><button data-rj="cero">Terminar</button>` : `<button data-rj="ya" data-es="1">${T("Ponerlo a mano", "Start by hand")}</button>`}<button data-rj="oye" data-es="1">${T("Probar la voz", "Test the voice")}</button>${window.documentPictureInPicture ? `<button data-rj="flota">${pip ? "Cerrar la ventana flotante" : "Ventana flotante sobre Dota 2"}</button>` : ""}</div>
 <div class="bar"><button data-rj="rosh" ${e.t0 ? "" : "disabled"}>Murió Roshan</button><button data-rj="torm" ${e.t0 ? "" : "disabled"}>Murió Tormentor</button></div>
@@ -112,7 +116,7 @@
     if (k === "5" || k === "-5") e.t0 = Math.min(e.t0 - k * 1000, e.pausa || Date.now());
     if (k === "rosh") e.rosh.push(ahora());
     if (k === "torm") e.torm = ahora();
-    if (k === "oye") return habla("Runa de poder, en 20 segundos");
+    if (k === "oye") return habla(frases(["Runa de poder"], e.antes));
     if (k === "flota") return flota();
     guarda(); pinta(); $("view").querySelector(`[data-rj="${k === "ya" ? "pausa" : k === "cero" ? "ya" : k}"]`)?.focus();
   });
@@ -138,14 +142,14 @@
   // Lo que manda Dota en tu partida: s (1 eligiendo, 2 jugando, 3 terminó, 0 en el menú), m partida, c reloj, p pausa, i objetos.
   function dota(d) {
     if (d.otra) return; if (d.s !== 2) { const x = vino; vino = 0; reg = 0; if (d.s === 3 || d.s === 1) fin(); else if (x) setTimeout(() => { if (!solo()) fin(); }, 9e4); if (view === "relojes" && x) pinta(); return; }
-    const antes = solo(), nueva = !e.t0 || !!d.m && d.m !== part; vino = Date.now(); part = d.m || part; pon(d.c, d.p, nueva);
+    const antes = solo(), nueva = !e.t0 || !!d.m && d.m !== part; vino = Date.now(); part = d.m || part; if (nueva && e.son === "voz") window.voz?.prepara([...e.si.filter(k => k !== "rosh").flatMap(k => frases([R[k][0]], e.antes)), ...frases(["Lotos", "Roshan puede volver"], e.antes), ...e.si.filter(k => k !== "rosh").map(k => tra(R[k][0]))]); pon(d.c, d.p, nueva);
     // Si el Aegis aparece en tus objetos, acaba de caer Roshan.
     const ae = Array.isArray(d.i) && d.i.includes("aegis"); if (ae && !reg && d.c - (e.rosh.at(-1) ?? -999) > 330) { e.rosh.push(d.c); guarda(); } reg = ae ? 1 : 0;
     if (nueva && avis !== part) { avis = part; const u = !e.ya1; e.ya1 = 1; guarda(); if (toca()) habla(u ? "Reloj listo. Te aviso las runas con la voz. Se apaga en Relojes" : "Reloj listo"); }
     if (view === "relojes" && !antes) pinta();
   }
   const fin = () => { if (!e.t0) return; Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0}); guarda(); if (view === "relojes") pinta(); };
-  window.relojes = {pon, fin, dota, solo, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, habla, flotando: () => !!pip, puede: () => !!window.documentPictureInPicture,
+  window.relojes = {frases, nombres: () => Object.values(R).map(r => r[0]), tra, pon, fin, dota, solo, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, habla, flotando: () => !!pip, puede: () => !!window.documentPictureInPicture,
     // Una línea para las tarjetas de la app: el tiempo y lo próximo que sale.
     linea() { if (!e.t0 || e.pausa) return ""; const t = ahora(), p = proximos(t).filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x)[0], n = p && (window.idioma?.di(p.r[0]) ?? p.r[0]); return mmss(t) + (p ? `   ${n} ${mmss(Math.ceil(p.x - t))}` : ""); }};
   const dibuja0 = draw;

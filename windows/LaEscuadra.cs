@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("26.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("27.0.0.0")]
 
 static class App {
-  public const int VERSION = 26;
+  public const int VERSION = 27;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -261,8 +261,14 @@ class Marco : Form {
   public static int Alto { get { return App.E(38); } }
   // Botones: 0 cerrar, 1 maximizar, 2 minimizar; a la izquierda los propios de cada ventana.
   protected struct Bot { public string g, t, x; public Action a; public Rectangle r; }
-  protected readonly List<Bot> izq = new List<Bot>(); protected bool fija; int sobre = -1, baja = -1; readonly ToolTip pista = new ToolTip(); readonly Font fb = new Font("Georgia", 12.5f, FontStyle.Bold), fx = new Font("Segoe UI", 10f, FontStyle.Bold); string dicho = "";
-  protected Marco() { BackColor = Barra; ForeColor = App.Letra; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { Icon = SystemIcons.Application; } }
+  protected readonly List<Bot> izq = new List<Bot>(); protected bool fija; int sobre = -1, baja = -1; readonly ToolTip pista = new ToolTip { OwnerDraw = true }; readonly Font fb = new Font("Georgia", 12.5f, FontStyle.Bold), fx = new Font("Segoe UI", 10f, FontStyle.Bold); string dicho = "";
+  // El cartelito de ayuda, con los colores de La Escuadra en vez del cuadro blanco de Windows.
+  static Font Letrita() { return new Font("Segoe UI", 9.5f); }
+  void Cartelito() {
+    pista.Popup += (o, e) => { using (var f = Letrita()) { Size q = TextRenderer.MeasureText(dicho == "" ? " " : dicho, f); e.ToolTipSize = new Size(q.Width + App.E(16), q.Height + App.E(10)); } };
+    pista.Draw += (o, e) => { using (var b = new SolidBrush(Color.FromArgb(31, 18, 48))) e.Graphics.FillRectangle(b, e.Bounds); using (var l = new Pen(App.Oro)) e.Graphics.DrawRectangle(l, 0, 0, e.Bounds.Width - 1, e.Bounds.Height - 1); using (var f = Letrita()) TextRenderer.DrawText(e.Graphics, e.ToolTipText, f, e.Bounds, App.Letra, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix); };
+  }
+  protected Marco() { Cartelito(); BackColor = Barra; ForeColor = App.Letra; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { Icon = SystemIcons.Application; } }
   bool Llena { get { try { return IsHandleCreated && IsZoomed(Handle); } catch { return WindowState == FormWindowState.Maximized; } } }
   void Borde() { int b = Llena ? 0 : App.E(fija ? 1 : 5); Padding = entera ? new Padding(0) : new Padding(b, Alto, b, b); }
   // Pantalla completa de verdad, para la mazmorra: sin barra ni borde, encima de la barra de Windows.
@@ -354,7 +360,7 @@ class Pagina : Marco {
   }
   async System.Threading.Tasks.Task Prepara() {
       App.Prepara();
-      var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, carpeta), null); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
+      var e = await CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Dir, carpeta), new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required")); await w.EnsureCoreWebView2Async(e); var c = w.CoreWebView2; App.Apunta(carpeta, c.BrowserProcessId); if (carpeta != (App.Lee("carpeta", "") == "web-2" ? "web-2" : "web")) App.Pon("carpeta", carpeta);
       c.Settings.IsStatusBarEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.UserAgent += " LaEscuadraApp/" + App.VERSION + (App.Tienda ? " Tienda" : "");
       c.WebMessageReceived += (o, x) => { if (x.Source == App.Web || x.Source.StartsWith(App.Web + "/", StringComparison.Ordinal)) { string m = null; try { m = x.TryGetWebMessageAsString(); } catch { } if (m != null && m.Length < 400) dice(m); } };
       c.NewWindowRequested += (o, x) => { x.Handled = true; Fuera(x.Uri); };

@@ -13,28 +13,31 @@
   const tiene = (k, l) => l.some(x => x === k || ZAP.test(k) && ZAP.test(x) || k === "blink" && x.endsWith("_blink") || k === "ward_sentry" && x === "ward_dispenser");
   let e = {on: 0, id: 0, m: "", ya: [], turbo: 0, ...readJson(SK, {})}, dicho = new Map(), firma = "", ruta = [];
   if (!Array.isArray(e.ya)) e.ya = [];
-  const guarda = () => keep(SK, e), pide = () => { const g = readJson("dota-compras", {}), l = (Array.isArray(g.e) ? g.e : []).map(x => C.POR.get(x)).filter(Boolean); return {rol: g.rol, yo: C.POR.get(g.yo), l}; };
+  const guarda = () => keep(SK, e), pide = () => { const g = readJson("dota-compras", {}), l = (Array.isArray(g.e) ? g.e : []).map(x => C.POR.get(x)).filter(Boolean); return {rol: g.rol || (window.perfil?.mio?.() && roleOf(yo?.id)) || 0, yo: C.POR.get(g.yo), l}; };
+  function pasos(orden, rol) { let c = -600; return orden.map(x => { const o = C.PRE.get(x); c += o.c; return {k: x, n: o.n, c: o.c, t: Math.max(0, c / ((ORO[rol] || 400) * (e.turbo ? 2 : 1))) * 60, por: C.OB[x]?.[EN ? 3 : 2] || (ZAP.test(x) ? T("Te mueves más rápido.", "You move faster.") : T("Es de lo que más se compra con tu héroe.", "One of the most bought items on your hero."))}; }); }
   // El orden: lo barato, las botas, lo que más se compra con tu héroe si eres de los que cargan, lo que frena a los rivales y lo del final.
   function traza() {
     const {rol, yo, l} = pide(), pop = yo && readJson("dota-pop-" + yo.id, null)?.v || null, f = [rol, yo?.id, l.map(h => h.id), pop ? 1 : 0, e.turbo].join(); if (f === firma) return ruta; firma = f; ruta = [];
-    if (!rol || !l.length) return ruta;
+    if (!l.length || !rol) {   // sin rivales puestos: lo que más se compra con tu héroe, que Dota nos dice solo
+      if (!pop) return ruta; const v = Object.entries(pop).sort((a, b) => b[1] - a[1]).map(x => x[0]), bo = v.find(x => ZAP.test(x) && C.PRE.get(x)?.c < 2000) || BOTAS[rol];
+      return ruta = pasos([...new Set([bo, ...v.filter(x => !NOES.test(x) && C.PRE.get(x)?.c >= 2000).slice(0, 6).sort((a, b) => C.PRE.get(a).c - C.PRE.get(b).c)])].filter(x => C.PRE.has(x)), rol);
+    }
     const {sale} = C.plan(rol, yo, l, pop), k = x => (x || []).map(y => y.k), base = pop && rol < 4 ? Object.entries(pop).filter(([x]) => !NOES.test(x) && C.PRE.get(x)?.c >= 2000).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 2) : [];
     const orden = [...new Set([...k(sale[0]).sort((a, b) => C.PRE.get(a).c - C.PRE.get(b).c), BOTAS[rol], ...base.slice(0, 1), ...k(sale[1]).slice(0, rol < 3 ? 1 : 3), ...k(sale[2]).slice(0, 1), ...base.slice(1), ...k(sale[1]), ...k(sale[2])])].slice(0, 9);
-    let c = -600; ruta = orden.map(x => { const o = C.PRE.get(x); c += o.c; return {k: x, n: o.n, c: o.c, t: Math.max(0, c / (ORO[rol] * (e.turbo ? 2 : 1))) * 60, por: C.OB[x]?.[EN ? 3 : 2] || (x === BOTAS[rol] ? T("Te mueves más rápido.", "You move faster.") : T("Es de lo que más se compra con tu héroe.", "One of the most bought items on your hero."))}; });
-    return ruta;
+    return ruta = pasos(orden, rol);
   }
   const nueva = () => { const i = R.id(); if (hayV()) return; if (i && Math.abs(i - e.id) > 1) { e.id = i; e.ya = []; dicho.clear(); guarda(); } }, sigue = () => traza().find(x => !e.ya.includes(x.k));
   function tic(t, habla) {
     if (!e.on) return;
-    nueva(); const x = sigue(); if (!x) { if (!traza().length && t > 5 && t < 90 && !dicho.has("falta")) { dicho.set("falta", t); habla(T("Pon tu rol y los rivales en Qué comprar, y te digo qué armar", "Set your role and the enemies in What to buy, and I will tell you what to build")); } return pinta(); }
+    nueva(); const x = sigue(); if (!x) { if (!traza().length && t > 5 && t < 90 && !dicho.has("falta")) { dicho.set("falta", t); habla(T("Pon tu héroe en Qué comprar, y te digo qué armar", "Set your hero in What to buy, and I will tell you what to build")); } return pinta(); }
     if (hayV()) {
       const f = falta(x), v1 = dicho.get(x.k), u = typeof v1 === "object" ? v1 : {};
-      if (f > 0) { if (!u.a && t > -60) { u.a = 1; habla(`${T("Ahora junta para", "Now save for")} ${x.n}. ${x.por}`); } }
-      else if (!u.b) { habla(`${T("Ya te alcanza para", "You can afford")} ${x.n}${u.a ? "" : ". " + x.por}`); u.a = 1; u.b = t; } else if (!u.c && t - u.b > 180) { u.c = 1; habla(`${T("Te falta", "You still need")} ${x.n}`); }
+      if (f > 0) { if (!u.a && t > -60) { u.a = 1; habla([`${T("Ahora junta para", "Now save for")} ${x.n}.`, x.por]); } }
+      else if (!u.b) { habla([`${T("Ya te alcanza para", "You can afford")} ${x.n}.`, ...u.a ? [] : [x.por]]); u.a = 1; u.b = t; } else if (!u.c && t - u.b > 180) { u.c = 1; habla(`${T("Te falta", "You still need")} ${x.n}.`); }
       dicho.set(x.k, u); return pinta();
     }
     // Lo dice medio minuto antes, y otra vez a los tres minutos si no lo marcaste.
-    const v0 = dicho.get(x.k), u = typeof v0 === "object" ? (v0.b ?? v0.a ? -1 : undefined) : v0; if (t >= x.t - 30 && (u === undefined || u !== -1 && t - u > 180)) { habla(u === undefined ? `${T("Compra", "Buy")} ${x.n}. ${x.por}` : `${T("Te falta", "You still need")} ${x.n}`); dicho.set(x.k, u === undefined ? t : -1); }
+    const v0 = dicho.get(x.k), u = typeof v0 === "object" ? (v0.b ?? v0.a ? -1 : undefined) : v0; if (t >= x.t - 30 && (u === undefined || u !== -1 && t - u > 180)) { habla(u === undefined ? [`${T("Compra", "Buy")} ${x.n}.`, x.por] : `${T("Te falta", "You still need")} ${x.n}.`); dicho.set(x.k, u === undefined ? t : -1); }
     pinta();
   }
   function compro() { const x = sigue(); if (!x) return; e.ya.push(x.k); guarda(); pinta(true); }
@@ -50,8 +53,8 @@
     const aqui = view === "items" ? document.querySelector("#qc .sit") : view === "relojes" ? document.querySelector("#rjf") : null; if (!aqui) return;
     let c = document.getElementById("arma"); if (!c || !c.isConnected) { c = document.createElement("section"); c.id = "arma"; c.className = "arma"; c.dataset.es = "1"; ult = ""; } if (c.nextElementSibling !== aqui && c.previousElementSibling !== aqui) view === "items" ? aqui.after(c) : aqui.before(c);
     const cab = `<h3>${T("Qué armar en la partida", "What to build during the match")}<button data-armao="1" role="switch" aria-checked="${!!e.on}">${e.on ? T("Desactivar", "Turn off") : T("Activar", "Turn on")}</button></h3>`;
-    if (!e.on) { const h = cab + `<p style="margin:0">${T("Está apagado. Si lo activas, te dice con voz qué comprar mientras juegas.", "It is off. Turn it on and it tells you by voice what to buy while you play.")}</p>`; if (h !== ult) c.innerHTML = ult = h; return; }
-    const l = traza(), x = sigue(), hay = R.hay(), h = cab + (!l.length ? `<p style="margin:0">${view === "items" ? T("Pon tu rol y los rivales, y te lo digo con la voz de los relojes.", "Set your role and the enemies, and the timer voice will tell you.") : `<button data-armav="1" class="go2">${T("Poner mi rol y los rivales", "Set my role and the enemies")}</button>`}</p>`
+    if (!e.on) { const h = cab + `<p style="margin:0">${T("Está apagado. Actívalo una vez y en cada partida te dice con voz qué comprar, según tu héroe y tu oro. No tienes que salir del juego.", "It is off. Turn it on once and in every match it tells you by voice what to buy, based on your hero and your gold. No need to leave the game.")}</p>`; if (h !== ult) c.innerHTML = ult = h; return; }
+    const l = traza(), x = sigue(), hay = R.hay(), h = cab + (!l.length ? `<p style="margin:0">${view === "items" ? T("Pon tu rol y los rivales, y te lo digo con la voz de los relojes.", "Set your role and the enemies, and the timer voice will tell you.") : `<button data-armav="1" class="go2">${T("Poner mi rol y los rivales", "Set my role and the enemies")}</button><br>${T("O déjalo así: al empezar la partida toma tu héroe y te dice lo que más se compra con él.", "Or leave it: when the match starts it reads your hero and tells you what is bought most on it.")}`}</p>`
       : `${x ? `<div class="aho">${im(x.k)}<div><b>${esc(x.n)}</b><p>${x.por}</p><p class="dim">${hayV() ? `${T("Tienes", "You have")} ${num(vivo.g)} ${T("de oro.", "gold.")} ${falta(x) ? `${T("Te faltan", "You need")} ${num(falta(x))}.` : T("Ya te alcanza.", "You can afford it.")}` : `${x.c} ${T("de oro, hacia el", "gold, around")} ${R.mmss(Math.round(x.t / 30) * 30)}`}</p></div><div class="bar" style="flex:0 1 auto">${hay || R.solo?.() ? `<button data-arma="1" class="go2">${T("Ya lo compré", "Bought it")}</button>` : `<button data-armae="1" class="go2">${T("Empezó la partida", "The match started")}</button>`}${hay && R.puede() ? `<button data-rj="flota">${T("Ventana flotante", "Floating window")}</button>` : ""}</div></div>` : `<p style="margin:0">${T("Ya tienes todo lo de la lista.", "You have everything on the list.")}</p>`}
 <ol>${l.map(y => `<li><button data-armak="${y.k}" aria-pressed="${e.ya.includes(y.k)}" aria-label="${esc(y.n)}" title="${esc(y.n)}">${im(y.k)}${R.mmss(Math.round(y.t / 30) * 30)}</button></li>`).join("")}</ol><label><input type="checkbox" data-armat="1" ${e.turbo ? "checked" : ""}>${T("Es Turbo", "Turbo match")}</label><p class="dim" style="margin:6px 0 0">${hayV() ? T("Conectado con Dota 2: los objetos se marcan solos cuando los compras.", "Connected to Dota 2: items are marked automatically when you buy them.") : T("Los minutos son aproximados. Toca un objeto para marcar que ya lo tienes.", "Times are estimates. Tap an item to mark it as bought.")}</p>`);
     if (h !== ult) { const f = c.contains(document.activeElement) && document.activeElement.dataset.armak; c.innerHTML = ult = h; if (f) c.querySelector(`[data-armak="${f}"]`)?.focus(); }
