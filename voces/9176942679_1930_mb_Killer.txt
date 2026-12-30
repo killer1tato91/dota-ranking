@@ -1,0 +1,12 @@
+en 0 bien=1.00 dura=2.5/4.0 vel=1.00 tarde=0.00 | Killer is out, and his team is fighting without him.
+en 1 bien=1.00 dura=3.8/4.8 vel=1.04 tarde=0.00 | Killer PAYS UP! He's back! Pudge is chewing on Dragon Knight!
+en 2 bien=1.00 dura=3.9/5.2 vel=1.00 tarde=0.00 | Killer throws out Concussive Shot, while Pudge turns on Blade Mail.
+en 3 bien=0.99 dura=7.0/7.9 vel=1.04 tarde=0.00 | Only 450 health on Killer, now force Staff from Killer, and then one more hit and Killer is dead, 190 health!
+en 4 bien=1.00 dura=1.0/2.2 vel=1.04 tarde=0.00 | Can he turn this around?
+en 5 bien=0.98 dura=5.8/4.8 vel=1.18 tarde=0.00 | Clockwerk uses Overclocking... There's HOOKSHOT from Clockwerk, then BKB from Windranger!
+en 6 bien=1.00 dura=3.9/4.4 vel=1.00 tarde=0.00 | Sniper throws out Take Aim... Ancient Apparition goes down too!
+en 7 bien=0.96 dura=2.9/7.9 vel=1.04 tarde=0.00 | Riki WAS WAITING FOR HIM! Killer IS DEAD!
+en 8 bien=0.91 dura=3.2/4.6 vel=1.00 tarde=0.00 | Look at the moment he buys back. It's 2 against 4.
+en 9 bien=0.97 dura=5.0/5.0 vel=1.00 tarde=0.12 | See, Riki alone deals 1400 damage to him in a few seconds.
+en 10 bien=0.98 dura=3.8/5.4 vel=1.00 tarde=0.17 | Riki catches him with Blink Strike, and from there he can't get out.
+en 11 bien=1.00 dura=4.5/5.0 vel=1.00 tarde=0.16 | Okay, look, with fewer people alive, that gold almost never pays off.
