@@ -1,0 +1,11 @@
+en 0 bien=0.98 dura=5.8/6.1 vel=1.00 tarde=0.00 | They're going in, Jaime right behind on Ringmaster, now Jaime uses Impalement Arts.
+en 1 bien=0.99 dura=3.9/5.2 vel=1.04 tarde=0.00 | Spirit Breaker kills Bex and Bogg, and then Luna throws out ECLIPSE!
+en 2 bien=0.89 dura=3.1/2.8 vel=1.10 tarde=0.00 | Enchantress falls to Luna! The numbers say 4 to 3!
+en 3 bien=0.97 dura=1.1/1.4 vel=1.04 tarde=0.20 | Puck finishes Rubick!
+en 4 bien=1.00 dura=4.3/5.4 vel=1.00 tarde=0.00 | Spirit Breaker is charging Slark, while Luna goes for Slark with Lucent Beam.
+en 5 bien=0.88 dura=2.9/3.1 vel=1.04 tarde=0.00 | He KILLS Slark! It is 5 against 1 now!
+en 6 bien=0.96 dura=4.1/7.7 vel=1.04 tarde=0.00 | Puck gets Nature's Prophet! THEY WIPE THEM OUT! THE WHOLE TEAM IS DEAD!
+en 7 bien=0.99 dura=5.0/7.1 vel=1.00 tarde=0.00 | Look how it starts. Luna blinks in, and Bex and Bogg is the first one to fall.
+en 8 bien=1.00 dura=4.9/6.7 vel=1.00 tarde=0.17 | Now, here he drops to 520 health, and instead of running, he stays in the fight.
+en 9 bien=0.94 dura=3.3/3.8 vel=1.00 tarde=0.18 | Count the spells from Jaime, 7 in one fight.
+en 10 bien=1.00 dura=4.7/6.7 vel=1.00 tarde=0.16 | And you know what? Zero deaths on his side. That is as clean as it gets.
