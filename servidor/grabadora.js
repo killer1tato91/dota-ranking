@@ -9,7 +9,8 @@ const DIA = 86400, SIRVE = ["5", "4", "3", "su", "mb", "mf"], seg = () => Math.f
 
 export class Grabadora extends Repe {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcno (m INTEGER NOT NULL, id INTEGER NOT NULL, t INTEGER NOT NULL, van INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (m, id, t))"); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcsub (k INTEGER PRIMARY KEY)"); ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS pcpend (k INTEGER PRIMARY KEY, id INTEGER NOT NULL, at INTEGER NOT NULL)"); }
-  async pcVale(k) { const h = this.lee("grabadora", ""); return /^[0-9a-f]{48}$/.test(k) && !!h && await huella(k) === h; }
+  // 1: la que graba. 2: la anterior, que solo puede terminar de subir lo que ya tenía.
+  async pcVale(k) { if (!/^[0-9a-f]{48}$/.test(k)) return 0; const h = await huella(k); return h === this.lee("grabadora", "") ? 1 : h === this.lee("grabadora2", "") ? 2 : 0; }
   // Quien se ocultó o no quiere salir en las jugadas no se graba.
   pcPuede(id, fuera) { return !!this.persona(id) && !fuera.includes(id) && !this.ocultos().includes(id) && !this.sinPeor(id); }
   // Primero las que están en «Mejores jugadas»; después las de las últimas partidas de cada uno, de la mejor a la peor.
@@ -49,12 +50,13 @@ export class Grabadora extends Repe {
   pcNo(m, id, t) { if (![m, id, t].every(Number.isInteger)) return 0; this.q("INSERT INTO pcno VALUES (?, ?, ?, 1, ?) ON CONFLICT(m, id, t) DO UPDATE SET van = van + 1, at = excluded.at", m, id, t, seg()); return 1; }
 }
 Object.assign(ACCIONES, {
-  // Solo el dueño conecta la PC. Conectar otra desconecta la anterior.
-  pcv(w, s, d) { if (this.nivel(s.id) < 3) return this.da(w, {k: "err", t: "permiso"}); if (!/^[0-9a-f]{64}$/.test(d.p)) return; this.pone("grabadora", d.p); this.da(w, {k: "pcok"}); }
+  // Solo el dueño conecta la PC. Al conectar otra, la anterior deja de grabar y solo termina de subir.
+  pcv(w, s, d) { if (this.nivel(s.id) < 3) return this.da(w, {k: "err", t: "permiso"}); if (!/^[0-9a-f]{64}$/.test(d.p)) return; const v = this.lee("grabadora", ""); if (v && v !== d.p) this.pone("grabadora2", v); this.pone("grabadora", d.p); this.da(w, {k: "pcok"}); }
 });
 
 export async function grabadora(req, lista, da, afuera) {
-  if (!await lista.pcVale(req.headers.get("X-PC") || "")) return da({error: "llave"}, 403);
+  const es = await lista.pcVale(req.headers.get("X-PC") || ""); if (!es) return da({error: "llave"}, 403);
+  if (req.method === "GET" && es === 2) return da({l: []});
   if (req.method === "GET") { await lista.pcAvisa(); return da(await lista.pcFalta(await afuera())); }
   if (req.method !== "POST" || +(req.headers.get("Content-Length") || 1e9) > 500) return da({error: "datos"}, 400);
   const d = await req.json().catch(() => null); return da({vale: d ? await lista.pcNo(d.m, d.id, d.t) : 0});
