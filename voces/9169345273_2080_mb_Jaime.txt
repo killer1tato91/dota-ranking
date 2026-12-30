@@ -1,0 +1,10 @@
+en 0 bien=0.91 dura=3.9/4.4 vel=1.00 tarde=0.00 | Jaime is in trouble here on Ringmaster... And Jaime falls!
+en 1 bien=0.89 dura=1.7/1.7 vel=1.00 tarde=0.00 | Invoker throws out Tornado.
+en 2 bien=0.97 dura=8.0/9.7 vel=1.04 tarde=0.00 | Jaime PAYS UP! He's back! Anti-Mage hits Treant Protector with MANA VOID! It hits two of them! Anti-Mage is dead on his side!
+en 3 bien=1.00 dura=4.7/5.7 vel=1.00 tarde=0.00 | Chaos Knight hits Phantom Assassin with Chaos Bolt... And that's Phantom Assassin gone!
+en 4 bien=1.00 dura=5.4/7.0 vel=1.04 tarde=0.00 | Phantom Assassin pops BKB, they can't touch him, then one of his own falls, it's Invoker!
+en 5 bien=0.95 dura=5.2/8.0 vel=1.04 tarde=0.00 | OH NO! Phantom Assassin KILLS HIM! Jaime IS DEAD AGAIN!
+en 6 bien=1.00 dura=3.4/4.6 vel=1.00 tarde=0.00 | Look at the moment he buys back. It's 4 against 3.
+en 7 bien=0.97 dura=4.5/5.0 vel=1.00 tarde=0.15 | See, the one who starts it is Phantom Assassin, with Phantom Strike.
+en 8 bien=1.00 dura=4.6/5.0 vel=1.00 tarde=0.12 | Phantom Assassin alone deals 1400 damage to him in a few seconds.
+en 9 bien=1.00 dura=4.2/6.2 vel=1.00 tarde=0.15 | Okay, look, the buyback was not the problem. The way he came back in was.
