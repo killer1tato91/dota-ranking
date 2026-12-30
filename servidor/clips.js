@@ -26,10 +26,10 @@ export class Videos extends Emision {
     const ya = this.q("SELECT k, ok FROM videos WHERE id = ? AND f = ?", id, f)[0]; if (ya?.ok) return {k: ya.k, ya: 1};
     if (!pc && this.q("SELECT COUNT(*) AS n FROM videos WHERE id = ? AND at > ? AND ok = 1", id, seg() - 86400)[0].n >= AL_DIA) return {error: "muchos"};
     const fuera = [], echa = l => { for (const y of l) fuera.push(...this.saca(y)); };
-    echa(this.q("SELECT k, s, ver FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT -1 OFFSET ?", id, CADA_UNO - 1)); echa(this.q("SELECT k, s, ver FROM videos WHERE ok = 0 AND at < ?", seg() - 3600));
+    if (!pc && !this.conTodo?.(id)) echa(this.q("SELECT k, s, ver FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT -1 OFFSET ?", id, CADA_UNO - 1)); echa(this.q("SELECT k, s, ver FROM videos WHERE ok = 0 AND at < ?", seg() - 3600));
     const L = sitios(this.env).filter(x => x[0] !== no && (!solo || this.nivel(id) < 2 || x[0] === solo)), usa = new Map(this.q("SELECT s, SUM(tam) AS n FROM videos GROUP BY s").map(y => [y.s, y.n])), queda = x => x[1] - (usa.get(x[0]) || 0) - tam; let S = L.filter(x => queda(x) >= 0).sort((a, b) => queda(b) - queda(a))[0];
-    // Todo lleno: se hace sitio donde esté el video más viejo.
-    if (!S) { const v = this.q("SELECT s FROM videos ORDER BY k").find(y => L.some(x => x[0] === y.s)); S = L.find(x => x[0] === v?.s); if (!S) return {error: "peso"}; let q = queda(S); for (const y of this.q("SELECT k, s, ver, tam FROM videos WHERE s = ? ORDER BY k LIMIT 200", S[0])) { if (q >= 0) break; if (y.k === de) continue; q += y.tam; echa([y]); } if (q < 0) return {error: "peso"}; }
+    // Todo lleno: se hace sitio donde esté el video más viejo. Primero salen los de quien está gratis; los de suscriptores, solo si no queda otra cosa.
+    if (!S) { const v = this.q("SELECT s FROM videos ORDER BY k").find(y => L.some(x => x[0] === y.s)); S = L.find(x => x[0] === v?.s); if (!S) return {error: "peso"}; let q = queda(S); const con = new Map(), paga = i => { if (!con.has(i)) con.set(i, this.conTodo?.(i) ? 1 : 0); return con.get(i); }; for (const y of this.q("SELECT k, s, ver, tam, id FROM videos WHERE s = ? ORDER BY k LIMIT 3000", S[0]).sort((a, b) => paga(a.id) - paga(b.id) || a.k - b.k)) { if (q >= 0) break; if (y.k === de) continue; q += y.tam; echa([y]); } if (q < 0) return {error: "peso"}; }
     const a = seg(), t = Number.isInteger(cu) && Math.abs(a - cu) < 90 * 86400 ? cu : a; echa(this.q("SELECT k, s, ver FROM videos WHERE id = ? AND f = ?", id, f));
     this.q("INSERT INTO videos (m, id, c, h, f, cu, tam, at, s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", +x[5], id, x[3], +x[4], f, t, tam, a, S[0]);
     return {k: this.q("SELECT k FROM videos WHERE id = ? AND f = ?", id, f)[0].k, s: S[0], fuera};
@@ -44,7 +44,7 @@ export class Videos extends Emision {
   videoDonde(k) { return this.q("SELECT s FROM videos WHERE k = ? AND ok >= 1", k)[0]?.s ?? null; }
   videoQuita(yo, k) { const x = this.q("SELECT k, id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.jugC = null; return this.saca(x); }
   videosDe(m, no) { const s = new Set(no); return this.q("SELECT * FROM videos WHERE m = ? AND ok = 1 ORDER BY cu LIMIT 60", m).filter(x => !s.has(x.id)).map(x => this.fv(x)); }
-  videosMios(id) { return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 60", id).map(x => this.fv(x)); }
+  videosMios(id) { return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).map(x => this.fv(x)); }
   // Cada jugada lleva su video, si lo hay (ver elige).
   fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k)} : r; }
 }
