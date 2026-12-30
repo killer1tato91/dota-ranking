@@ -22,10 +22,10 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("27.0.0.0")]
+[assembly: AssemblyTitle("La Escuadra")] [assembly: AssemblyProduct("La Escuadra")] [assembly: AssemblyVersion("28.0.0.0")]
 
 static class App {
-  public const int VERSION = 27;
+  public const int VERSION = 28;
   public static string Web = "https://miescuadra.com", Dir = Carpeta();
   // La versión de la tienda de Microsoft (se compila con TIENDA) guarda todo en su propia carpeta: al desinstalarla, Windows la borra entera. Se actualiza y se inicia por la tienda.
 #if TIENDA
@@ -171,6 +171,8 @@ class Capa : Form {
   public void Ajusta() { Opacity = Num("ver", 65, 20, 100) / 100.0; int t = Num("tam", 0, 0, 2); if (t == tam) return; tam = t; if (f != null) f.Dispose(); f = new Font("Segoe UI", t == 0 ? 8.5f : t == 1 ? 10f : 11.5f, FontStyle.Bold); Width = App.E(t == 0 ? 215 : t == 1 ? 270 : 330); }
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x20 | 0x80 | 0x8 | 0x80000 | 0x8000000; return c; } }
+  // Dota abierto, esté delante o no. En las pruebas hace de Dota otro programa.
+  public static bool Jugando() { string n = Environment.GetEnvironmentVariable("ESCUADRA_DOTA"); var l = Process.GetProcessesByName(string.IsNullOrEmpty(n) ? "dota2" : n); foreach (var x in l) x.Dispose(); return l.Length > 0; }
   public static bool HayDota() { var l = Process.GetProcessesByName("dota2"); foreach (var x in l) x.Dispose(); return l.Length > 0; }
   public bool DotaDelante() { return Delante = EsDota(); }
   static bool EsDota() { try { juego = GetForegroundWindow(); uint p; GetWindowThreadProcessId(juego, out p); using (var x = Process.GetProcessById((int)p)) return x.ProcessName.Equals("dota2", StringComparison.OrdinalIgnoreCase); } catch { return false; } }
@@ -347,10 +349,16 @@ class Pagina : Marco {
     izq.Add(new Bot { g = "atras", t = T("Atrás", "Back"), a = () => { if (lista) try { if (w.CoreWebView2.CanGoBack) w.CoreWebView2.GoBack(); } catch { } } }); izq.Add(new Bot { g = "gira", t = T("Actualizar", "Refresh"), a = () => { if (lista) try { w.CoreWebView2.Reload(); } catch { } } }); izq.Add(new Bot { g = "ajuste", t = T("Ajustes y tarjetas sobre Dota 2", "Settings and cards over Dota 2"), a = () => dice("ajustes") });
     izq.Add(new Bot { x = T("Contratos", "Contracts"), t = T("Elegir los contratos de hoy", "Choose today's contracts"), a = () => Di("contratos") });
     Rectangle s = Screen.PrimaryScreen.WorkingArea; MinimumSize = new Size(App.E(420), App.E(520)); StartPosition = FormStartPosition.CenterScreen; Size = new Size(Math.Min(s.Width, Capa.Num("ancho", App.E(1280), 420, 9000)), Math.Min(s.Height, Capa.Num("alto", App.E(860), 520, 9000))); if (App.Lee("max", "") == "1") WindowState = FormWindowState.Maximized;
-    w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Arranca(); }; sueno.Tick += delegate { sueno.Stop(); if (!Visible || WindowState == FormWindowState.Minimized) Duerme(); };
+    w.Dock = DockStyle.Fill; w.DefaultBackgroundColor = App.Fondo; Controls.Add(w); Load += delegate { Empieza(); }; sueno.Tick += delegate { sueno.Stop(); if (!Visible || WindowState == FormWindowState.Minimized) Duerme(); };
   }
   // Si algo falla al abrir, prueba tres veces con una vista nueva antes de decirlo.
   string carpeta = App.Lee("carpeta", "") == "web-2" ? "web-2" : "web";   // la segunda es por si la primera sigue ocupada
+  bool empezo; void Empieza() { if (empezo) return; empezo = true; Arranca(); }
+  // Con Dota abierto la página sigue viva para avisarte con la voz, aunque la ventana esté cerrada con la X o no la hayas abierto. No se dibuja nada: solo oye y habla. Al cerrar Dota, a los dos minutos se duerme.
+  public void Vive() {
+    Reloj = DateTime.Now.AddMinutes(2);
+    try { if (!empezo) { var h = Handle; Empieza(); } else if (lista && !w.IsDisposed && (!Visible || WindowState == FormWindowState.Minimized)) { if (w.CoreWebView2.IsSuspended) w.CoreWebView2.Resume(); if (!sueno.Enabled) { sueno.Interval = 30000; sueno.Start(); } } } catch { }
+  }
   async void Arranca() {
     for (int i = 0; ; i++) {
       Exception mal = null; try { await Prepara(); return; } catch (Exception x) { mal = x; }
@@ -370,7 +378,7 @@ class Pagina : Marco {
       c.ContainsFullScreenElementChanged += delegate { Entera(c.ContainsFullScreenElement); };
       c.ProcessFailed += (o, x) => { if (x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || x.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) try { c.Reload(); } catch { } };
       try { Directory.CreateDirectory(Grabadora.Carpeta); c.SetVirtualHostNameToFolderMapping("clips.escuadra.local", Grabadora.Carpeta, CoreWebView2HostResourceAccessKind.Allow); } catch { }
-      lista = true; c.Navigate(ir);
+      lista = true; if (!Visible) w.Visible = false; c.Navigate(ir);
   }
   // Dentro quedan la página, el inicio de sesión de Steam y el pago con Stripe. Lo demás se abre en el navegador.
   static bool Dentro(string u) { Uri x; if (!Uri.TryCreate(u, UriKind.Absolute, out x)) return false; if (u == "about:blank" || u.StartsWith(App.Web + "/", StringComparison.Ordinal) || u.StartsWith("blob:" + App.Web, StringComparison.Ordinal)) return true; if (x.Scheme != "https") return false; foreach (string h in new[] { "steamcommunity.com", "steampowered.com", "stripe.com" }) if (x.Host == h || x.Host.EndsWith("." + h, StringComparison.Ordinal)) return true; return false; }
@@ -425,7 +433,8 @@ static class Puente {
     var c = Con; if (c == null || c.State != WebSocketState.Open || App.Llave == "" || j.IndexOf(App.Llave, StringComparison.Ordinal) < 0) return;
     var e = Regex.Match(j, "\"game_state\"\\s*:\\s*\"(\\w{1,60})\""); string s = e.Groups[1].Value; double va = (DateTime.Now - antes).TotalSeconds; if (va < 4 || s == estado && va < (s == "" ? 300 : 15)) return;
     // La llave no viaja otra vez: la conexión ya dice de quién es.
-    var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(j); var o = new Dictionary<string, object>(); foreach (string p in Partes) { object v; if (d.TryGetValue(p, out v)) o[p] = v; }
+    var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(j); var o = new Dictionary<string, object>(); foreach (string p in Partes) { object v; if (d.TryGetValue(p, out v)) o[p] = v; } if (App.Lee("voz", "1") == "1") o["voz"] = 1;   // la voz sale de aquí, no también del navegador
+   
     var b = Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(o)); if (b.Length > 29000) return; var fin = new CancellationTokenSource(8000); c.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, fin.Token).Wait(); antes = DateTime.Now; estado = s;
   }
 }
@@ -618,6 +627,7 @@ class Ventana : Marco {
   // Lo que pide la página: abrir los ajustes, conectar tu cuenta o enseñar los relojes sobre el juego.
   void Dice(string m) {
     if (Regex.IsMatch(m, "^rival:(\\d{1,3}(,\\d{1,3}){0,4})?$")) { el.Corrige(m.Substring(6)); return; }
+    if (m == "voz:0" || m == "voz:1") { if (App.Lee("voz", "1") != m.Substring(4)) App.Pon("voz", m.Substring(4)); return; }
     if (m == "modal:ok") { modal = ""; return; } if (m == "dota") { Dota(); return; } var aj = Regex.Match(m, "^pon:(sobre|avisa|nuevo|inicio|esquina|tam|ver|elige|esqh|rol)=(\\d{1,3})$"); if (aj.Success) { Cambia(aj.Groups[1].Value, int.Parse(aj.Groups[2].Value)); return; }
     if (m == "clips") { Clips(); return; } if (m == "clips:carpeta") { try { Directory.CreateDirectory(Grabadora.Carpeta); Process.Start("explorer.exe", "\"" + Grabadora.Carpeta + "\""); } catch { } return; } if (m.StartsWith("clips:borra:", StringComparison.Ordinal) && Grabadora.Nombre.IsMatch(m.Substring(12))) { try { File.Delete(Path.Combine(Grabadora.Carpeta, m.Substring(12))); } catch { } Clips(); return; }
     if (m == "ajustes") Ajustes(); else if (m == "actualiza") Actualiza(false); else if (m == "reinicia") Reinicia(); else if (m == "entrar") Entra(); else if (m.StartsWith("bajado:", StringComparison.Ordinal)) { string f = m.Substring(7); if (File.Exists(f)) new Tostada(T("Descarga lista", "Download ready"), "La Escuadra", Path.GetFileName(f), "", delegate { try { Process.Start("explorer.exe", "/select,\"" + f + "\""); } catch { } }).Sale(); } else if (Regex.IsMatch(m, "^quedan:\\d{1,2}$")) { libres = int.Parse(m.Substring(7)); pag.Quedan(libres); }
@@ -688,6 +698,7 @@ class Ventana : Marco {
   void Tic() {
     seg++; if (codigo != "" && DateTime.Now > finCodigo) { codigo = ""; Pinta(null); }
     bool d = Seguro(() => capa.DotaDelante()); if (d && !dotaDelante && proxima > seg + 12) proxima = seg; dotaDelante = d; Tostada.Pendientes(); if (espera && seg % 5 == 0 && !Seguro(Capa.HayDota)) { espera = false; proxima = seg; }
+    if (seg % 5 == 0 && App.Llave != "" && App.Lee("voz", "1") == "1" && Seguro(Capa.Jugando)) { if (pag == null || pag.IsDisposed) { pag = new Pagina(App.Web + "/", Dice); pag.Quedan(libres); } pag.Vive(); }
     Capas(); el.Tic(gr, dotaDelante);
     if (seg >= proxima && !pidiendo && (codigo != "" || App.Llave != "")) { pidiendo = true; string co = codigo, ll = App.Llave; int n = ult; ThreadPool.QueueUserWorkItem(delegate { string r = null; int mal = 0; try { r = co != "" ? App.Pide("/api/app", "X-Codigo", co) : App.Pide("/api/app?n=" + n + (App.En ? "&en=1" : ""), "X-Llave", ll); } catch (WebException e) { var h = e.Response as HttpWebResponse; mal = h == null ? 1 : (int)h.StatusCode; } catch { mal = 1; } try { BeginInvoke((Action)(() => Llega(co != "", r, mal))); } catch { } }); }
   }

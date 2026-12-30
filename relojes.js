@@ -37,7 +37,8 @@
   if (!Array.isArray(e.rosh)) e.rosh = [];
   if (!Array.isArray(e.si)) e.si = SI;
   if (e.t0 && Date.now() - e.t0 > 3 * 36e5) Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0});
-  const guarda = () => keep(SK, e);
+  const APP = window.chrome?.webview && /LaEscuadraApp/.test(navigator.userAgent) ? window.chrome.webview : null; let enApp = 0;
+  const guarda = () => { keep(SK, e); APP?.postMessage("voz:" + (e.son === "nada" ? 0 : 1)); };
   const ahora = () => !e.t0 ? 0 : ((e.pausa || Date.now()) - e.t0) / 1000;
   // La primera vez tarda de 8 a 11 minutos; con cada muerte, un minuto menos, hasta 5 a 8.
   function roshan() { const n = e.rosh.length; if (!n) return null; const b = Math.max(5, 9 - n); return [e.rosh.at(-1) + min(b), e.rosh.at(-1) + min(b + 3)]; }
@@ -53,7 +54,7 @@
   const di0 = habla;
   const proximos = t => Object.entries(R).map(([k, r]) => ({k, r, x: r[2](t)}));
   // Con la hora automática y varias pestañas abiertas habla una sola.
-  const YO = Math.random(), toca = () => { if (!solo()) return true; const x = readJson("dota-relv", {}), n = Date.now(); if (x.y && x.y !== YO && n - x.at < 3000) return false; if (x.y !== YO || n - x.at > 1000) keep("dota-relv", {y: YO, at: n}); return true; };
+  const YO = Math.random(), toca = () => { if (!APP && Date.now() - enApp < 45000) return false; if (!solo()) return true; const x = readJson("dota-relv", {}), n = Date.now(); if (x.y && x.y !== YO && n - x.at < 3000) return false; if (x.y !== YO || n - x.at > 1000) keep("dota-relv", {y: YO, at: n}); return true; };
   function tic() {
     const t = ahora(), habla = toca() ? di0 : () => {};
     if (e.t0 && !e.pausa) {
@@ -63,6 +64,8 @@
       g.forEach((n, x) => { const r = Math.max(1, Math.round(x - t)); habla(frases(n, r), `${n.join(", ")}, en ${r} segundos`); });
       window.arma?.tic(t, habla);
     }
+    // Va con este reloj y no con uno normal: con la ventana cerrada, el navegador frena los otros a uno por minuto.
+    if (APP) { const l = window.relojes.linea(); if (l) APP.postMessage("reloj:" + l); }
     pone();
   }
   function pone() {
@@ -88,7 +91,7 @@
   function pinta() {
     const v = $("view"), corre = e.t0 && !e.pausa;
     const EN = L === "en", T = (es, en) => EN ? en : es, au = solo();
-    v.innerHTML = `<h2>Relojes de la partida</h2><p id="rjd" data-es="1">${au ? T("Leyendo tu partida. No tienes que tocar nada: la hora se pone sola y te aviso con la voz.", "Reading your match. Nothing to press: the clock sets itself and the voice tells you.") : T("Cuando empiece tu partida, la hora se pone sola y te aviso con la voz de las runas y lo demás. No tienes que salir del juego.", "When your match starts, the clock sets itself and the voice tells you about runes and the rest. No need to leave the game.")}${au || window.voz?.suelta() ? "" : T(" Toca «Probar la voz» una vez: sin un toque, el navegador no la deja sonar.", " Press “Test the voice” once: browsers keep it silent until you press something.")}</p>
+    v.innerHTML = `<h2>Relojes de la partida</h2><p id="rjd" data-es="1">${au ? T("Leyendo tu partida. No tienes que tocar nada: la hora se pone sola y te aviso con la voz.", "Reading your match. Nothing to press: the clock sets itself and the voice tells you.") : T("Cuando empiece tu partida, la hora se pone sola y te aviso con la voz de las runas y lo demás. No tienes que activar nada ni salir del juego.", "When your match starts, the clock sets itself and the voice tells you about runes and the rest. Nothing to turn on, no need to leave the game.")}${APP && +(/LaEscuadraApp\/(\d+)/.exec(navigator.userAgent)?.[1] || 0) >= 28 ? T(" Sigue funcionando aunque cierres esta ventana con la X.", " It keeps working even if you close this window with the X.") : ""}${au || window.voz?.suelta() ? "" : T(" Toca «Probar la voz» una vez: sin un toque, el navegador no la deja sonar.", " Press “Test the voice” once: browsers keep it silent until you press something.")}</p>
 <div class="rj" id="rjh" role="timer" aria-label="Tiempo de la partida">0:00</div>
 <div class="bar">${au ? "" : e.t0 ? `<button data-rj="pausa" aria-pressed="${!!e.pausa}">${corre ? "Pausar" : "Seguir"}</button><button data-rj="-5">Atrasar 5 s</button><button data-rj="5">Adelantar 5 s</button><button data-rj="cero">Terminar</button>` : `<button data-rj="ya" data-es="1">${T("Ponerlo a mano", "Start by hand")}</button>`}<button data-rj="oye" data-es="1">${T("Probar la voz", "Test the voice")}</button>${window.documentPictureInPicture ? `<button data-rj="flota">${pip ? "Cerrar la ventana flotante" : "Ventana flotante sobre Dota 2"}</button>` : ""}</div>
 <div class="bar"><button data-rj="rosh" ${e.t0 ? "" : "disabled"}>Murió Roshan</button><button data-rj="torm" ${e.t0 ? "" : "disabled"}>Murió Tormentor</button></div>
@@ -141,7 +144,7 @@
   }
   // Lo que manda Dota en tu partida: s (1 eligiendo, 2 jugando, 3 terminó, 0 en el menú), m partida, c reloj, p pausa, i objetos.
   function dota(d) {
-    if (d.otra) return; if (d.s !== 2) { const x = vino; vino = 0; reg = 0; if (d.s === 3 || d.s === 1) fin(); else if (x) setTimeout(() => { if (!solo()) fin(); }, 9e4); if (view === "relojes" && x) pinta(); return; }
+    if (d.otra) return; if (d.ap) enApp = Date.now(); if (d.s !== 2) { const x = vino; vino = 0; reg = 0; if (d.s === 3 || d.s === 1) fin(); else if (x) setTimeout(() => { if (!solo()) fin(); }, 9e4); if (view === "relojes" && x) pinta(); return; }
     const antes = solo(), nueva = !e.t0 || !!d.m && d.m !== part; vino = Date.now(); part = d.m || part; if (nueva && e.son === "voz") window.voz?.prepara([...e.si.filter(k => k !== "rosh").flatMap(k => frases([R[k][0]], e.antes)), ...frases(["Lotos", "Roshan puede volver"], e.antes), ...e.si.filter(k => k !== "rosh").map(k => tra(R[k][0]))]); pon(d.c, d.p, nueva);
     // Si el Aegis aparece en tus objetos, acaba de caer Roshan.
     const ae = Array.isArray(d.i) && d.i.includes("aegis"); if (ae && !reg && d.c - (e.rosh.at(-1) ?? -999) > 330) { e.rosh.push(d.c); guarda(); } reg = ae ? 1 : 0;
@@ -161,5 +164,6 @@
   };
   // En un «worker» el reloj no se duerme aunque la pestaña quede detrás del juego.
   try { const w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),500)"]))); w.onmessage = tic; } catch (x) { setInterval(tic, 500); }
+  APP?.postMessage("voz:" + (e.son === "nada" ? 0 : 1));
   if (data) draw();
 })();

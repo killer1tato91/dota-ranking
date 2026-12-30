@@ -41,7 +41,7 @@ export class App extends Evento {
   webSocketMessage(w, m) {
     const s = w.deserializeAttachment(); if (!s?.ap) return super.webSocketMessage(w, m); if (typeof m !== "string" || m.length > 3e4) return;
     const a = Date.now(); this.ulapp ||= new Map(); if (a - (this.ulapp.get(s.ap) || 0) < 3000) return; if (this.ulapp.size > 5000) this.ulapp.clear(); this.ulapp.set(s.ap, a);
-    let d; try { d = JSON.parse(m); } catch (e) { return; } const t = this.lee("gsi-" + s.ap, null)?.t; if (t && d && typeof d === "object") this.juega(s.ap, t, resume(d, s.ap));
+    let d; try { d = JSON.parse(m); } catch (e) { return; } const t = this.lee("gsi-" + s.ap, null)?.t; if (t && d && typeof d === "object") this.juega(s.ap, t, {...resume(d, s.ap), ...d.voz === 1 ? {ap: 1} : {}});
   }
   // Mientras se eligen los héroes las tarjetas se quitan: tapan los nombres de arriba. Al cambiar de fase se le toca a la app para que lo sepa ya.
   juega(id, t, d) { const r = super.juega(id, t, d); if (r) { const an = this.jugando(id)?.e || 0, ah = d.s === 1 ? 1 : 0; if (d.s === 2 || d.s === 1) this.viva.set(id, {at: Date.now(), n: d.s === 2 ? d.n : null, e: ah, c: d.c, p: d.p, h: d.h, r: d.r, q: d.q}); else this.viva.delete(id); if (an !== ah) this.toca(id); if (this.viva.size > 5000) this.viva.clear(); } return r; }

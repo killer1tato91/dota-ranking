@@ -49,7 +49,6 @@
     // La app se conecta sola con la cuenta que entró aquí.
     W.addEventListener("message", async e => { const x = /^h:([0-9a-f]{40})$/.exec(String(e.data))?.[1]; if (!x) return; const r = await fetch("/api/app", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({h: x})}).catch(() => null); if (r?.ok) window.bajar?.ya(yo.id); });
     setInterval(() => { if (window.perfil?.mio?.()) W.postMessage("enlaza:" + yo.id); }, 6e3);
-    setInterval(() => { const l = window.relojes?.linea?.(); if (l) W.postMessage("reloj:" + l); }, 1e3);
     document.addEventListener("click", e => { if (e.target.closest?.("[data-ajap]")) W.postMessage("ajustes"); });
   }
   // Versión nueva de la app: se avisa dentro. Desde la 8 pide permiso, baja con su barra y espera a que pulses Reiniciar. La 5, la 6 y la 7 se cambian solas; la 4 la descarga y hay que abrirla.
