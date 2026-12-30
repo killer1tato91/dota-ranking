@@ -1,0 +1,24 @@
+en 0 bien=0.98 dura=3.5/4.4 vel=1.00 tarde=0.00 | Jaime is in trouble here on Ringmaster... They get Jaime!
+en 1 bien=0.96 dura=1.7/1.7 vel=1.00 tarde=0.00 | Invoker answers with Tornado.
+en 2 bien=1.00 dura=3.7/3.0 vel=1.24 tarde=0.00 | THERE IT IS, THE BUYBACK! Jaime returns!
+en 3 bien=0.97 dura=5.6/7.2 vel=1.00 tarde=0.23 | Phantom Assassin jumps onto Skywrath Mage... They lose Invoker, and then Anti-Mage is dead on his side!
+en 4 bien=1.00 dura=5.2/5.7 vel=1.00 tarde=0.00 | Chaos Knight hits Phantom Assassin with Chaos Bolt... Phantom Assassin drops as well!
+en 5 bien=1.00 dura=1.8/1.9 vel=1.04 tarde=0.00 | BKB from Phantom Assassin!
+en 6 bien=1.00 dura=4.5/5.8 vel=1.00 tarde=0.08 | Jaime answers with Escape Act, and Chaos Knight is about to die, he needs help.
+en 7 bien=0.89 dura=3.7/8.0 vel=1.04 tarde=0.00 | Phantom Assassin WAS WAITING FOR HIM! Jaime IS DEAD!
+en 8 bien=0.92 dura=4.4/6.2 vel=1.00 tarde=0.00 | When he spends that gold, his team has 4 alive and the enemy has 3.
+en 9 bien=1.00 dura=5.9/5.8 vel=1.01 tarde=0.23 | Okay, look, Phantom Assassin alone deals 1400 damage to him in a few seconds.
+en 10 bien=1.00 dura=4.0/5.8 vel=1.00 tarde=0.16 | Phantom Assassin catches him with Phantom Strike, and from there he can't get out.
+en 11 bien=1.00 dura=4.2/6.2 vel=1.00 tarde=0.18 | Here's the thing, the idea was fine, but he had to wait for his team.
+es 0 bien=1.00 dura=4.5/4.0 vel=1.13 tarde=0.00 | Jaime está en problemas con Ringmaster... ¡Tumban a Jaime!
+es 1 bien=1.00 dura=2.2/2.2 vel=1.00 tarde=0.00 | Ahí está Tornado de Invoker.
+es 2 bien=0.93 dura=2.3/3.0 vel=1.04 tarde=0.00 | ¡Jaime PAGA Y VUELVE A LA PELEA!
+es 3 bien=0.94 dura=6.5/7.0 vel=1.00 tarde=0.00 | Phantom Assassin salta sobre Skywrath Mage... ¡Les matan a Invoker, y cae Anti-Mage, de los suyos!
+es 4 bien=0.97 dura=4.5/6.1 vel=1.00 tarde=0.00 | Phantom Assassin se come el Chaos Bolt... ¡Su equipo se lleva a Phantom Assassin!
+es 5 bien=0.96 dura=1.7/1.9 vel=1.04 tarde=0.00 | ¡BKB de Phantom Assassin!
+es 6 bien=0.94 dura=5.8/5.9 vel=1.00 tarde=0.05 | Ahí está Escape Act de Jaime, ahora Chaos Knight se muere, necesita ayuda.
+es 7 bien=0.93 dura=3.0/8.0 vel=1.04 tarde=0.00 | ¡SE ACABÓ! ¡Phantom Assassin LO TUMBA OTRA VEZ!
+es 8 bien=1.00 dura=4.2/5.8 vel=1.00 tarde=0.00 | Cuando gasta ese oro, su equipo tiene 4 vivos y el rival tiene 3.
+es 9 bien=1.00 dura=4.3/4.6 vel=1.00 tarde=0.17 | Mira, el que la empieza es Phantom Assassin, con Phantom Strike.
+es 10 bien=0.93 dura=4.0/4.6 vel=1.00 tarde=0.21 | Phantom Assassin solo le mete 1400 de daño en unos segundos.
+es 11 bien=1.00 dura=4.0/5.8 vel=1.00 tarde=0.28 | ¿Y sabes qué? La idea era buena, pero tenía que esperar a su equipo.
