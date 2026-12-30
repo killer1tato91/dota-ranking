@@ -49,17 +49,26 @@ export class Canje extends Bolsa {
   async moneda() {
     if (!this.mon || Date.now() - this.mon.at > this.minimo) try {
       const r = await fetch(this.fuente + "?t=" + Math.floor(Date.now() / 6e4), {signal: AbortSignal.timeout(10000)}), d = r.ok && await r.json();
-      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), caja: typeof d.caja === "string" ? d.caja : "", j: d.jugadores || {}}; this.pone("sus", d.sus || {}); this.miraSus(this.mon.j); }
+      if (d?.version === 1) { this.mon = {at: Date.now(), mint: String(d.mint), caja: typeof d.caja === "string" ? d.caja : "", j: d.jugadores || {}}; try { this.miraEnvios(this.mon.j); } catch (e) { console.error(e); } this.pone("sus", d.sus || {}); this.miraSus(this.mon.j); }
     } catch (e) { console.error(e); }
     return this.mon || {at: 0, mint: "", caja: "", j: {}};
   }
   // De lo ganado con la suscripción, lo que habría ganado sin ella: las victorias valen el doble, así que cuenta la mitad; de los contratos de cada día, uno, y como mucho lo que paga uno medio.
   base(id, ganado) {
-    // Lo ganado en eventos con entrada tampoco cuenta (ver evento.js).
-    const ev = this.q("SELECT COALESCE(SUM(n), 0) AS n, COALESCE(SUM(CASE WHEN s = 2 THEN n ELSE 0 END), 0) AS s FROM pagosm WHERE quien = ? AND k LIKE 's-%-ev%'", id)[0], S0 = Math.min(ganado, this.minado(id, ganado)); ganado = Math.max(0, ganado - ev.n);
+    // Lo ganado en eventos con entrada tampoco cuenta (ver evento.js), ni lo ganado por invitar (ver grabadora.js): si no, se harían cuentas falsas para eso.
+    const ev = this.q("SELECT COALESCE(SUM(n), 0) AS n, COALESCE(SUM(CASE WHEN s = 2 THEN n ELSE 0 END), 0) AS s FROM pagosm WHERE quien = ? AND (k LIKE 's-%-ev%' OR k LIKE ? OR k LIKE ?)", id, `s-0-${id}-i%`, `s-0-${id}-b%`)[0], S0 = Math.min(ganado, this.minado(id, ganado)); ganado = Math.max(0, ganado - ev.n);
     const S = Math.min(ganado, Math.max(0, S0 - ev.s)); if (!S) return ganado; const dia = new Map(); let c = 0, s = 0;
     for (const x of this.q("SELECT k, n FROM pagosm WHERE quien = ? AND s = 1", id)) { if (x.k[0] === "c") { const d = x.k.split("-")[1]; c += x.n; dia.set(d, Math.max(dia.get(d) || 0, Math.min(x.n, 20))); } else s += x.n; }
     return ganado - S + Math.floor(Math.max(0, S - c - s) / 2) + Math.min(S, [...dia.values()].reduce((a, b) => a + b, 0) + s);
+  }
+  // Quién le manda monedas a quién. La lista solo trae saldos: si entre una y otra a uno le bajan N y a otro le suben los mismos N sin ganarlos, fue un envío. Con dos parejas posibles no se anota ninguna.
+  // Quien le mandó a una sola cuenta el 60% o más de lo que ganó (30 ESCUDO o más) sale con ella en la lista de sospechosos. Decide el dueño: aquí no se castiga a nadie solo.
+  miraEnvios(j) {
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS envios (de INTEGER NOT NULL, a INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (de, a))");
+    const an = this.lee("monant", null), ya = Object.fromEntries(Object.entries(j).map(([k, x]) => [k, (+x.saldo || 0) - (+x.ganado || 0)])), baja = new Map(), sube = new Map(); if (JSON.stringify(an) === JSON.stringify(ya)) return; this.pone("monant", ya); if (!an) return;
+    for (const [k, v] of Object.entries(ya)) { if (!(k in an) || !/^\d{1,10}$/.test(k)) continue; const d = v - an[k]; if (Math.abs(d) < 3) continue; const M = d < 0 ? baja : sube, n = Math.abs(d); M.set(n, [...(M.get(n) || []), +k]); }
+    for (const [n, l] of baja) { const s = sube.get(n); if (l.length !== 1 || s?.length !== 1) continue; this.q("INSERT INTO envios VALUES (?, ?, ?, ?) ON CONFLICT(de, a) DO UPDATE SET n = n + excluded.n, at = excluded.at", l[0], s[0], n, Math.floor(Date.now() / 1000));
+      const t = this.q("SELECT n FROM envios WHERE de = ? AND a = ?", l[0], s[0])[0].n; if (t < 30 || t < .6 * (+j[l[0]].ganado || 0)) continue; this.apunta(l[0], "junta", t); let r = 0; for (const x of this.q("SELECT de, n FROM envios WHERE a = ?", s[0])) if (x.n >= 30 && x.n >= .6 * (+j[x.de]?.ganado || 0)) r += x.n; this.apunta(s[0], "recibe", r); }
   }
   // Solo cuentan las monedas ganadas jugando, no las que te enviaron: así no sirve juntar varias cuentas.
   cuentas(id, m) {

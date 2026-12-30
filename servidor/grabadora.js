@@ -19,7 +19,7 @@ export class Grabadora extends Repe {
   pcPuede(id, fuera) { return !!this.persona(id) && !fuera.includes(id) && !this.ocultos().includes(id) && !this.sinPeor(id); }
   horaNY() { return this.env.HORA_PRUEBA ? +this.env.HORA_PRUEBA : +new Date().toLocaleString("en-US", {timeZone: "America/New_York", hour: "numeric", hourCycle: "h23"}); }
   amigosDe(id) { return this.q("SELECT COUNT(*) AS n FROM retos WHERE de = ? AND ok = 1", id)[0].n; }
-  // Invitar da ESCUDO: 10 por cada amigo que ya juega aquí y 10 más en cada quinto (cinco amigos, 60). Hasta 30 amigos al mes. No suma para la Arcana.
+  // Invitar da ESCUDO: 10 por cada amigo que ya juega aquí y 10 más en cada quinto (cinco amigos, 60). Hasta 30 amigos al mes. No suma para la Arcana ni para los premios de verdad (ver base en canje.js).
   cumpleReto(id) {
     const x = this.q("SELECT de FROM retos WHERE nuevo = ? AND ok = 0", id)[0]; super.cumpleReto(id); if (!x || !this.q("SELECT 1 FROM retos WHERE nuevo = ? AND ok = 1", id).length) return;
     const de = x.de; if (this.q("SELECT 1 FROM sosp WHERE id IN (?, ?) AND est = 'malo'", id, de).length || this.q("SELECT COUNT(*) AS n FROM pagosm WHERE quien = ? AND k LIKE ? AND at > ?", de, `s-0-${de}-i%`, seg() - 30 * DIA)[0].n >= 30) return;
@@ -91,7 +91,7 @@ export class Grabadora extends Repe {
   // Las de los últimos 7 días con video, en el orden de la página.
   semanaReal() { const no = new Set(this.ocultos()); return this.q("SELECT j.* FROM jugadas j JOIN marcas k ON k.id = j.id WHERE j.at > ? AND substr(j.c, 1, 1) <> 'm'", seg() - 7 * DIA).filter(x => !no.has(x.id) && !this.sinPeor(x.id)).map(x => ({...this.fila(x), v: x.v})).filter(x => x.ve).sort((a, b) => b.v + Math.min(60, b.f * 4) - a.v - Math.min(60, a.f * 4) || b.at - a.at); }
   async alarm() {
-    try { this.pcAvisa(); } catch (e) { console.error(e); } const h = this.horaNY(); if (h >= 9 && h <= 22 && Date.now() - (this.ultV || 0) > 36e5) { this.ultV = Date.now(); for (const f of ["venceVideos", "avisaSinVideo", "avisaRepe"]) try { this[f](); } catch (e) { console.error(e); } } return super.alarm();
+    try { this.pcAvisa(); } catch (e) { console.error(e); } const h = this.horaNY(); if (h >= 9 && h <= 22 && Date.now() - (this.ultV || 0) > 36e5) { this.ultV = Date.now(); for (const f of ["venceVideos", "avisaSinVideo", "avisaRepe"]) try { this[f](); } catch (e) { console.error(e); } } if (Date.now() - (this.ultM || 0) > 6e5) { this.ultM = Date.now(); try { await this.moneda(); } catch (e) { console.error(e); } } return super.alarm();
   }
   // Los 10 a 26 los subió la PC la primera noche, antes de llevar esta cuenta.
   pcQuita(k, id) { if (!Number.isInteger(k) || !(k >= 10 && k <= 26 || this.q("SELECT 1 FROM pcsub WHERE k = ?", k).length)) return null; this.q("DELETE FROM pcsub WHERE k = ?", k); return this.videoQuita(id, k); }

@@ -7,7 +7,7 @@ import {Buscar} from "./buscar.js";
 import {ACCIONES} from "./sala.js";
 
 const DIA = 86400, seg = () => Math.floor(Date.now() / 1000), CAM = ["match_id", "player_slot", "radiant_win", "hero_id", "start_time", "duration", "kills", "deaths", "assists", "gold_per_min", "hero_damage", "tower_damage", "lobby_type", "game_mode"], PASE = 7 * DIA, idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
-export const MOTIVO = {parado: ["Partidas sin jugar", "Matches not played"], trato: ["Se turna las victorias con otra cuenta", "Trades wins with another account"], raro: ["Números muy fuera de lo normal", "Numbers far out of the ordinary"], mucho: ["Demasiadas partidas en un día", "Too many matches in a day"]};
+export const MOTIVO = {parado: ["Partidas sin jugar", "Matches not played"], trato: ["Se turna las victorias con otra cuenta", "Trades wins with another account"], raro: ["Números muy fuera de lo normal", "Numbers far out of the ordinary"], mucho: ["Demasiadas partidas en un día", "Too many matches in a day"], junta: ["ESCUDO que le mandó a una sola cuenta, casi todo lo que ganó", "ESCUDO sent to a single account, nearly all it earned"], recibe: ["ESCUDO que recibió de cuentas que le mandan casi todo", "ESCUDO received from accounts that send nearly all of it"]};
 // Se quedó parado: 15 minutos o más con oro casi solo del reloj, sin daño y sin participar.
 export const parado = m => m.duration >= 900 && Number.isFinite(m.gold_per_min) && m.gold_per_min < 170 && Number.isFinite(m.hero_damage) && m.hero_damage < 1500 && (m.kills || 0) + (m.assists || 0) <= 2;
 
@@ -35,7 +35,7 @@ export class Limpio extends Buscar {
     for (const x of this.q("SELECT o.quien AS con, COUNT(*) AS n, SUM(y.g) AS g FROM jugo y JOIN jugo o ON o.m = y.m AND o.lado <> y.lado WHERE y.quien = ? AND y.tipo = 0 AND y.at > ? GROUP BY o.quien HAVING n >= 4", id, a - 7 * DIA)) if (x.g / x.n >= .75 || x.g / x.n <= .25) { this.apunta(id, "trato", x.n); this.apunta(x.con, "trato", x.n); for (const y of this.q("SELECT y.m FROM jugo y JOIN jugo o ON o.m = y.m AND o.lado <> y.lado WHERE y.quien = ? AND o.quien = ? AND y.tipo = 0", id, x.con)) no.add(y.m); }
     return r.filter(m => !no.has(m.match_id));
   }
-  async termino(id, l) { let v = l; try { v = this.limpias(id, l); } catch (e) { console.error(e); } await super.termino(id, v); }
+  async termino(id, l) { let v = l; try { v = this.limpias(id, l); this.cumpleReto(id); } catch (e) { console.error(e); } await super.termino(id, v); }
   sospechas() { return this.q("SELECT id, mot, n, at, est FROM sosp WHERE est <> 'ok' ORDER BY est = 'malo', at DESC LIMIT 100").map(x => [x.id, this.apodo(x.id), x.mot, x.n, x.at, x.est]); }
   // ---------- copia ----------
   anotaFicha(id, l) {
@@ -47,9 +47,10 @@ export class Limpio extends Buscar {
   // ---------- retos ----------
   hastaAna(id) { return this.lee("ana-" + id, 0); }
   regalaAna(id) { const h = Math.min(Math.max(this.hastaAna(id), seg()) + PASE, seg() + 60 * DIA); this.pone("ana-" + id, h); this.aUno(id, {k: "ana", h, nuevo: 1}); }
-  // El que invitó recibe lo suyo cuando su amigo ya tiene partidas de verdad aquí: así no sirve crear cuentas vacías.
+  // El que invitó recibe lo suyo cuando su amigo jugó 5 partidas de verdad en 3 días distintos después de entrar: así no sirve crear cuentas vacías ni traer una vieja.
+  jugoReto(id, de) { const x = this.q("SELECT COUNT(*) AS n, COUNT(DISTINCT (at - 18000) / 86400) AS d FROM jugo WHERE quien = ? AND at >= ?", id, de)[0]; return x.n >= 5 && x.d >= 3; }
   cumpleReto(id) {
-    const x = this.q("SELECT de FROM retos WHERE nuevo = ? AND ok = 0", id)[0]; if (!x || (this.fichas().get(id)?.t[0] || 0) < 3) return; this.q("UPDATE retos SET ok = 1 WHERE nuevo = ?", id); this.regalaAna(id); this.regalaAna(x.de);
+    const x = this.q("SELECT de, at FROM retos WHERE nuevo = ? AND ok = 0", id)[0]; if (!x || this.malo(id) || this.malo(x.de) || !this.jugoReto(id, x.at)) return; this.q("UPDATE retos SET ok = 1 WHERE nuevo = ?", id); this.regalaAna(id); this.regalaAna(x.de);
     this.manda([x.de], [`${this.apodo(id)} aceptó tu reto`, "Los dos tienen 7 días de análisis completos."], [`${this.apodo(id)} took your challenge`, "You both get 7 days of full analysis."], "rank");
   }
 }
