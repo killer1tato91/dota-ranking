@@ -14,6 +14,34 @@ export class Grabadora extends Repe {
   async pcVale(k) { if (!/^[0-9a-f]{48}$/.test(k)) return 0; const h = await huella(k); return h === this.lee("grabadora", "") ? 1 : h === this.lee("grabadora2", "") ? 2 : 0; }
   // Quien se ocultó o no quiere salir en las jugadas no se graba.
   pcPuede(id, fuera) { return !!this.persona(id) && !fuera.includes(id) && !this.ocultos().includes(id) && !this.sinPeor(id); }
+  horaNY() { return this.env.HORA_PRUEBA ? +this.env.HORA_PRUEBA : +new Date().toLocaleString("en-US", {timeZone: "America/New_York", hour: "numeric", hourCycle: "h23"}); }
+  amigosDe(id) { return this.q("SELECT COUNT(*) AS n FROM retos WHERE de = ? AND ok = 1", id)[0].n; }
+  // Invitar da ESCUDO: 10 por cada amigo que ya juega aquí y 10 más en cada quinto (cinco amigos, 60). Hasta 30 amigos al mes. No suma para la Arcana.
+  cumpleReto(id) {
+    const x = this.q("SELECT de FROM retos WHERE nuevo = ? AND ok = 0", id)[0]; super.cumpleReto(id); if (!x || !this.q("SELECT 1 FROM retos WHERE nuevo = ? AND ok = 1", id).length) return;
+    const de = x.de; if (this.q("SELECT 1 FROM sosp WHERE id IN (?, ?) AND est = 'malo'", id, de).length || this.q("SELECT COUNT(*) AS n FROM pagosm WHERE quien = ? AND k LIKE ? AND at > ?", de, `s-0-${de}-i%`, seg() - 30 * DIA)[0].n >= 30) return;
+    const n = this.amigosDe(de), k = `s-0-${de}-`; this.paga(k + "i" + id.toString(36), de, 10, ["Trajiste a un amigo", `${this.apodo(id)} ya juega aquí`], ["You brought a friend", `${this.apodo(id)} is playing here now`]);
+    if (n % 5 === 0) this.paga(k + "b" + n / 5, de, 10, [`Ya son ${n} amigos`, "Premio extra por traer a cinco"], [`That makes ${n} friends`, "Extra reward for bringing five"]); this.q("UPDATE pagosm SET s = 0 WHERE quien = ? AND (k LIKE ? OR k LIKE ?)", de, k + "i%", k + "b%");
+  }
+  // Los videos que grabó la PC a quien está gratis duran 30 días, contados desde que se subieron o desde que se acabó su prueba o su suscripción.
+  // Quien trajo a un amigo los conserva. Nadie los pierde sin que se le avise una semana antes.
+  venceVideos() {
+    const a = seg(), S = 7 * DIA, P = new Map(); for (const v of this.q("SELECT v.k, v.id, v.at, v.s, v.ver FROM videos v JOIN pcsub p ON p.k = v.k WHERE v.ok = 1 AND v.at < ? ORDER BY v.k", a - 23 * DIA)) P.set(v.id, [...(P.get(v.id) || []), v]);
+    for (const [id, l] of P) {
+      const m = "vbor-" + id, av = this.lee(m, 0); if (this.conTodo(id) || this.nivel(id) > 1 || this.amigosDe(id)) { if (av) this.pone(m, 0); continue; }
+      const fin = v => Math.max(v.at, this.hastaAna(id), Math.floor(this.hasta(id) / 1000)) + 30 * DIA, c = l.filter(v => fin(v) <= a + S); if (!c.length) { if (av) this.pone(m, 0); continue; }
+      if (!av) { this.pone(m, a); const n = c.length; this.manda([id], [n > 1 ? `${n} de tus videos se borran en una semana` : "Uno de tus videos se borra en una semana", "Trae a un amigo a la página y los conservas."], [n > 1 ? `${n} of your videos will be deleted in a week` : "One of your videos will be deleted in a week", "Bring a friend to the page and you keep them."], "jugadas"); continue; }
+      if (a - av < S) continue; const o = []; for (const v of c) if (fin(v) <= a) { o.push(...this.saca(v)); this.q("DELETE FROM pcsub WHERE k = ?", v.k); } if (o.length) { this.videoPend(o); this.jugC = null; } this.pone(m, 0);
+    }
+  }
+  // A quien está gratis y se le quedó una buena jugada sin video: un aviso por semana como mucho.
+  avisaSinVideo() {
+    const a = seg(), sem = semanaDe(a); for (const {id} of this.q("SELECT DISTINCT id FROM jugadas WHERE at > ? AND c IN ('5', '4', '3', 'su')", a - 2 * DIA)) {
+      if (this.lee("vsin-" + id, 0) === sem || !this.persona(id) || !this.pcPuede(id, [])) continue; const t = this.pcToca(id); if (!t) continue;
+      const x = this.q("SELECT * FROM jugadas WHERE id = ? AND at > ? AND c IN ('5', '4', '3', 'su')", id, a - 2 * DIA).filter(x => !t.has(`${x.m}.${x.t}`) && !this.fila(x).ve).sort((x, y) => "s345".indexOf(y.c[0]) - "s345".indexOf(x.c[0]) || y.v - x.v)[0]; if (!x) continue;
+      this.pone("vsin-" + id, sem); this.manda([id], [`Tu ${NOM[x.c][0]} se quedó sin video`, "Gratis sale narrada una por semana. Con la suscripción salen todas."], [`Your ${NOM[x.c][1]} didn't get a video`, "For free, one per week gets casted. With the subscription, all of them do."], "premios");
+    }
+  }
   // Con la suscripción, o en los días de prueba, se graban todas. Gratis, una por semana: la mejor de las buenas que haya.
   pcToca(id, fila = x => this.fila(x)) {
     if (this.conTodo(id) || this.nivel(id) > 1) return null; const S = new Map(), G = {5: 5e3, 4: 4e3, 3: 3e3, su: 2500};
@@ -39,7 +67,7 @@ export class Grabadora extends Repe {
   }
   pcMio(k, id) { this.q("INSERT OR IGNORE INTO pcsub VALUES (?)", k); if (id) this.q("INSERT OR IGNORE INTO pcpend VALUES (?, ?, ?)", k, id, seg()); }
   // Los avisos de los videos nuevos: uno por persona, de 9 de la mañana a 11 de la noche en Nueva York, cuando ya llevan media hora sin subir más de los suyos.
-  pcAvisa(hora = this.env.HORA_PRUEBA ? +this.env.HORA_PRUEBA : +new Date().toLocaleString("en-US", {timeZone: "America/New_York", hour: "numeric", hourCycle: "h23"})) {
+  pcAvisa(hora = this.horaNY()) {
     if (hora < 9 || hora > 22) return; const sem = this.semanaReal(), pos = new Map(sem.map((x, i) => [x.j, i + 1]));
     for (const {id} of this.q("SELECT id FROM pcpend GROUP BY id HAVING MAX(at) < ?", seg() - 1800)) {
       const ks = this.q("SELECT k FROM pcpend WHERE id = ?", id).map(x => x.k); this.q("DELETE FROM pcpend WHERE id = ?", id);
@@ -55,7 +83,9 @@ export class Grabadora extends Repe {
   }
   // Las de los últimos 7 días con video, en el orden de la página.
   semanaReal() { const no = new Set(this.ocultos()); return this.q("SELECT j.* FROM jugadas j JOIN marcas k ON k.id = j.id WHERE j.at > ? AND substr(j.c, 1, 1) <> 'm'", seg() - 7 * DIA).filter(x => !no.has(x.id) && !this.sinPeor(x.id)).map(x => ({...this.fila(x), v: x.v})).filter(x => x.ve).sort((a, b) => b.v + Math.min(60, b.f * 4) - a.v - Math.min(60, a.f * 4) || b.at - a.at); }
-  async alarm() { try { this.pcAvisa(); } catch (e) { console.error(e); } return super.alarm(); }
+  async alarm() {
+    try { this.pcAvisa(); } catch (e) { console.error(e); } const h = this.horaNY(); if (h >= 9 && h <= 22 && Date.now() - (this.ultV || 0) > 36e5) { this.ultV = Date.now(); for (const f of ["venceVideos", "avisaSinVideo"]) try { this[f](); } catch (e) { console.error(e); } } return super.alarm();
+  }
   // Los 10 a 26 los subió la PC la primera noche, antes de llevar esta cuenta.
   pcQuita(k, id) { if (!Number.isInteger(k) || !(k >= 10 && k <= 26 || this.q("SELECT 1 FROM pcsub WHERE k = ?", k).length)) return null; this.q("DELETE FROM pcsub WHERE k = ?", k); return this.videoQuita(id, k); }
   pcNo(m, id, t) { if (![m, id, t].every(Number.isInteger)) return 0; this.q("INSERT INTO pcno VALUES (?, ?, ?, 1, ?) ON CONFLICT(m, id, t) DO UPDATE SET van = van + 1, at = excluded.at", m, id, t, seg()); return 1; }
