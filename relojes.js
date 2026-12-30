@@ -1,5 +1,5 @@
 // Relojes de la partida: runas, lotos, Tormentor, Roshan… Tiempos del parche 7.42.
-// Es un cronómetro aparte: no lee ni toca Dota 2.
+// La hora la manda Dota solo (función oficial, ver conecta.js); sin eso, se pone a mano.
 (() => {
   "use strict";
   VIEWS.relojes = "Relojes";
@@ -32,6 +32,7 @@
     stack: ["Apilar campamento", "Segundo 54 de cada minuto", cada(114, 60)]
   };
   const SI = ["poder", "oro", "agua", "saber", "loto", "torm", "rosh", "aegis"];
+  let vino = 0, avis = 0, reg = 0, part = ""; const solo = () => Date.now() - vino < 45000;
   let e = {vh: 1, vr: 1, vc: 1, vm: 1, t0: 0, pausa: null, rosh: [], torm: 0, antes: 20, son: "voz", si: SI, ...readJson(SK, {})};
   if (!Array.isArray(e.rosh)) e.rosh = [];
   if (!Array.isArray(e.si)) e.si = SI;
@@ -45,9 +46,12 @@
   const pita = () => { try { audio ||= new AudioContext(); audio.resume(); [0, .18].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = i ? 1175 : 880; g.gain.setValueAtTime(.25, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d + .16); o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .17); }); } catch (x) {} };
   const L = window.idioma?.en ? "en" : "es";
   const habla = t => { t = window.idioma?.di(t) ?? t; if (e.son === "nada") return; if (e.son === "voz" && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(x => x.lang.startsWith(L)); if (v) u.voice = v; u.lang = v?.lang || (L === "en" ? "en-US" : "es-MX"); u.rate = 1.1; speechSynthesis.speak(u); } else pita(); };
+  const di0 = habla;
   const proximos = t => Object.entries(R).map(([k, r]) => ({k, r, x: r[2](t)}));
+  // Con la hora automática y varias pestañas abiertas habla una sola.
+  const YO = Math.random(), toca = () => { if (!solo()) return true; const x = readJson("dota-relv", {}), n = Date.now(); if (x.y && x.y !== YO && n - x.at < 3000) return false; if (x.y !== YO || n - x.at > 1000) keep("dota-relv", {y: YO, at: n}); return true; };
   function tic() {
-    const t = ahora();
+    const t = ahora(), habla = toca() ? di0 : () => {};
     if (e.t0 && !e.pausa) {
       const l = proximos(t).filter(({k, x}) => e.si.includes(k) && x !== null && x - t <= e.antes && x - t > 0 && !dichos.has(k + x));
       l.forEach(({k, x}) => dichos.add(k + x));
@@ -79,14 +83,15 @@
   }
   function pinta() {
     const v = $("view"), corre = e.t0 && !e.pausa;
-    v.innerHTML = `<h2>Relojes de la partida</h2><p>Pulsa «Empezó» cuando suene el cuerno, en el 0:00 del juego. Si llegaste tarde, escribe el tiempo que marca Dota 2.</p>
+    const EN = L === "en", T = (es, en) => EN ? en : es, au = solo();
+    v.innerHTML = `<h2>Relojes de la partida</h2><p id="rjd" data-es="1">${au ? T("Leyendo tu partida. No tienes que tocar nada: la hora se pone sola y te aviso con la voz.", "Reading your match. Nothing to press: the clock sets itself and the voice tells you.") : T("Cuando empiece tu partida, la hora se pone sola y te aviso con la voz de las runas y lo demás. No tienes que salir del juego. Toca «Probar la voz» una vez: sin un toque, el navegador no la deja sonar.", "When your match starts, the clock sets itself and the voice tells you about runes and the rest. No need to leave the game. Press “Test the voice” once: browsers keep it silent until you press something.")}</p>
 <div class="rj" id="rjh" role="timer" aria-label="Tiempo de la partida">0:00</div>
-<div class="bar">${e.t0 ? `<button data-rj="pausa" aria-pressed="${!!e.pausa}">${corre ? "Pausar" : "Seguir"}</button><button data-rj="-5">Atrasar 5 s</button><button data-rj="5">Adelantar 5 s</button><button data-rj="cero">Terminar</button>` : '<button data-rj="ya" class="go2">Empezó</button>'}${window.documentPictureInPicture ? `<button data-rj="flota">${pip ? "Cerrar la ventana flotante" : "Ventana flotante sobre Dota 2"}</button>` : ""}</div>
+<div class="bar">${au ? "" : e.t0 ? `<button data-rj="pausa" aria-pressed="${!!e.pausa}">${corre ? "Pausar" : "Seguir"}</button><button data-rj="-5">Atrasar 5 s</button><button data-rj="5">Adelantar 5 s</button><button data-rj="cero">Terminar</button>` : `<button data-rj="ya" data-es="1">${T("Ponerlo a mano", "Start by hand")}</button>`}<button data-rj="oye" data-es="1">${T("Probar la voz", "Test the voice")}</button>${window.documentPictureInPicture ? `<button data-rj="flota">${pip ? "Cerrar la ventana flotante" : "Ventana flotante sobre Dota 2"}</button>` : ""}</div>
 <div class="bar"><button data-rj="rosh" ${e.t0 ? "" : "disabled"}>Murió Roshan</button><button data-rj="torm" ${e.t0 ? "" : "disabled"}>Murió Tormentor</button></div>
 <form id="rjf"><label>El juego marca<input name="t" inputmode="numeric" autocomplete="off" placeholder="12:30" pattern="\\d{1,3}:[0-5]\\d"></label><label>Avisar antes<select name="antes">${[10, 15, 20, 30, 45].map(n => `<option value="${n}" ${n === e.antes ? "selected" : ""}>${n} segundos</option>`).join("")}</select></label><label>Aviso<select name="son">${[["voz", "Con voz"], ["pito", "Con un pitido"], ["nada", "Sin sonido"]].map(([k, t]) => `<option value="${k}" ${k === e.son ? "selected" : ""}>${t}</option>`).join("")}</select></label><button>Poner la hora</button></form>
 <fieldset class="rjv"><legend>Qué enseña la ventana flotante</legend>${[["vh", "La hora"], ["vr", "Runas y avisos"], ["vc", "Qué comprar"], ["vm", "Puestos y misiones"]].map(([k, t]) => `<label><input type="checkbox" data-rjv="${k}" ${e[k] ? "checked" : ""}>${t}</label>`).join("")}<p class="dim">Arrástrala a donde no te estorbe y estira una esquina para el tamaño. El texto se ajusta solo.</p></fieldset>
 <ul class="rjl">${Object.entries(R).map(([k, r]) => `<li id="rj-${k}"><input type="checkbox" data-rjs="${k}" id="c-${k}" ${e.si.includes(k) ? "checked" : ""}><label for="c-${k}" style="margin:0"><b>${r[0]}</b><span class="dim"></span></label><span class="num"></span></li>`).join("")}</ul>
-<p class="dim" style="margin-top:14px">Tiempos del parche 7.42 en partidas normales y ranked. En turbo Roshan y Tormentor van más rápido. Es un cronómetro aparte: no lee ni cambia nada de Dota 2. Para ver la ventana flotante, pon el juego en «Ventana sin bordes».</p>`;
+<p class="dim" style="margin-top:14px">Tiempos del parche 7.42 en partidas normales y ranked. En turbo Roshan y Tormentor van más rápido. La hora la manda Dota 2 con su función oficial; no cambia nada del juego. Para ver la ventana flotante, pon el juego en «Ventana sin bordes».</p>`;
     pone();
   }
   async function flota() {
@@ -107,6 +112,7 @@
     if (k === "5" || k === "-5") e.t0 = Math.min(e.t0 - k * 1000, e.pausa || Date.now());
     if (k === "rosh") e.rosh.push(ahora());
     if (k === "torm") e.torm = ahora();
+    if (k === "oye") return habla("Runa de poder, en 20 segundos");
     if (k === "flota") return flota();
     guarda(); pinta(); $("view").querySelector(`[data-rj="${k === "ya" ? "pausa" : k === "cero" ? "ya" : k}"]`)?.focus();
   });
@@ -129,8 +135,17 @@
     if (nueva) { e.rosh = []; e.torm = 0; dichos.clear(); }
     if (nueva || pausa || e.pausa || Math.abs(e.t0 - t0) > 1500) { e.t0 = t0; const p = pausa ? Date.now() : null, cambia = !!e.pausa !== !!p; e.pausa = p; guarda(); if (view === "relojes" && (nueva || cambia || !antes)) pinta(); }
   }
+  // Lo que manda Dota en tu partida: s (1 eligiendo, 2 jugando, 3 terminó, 0 en el menú), m partida, c reloj, p pausa, i objetos.
+  function dota(d) {
+    if (d.otra) return; if (d.s !== 2) { const x = vino; vino = 0; reg = 0; if (d.s === 3 || d.s === 1) fin(); else if (x) setTimeout(() => { if (!solo()) fin(); }, 9e4); if (view === "relojes" && x) pinta(); return; }
+    const antes = solo(), nueva = !e.t0 || !!d.m && d.m !== part; vino = Date.now(); part = d.m || part; pon(d.c, d.p, nueva);
+    // Si el Aegis aparece en tus objetos, acaba de caer Roshan.
+    const ae = Array.isArray(d.i) && d.i.includes("aegis"); if (ae && !reg && d.c - (e.rosh.at(-1) ?? -999) > 330) { e.rosh.push(d.c); guarda(); } reg = ae ? 1 : 0;
+    if (nueva && avis !== part) { avis = part; const u = !e.ya1; e.ya1 = 1; guarda(); if (toca()) habla(u ? "Reloj listo. Te aviso las runas con la voz. Se apaga en Relojes" : "Reloj listo"); }
+    if (view === "relojes" && !antes) pinta();
+  }
   const fin = () => { if (!e.t0) return; Object.assign(e, {t0: 0, pausa: null, rosh: [], torm: 0}); guarda(); if (view === "relojes") pinta(); };
-  window.relojes = {pon, fin, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, habla, flotando: () => !!pip, puede: () => !!window.documentPictureInPicture,
+  window.relojes = {pon, fin, dota, solo, ahora, mmss, hay: () => !!e.t0, id: () => e.t0 ? Math.round(e.t0 / 6e5) : 0, empieza() { Object.assign(e, {t0: Date.now(), pausa: null, rosh: [], torm: 0}); dichos.clear(); habla("Empezó la partida"); guarda(); if (view === "relojes") pinta(); }, flota, habla, flotando: () => !!pip, puede: () => !!window.documentPictureInPicture,
     // Una línea para las tarjetas de la app: el tiempo y lo próximo que sale.
     linea() { if (!e.t0 || e.pausa) return ""; const t = ahora(), p = proximos(t).filter(p => e.si.includes(p.k) && p.x !== null).sort((a, b) => a.x - b.x)[0], n = p && (window.idioma?.di(p.r[0]) ?? p.r[0]); return mmss(t) + (p ? `   ${n} ${mmss(Math.ceil(p.x - t))}` : ""); }};
   const dibuja0 = draw;

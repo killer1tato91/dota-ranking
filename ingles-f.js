@@ -191,4 +191,9 @@ Aceptar|OK
 ¿Quitarlo de tu lista? Los demás lo siguen viendo.|Remove them from your list? Others still see them.
 Fecha y hora del campeonato|Championship date and time
 Los paga un fondo aparte.|A separate fund pays for them.
+Reloj listo. Te aviso las runas con la voz. Se apaga en Relojes|Timers ready. I will call the runes. Turn it off in Timers
+Reloj listo|Timers ready
+Te aviso las runas con la voz.|I will call out the runes.
+Se apaga en Relojes|You can turn it off in Timers
+La hora la manda Dota 2 con su función oficial; no cambia nada del juego.|Dota 2 sends the clock through its official feature; nothing in the game changes.
 `);
