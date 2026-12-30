@@ -1,0 +1,11 @@
+en 0 bien=0.98 dura=3.1/4.4 vel=1.00 tarde=0.00 | Killer is in trouble here on Jakiro... Killer is down!
+en 1 bien=1.00 dura=2.9/3.1 vel=1.04 tarde=0.00 | THERE IT IS, THE BUYBACK! Killer returns!
+en 2 bien=0.89 dura=2.7/3.7 vel=1.00 tarde=0.00 | Everybody takes a breath. It's 2 against 5.
+en 3 bien=0.99 dura=1.8/2.0 vel=1.00 tarde=0.00 | There's Bloodrage from Bloodseeker.
+en 4 bien=1.00 dura=1.6/2.0 vel=1.00 tarde=0.00 | There's Windrun from Windranger.
+en 5 bien=1.00 dura=1.5/2.0 vel=1.00 tarde=0.00 | Legion Commander blinks in.
+en 6 bien=1.00 dura=4.7/8.3 vel=1.04 tarde=0.00 | OH NO! Legion Commander KILLS HIM! Killer IS DEAD AGAIN!
+en 7 bien=0.93 dura=4.0/6.2 vel=1.00 tarde=0.00 | When he spends that gold, his team has 2 alive and the enemy has 5.
+en 8 bien=1.00 dura=4.0/5.4 vel=1.00 tarde=0.15 | And watch this, the one who starts it is Legion Commander, with Duel.
+en 9 bien=1.00 dura=4.9/5.0 vel=1.00 tarde=0.13 | Legion Commander alone deals 1600 damage to him in a few seconds.
+en 10 bien=1.00 dura=4.1/5.4 vel=1.00 tarde=0.24 | Here's the thing, with fewer people alive, that gold almost never pays off.

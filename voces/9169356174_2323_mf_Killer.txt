@@ -1,0 +1,7 @@
+en 0 bien=0.99 dura=2.5/4.3 vel=1.00 tarde=0.00 | Let's follow Killer on Skywrath Mage for a bit.
+en 1 bien=1.00 dura=1.2/2.4 vel=1.00 tarde=0.00 | It is quiet for now.
+en 2 bien=0.88 dura=3.8/4.4 vel=1.04 tarde=0.00 | Rod of Atos, Witch Doctor is rooted, now force Staff from Killer!
+en 3 bien=0.98 dura=2.5/8.4 vel=1.04 tarde=0.00 | Clinkz WAS WAITING FOR HIM! Killer IS DEAD!
+en 4 bien=0.98 dura=3.0/4.2 vel=1.00 tarde=0.00 | Let's look at it again. He walks right into Clinkz.
+en 5 bien=0.99 dura=4.9/5.8 vel=1.00 tarde=0.20 | And watch this, Clinkz alone deals 1500 damage to him in a few seconds.
+en 6 bien=0.99 dura=3.2/4.2 vel=1.00 tarde=0.11 | A ward there, or a teammate, and he probably lives.
