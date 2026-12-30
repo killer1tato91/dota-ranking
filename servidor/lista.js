@@ -11,7 +11,8 @@ import {gsi} from "./juego.js";
 import {app, exe} from "./app.js";
 import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
-import {Grabadora, grabadora} from "./grabadora.js";
+import {grabadora} from "./grabadora.js";
+import {Visitas} from "./visitas.js";
 import {stripe} from "./stripe.js";
 import {Luces} from "./luces.js";
 import {cartel} from "./anuncia.js";   // va después de Repe: envuelve lo que ya hicieron los demás
@@ -23,7 +24,7 @@ const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
 export {Vivo, Clips, Luces};
-export class Lista extends Grabadora {
+export class Lista extends Visitas {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -125,6 +126,9 @@ const atiende = {
       if (u.pathname === "/api/buscar" && req.method === "GET") { const s = u.searchParams, g = k => (s.get(k) || "").slice(0, 60); return da(await lista.busca2({q: g("q"), rol: g("rol"), med: g("med"), min: g("min"), orden: g("orden"), linea: g("linea"), sinclan: g("sinclan"), desde: g("desde")}, 0, await afuera())); }   // ver buscar.js
       if (u.pathname === "/api/ahora" && req.method === "GET") { cab["Cache-Control"] = "public, max-age=20"; return da(await lista.ahora(await afuera())); }   // quién está en partida, ver app.js
       if (u.pathname === "/api/torneos" && req.method === "GET") return da(await lista.torneos());
+      if (u.pathname === "/api/visita" && req.method === "POST") {   // contador de visitas, ver visitas.js
+        if (de !== ORIGENES[0] || +(req.headers.get("Content-Length") || 1e9) > 200) return da({error: "origen"}, 403); const d = await req.json().catch(() => null); if (d) await lista.visita(d, req.headers.get("CF-Connecting-IP") || "", req.cf?.country || ""); return da({vale: 1});
+      }
       if (u.pathname === "/api/monedero" && req.method === "GET") return da(await lista.monedero());   // wallets unidas y premios, ver pases.js
       if (u.pathname === "/api/ranking" && req.method === "GET") {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;

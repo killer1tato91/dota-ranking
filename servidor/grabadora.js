@@ -59,6 +59,10 @@ export class Grabadora extends Repe {
   pcFalta(fuera, con) {
     this.q("DELETE FROM pcno WHERE at < ?", seg() - 30 * DIA); const J = this.jugadas("", fuera, 1), arriba = new Set([J.s, J.sp, ...J.l, ...J.p].filter(Boolean).map(x => x.j)), van = new Map(), o = [], pasa = new Map(), toca = new Map();
     const l = this.q("SELECT * FROM jugadas WHERE at > ? ORDER BY at DESC LIMIT 3000", seg() - 9 * DIA).filter(x => SIRVE.includes(x.c)).map(x => [arriba.has(`${x.m}.${x.id}.${x.t}`) ? 1 : 0, x]).sort((a, b) => b[0] - a[0] || b[1].at - a[1].at || b[1].v - a[1].v);
+    // Por turnos: primero la mejor jugada sin video de cada persona, luego la segunda de cada una, y así. Con mucha gente, nadie espera detrás de todas las de otro.
+    const gen = new Map(), tur = new Map(); for (const [, x] of l) if (x.c[0] !== "m" || !gen.has(x.id)) gen.set(x.id, [...(gen.get(x.id) || []), x]);
+    for (const y of gen.values()) y.filter(x => !this.fila(x).ve).sort((a, b) => (a.c[0] === "m") - (b.c[0] === "m") || b.v - a.v).forEach((x, i) => tur.set(`${x.m}.${x.id}.${x.t}`, i));
+    const T9 = x => tur.get(`${x.m}.${x.id}.${x.t}`) ?? 99; l.sort((a, b) => T9(a[1]) - T9(b[1]) || b[0] - a[0] || b[1].at - a[1].at);
     for (const [p, x] of l) {
       if (o.length >= 80) break; if (!pasa.has(x.id)) pasa.set(x.id, this.pcPuede(x.id, fuera)); if (!pasa.get(x.id)) continue;
       if (!con) { if (!toca.has(x.id)) toca.set(x.id, this.pcToca(x.id)); if (toca.get(x.id) && !toca.get(x.id).has(`${x.m}.${x.t}`)) continue; }
