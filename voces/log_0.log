@@ -1,0 +1,44 @@
+[0;93m2026-12-30 00:32:55.978345640 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  9.28it/s]Fetching 4 files:  50%|█████     | 2/4 [00:00<00:00,  3.45it/s]Fetching 4 files:  75%|███████▌  | 3/4 [00:01<00:00,  1.66it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.82it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.82it/s]
+00:37:37 voces listas en 281 s con 4 núcleos
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (16 tokens for 2.82 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.19 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (8 tokens for 1.34 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (5 tokens for 0.98 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (8 tokens for 1.48 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.28 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (8 tokens for 1.44 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+05:23:45 narrada 9158170673_1347_3_Anderson 30 s de jugada en 17453 s
+05:23:45 FIN voces: 1
