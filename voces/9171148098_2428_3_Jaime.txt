@@ -1,0 +1,11 @@
+en 0 bien=0.98 dura=7.2/7.2 vel=1.00 tarde=0.00 | Here we go. Jaime on Ringmaster... Leshrac answers with PULSE NOVA, and then Tusk answers with WALRUS PUNCH!
+en 1 bien=0.97 dura=5.9/6.4 vel=1.04 tarde=0.12 | Grimstroke can't get away, while Leshrac uses PULSE NOVA, and there's PSIONIC TRAP from Templar Assassin!
+en 2 bien=1.00 dura=2.2/3.4 vel=1.00 tarde=0.00 | Leshrac goes for Tusk with Lightning Storm.
+en 3 bien=1.00 dura=1.1/1.4 vel=1.04 tarde=0.00 | Leshrac is dead!
+en 4 bien=0.96 dura=1.7/1.9 vel=1.04 tarde=0.00 | He finds Centaur Warrunner!
+en 5 GRITO T en 20.99 dura 1.9
+en 6 bien=0.90 dura=1.5/1.4 vel=1.08 tarde=3.33 | What a play by Jaime!
+en 7 bien=1.00 dura=4.9/6.2 vel=1.00 tarde=0.00 | Look how it starts. Tusk blinks in, and Grimstroke is the first one to fall.
+en 8 bien=1.00 dura=6.0/7.1 vel=1.00 tarde=0.23 | And you know what? He knows who to hit, too. Centaur Warrunner takes 1400 damage from him.
+en 9 bien=1.00 dura=4.6/5.4 vel=1.00 tarde=0.14 | See how Wheel of Wonder catches three? They were standing too close together.
+en 10 bien=0.74 dura=2.1/2.9 vel=1.00 tarde=0.24 | See, three for one, a great trade. || OÍ: C, 3 for 1, a great trade.
