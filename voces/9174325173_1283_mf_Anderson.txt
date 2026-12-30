@@ -1,0 +1,6 @@
+en 0 bien=1.00 dura=2.6/3.8 vel=1.00 tarde=0.00 | Anderson is alive again, Puck back in action.
+en 1 bien=1.00 dura=5.6/7.4 vel=1.00 tarde=0.00 | Where is he going? Blink from Anderson! Anderson throws out DREAM COIL! It hits three of them!
+en 2 bien=1.00 dura=2.6/8.1 vel=1.04 tarde=0.00 | Anderson FALLS TO Void Spirit! NOT AGAIN!
+en 3 bien=1.00 dura=4.9/6.7 vel=1.00 tarde=0.00 | See where he is. He has just come back, and Void Spirit is already on him.
+en 4 bien=0.97 dura=5.4/5.4 vel=1.00 tarde=0.20 | Now, 2 enemies hit him at the same time, 1400 damage in seconds.
+en 5 bien=1.00 dura=2.8/5.0 vel=1.00 tarde=0.23 | When you're dying a lot, play behind somebody for a few minutes.
