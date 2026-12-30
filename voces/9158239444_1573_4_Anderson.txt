@@ -1,0 +1,30 @@
+en 0 bien=0.99 dura=5.4/5.6 vel=1.00 tarde=0.00 | Here we go. Anderson on Legion Commander... Rubick hits Disruptor with SPELL STEAL!
+en 1 bien=1.00 dura=1.0/2.2 vel=1.04 tarde=0.00 | Magnus is off the map!
+en 2 bien=0.99 dura=4.1/4.8 vel=1.00 tarde=0.00 | Rubick hits Shadow Shaman with Telekinesis, and then Weaver uses Shukuchi.
+en 3 bien=0.98 dura=6.4/7.7 vel=1.04 tarde=0.00 | They lose Viper, then there's ELDER DRAGON FORM from Dragon Knight, and Shadow Shaman throws out MASS SERPENT WARD!
+en 4 bien=0.99 dura=4.1/5.2 vel=1.04 tarde=0.00 | Rubick can't get away! Double kill! Disruptor is dead on his side!
+en 5 bien=0.71 dura=1.2/1.4 vel=1.04 tarde=0.00 | Invoker is dead! || OÍ: And Vova is dead.
+en 6 GRITO T en 29.06 dura 1.9
+en 7 bien=1.00 dura=1.9/2.9 vel=1.00 tarde=0.60 | Shadow Shaman hits Weaver with Hex.
+en 8 bien=1.00 dura=0.8/1.5 vel=1.04 tarde=0.00 | He finds Weaver!
+en 9 GRITO U en 34.50 dura 2.0
+en 10 bien=1.00 dura=2.0/1.9 vel=1.08 tarde=2.56 | OH MY GOODNESS, ANDERSON!
+en 11 bien=1.00 dura=3.9/5.0 vel=1.00 tarde=0.00 | It all begins with Dragon Knight's blink, and Magnus pays for it.
+en 12 bien=0.96 dura=4.3/5.0 vel=1.00 tarde=0.23 | See, that BKB is the difference. With it on, he takes one.
+en 13 bien=1.00 dura=3.8/4.2 vel=1.00 tarde=0.14 | Most of his damage goes into Invoker, 1800 in total.
+en 14 bien=1.00 dura=4.6/7.5 vel=1.00 tarde=0.23 | Okay, look, notice they come in one at a time, and that is how you lose a fight.
+es 0 bien=0.95 dura=6.2/5.2 vel=1.18 tarde=0.00 | Entra Anderson con Legion Commander... ¡REVERSE POLARITY de Magnus! ¡Agarra a tres!
+es 1 bien=0.93 dura=4.5/4.4 vel=1.04 tarde=0.00 | ¡MATA a Magnus! ¡Rubick tira STATIC STORM! ¡Agarra a tres!
+es 2 bien=0.99 dura=10.9/10.3 vel=1.06 tarde=0.06 | Weaver responde con Shukuchi... ¡Les matan a Viper, y ahí mismo Dragon Knight tira ELDER DRAGON FORM, y enseguida Shadow Shaman usa MASS SERPENT WARD!
+es 3 bien=0.95 dura=4.3/4.8 vel=1.04 tarde=0.25 | ¡Encuentra a Rubick! ¡Ya son dos! ¡Cae Disruptor, de los suyos!
+es 4 bien=1.00 dura=1.5/1.0 vel=1.14 tarde=0.00 | Weaver tira Shukuchi.
+es 5 bien=0.73 dura=1.2/1.0 vel=1.13 tarde=0.43 | ¡Cae Invoker! || OÍ: ¡Chain Boker!
+es 6 GRITO T en 29.38 dura 2.2
+es 7 bien=0.78 dura=1.5/2.5 vel=1.00 tarde=1.19 | Weaver se come el Hex. || OÍ: Weversecom Alex
+es 8 bien=0.90 dura=1.1/1.5 vel=1.04 tarde=0.00 | ¡Liquida a Weaver!
+es 9 GRITO U en 34.74 dura 2.4
+es 10 bien=0.94 dura=3.0/2.8 vel=1.08 tarde=3.20 | ¡NO LO PUEDO CREER, ANDERSON!
+es 11 bien=0.99 dura=4.0/6.2 vel=1.00 tarde=0.00 | Todo arranca con la blink de Dragon Knight, y el que lo paga es Magnus.
+es 12 bien=0.93 dura=4.7/5.8 vel=1.00 tarde=0.16 | Bueno, prende la BKB en el momento justo, y con ella puesta cae uno.
+es 13 bien=0.94 dura=4.5/4.2 vel=1.08 tarde=0.26 | ¿Vieron cómo Overwhelming Odds agarra a dos? Estaban demasiado juntos.
+es 14 bien=1.00 dura=3.0/4.6 vel=1.00 tarde=0.25 | Mira, entran de a uno, y así se pierde una pelea.
