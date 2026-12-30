@@ -1,0 +1,16 @@
+en 0 bien=1.00 dura=2.7/3.8 vel=1.00 tarde=0.00 | Killer is alive again, Venomancer back in action.
+en 1 bien=0.96 dura=2.7/3.3 vel=1.04 tarde=0.00 | Killer goes for Legion Commander with NOXIOUS PLAGUE!
+en 2 bien=1.00 dura=1.6/2.5 vel=1.00 tarde=0.00 | There's Plague Ward from Killer.
+en 3 bien=1.00 dura=3.3/7.7 vel=1.04 tarde=0.00 | AND HE'S GONE! Legion Commander TAKES HIM DOWN AGAIN!
+en 4 bien=1.00 dura=3.8/4.6 vel=1.00 tarde=0.00 | Let's look at it again. He walks right into Legion Commander.
+en 5 bien=0.97 dura=5.4/7.5 vel=1.00 tarde=0.12 | And you know what? In a moment he has 2 of them on top, and takes 1200 damage.
+en 6 bien=0.99 dura=3.9/5.4 vel=1.00 tarde=0.17 | Legion Commander catches him with Duel, and from there he can't get out.
+en 7 bien=1.00 dura=3.4/5.4 vel=1.00 tarde=0.26 | See, when you're dying a lot, play behind somebody for a few minutes.
+es 0 bien=0.98 dura=3.3/3.8 vel=1.00 tarde=0.00 | Aquí está Killer con Venomancer, necesita un respiro.
+es 1 bien=0.99 dura=2.8/3.3 vel=1.04 tarde=0.00 | ¡Killer le mete NOXIOUS PLAGUE a Legion Commander!
+es 2 bien=0.99 dura=4.6/4.0 vel=1.15 tarde=0.00 | Killer tira Plague Ward... ¡DUELO! ¡Legion Commander contra Killer!
+es 3 bien=1.00 dura=3.8/7.7 vel=1.04 tarde=0.03 | ¡Legion Commander LO ESTABA ESPERANDO! ¡MUERTO Killer!
+es 4 bien=0.99 dura=5.1/5.4 vel=1.00 tarde=0.00 | Miren dónde está. Acaba de volver, y ya tiene a Legion Commander encima.
+es 5 bien=0.97 dura=4.6/5.0 vel=1.00 tarde=0.12 | Fíjate, le pegan 2 al mismo tiempo, 1200 de daño en segundos.
+es 6 bien=0.90 dura=3.3/5.0 vel=1.00 tarde=0.17 | Legion Commander lo agarra con Duel, y de ahí ya no sale.
+es 7 bien=0.97 dura=4.2/4.6 vel=1.00 tarde=0.26 | Bueno, con una ward ahí, o un compañero, seguramente se salva.
