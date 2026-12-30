@@ -7,7 +7,7 @@ import {Evento} from "./evento.js";
 import {resume} from "./juego.js";
 import {sesion, abre, pone, ANO1} from "./personas.js";
 
-export const VERSION = 27, NUEVO = ["La voz de los avisos es nueva, más natural, y suena sola: ya no hay que tocar «Probar la voz». Los cartelitos de los botones ya no salen en blanco.", "The alerts have a new, more natural voice, and it plays on its own: no need to press “Test the voice”. Button hints are no longer white boxes."];
+export const VERSION = 28, NUEVO = ["La voz de las runas y de qué comprar funciona sola: con abrir Dota basta, aunque cierres esta ventana con la X o no la abras.", "The voice for runes and what to buy works on its own: just open Dota, even if you close this window with the X or never open it."];
 const PAGO = [20, 22, 24, 26, 28, 30, 32, 35], LEJOS = 15, dif = 6e5, huella = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const pasar = (a, b) => { for (let k = 1; k <= LEJOS; k++) if ((a.w + k) / (a.m + k) > b.w / b.m) return k; return 0; }, caer = (a, b) => { for (let k = 1; k <= LEJOS; k++) if (a.w / (a.m + k) < b.w / b.m) return k; return 0; };
 
