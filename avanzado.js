@@ -16,8 +16,12 @@
   let quien = 0, dias = 0, turno = 0;
   const lee = () => { const x = readJson(K, {}); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; };
   const deja = (k, v) => { const c = lee(); c[k] = v; const l = Object.entries(c).sort((a, b) => b[1].at - a[1].at).slice(0, 16); keep(K, Object.fromEntries(l)); };
-  async function pide(p) { const r = await fetch(API + p, {signal: AbortSignal.timeout(20000)}); if (!r.ok) throw Error(r.status); return r.json(); }
-  const H = async () => { if (Object.keys(data?.heroes || {}).length) return; const l = await pide("heroes"); if (data) l.forEach(h => { data.heroes[h.id] = [h.localized_name, h.roles || []]; }); };
+  // OpenDota pone un límite por conexión. Si no contesta, la partida se pide por nuestro servidor, que además la guarda un rato.
+  async function pide(p) {
+    const r = await fetch(API + p, {signal: AbortSignal.timeout(20000)}).catch(() => null); if (r?.ok) return r.json(); const m = /^matches\/(\d+)$/.exec(p); if (!m) throw Error(r?.status || "red");
+    const q = await fetch("/api/partida?m=" + m[1], {signal: AbortSignal.timeout(25000)}); if (!q.ok) throw Error(q.status); return q.json();
+  }
+  const H = async () => { if (Object.keys(data?.heroes || {}).length) return; const l = await pide("heroes").catch(() => []); if (data) l.forEach(h => { data.heroes[h.id] = [h.localized_name, h.roles || []]; }); };
   // Solo se guarda lo que se enseña, para que ocupe poco.
   async function baja(id, dd) {
     const q = dd ? "?date=" + dd : "", [wl, tot, cu, he, pe] = await Promise.all([pide(`players/${id}/wl${q}`), pide(`players/${id}/totals${q}`), pide(`players/${id}/counts${q}`), pide(`players/${id}/heroes${q}`), pide(`players/${id}/peers${q}`).catch(() => [])]);

@@ -45,6 +45,11 @@ export class Videos extends Emision {
   videoQuita(yo, k) { const x = this.q("SELECT k, id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.jugC = null; return this.saca(x); }
   videosDe(m, no) { const s = new Set(no); return this.q("SELECT * FROM videos WHERE m = ? AND ok = 1 ORDER BY cu LIMIT 60", m).filter(x => !s.has(x.id)).map(x => this.fv(x)); }
   videosMios(id) { return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).map(x => this.fv(x)); }
+  // «Mis grabaciones»: todos mis videos, del último que se subió al primero, cada uno con los datos de su jugada (la misma forma que en las listas).
+  misJugadas(id) {
+    const J = new Map(); for (const x of this.q("SELECT j.* FROM jugadas j WHERE j.id = ? AND j.m IN (SELECT m FROM videos WHERE id = ? AND ok = 1) ORDER BY j.v", id, id)) { const f = this.fila(x); if (f.ve) J.set(f.ve, f); }
+    return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).map(x => ({...J.get(x.k) || {j: "", m: x.m, id, n: this.apodo(id), t: 0, c: x.c, at: x.cu, h: x.h, g: 0, x: {k: []}, f: 0, co: 0, ve: x.k, es: this.par(x.k)}, su: x.at}));
+  }
   // Cada jugada lleva su video, si lo hay (ver elige).
   fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k)} : r; }
 }
@@ -62,7 +67,7 @@ const lee = async (env, lista, k) => { const s = await lista.videoDonde(k); if (
 const pon = async (env, s, k, b) => { if (!s) { await cajon(env, k).pon(k, b); return ""; } const r = await s3(env, s, "PUT", k, b); if (!r.ok) throw Error(`subir ${s} ${r.status} ${(await r.text()).slice(0, 200)}`); return r.headers.get("x-amz-version-id") || ""; };
 export async function videos(req, u, env, lista, da, propio, afuera) {
   const s = u.searchParams;
-  if (u.pathname === "/api/videos") { if (s.has("mios")) { const yo = await sesion(req, lista); return yo ? da({l: await lista.videosMios(yo)}) : da({error: "sesion"}, 401); } const m = +s.get("m"); return Number.isInteger(m) && m > 0 && m < 1e12 ? da({l: await lista.videosDe(m, await afuera())}) : da({error: "datos"}, 400); }
+  if (u.pathname === "/api/videos") { if (s.has("mios")) { const yo = await sesion(req, lista); return yo ? da({l: s.get("mios") === "2" ? await lista.misJugadas(yo) : await lista.videosMios(yo)}) : da({error: "sesion"}, 401); } const m = +s.get("m"); return Number.isInteger(m) && m > 0 && m < 1e12 ? da({l: await lista.videosDe(m, await afuera())}) : da({error: "datos"}, 400); }
   const v = /^\/api\/video\/([1-9]\d{0,9})\.mp4$/.exec(u.pathname);
   if (v) {
     // Del cajón se lee una sola vez; después sale de la copia más cercana a quien mira. La copia dura una hora.

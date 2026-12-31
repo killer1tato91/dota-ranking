@@ -76,9 +76,16 @@ const ahorra = L => new Proxy({}, {get: (t, k) => {
 // Copia de lo público: si el servidor de datos no contesta, la página enseña lo último que hubo en vez de caerse. Aquí no entra nada con sesión.
 const COPIA = new Set(["/api/clanes", "/api/torneos", "/api/ranking", "/api/jugadores", "/api/jugadas", "/api/adornos", "/api/liga", "/api/premios", "/api/medallas", "/api/international", "/api/partidas", "/api/ahora"]), puesta = new Map();
 
+// Una partida de OpenDota para quien llegó a su límite de consultas. Se guarda: seis horas si ya está leída entera, cinco minutos si no.
+async function unaPartida(u, env, ctx) {
+  const m = u.searchParams.get("m") || "", no = (t, s) => Response.json({error: t}, {status: s, headers: {"Cache-Control": "no-store"}}); if (!/^\d{6,12}$/.test(m)) return no("datos", 400);
+  const c = globalThis.caches?.default, k = `https://miescuadra.com/copia/partida/${m}`, x = await c?.match(k); if (x) return x;
+  const r = await fetch((env.OPENDOTA || "https://api.opendota.com/api/") + "matches/" + m + (env.OPENDOTA_KEY ? "?api_key=" + env.OPENDOTA_KEY : ""), {signal: AbortSignal.timeout(15000)}).catch(() => null); if (!r?.ok) return no("opendota", r?.status === 404 ? 404 : 503);
+  const t = await r.text(), o = new Response(t, {headers: {"Content-Type": "application/json", "Cache-Control": `public, max-age=${/"version":\d/.test(t) ? 21600 : 300}`}}); if (c) ctx.waitUntil(c.put(k, o.clone())); return o;
+}
 const puerta = {
   async fetch(req, env, ctx, fresco) {
-    const u = new URL(req.url); if (u.pathname === "/api/junta" && req.method === "GET") return junta(req, u, env, ctx); const c = globalThis.caches?.default; if (!c || req.method !== "GET" || !COPIA.has(u.pathname) || u.searchParams.has("c")) return atiende.fetch(req, env);
+    const u = new URL(req.url); if (u.pathname === "/api/partida" && req.method === "GET") return unaPartida(u, env, ctx); if (u.pathname === "/api/junta" && req.method === "GET") return junta(req, u, env, ctx); const c = globalThis.caches?.default; if (!c || req.method !== "GET" || !COPIA.has(u.pathname) || u.searchParams.has("c")) return atiende.fetch(req, env);
     const k = `https://miescuadra.com/copia${u.pathname}?${u.searchParams}`, cors = r => { const o = req.headers.get("Origin") || "", h = new Headers(r.headers); h.delete("Access-Control-Allow-Origin"); if (ORIGENES.includes(o)) h.set("Access-Control-Allow-Origin", o); h.set("Cache-Control", "no-store"); h.delete("X-De"); return new Response(r.body, {status: 200, headers: h}); };
     const f = FIJO[u.pathname]; if (f && !fresco) { const x = await c.match(k); if (x && Date.now() - +x.headers.get("X-De") < f * 1000) return cors(x); }
     const r = await atiende.fetch(req, env);
