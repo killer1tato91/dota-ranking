@@ -43,12 +43,13 @@ export class Videos extends Emision {
   saca(x) { const o = [], e = this.par(x.k); for (const y of [x, ...(e ? this.q("SELECT k, s, ver FROM videos WHERE k = ?", e) : [])]) { this.q("DELETE FROM videos WHERE k = ?", y.k); this.q("DELETE FROM pares WHERE k = ? OR es = ?", y.k, y.k); o.push([y.k, y.s, y.ver]); } return o; }
   videoDonde(k) { return this.q("SELECT s FROM videos WHERE k = ? AND ok >= 1", k)[0]?.s ?? null; }
   videoQuita(yo, k) { const x = this.q("SELECT k, id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.jugC = null; return this.saca(x); }
-  videosDe(m, no) { const s = new Set(no); return this.q("SELECT * FROM videos WHERE m = ? AND ok = 1 ORDER BY cu LIMIT 60", m).filter(x => !s.has(x.id)).map(x => this.fv(x)); }
+  nojugK() { return new Set(this.q("SELECT k FROM nojug WHERE k > 0").map(x => x.k)); }
+  videosDe(m, no) { const s = new Set(no), N = this.nojugK(); return this.q("SELECT * FROM videos WHERE m = ? AND ok = 1 ORDER BY cu LIMIT 60", m).filter(x => !s.has(x.id) && !N.has(x.k)).map(x => this.fv(x)); }
   videosMios(id) { return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).map(x => this.fv(x)); }
   // «Mis grabaciones»: todos mis videos, del último que se subió al primero, cada uno con los datos de su jugada (la misma forma que en las listas).
   misJugadas(id) {
     const J = new Map(); for (const x of this.q("SELECT j.* FROM jugadas j WHERE j.id = ? AND j.m IN (SELECT m FROM videos WHERE id = ? AND ok = 1) ORDER BY j.v", id, id)) { const f = this.fila(x); if (f.ve) J.set(f.ve, f); }
-    return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).map(x => ({...J.get(x.k) || {j: "", m: x.m, id, n: this.apodo(id), t: 0, c: x.c, at: x.cu, h: x.h, g: 0, x: {k: []}, f: 0, co: 0, ve: x.k, es: this.par(x.k)}, su: x.at}));
+    const N = this.nojugK(); return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).filter(x => !N.has(x.k)).map(x => ({...J.get(x.k) || {j: "", m: x.m, id, n: this.apodo(id), t: 0, c: x.c, at: x.cu, h: x.h, g: 0, x: {k: []}, f: 0, co: 0, ve: x.k, es: this.par(x.k)}, su: x.at}));
   }
   // Cada jugada lleva su video, si lo hay (ver elige).
   fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k)} : r; }

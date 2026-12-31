@@ -37,6 +37,22 @@ def escena(d, k, yo, de, a):
         elif e[0] in "ho" and q >= 0 and len(e[4]) < 60: E.append([t, e[0], q, z, e[4].replace("item_", "")])
     return {"de": round(de, 1), "dura": round(a - de, 1), "yo": yo, "h": [[s, h, 0 if i < 5 else 1] for i, (s, h) in enumerate(zip(sl, d["heroes"]))], "p": P, "e": E}
 
+AREA = {"mekansm", "guardian_greaves"}; SALVA = AREA | {"glimmer_cape", "force_staff", "hurricane_pike", "lotus_orb", "pavise", "solar_crest", "wind_waker", "ethereal_blade", "disperser", "holy_locket"}
+def salvadas(e):
+    """Cuántas veces salvó a un compañero de verdad: estaba a la mitad de vida o menos, le estaban pegando, lo ayudó con un objeto o una habilidad y seis segundos después seguía vivo."""
+    yo = e["yo"]; mia = e["h"][yo][2]; n = len(e["p"][0]) // 5; r = 0; ult = {}
+    def at(i, q): q = max(0, min(n - 1, q)); return e["p"][i][q * 5:q * 5 + 5]
+    for v in e["e"]:
+        if v[1] not in ("h", "o") or v[2] != yo: continue
+        k = v[4]; q = int(v[0] * 10 + .5); y = at(yo, q)
+        for a in [v[3]] if v[3] >= 0 else range(10) if k in AREA else []:
+            if a == yo or e["h"][a][2] != mia or v[1] == "o" and k not in SALVA or v[0] - ult.get(a, -99) < 8: continue
+            x = at(a, q)
+            if not x[3] or v[3] < 0 and (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 > 1300 ** 2: continue
+            cae = max(at(a, q - z)[2] for z in range(0, 31, 5)) - x[2]
+            if x[2] <= x[3] * .5 and cae >= x[3] * .1 and not x[4] and not any(at(a, q + z)[4] for z in (5, 15, 25, 35, 45, 55, 60)): r += 1; ult[a] = v[0]
+    return r
+
 def leccion(d, i):
     """Lo que se puede enseñar de esa partida a ese jugador, con sus segundos."""
     c = d["cero"]; s = C["h"].get(str(d["heroes"][i]), ""); tiros = [x for x in d["tiros"] if x[1] == s]; caidas = [x for x in d["caidas"] if x[1] == s]; r = {"h": d["heroes"][i], "v": 2}
@@ -82,13 +98,17 @@ def lee(m, pel, gente):
     for k, (_, i, t0, t1) in enumerate(pel):
         if i in cu:
             e = escena(d, k, cu.index(i), *v[k])
-            if e: o["esc"].append([i, t0, base64.b64encode(gzip.compress(json.dumps(e, separators=(",", ":")).encode(), 9)).decode()])
+            if e: o["esc"].append([i, t0, base64.b64encode(gzip.compress(json.dumps(e, separators=(",", ":")).encode(), 9)).decode(), salvadas(e)])
     for i in gente:
         if i in cu: o["lec"].append([i, leccion(d, cu.index(i))])
     return o
 
 if __name__ == "__main__":
-    cab = {"Authorization": "Bearer " + firma(), "Content-Type": "application/json"}; l = json.loads(pide(WEB + "/api/recoge?r=1", cab=cab)).get("repes") or []; print("Partidas por leer:", len(l))
+    cab = {"Authorization": "Bearer " + firma(), "Content-Type": "application/json"}; R = json.loads(pide(WEB + "/api/recoge?r=1", cab=cab)); l = R.get("repes") or []; print("Partidas por leer:", len(l)); rev = []
+    for m, i, t in R.get("rev") or []:   # jugadas de support con la pelea ya leída: solo falta contar bien
+        try: rev.append([m, i, t, salvadas(json.loads(pide(WEB + "/api/escena?j=%d.%d.%d" % (m, i, t), seg=30)))])
+        except Exception as e: print("salvadas", m, str(e)[:100])
+    if rev: print("Salvadas revisadas:", rev, pide(WEB + "/api/recoge", json.dumps({"repe": {"rev": rev}}).encode(), cab).decode()[:120])
     for x in l:
         if time.time() - T0 > 1000: break
         o = None

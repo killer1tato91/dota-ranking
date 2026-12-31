@@ -18,7 +18,7 @@ export class Jugadas extends Normal {
   anotaJugadas(m) {
     if (!Array.isArray(m.ju)) return; let re = 0, mt = 0;
     for (const j of m.ju.slice(0, 60)) {
-      if (!j || !TIPOS.includes(j.c) || !ent(j.id, 1, 4294967295) || !this.carga().has(j.id) || !ent(j.t, -120, 20000) || !ent(j.v, 0, 200) || !ent(j.h, 1, 999)) continue; if (j.c === "re" && re++ || j.c === "mt" && mt++) continue;
+      if (!j || !TIPOS.includes(j.c) || !ent(j.id, 1, 4294967295) || !this.carga().has(j.id) || !ent(j.t, -120, 20000) || !ent(j.v, 0, 200) || !ent(j.h, 1, 999)) continue; if (j.c === "re" && re++ || j.c === "mt" && mt++) continue; if (j.c === "su" && this.yaVista?.(m.match_id, j.id, j.t)) continue;
       const x = j.x || {}, n = (y, z = 1e6) => Number.isFinite(y) ? Math.max(-z, Math.min(z, Math.round(y))) : 0, k = (Array.isArray(x.k) ? x.k : []).slice(0, 8).filter(y => Array.isArray(y) && ent(y[0], 1, 999)).map(y => y.slice(0, 4).map(z => n(z)));
       const o = {k, d: n(x.d), o: n(x.o), s: x.s ? 1 : 0, q: n(x.q), ...(x.n ? {n: n(x.n)} : {}), ...(x.z ? {z: n(x.z)} : {}), ...(x.b ? {b: n(x.b)} : {}), ...(x.y ? {y: n(x.y)} : {}), ...(Array.isArray(x.r) ? {r: x.r.slice(0, 3).map(z => n(z, 999))} : {}), ...(Array.isArray(x.a) ? {a: x.a.slice(0, 120).map(z => n(z, 9999))} : {})};
       this.q("INSERT INTO jugadas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(m, id, t) DO UPDATE SET c = excluded.c, v = excluded.v, x = excluded.x WHERE excluded.v >= v", m.match_id, j.id, j.t, j.c, j.v, m.start_time, j.h, j.g ? 1 : 0, JSON.stringify(o));

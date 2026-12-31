@@ -67,8 +67,8 @@ export class Grabadora extends Repe {
       if (o.length >= 80) break; if (!pasa.has(x.id)) pasa.set(x.id, this.pcPuede(x.id, fuera)); if (!pasa.get(x.id)) continue;
       if (!con) { if (!toca.has(x.id)) toca.set(x.id, this.pcToca(x.id)); if (toca.get(x.id) && !toca.get(x.id).has(`${x.m}.${x.t}`)) continue; }
       const mala = x.c[0] === "m", q = `${x.m}.${x.id}.${mala}`, n = van.get(q) || 0; if (!p && n >= (mala ? 1 : 3)) continue; van.set(q, n + 1);   // por partida y persona, 3 buenas y 1 mala
-      if ((this.q("SELECT van FROM pcno WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t)[0]?.van || 0) >= 2 && !con) continue; const f = this.fila(x); if (f.ve && !con) continue;
-      o.push({m: x.m, id: x.id, n: f.n, t: x.t, c: x.c, h: x.h, g: x.g, at: x.at, k: f.x.k, z: f.x.z || 0, q: f.x.q || 0, y: f.x.y || 0});
+      if ((this.q("SELECT van FROM pcno WHERE m = ? AND id = ? AND t = ?", x.m, x.id, x.t)[0]?.van || 0) >= 2 && !con) continue; const f = this.fila(x); if (f.ve && !con) continue; if (!con && x.c === "su" && !f.x.ok && (f.x.y || 0) < 1200) continue;   // sin comprobar que salvó a alguien no se graba
+      o.push({m: x.m, id: x.id, n: f.n, t: x.t, c: x.c, h: x.h, g: x.g, at: x.at, k: f.x.k, z: x.c === "su" && !f.x.ok ? 0 : f.x.z || 0, q: f.x.q || 0, y: f.x.y || 0});
     }
     return {l: o};
   }
