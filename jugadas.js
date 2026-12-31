@@ -283,5 +283,5 @@
   // Las de una partida salen cuando llega su video: sin video no hay tarjeta.
   document.head.insertAdjacentHTML("beforeend", `<style>.jana .jcar:not(:has(.vrea)){display:none}.jana:not(:has(.vrea)){display:none}.pues{font-style:normal;display:inline-grid;place-items:center;min-width:1.15em;margin-right:.22em;padding:0 .16em;border-radius:.22em;background:var(--gold);color:#23102c;text-shadow:none}</style>`);
   const marca = el => { for (const b of el?.querySelectorAll(".jcar[data-jug]") || []) { const j = porJ.get(b.dataset.jug); if (j && real(j) && !b.querySelector(".vrea")) b.querySelector("b").insertAdjacentHTML("beforebegin", `<span class="vrea">${T("Video real", "Real video")}</span>`); } };
-  window.jugadas = {vids, vistas, cual, vozBot, marca, abre, guion, pinta, carga, saca: sacaJugadas, graba}; if (data) draw();
+  window.jugadas = {vids, carta, vistas, cual, vozBot, marca, abre, guion, pinta, carga, saca: sacaJugadas, graba}; if (data) draw();
 })();

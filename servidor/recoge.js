@@ -67,9 +67,11 @@ export async function recoge(req, env, lista, da, fuera, fijos) {
   const t = req.method === "POST" && +(req.headers.get("Content-Length") || 1e9) <= 2e6 ? await req.text() : "";
   if (!await esGithub(req, env) && !await esServidor(req, lista, t)) return req.method === "GET" ? da(await lista.pulso()) : da({error: "firma"}, 401);
   if (req.method === "GET" && new URL(req.url).searchParams.get("r")) return da(await lista.pideRepes());   // qué repeticiones leer, ver repe.js
+  if (req.method === "GET" && new URL(req.url).searchParams.get("v")) return da({ids: await lista.pideMvps(await fuera())});   // de quién contar los MVP, ver vitrina.js y mvps.mjs
   if (req.method === "GET") { const p = await lista.pendientes(await fuera(), [...await fijos(env)]); return da(new URL(req.url).searchParams.get("n") ? {...p, ...await lista.encargo(!!req.headers.get("X-Firma"), !!new URL(req.url).searchParams.get("j"))} : p); }   // n=1: el recolector que también trae notas, ver normal.js
   if (!t) return da({error: "datos"}, 400);
   let d = null; try { d = JSON.parse(t); } catch (e) {}
+  if (d?.mvps) return da(await lista.entregaMvps(d.mvps));
   if (d?.repe) return da({vale: await lista.entregaRepe(d.repe)});
   if (Array.isArray(d?.notas) || Array.isArray(d?.muestra)) return da({vale: await lista.entrega(d)});
   if (!Number.isInteger(d?.id) || !Array.isArray(d.l) || d.l.length > 5000 || !d.l.every(x => x && Number.isInteger(x.match_id) && Number.isInteger(x.start_time) && Number.isInteger(x.player_slot))) return da({error: "datos"}, 400);

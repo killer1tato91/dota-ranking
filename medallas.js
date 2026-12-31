@@ -56,7 +56,7 @@ details.p.cmed summary{grid-template-columns:26px 28px minmax(0,1fr) 56px auto}#
     caja.querySelector("input").addEventListener("input", e => { const t = e.target.value.replace(/\D/g, "").slice(0, 5); if (t !== e.target.value) e.target.value = t; mm = t ? +t : null; if (mm === null) { try { localStorage.removeItem(K); } catch (x) {} } else keep(K, {n: mm, id: miId()}); const m = arriba(); if (m && !conRaton) abre(m); });
   }
   const lista = () => { if (view !== "rank" || mode !== "lista") return; document.querySelectorAll("#list details.p:not(.cmed)").forEach(d => { const p = rankAll().find(x => x.id === +d.dataset.id), h = p && chica(p.tier, p.lb), b = d.querySelector("summary>.big"); if (h && b) { b.insertAdjacentHTML("beforebegin", h); d.classList.add("cmed"); } }); };
-  window.medallas = {chica, dibujo, deMMR, E};
+  window.medallas = {chica, dibujo, deMMR, E, nombre, deTier};
   // La lista también se redibuja sola, sin el resto de la página: por ejemplo cuando cambia la moneda.
   const lista0 = drawList; drawList = function () { lista0(); lista(); };
   const draw0 = draw; draw = function () { draw0(); if (view !== "medallas") foco = 0; if (view === "medallas") { $("range").hidden = true; const n = $("note"); if (n) n.innerHTML = ""; pinta(); } else lista(); };

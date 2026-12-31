@@ -1,0 +1,18 @@
+# Cada hora: cuenta los MVP de las partidas nuevas, y poco a poco los de las viejas. Ver servidor/mvps.mjs.
+name: Contar MVP
+on:
+  schedule:
+    - cron: "26 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: mvp
+jobs:
+  cuenta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - run: node servidor/mvps.mjs
