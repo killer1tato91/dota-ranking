@@ -12,7 +12,7 @@ import {app, exe} from "./app.js";
 import {Vivo, emision} from "./emision.js";
 import {Clips, videos} from "./clips.js";
 import {grabadora} from "./grabadora.js";
-import {Visitas} from "./visitas.js";
+import {Mvp} from "./mvp.js";
 import {stripe} from "./stripe.js";
 import {Luces} from "./luces.js";
 import {cartel} from "./anuncia.js";   // va después de Repe: envuelve lo que ya hicieron los demás
@@ -24,7 +24,7 @@ const idBien = n => Number.isInteger(n) && n > 0 && n <= 4294967295;
 const limpia = t => typeof t === "string" ? t.normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim() : "";
 
 export {Vivo, Clips, Luces};
-export class Lista extends Visitas {
+export class Lista extends Mvp {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -129,6 +129,7 @@ const atiende = {
       if (u.pathname === "/api/visita" && req.method === "POST") {   // contador de visitas, ver visitas.js
         if (de !== ORIGENES[0] || +(req.headers.get("Content-Length") || 1e9) > 200) return da({error: "origen"}, 403); const d = await req.json().catch(() => null); if (d) await lista.visita(d, req.headers.get("CF-Connecting-IP") || "", req.cf?.country || ""); return da({vale: 1});
       }
+      if (u.pathname === "/api/mvp" && req.method === "GET") { const n = k => Math.floor(+u.searchParams.get(k)) || 0, r = await lista.mvp(n("m"), n("c"), n("s")); cab["Cache-Control"] = r.l ? "public, max-age=86400" : "no-store"; return da(r); }   // el MVP que da Dota, ver mvp.js
       if (u.pathname === "/api/vista" && req.method === "POST") {   // alguien vio un video, ver clips.js
         if (de !== ORIGENES[0] || +(req.headers.get("Content-Length") || 1e9) > 200) return da({error: "origen"}, 403); const d = await req.json().catch(() => null); return da(await lista.vista(d?.k, req.headers.get("CF-Connecting-IP") || "", await sesion(req, lista).catch(() => 0) || 0) || {});
       }
