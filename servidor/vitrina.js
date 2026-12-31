@@ -38,7 +38,7 @@ export class Vitrina extends Mvp {
   adorno(id) { const v = super.adorno(id), g = this.gusto(id); return g && (g.b || g.hb) ? {...v || {f: "noche", h: 0, t: "", v: []}, b: g.b, hb: g.hb} : v; }
   vitrina(id, fuera) {
     if (!this.carga().has(id) || fuera.includes(id) || this.ocultos().includes(id)) return {}; const g = this.gusto(id) || {p: null, b: 0, hb: 0}, r = {...g, mvp: this.veces(id), tro: {}, fue: 0, v: [], jug: null}; if (this.sinPeor(id)) return r;
-    const J = this.q("SELECT * FROM jugadas WHERE id = ? AND substr(c, 1, 1) <> 'm' ORDER BY v DESC LIMIT 200", id); for (const x of J) r.tro[x.c] = (r.tro[x.c] || 0) + 1;
+    const J = this.q("SELECT * FROM jugadas WHERE id = ? AND substr(c, 1, 1) <> 'm' ORDER BY v DESC LIMIT 200", id); for (const x of J) if (x.c !== "su" || (y => y.ok || y.y >= 1200)(JSON.parse(x.x))) r.tro[x.c] = (r.tro[x.c] || 0) + 1;
     r.fue = this.q("SELECT COUNT(*) AS n FROM fuegos WHERE j LIKE ?", `%.${id}.%`)[0].n; const V = J.slice(0, 60).map(x => this.fila(x)).filter(x => x.ve); r.v = V.slice(0, 12);
     const k = g.p?.find(x => x.k === "jug")?.x; r.jug = k && V.find(x => x.j === k) || V[0] || null; return r;
   }
