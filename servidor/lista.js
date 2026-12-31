@@ -129,6 +129,9 @@ const atiende = {
       if (u.pathname === "/api/visita" && req.method === "POST") {   // contador de visitas, ver visitas.js
         if (de !== ORIGENES[0] || +(req.headers.get("Content-Length") || 1e9) > 200) return da({error: "origen"}, 403); const d = await req.json().catch(() => null); if (d) await lista.visita(d, req.headers.get("CF-Connecting-IP") || "", req.cf?.country || ""); return da({vale: 1});
       }
+      if (u.pathname === "/api/vista" && req.method === "POST") {   // alguien vio un video, ver clips.js
+        if (de !== ORIGENES[0] || +(req.headers.get("Content-Length") || 1e9) > 200) return da({error: "origen"}, 403); const d = await req.json().catch(() => null); return da(await lista.vista(d?.k, req.headers.get("CF-Connecting-IP") || "", await sesion(req, lista).catch(() => 0) || 0) || {});
+      }
       if (u.pathname === "/api/monedero" && req.method === "GET") return da(await lista.monedero());   // wallets unidas y premios, ver pases.js
       if (u.pathname === "/api/ranking" && req.method === "GET") {
         const n = k => Math.floor(+u.searchParams.get(k)) || 0, dias = [7, 30, 90].includes(n("dias")) ? n("dias") : 30;

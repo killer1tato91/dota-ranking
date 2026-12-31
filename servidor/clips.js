@@ -16,10 +16,18 @@ const elige = (j, l) => {
 };
 
 export class Videos extends Emision {
-  constructor(ctx, env) { super(ctx, env); const q = ctx.storage.sql; q.exec("CREATE TABLE IF NOT EXISTS videos (k INTEGER PRIMARY KEY AUTOINCREMENT, m INTEGER NOT NULL, id INTEGER NOT NULL, c TEXT NOT NULL, h INTEGER NOT NULL, f TEXT NOT NULL, cu INTEGER NOT NULL, tam INTEGER NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (id, f))"); q.exec("CREATE INDEX IF NOT EXISTS videos_m ON videos (m, id)"); for (const c of ["s", "ver"]) if (!q.exec("PRAGMA table_info(videos)").toArray().some(x => x.name === c)) q.exec(`ALTER TABLE videos ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`); q.exec("CREATE TABLE IF NOT EXISTS porborrar (k INTEGER NOT NULL, s TEXT NOT NULL, ver TEXT NOT NULL, van INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, s))"); q.exec("CREATE TABLE IF NOT EXISTS pares (k INTEGER PRIMARY KEY, es INTEGER NOT NULL)"); }
+  constructor(ctx, env) { super(ctx, env); const q = ctx.storage.sql; q.exec("CREATE TABLE IF NOT EXISTS videos (k INTEGER PRIMARY KEY AUTOINCREMENT, m INTEGER NOT NULL, id INTEGER NOT NULL, c TEXT NOT NULL, h INTEGER NOT NULL, f TEXT NOT NULL, cu INTEGER NOT NULL, tam INTEGER NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (id, f))"); q.exec("CREATE INDEX IF NOT EXISTS videos_m ON videos (m, id)"); for (const c of ["s", "ver"]) if (!q.exec("PRAGMA table_info(videos)").toArray().some(x => x.name === c)) q.exec(`ALTER TABLE videos ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`); q.exec("CREATE TABLE IF NOT EXISTS porborrar (k INTEGER NOT NULL, s TEXT NOT NULL, ver TEXT NOT NULL, van INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, s))"); q.exec("CREATE TABLE IF NOT EXISTS pares (k INTEGER PRIMARY KEY, es INTEGER NOT NULL)"); q.exec("CREATE TABLE IF NOT EXISTS vistas (k INTEGER PRIMARY KEY, n INTEGER NOT NULL)"); this.viz = new Map(); }
+  // Vistas de un video: las de español e inglés se suman en la de inglés. No cuentan las del dueño, y cada conexión cuenta una vez al día por video. La conexión solo se mira en memoria: no se guarda.
+  vistas(k) { return this.q("SELECT n FROM vistas WHERE k = ?", k)[0]?.n || 0; }
+  vista(k, ip, yo) {
+    if (!Number.isInteger(k)) return null; k = this.q("SELECT k FROM pares WHERE es = ?", k)[0]?.k || k; const x = this.q("SELECT id FROM videos WHERE k = ? AND ok = 1", k)[0]; if (!x) return null;
+    const d = Math.floor(Date.now() / 864e5); if (this.vizD !== d) { this.vizD = d; this.viz.clear(); } const s = this.viz.get(ip) || new Set();
+    if (x.id !== yo && ip && !s.has(k) && s.size < 80 && this.viz.size < 20000) { s.add(k); this.viz.set(ip, s); this.q("INSERT INTO vistas VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1", k); this.jugC = null; }
+    return {k, n: this.vistas(k)};
+  }
   // La misma jugada narrada en español va en otra fila, con ok = 2, atada a la de inglés en «pares».
   par(k) { return this.q("SELECT es FROM pares WHERE k = ?", k)[0]?.es || 0; }
-  fv(x) { return {k: x.k, es: this.par(x.k), m: x.m, id: x.id, n: this.apodo(x.id), c: x.c, h: x.h, cu: x.cu, tam: x.tam, f: x.f}; }
+  fv(x) { return {k: x.k, es: this.par(x.k), m: x.m, id: x.id, n: this.apodo(x.id), c: x.c, h: x.h, cu: x.cu, tam: x.tam, f: x.f, vi: this.vistas(x.k)}; }
   // Aparta el sitio. Devuelve {k, fuera: [los que hay que borrar]} o {error}.
   videoAbre(id, f, cu, tam, no, solo, pc, de) {   // solo: el dueño elige el sitio, para probarlo
     const x = F.exec(f); if (de) { if (!this.q("SELECT 1 FROM videos WHERE k = ? AND id = ? AND ok = 1", de, id).length) return {error: "datos"}; f += "~es"; } if (!x || !+x[5] || !this.persona(id)) return {error: "datos"}; if (this.callado(id)) return {error: "callado"};
@@ -40,7 +48,7 @@ export class Videos extends Emision {
   videoBorrado(l) { for (const [k, s] of l) this.q("DELETE FROM porborrar WHERE k = ? AND s = ?", k, s); }
   videoListo(k, ver, de) { this.q("UPDATE videos SET ok = ?, ver = ? WHERE k = ?", de ? 2 : 1, ver || "", k); if (de) this.q("INSERT INTO pares VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET es = excluded.es", de, k); this.jugC = null; }
   // Borra un video de la lista, con su pareja en español. Devuelve [k, sitio, versión] de cada uno.
-  saca(x) { const o = [], e = this.par(x.k); for (const y of [x, ...(e ? this.q("SELECT k, s, ver FROM videos WHERE k = ?", e) : [])]) { this.q("DELETE FROM videos WHERE k = ?", y.k); this.q("DELETE FROM pares WHERE k = ? OR es = ?", y.k, y.k); o.push([y.k, y.s, y.ver]); } return o; }
+  saca(x) { const o = [], e = this.par(x.k); for (const y of [x, ...(e ? this.q("SELECT k, s, ver FROM videos WHERE k = ?", e) : [])]) { this.q("DELETE FROM videos WHERE k = ?", y.k); this.q("DELETE FROM pares WHERE k = ? OR es = ?", y.k, y.k); this.q("DELETE FROM vistas WHERE k = ?", y.k); o.push([y.k, y.s, y.ver]); } return o; }
   videoDonde(k) { return this.q("SELECT s FROM videos WHERE k = ? AND ok >= 1", k)[0]?.s ?? null; }
   videoQuita(yo, k) { const x = this.q("SELECT k, id, s, ver FROM videos WHERE k = ?", k)[0]; if (!x || x.id !== yo && !this.nivel(yo)) return null; this.jugC = null; return this.saca(x); }
   nojugK() { return new Set(this.q("SELECT k FROM nojug WHERE k > 0").map(x => x.k)); }
@@ -49,10 +57,10 @@ export class Videos extends Emision {
   // «Mis grabaciones»: todos mis videos, del último que se subió al primero, cada uno con los datos de su jugada (la misma forma que en las listas).
   misJugadas(id) {
     const J = new Map(); for (const x of this.q("SELECT j.* FROM jugadas j WHERE j.id = ? AND j.m IN (SELECT m FROM videos WHERE id = ? AND ok = 1) ORDER BY j.v", id, id)) { const f = this.fila(x); if (f.ve) J.set(f.ve, f); }
-    const N = this.nojugK(); return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).filter(x => !N.has(x.k)).map(x => ({...J.get(x.k) || {j: "", m: x.m, id, n: this.apodo(id), t: 0, c: x.c, at: x.cu, h: x.h, g: 0, x: {k: []}, f: 0, co: 0, ve: x.k, es: this.par(x.k)}, su: x.at}));
+    const N = this.nojugK(); return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).filter(x => !N.has(x.k)).map(x => ({...J.get(x.k) || {j: "", m: x.m, id, n: this.apodo(id), t: 0, c: x.c, at: x.cu, h: x.h, g: 0, x: {k: []}, f: 0, co: 0, ve: x.k, es: this.par(x.k), vi: this.vistas(x.k)}, su: x.at}));
   }
   // Cada jugada lleva su video, si lo hay (ver elige).
-  fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k)} : r; }
+  fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k), vi: this.vistas(k)} : r; }
 }
 
 export class Clips extends DurableObject {
