@@ -74,6 +74,9 @@ export class Grabadora extends Repe {
   }
   pcMio(k, id) { this.q("INSERT OR IGNORE INTO pcsub VALUES (?)", k); if (id) this.q("INSERT OR IGNORE INTO pcpend VALUES (?, ?, ?)", k, id, seg()); }
   // Los avisos de los videos nuevos: uno por persona, de 9 de la mañana a 11 de la noche en Nueva York, cuando ya llevan media hora sin subir más de los suyos.
+  // Cuándo pidió trabajo la que graba por última vez (lo hace cada diez minutos, si no opera el bot ni la está usando nadie), cuántas le faltan y cuándo subió la última. Sin nombres.
+  pcVista() { this.pone("pcvisto", seg()); }
+  pcEstado(fuera) { const l = this.pcFalta(fuera).l; return {visto: this.lee("pcvisto", 0), quedan: l.length, ultima: Math.max(0, ...l.map(x => x.at)), subio: this.q("SELECT MAX(v.at) AS a FROM videos v JOIN pcsub p ON p.k = v.k WHERE v.ok = 1")[0].a || 0, fallaron: this.q("SELECT COUNT(*) AS n FROM pcno WHERE at > ?", seg() - DIA)[0].n, hoy: this.q("SELECT COUNT(*) AS n FROM jugadas WHERE at > ?", seg() - DIA)[0].n}; }
   pcAvisa(hora = this.horaNY()) {
     if (hora < 9 || hora > 22) return; const sem = this.semanaReal(), pos = new Map(sem.map((x, i) => [x.j, i + 1]));
     for (const {id} of this.q("SELECT id FROM pcpend GROUP BY id HAVING MAX(at) < ?", seg() - 1800)) {
@@ -103,9 +106,10 @@ Object.assign(ACCIONES, {
 });
 
 export async function grabadora(req, lista, da, afuera) {
+  if (req.method === "GET" && new URL(req.url).searchParams.has("estado")) return da(await lista.pcEstado(await afuera()));
   const es = await lista.pcVale(req.headers.get("X-PC") || "", req.headers.get("X-SOLO") === "1"); if (!es) return da({error: "llave"}, 403);
   if (req.method === "GET" && es === 2) return da({l: []});
-  if (req.method === "GET") { await lista.pcAvisa(); return da(await lista.pcFalta(await afuera())); }
+  if (req.method === "GET") { await lista.pcVista(); await lista.pcAvisa(); return da(await lista.pcFalta(await afuera())); }
   if (req.method !== "POST" || +(req.headers.get("Content-Length") || 1e9) > 500) return da({error: "datos"}, 400);
   const d = await req.json().catch(() => null); return da({vale: d ? await lista.pcNo(d.m, d.id, d.t) : 0});
 }

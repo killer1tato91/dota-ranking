@@ -107,8 +107,11 @@ ${D.l.length ? `<ul class="tien">${[...D.l].sort((a, b) => (b.g || 0) - (a.g || 
 <h2>Premios entregados</h2>${D.dados.length ? D.dados.map(x => `<div class="n"><p><b data-es="1">${x[0] ? esc(censor(x[0])) : "—"}</b> ${esc(x[1])}</p><span class="dim">${dia(x[2])}</span></div>`).join("") : "<p>Todavía ninguno. El primero puede ser el tuyo.</p>"}
 ${D.adm?.length ? `<p><button data-v="admin">${T("Pedidos por revisar", "Orders to review")}: ${D.adm.length}</button></p>` : ""}`;
   }
+  // La computadora que graba los videos: si trabaja y cuánto le falta.
+  let P = null, cuandoP = 0; const hace = t => { const m = Math.round((Date.now() / 1000 - t) / 60); return !t ? "todavía no" : m < 2 ? "hace un momento" : m < 90 ? `hace ${m} min` : m < 2880 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+  const laptop = () => { if (Date.now() - cuandoP > 6e4) { cuandoP = Date.now(); fetch("/api/pc?estado=1").then(r => r.json()).then(x => { P = x; pintaA(); }).catch(() => {}); } return P ? `<h3>Laptop de los videos</h3><p>Pidió trabajo: <b>${hace(P.visto)}</b>. Jugadas por grabar: <b>${P.quedan}</b>. Último video subido: <b>${hace(P.subio)}</b>.${P.fallaron ? ` Fallaron ${P.fallaron} desde ayer.` : ""}</p>` : ""; };
   function pintaA() {
-    if (view !== "admin") return; const h = D ? B.adm(D) + (D.adm ? admin() : "") : ""; if (!h) return void cajaA.remove();
+    if (view !== "admin") return; const h = D ? B.adm(D) + (D.adm ? laptop() + admin() : "") : ""; if (!h) return void cajaA.remove();
     if (h !== pintadoA && !(cajaA.isConnected && cajaA.contains(document.activeElement) && document.activeElement.matches("input,select"))) { const ab = [...cajaA.querySelectorAll("details")].map(x => x.open); cajaA.innerHTML = h + '<p id="pfmsg" role="status"></p>'; pintadoA = h; cajaA.querySelector("#pfmsg").textContent = msg; cajaA.querySelectorAll("details").forEach((x, i) => { if (ab[i]) x.open = true; }); }
     if (cajaA.parentNode !== $("view")) $("view").append(cajaA);
   }
