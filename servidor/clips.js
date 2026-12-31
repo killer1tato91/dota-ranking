@@ -60,7 +60,7 @@ export class Videos extends Emision {
     const N = this.nojugK(); return this.q("SELECT * FROM videos WHERE id = ? AND ok = 1 ORDER BY k DESC LIMIT 400", id).filter(x => !N.has(x.k)).map(x => ({...J.get(x.k) || {j: "", m: x.m, id, n: this.apodo(id), t: 0, c: x.c, at: x.cu, h: x.h, g: 0, x: {k: []}, f: 0, co: 0, ve: x.k, es: this.par(x.k), vi: this.vistas(x.k)}, su: x.at}));
   }
   // Cada jugada lleva su video, si lo hay (ver elige).
-  fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k), vi: this.vistas(k)} : r; }
+  fila(x) { const r = super.fila(x), k = elige(r, this.q("SELECT k, c, cu, f FROM videos WHERE m = ? AND id = ? AND ok = 1 AND k NOT IN (SELECT k FROM nojug)", x.m, x.id)); return k ? {...r, ve: k, es: this.par(k), vi: this.vistas(k)} : r; }
 }
 
 export class Clips extends DurableObject {
