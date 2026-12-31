@@ -16,10 +16,14 @@
   let quien = 0, dias = 0, turno = 0;
   const lee = () => { const x = readJson(K, {}); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; };
   const deja = (k, v) => { const c = lee(); c[k] = v; const l = Object.entries(c).sort((a, b) => b[1].at - a[1].at).slice(0, 16); keep(K, Object.fromEntries(l)); };
-  // OpenDota pone un límite por conexión. Si no contesta, la partida se pide por nuestro servidor, que además la guarda un rato.
-  async function pide(p) {
-    const r = await fetch(API + p, {signal: AbortSignal.timeout(20000)}).catch(() => null); if (r?.ok) return r.json(); const m = /^matches\/(\d+)$/.exec(p); if (!m) throw Error(r?.status || "red");
-    const q = await fetch("/api/partida?m=" + m[1], {signal: AbortSignal.timeout(25000)}); if (!q.ok) throw Error(q.status); return q.json();
+  // OpenDota deja unas 60 consultas por minuto desde cada casa. Si se llega, una partida se vuelve a pedir sola; y las que ya se abrieron se guardan aquí.
+  async function pide(p, alEsperar) {
+    const una = /^matches\/\d+$/.test(p), C = una && window.caches ? await caches.open("partidas").catch(() => null) : null, ya = await C?.match(API + p).catch(() => null); if (ya) return ya.json();
+    for (const ms of una ? [4e3, 14e3, 30e3, 0] : [0]) {
+      const r = await fetch(API + p, {signal: AbortSignal.timeout(20000)}).catch(() => null);
+      if (r?.ok) { const t = await r.text(), x = JSON.parse(t); if (C && x.version) C.put(API + p, new Response(t)).then(async () => { const k = await C.keys(); for (const y of k.slice(0, -30)) C.delete(y); }).catch(() => {}); return x; }
+      if (!ms || r && r.status !== 429 && r.status < 500) throw Error(r?.status || "red"); alEsperar?.(); await new Promise(f => setTimeout(f, ms));
+    }
   }
   const H = async () => { if (Object.keys(data?.heroes || {}).length) return; const l = await pide("heroes").catch(() => []); if (data) l.forEach(h => { data.heroes[h.id] = [h.localized_name, h.roles || []]; }); };
   // Solo se guarda lo que se enseña, para que ocupe poco.
@@ -80,7 +84,7 @@
     vuelve = de === li && !!li; const cabezaP = t => cabeza(t, atras());
     const yo_ = ++turno, t = T("Partida", "Match"); d.innerHTML = cabezaP(t) + `<p>${T("Cargando…", "Loading…")}</p>`; if (!d.open) d.showModal(); d.scrollTop = 0;
     try {
-      const [m] = await Promise.all([pide("matches/" + id), H()]); if (yo_ !== turno) return; const gente = Array.isArray(m.players) ? m.players : [];
+      const [m] = await Promise.all([pide("matches/" + id, () => { if (yo_ === turno) d.innerHTML = cabezaP(t) + `<p>${T("Hay muchas consultas a la vez. Sale sola en unos segundos.", "Too many requests at once. It will open by itself in a few seconds.")}</p>`; }), H()]); if (yo_ !== turno) return; const gente = Array.isArray(m.players) ? m.players : [];
       const eq = r => `<h3>${r ? "Radiant" : "Dire"} <span class="${m.radiant_win === r ? "gana" : "pierde"}">${m.radiant_win === r ? T("ganó", "won") : T("perdió", "lost")}</span></h3><div class="tb"><table><tr><th>${T("Jugador", "Player")}</th><th>${T("Héroe", "Hero")}</th><th class="n">K / M / A</th><th class="n">${T("Oro/min", "GPM")}</th><th class="n">${T("Exp/min", "XPM")}</th><th class="n">${T("Golpes", "LH")}</th><th class="n">${T("Valor", "Net worth")}</th><th class="n">${T("Daño", "Damage")}</th><th class="n">${T("Torres", "Towers")}</th><th class="n">${T("Curación", "Healing")}</th></tr>${gente.filter(p => (p.player_slot < 128) === r).map(p => { const mio = p.account_id && all().find(x => x[0] === p.account_id); return `<tr class="${mio ? "yo" : ""}"><td>${esc(mio?.[1] || (p.personaname ? censor(String(p.personaname).slice(0, 24)) : T("Anónimo", "Anonymous")))}</td><td>${hero(p.hero_id)}${window.notas ? ` <i class="rol8">${notas.puesto(p, m)}</i>` : ""}</td><td class="n">${+p.kills || 0} / ${+p.deaths || 0} / ${+p.assists || 0}</td><td class="n">${num(p.gold_per_min)}</td><td class="n">${num(p.xp_per_min)}</td><td class="n">${num(p.last_hits)}</td><td class="n">${num(p.net_worth ?? p.total_gold)}</td><td class="n">${num(p.hero_damage)}</td><td class="n">${num(p.tower_damage)}</td><td class="n">${num(p.hero_healing)}</td></tr>`; }).join("")}</table></div>`;
       d.innerHTML = cabezaP(`${t} ${+m.match_id || id}`) + `<p>${T("Tipo:", "Type:")} ${esc(kindOf(m))}. ${Math.round((m.duration || 0) / 60)} min, ${ago(m.start_time)}. Radiant ${+m.radiant_score || 0}, Dire ${+m.dire_score || 0}.</p><div id="ana"></div>${eq(true)}${eq(false)}<p class="dim">${T("Datos de OpenDota.", "Data from OpenDota.")}</p>`; window.analiza?.($("ana"), m);
     } catch (e) { if (yo_ === turno) d.innerHTML = cabezaP(t) + `<p>${T("No se pudo traer esta partida ahora. Prueba en un minuto.", "Could not load this match right now. Try in a minute.")}</p>`; }
