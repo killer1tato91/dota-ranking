@@ -23,6 +23,8 @@ export function resume(d, id) {
   const m = d.map, p = d.player, e = ESTADO[m?.game_state] || 0;
   if (typeof p?.steamid === "string" && /^\d{17}$/.test(p.steamid) && p.steamid !== String(BASE + BigInt(id))) return {s: 0, otra: 1};
   if (!e || typeof p?.steamid !== "string") return {s: 0};   // en el menú, o mirando la partida de otro
+  // Eventos, arcade y prueba de héroe no llevan las runas ni los tiempos de una partida normal: sin reloj ni voz. En una normal «customgamename» viene vacío.
+  if (typeof m.customgamename === "string" && m.customgamename.trim() || /^hero_demo/.test(m.name || "")) return {s: 0};
   const it = [], v = d.items && typeof d.items === "object" ? Object.entries(d.items) : [];
   for (const [k, x] of v) if (/^(slot|stash|neutral)\d$/.test(k) && typeof x?.name === "string" && /^item_[a-z0-9_]{2,40}$/.test(x.name) && it.length < 20) it.push(x.name.slice(5));
   return {s: e, m: String(m.matchid || "").slice(0, 20).replace(/\D/g, ""), c: ent(m.clock_time, -600, 36000), p: m.paused ? 1 : 0, h: ent(d.hero?.id, 0, 999), r: [ent(m.radiant_score, 0, 999), ent(m.dire_score, 0, 999)], q: p.team_name === "radiant" ? 1 : p.team_name === "dire" ? 2 : 0, g: ent(p.gold, 0, 199999), i: it, n: [p.kills, p.deaths, p.assists, p.last_hits, p.gpm].map(x => ent(x, 0, 9999))};
