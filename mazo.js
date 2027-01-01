@@ -16,7 +16,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .slide.on{visibility:visible}
 .pic{background:var(--paper);color:var(--ink);border-radius:18px;padding:12px;transform:rotate(-2.5deg);text-align:center;margin:10px 6px}
 .pic svg{display:block;width:100%;height:auto;border-radius:8px}
-.pic b{display:block;font-size:34px;margin-top:8px}
+.pic b{display:block;font-size:34px;margin-top:8px;zoom:var(--y,1)}@media(max-width:760px){.pic b{zoom:var(--z,1)}}
 .slide h2{font-size:clamp(38px,5vw,70px);line-height:.95;margin:0 0 14px;color:#fff;overflow-wrap:anywhere}
 .slide p{font-size:22px;max-width:32em}
 .go2{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;padding:10px 20px;border-radius:22px;text-decoration:none}
@@ -182,7 +182,7 @@ function drawHero() {
   sig = k; const cs = eligeCartas(n); total = n.length; slide = 0; lastMove = Date.now();
   $("hero").innerHTML = !total ? "" : `<div class="slides">${n.map((x, i) => {
     const f = (ART[x.art] || ART.busca)[1], t = cs[i].t, who = x.who;
-    return `<article class="slide"><div class="pic">${f(x)}<b class="num">${t}</b>${esc(who)}</div><div><h2>${esc(x.title)}</h2><p>${esc(x.text)}${x.at ? ` <span class="dim">${ago(x.at)}.</span>` : ""}</p>${x.m ? `<a class="go2" href="https://www.opendota.com/matches/${x.m.match_id}" target="_blank" rel="noopener">Ver partida</a>` : ""}</div></article>`;
+    return `<article class="slide"><div class="pic">${f(x)}<b class="num"${(l => l > 5 ? ` style="--z:${(4.8 / l).toFixed(2)};--y:${Math.min(1, 7.4 / l).toFixed(2)}"` : "")(Math.max(...String(t).replace(/<[^>]*>/g, "").split(/\s+/).map(w => w.length)))}>${t}</b>${esc(who)}</div><div><h2>${esc(x.title)}</h2><p>${esc(x.text)}${x.at ? ` <span class="dim">${ago(x.at)}.</span>` : ""}</p>${x.m ? `<a class="go2" href="https://www.opendota.com/matches/${x.m.match_id}" target="_blank" rel="noopener">Ver partida</a>` : ""}</div></article>`;
   }).join("")}</div>${total > 1 ? `<div class="ctl"><button data-go="-1" aria-label="Noticia anterior">Anterior</button><span id="cnt"></span><button data-go="1" aria-label="Noticia siguiente">Siguiente</button><button data-stop="1">${stopped ? "Reanudar" : "Pausar"}</button></div>` : ""}`;
   show(0);
 }

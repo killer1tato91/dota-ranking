@@ -25,7 +25,6 @@
 .vp.kjug .jcar{width:100%}.vp.kjug{padding:0;background:none}.vp.kjug .na{padding:14px;background:#160b20d9}
 .ban .hbk{position:absolute;right:0;bottom:0;height:100%;width:58%;object-fit:contain;object-position:right bottom;z-index:-1;-webkit-mask:linear-gradient(90deg,transparent,#000 34%);mask:linear-gradient(90deg,transparent,#000 34%)}.ban.pre .hbk{right:6%}
 #vted{margin:0 0 26px}#vted .vp{touch-action:pan-y}#vted .vp .ctl{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:4px;margin:-6px -6px 10px;text-shadow:none}#vted .ctl button{min-height:38px;min-width:38px;padding:0 6px;border-radius:9px;background:#0d0514d9;border:1px solid #fff3;font-size:16px;line-height:1}#vted .ctl .asa{cursor:grab;touch-action:none;background:var(--gold);color:var(--ink,#23102c);border-color:var(--gold)}#vted .ctl svg{width:18px;height:18px;vertical-align:middle}#vted .vp.va{opacity:.55;outline:3px dashed var(--gold);outline-offset:-3px}#vted .vp select{position:relative;z-index:3;width:100%;margin:0 0 8px;min-height:40px;font-size:16px}#vted .vp{justify-content:flex-start}#vted .kjug .ctl{margin:0 0 8px}#vted .mas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#vted label.ck{display:flex;align-items:center;gap:10px;font-size:18px;margin:8px 0;min-height:40px}#vted label.ck input{width:22px;height:22px;min-height:0;flex:none}
-#masmvp{margin:0 0 18px;max-width:1000px}#masmvp ol{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}#masmvp button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:4px 16px 4px 16px;border:0;background:var(--panel)}#masmvp li:first-child button{background:linear-gradient(120deg,#7a4a12,var(--panel) 75%)}#masmvp b.v{font:900 34px/1 "Grenze Gotisch",Grenze,serif;color:var(--gold);min-width:44px;text-align:center}#masmvp small{display:block;color:var(--dim);font-weight:400}
 </style>`);
   // ---------- los datos ----------
   const VT = new Map(), OD = new Map(), KO = "dota-totales"; let TOT = readJson(KO, {}); if (!TOT || typeof TOT !== "object") TOT = {};
@@ -60,7 +59,7 @@
   const color = v => { const [a, b] = (PF.F[v?.f] || PF.F.noche)[2].split(","); return `linear-gradient(#160b20b0,#160b20cc),linear-gradient(170deg,${a},${b.split(" ")[0]})`; };
   // ---------- la carta abierta ----------
   function viste() {
-    const s = $("sheet"), id = +sheetId; if (!s.querySelector(".hd")) return; const d = VT.get(id)?.d; trae(id, () => +sheetId === id && viste());
+    const s = $("sheet"), id = +sheetId; if (!s.querySelector(".hd")) return; if (s.querySelector(".cmp")) { s.classList.remove("cvt"); s.style.background = ""; return; } const d = VT.get(id)?.d; trae(id, () => +sheetId === id && viste());
     s.style.background = d?.b ? color(PF.de(id)) : ""; if (!d) { s.classList.remove("cvt"); s.querySelector(":scope>.vtr")?.remove(); return; }
     const h = `<div class="vg" data-es="1">${piezas(id).map((x, i) => caja1(id, x, i)).join("")}</div>`; let c = s.querySelector(":scope>.vtr"); if (!c) { c = document.createElement("section"); c.className = "vtr"; } const a = s.querySelector(":scope>.stats") || s.querySelector(":scope>.ban"); if (!c.isConnected && a) a.matches(".stats") ? a.before(c) : a.after(c); if (c.h !== h) { c.h = h; c.innerHTML = h; } s.classList.add("cvt"); if (J) recoCarta();
   }
@@ -113,12 +112,5 @@
   document.addEventListener("click", e => { const d = e.target.closest?.("button[data-rc]")?.dataset; if (d) { if (!sala) return dialogo.di(T("No hay conexión. Inténtalo otra vez.", "No connection. Try again.")); L.manda({k: "rc", t: d.rc, id: +d.ri, m: +d.rm}); } });
   L.LLEGA.rcl = d => { J = d.l; if (d.id && VT.get(d.id)?.d) { VT.get(d.id).d.rec = d.r; viste(); } recoCarta(); recoPartida(); if (d.no) dialogo.di(T("Solo se recomienda a quien jugó en tu equipo en los últimos 7 días.", "You can only commend someone who was on your team in the last 7 days.")); };
   { const h0 = L.LLEGA.hola; L.LLEGA.hola = x => { h0(x); jt = 0; pideJ(); }; }
-  // ---------- quién ha sido más veces MVP, en el ranking ----------
-  const top = document.createElement("section"); top.id = "masmvp"; top.dataset.es = "1"; top.hidden = true; let R = null, pi = 0;
-  function pintaTop() {
-    if (view !== "rank") return top.remove(); if (Date.now() - pi > 3e5) { pi = Date.now(); fetch("/api/vitrina", {signal: AbortSignal.timeout(12000)}).then(r => r.ok ? r.json() : null).then(r => { if (r) { R = r.l; pintaTop(); } }).catch(() => {}); }
-    const nom = i => rankAll().find(x => x.id === i)?.name || all().find(x => x[0] === i)?.[1], l = (R || []).filter(x => nom(x[0])).slice(0, 5), h = l.length < 2 ? "" : `<h3>${T("Más veces MVP", "Most MVPs")}</h3><ol>${l.map(([i, a, b, c]) => `<li><button data-card="${i}"><b class="v">${num(a)}</b><span>${esc(censor(nom(i)))}<small>${T(`${num(b)} menciones, en ${num(c)} partidas`, `${num(b)} mentions, in ${num(c)} matches`)}</small></span></button></li>`).join("")}</ol>`;
-    top.hidden = !h; const p = $("jsem") || $("pri"); if (p?.isConnected && p.nextElementSibling !== top) p.after(top); if (top.h !== h) { top.h = h; top.innerHTML = h; }
-  }
-  const draw0 = draw; draw = function () { draw0(); pinta(); pintaTop(); }; window.vitrina = {viste}; if (data) draw(); if ($("sheet").open) viste(); pideJ();
+  const draw0 = draw; draw = function () { draw0(); pinta(); }; window.vitrina = {viste, mvp(id, luego) { trae(id, luego); return VT.get(id)?.d?.mvp || null; }}; if (data) draw(); if ($("sheet").open) viste(); pideJ();
 })();

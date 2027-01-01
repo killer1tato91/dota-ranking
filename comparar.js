@@ -43,6 +43,9 @@ ${poli(v[0], "#f3b83f", "")}${poli(v[1], "#8fd6b4", 'stroke-dasharray="7 4"')}${
       f("Victorias", p => p.wr, pct); f("Partidas", p => p.n, x => x, 0); f("KDA", p => p.kda, x => x.toFixed(2)); f("Asesinatos", p => prom(p, "kills"), uno); f("Muertes", p => p.deaths, uno, -1); f("Asistencias", p => prom(p, "assists"), uno);
       f("Oro por minuto", p => p.gpm, x => x); f("Daño a héroes", p => p.hd, mil); f("Daño a torres", p => p.td, mil); f("Héroes distintos", heroes, x => x);
     }
+    // Los MVP van por cada 100 partidas miradas: a unos se les han podido mirar más que a otros.
+    const V = [a, b].map(p => window.vitrina?.mvp(p.id, () => { if (!abierto || !$("sheet").open || !$("sheet").querySelector(".cmp")) return; const k = document.activeElement?.dataset?.cmp; pinta(); if (k !== undefined) $("sheet").querySelector(`[data-cmp="${k}"]`)?.focus(); })), I = !!window.idioma?.en, de100 = (v, i) => v[i] / v[2] * 100;
+    if (V.every(v => v?.[2] >= 20)) V.forEach((v, i) => { if (!i) filas.push([I ? "MVPs per 100 matches" : "MVP por cada 100 partidas", de100(v, 0), de100(V[1], 0), q => q.toFixed(1), 1], [I ? "Mentions per 100 matches" : "Menciones por cada 100", de100(v, 1), de100(V[1], 1), q => q.toFixed(1), 1], [I ? "Total MVPs" : "Veces MVP en total", v[0], V[1][0], q => q, 0]); });
     let x = 0, y = 0;
     h += `<table class="duel">${filas.map(([t, p, q, fm, dir]) => { const c = Math.sign((p - q) * dir); if (c > 0) x++; if (c < 0) y++; return `<tr><td style="text-align:left" class="${c > 0 ? "win" : ""}">${fm(p)}</td><td>${t}</td><td class="${c < 0 ? "win" : ""}">${fm(q)}</td></tr>`; }).join("")}</table>`;
     if (!lleno) h += `<p class="dim" style="margin-top:12px">Solo se compara la medalla. Faltan las partidas visibles de ${esc([a, b].filter(p => !p.n).map(p => p.name).join(" y "))}.</p>`;
